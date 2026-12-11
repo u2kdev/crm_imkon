@@ -108,7 +108,7 @@ const entities = [
         password: configService.get('DB_PASSWORD', 'postgres'),
         database: configService.get('DB_NAME', 'imkon_crm'),
         entities: entities,
-        synchronize: configService.get('NODE_ENV') !== 'production',
+        synchronize: false,
         logging: false,
       }),
     }),

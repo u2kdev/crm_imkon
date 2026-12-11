@@ -129,6 +129,8 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
     }
   >();
 
+  private readonly enabled: boolean;
+
   constructor(
     private configService: ConfigService,
     @Inject(forwardRef(() => NotificationGateway))
@@ -138,6 +140,10 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
     @Inject(forwardRef(() => CallRecordService))
     private readonly callRecordService: CallRecordService,
   ) {
+    this.enabled =
+      (
+        this.configService.get<string>('ASTERISK_ENABLED', 'true') || 'true'
+      ).toLowerCase() !== 'false';
     this.host = this.configService.get('ASTERISK_HOST', '');
     this.port = parseInt(
       this.configService.get('ASTERISK_AMI_PORT', '5038'),
@@ -149,6 +155,10 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
       this.configService.get('ASTERISK_SIP_PORT', '5060'),
       10,
     );
+  }
+
+  isEnabled(): boolean {
+    return this.enabled;
   }
 
   addLog(level: LogEntry['level'], msg: string, detail?: string) {
@@ -179,11 +189,19 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
   private incomingCallMapCleanupTimer: NodeJS.Timeout | null = null;
 
   async onModuleInit() {
-    this.addLog('INFO', 'Initializing Asterisk AMI connection...');
-    await this.connect();
-
     // circular dep resolution
     this.notificationGateway.setAsteriskService(this);
+
+    if (!this.enabled) {
+      this.addLog(
+        'INFO',
+        'Asterisk AMI disabled (ASTERISK_ENABLED=false) — skipping AMI connection',
+      );
+      return;
+    }
+
+    this.addLog('INFO', 'Initializing Asterisk AMI connection...');
+    await this.connect();
 
     // resync after delay
     setTimeout(() => {
@@ -230,6 +248,9 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
   // ami connection
 
   private async connect(skipAutoDeploy = false): Promise<boolean> {
+    if (!this.enabled) {
+      return false;
+    }
     return new Promise((resolve) => {
       try {
         if (this.socket) {
@@ -1219,12 +1240,14 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getConnectionStatus(): Promise<{
+    enabled: boolean;
     connected: boolean;
     host: string;
     port: number;
     sipPort: number;
   }> {
     return {
+      enabled: this.enabled,
       connected: this.isConnected,
       host: this.host,
       port: this.port,
@@ -1404,6 +1427,19 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
     channels: number;
     message: string;
   }> {
+    if (!this.enabled) {
+      return {
+        connected: false,
+        registered: false,
+        status: 'offline',
+        endpoint: 'disabled',
+        deviceState: 'Disabled',
+        registrationStatus: 'Disabled',
+        contact: '',
+        channels: 0,
+        message: 'Asterisk disabled (ASTERISK_ENABLED=false)',
+      };
+    }
     const trunkName = this.discoveredTrunkName || 'uztelecom';
 
     if (!this.isConnected) {

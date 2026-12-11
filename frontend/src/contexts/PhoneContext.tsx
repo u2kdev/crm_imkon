@@ -386,6 +386,13 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
     try {
       const res = await asteriskApi.getWebRTCConfig();
       const config = res.data;
+      if (config?.enabled === false) {
+        setIsConnecting(false);
+        setIsRegistered(false);
+        setConnectionError(null);
+        isInitializingRef.current = false;
+        return;
+      }
       if (!config?.wsUrl || !config?.extension || !config?.password) {
         throw new Error('WebRTC konfiguratsiya topilmadi');
       }

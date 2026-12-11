@@ -302,6 +302,16 @@ export class AsteriskController implements OnModuleDestroy {
   @Roles(Role.ADMIN, Role.ROP, Role.OPERATOR)
   @ApiOperation({ summary: 'Browser WebRTC SIP konfiguratsiyasi' })
   async getWebRTCConfig(@CurrentUser() user: IUser) {
+    if (!this.asteriskService.isEnabled()) {
+      return {
+        enabled: false,
+        wsUrl: '',
+        wssUrl: '',
+        extension: '',
+        password: '',
+        domain: '',
+      };
+    }
     let extension = user?.sipExtension || '';
     // DB da faqat raqam saqlangan bo'lsa (masalan "1"), "operator" prefix qo'shish
     if (/^\d+$/.test(extension)) {
