@@ -1,0 +1,9 @@
+{
+  "css.lint.important": "ignore",
+  "css.lint.inlineStyle": "ignore",
+  "html.validate.styles": false,
+  "vscode-edge-devtools.webhint": false,
+  "editor.codeActionsOnSave": {},
+  "webhint.enableTelemetry": "ask",
+  "css.validate": false
+}

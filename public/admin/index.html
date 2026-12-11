@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Imkon Admin Panel</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#07080d;--bg2:#0c0e16;--card:#12141f;--card2:#181b28;--card-h:#1e2133;
+      --el:#222640;--el2:#2a2f4a;
+      --text:#f0f2ff;--text2:#a0a5c0;--text3:#5c6188;
+      --pri:#7c6cf0;--pri-l:#b0a4ff;--pri-d:#5b4bc9;--pri-bg:rgba(124,108,240,.1);--pri-bg2:rgba(124,108,240,.18);
+      --acc:#22d3c5;--acc-bg:rgba(34,211,197,.1);
+      --suc:#10b981;--suc-bg:rgba(16,185,129,.1);
+      --warn:#f59e0b;--warn-bg:rgba(245,158,11,.1);
+      --danger:#ef4444;--danger-bg:rgba(239,68,68,.1);
+      --info:#3b82f6;--info-bg:rgba(59,130,246,.1);
+      --glow:0 0 30px rgba(124,108,240,.15);
+      --border:rgba(255,255,255,.05);--border2:rgba(255,255,255,.08);
+      --r:20px;--r-md:14px;--r-sm:10px;--r-xs:8px;
+      --sidebar-w:260px;--header-h:64px
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;line-height:1.5}
+    ::-webkit-scrollbar{width:5px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--el);border-radius:10px}
+
+    .denied{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px;text-align:center;background:radial-gradient(circle at 50% 40%,rgba(124,108,240,.06),transparent 60%)}
+    .denied-icon{width:80px;height:80px;border-radius:50%;background:var(--danger-bg);display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+    .denied-icon svg{width:36px;height:36px;stroke:var(--danger)}
+    .denied h2{font-size:22px;font-weight:700;margin-bottom:8px}
+    .denied p{color:var(--text2);font-size:14px}
+
+    .admin-layout{display:flex;min-height:100vh}
+    .sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,var(--card) 0%,var(--bg2) 100%);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto}
+    .sidebar-brand{padding:24px 20px;display:flex;align-items:center;gap:12px}
+    .sidebar-brand-logo{width:40px;height:40px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.3);object-fit:cover}
+    .sidebar-brand-text{flex:1}
+    .sidebar-brand-text h1{font-size:16px;font-weight:800;letter-spacing:-.3px;background:linear-gradient(135deg,var(--text),var(--pri-l));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .sidebar-brand-text span{font-size:10px;color:var(--text3);font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+    .sidebar-divider{height:1px;background:var(--border);margin:0 16px}
+    .sidebar-section{padding:16px 12px}
+    .sidebar-label{font-size:10px;color:var(--text3);font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:0 10px 10px;display:block}
+    .sidebar-nav{display:flex;flex-direction:column;gap:2px}
+    .s-btn{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--r-sm);border:none;background:none;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;transition:all .25s;text-align:left;font-family:inherit;width:100%;position:relative;overflow:hidden}
+    .s-btn::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:0;background:var(--pri);border-radius:0 3px 3px 0;transition:height .25s}
+    .s-btn:hover{background:rgba(255,255,255,.03);color:var(--text)}
+    .s-btn.active{background:var(--pri-bg);color:var(--pri-l)}
+    .s-btn.active::before{height:24px}
+    .s-btn.active svg{stroke:var(--pri-l)}
+    .s-btn svg{width:18px;height:18px;flex-shrink:0;stroke:var(--text3);stroke-width:1.8;transition:stroke .25s}
+    .s-btn .s-count{margin-left:auto;font-size:10px;background:var(--el);color:var(--text3);padding:2px 8px;border-radius:20px;font-weight:700}
+    .sidebar-footer{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border)}
+    .sidebar-footer-info{display:flex;align-items:center;gap:10px}
+    .sidebar-footer-avatar{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--pri),var(--pri-d));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:white;flex-shrink:0}
+    .sidebar-footer-text{flex:1;min-width:0}
+    .sidebar-footer-text div:first-child{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sidebar-footer-text div:last-child{font-size:10px;color:var(--text3)}
+    .sidebar-footer-badge{width:8px;height:8px;border-radius:50%;background:var(--suc);box-shadow:0 0 8px rgba(16,185,129,.5);flex-shrink:0}
+
+    .main-content{margin-left:var(--sidebar-w);flex:1;min-height:100vh;background:var(--bg)}
+    .main-header{background:rgba(12,14,22,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 28px;height:var(--header-h);display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+    .main-header h2{font-size:18px;font-weight:800;flex:1;letter-spacing:-.3px}
+    .header-time{font-size:12px;color:var(--text3);font-weight:500}
+
+    .bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(12,14,22,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--border);z-index:200;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px))}
+    .bottom-nav-inner{display:flex;justify-content:space-around;max-width:500px;margin:0 auto}
+    .bn-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;cursor:pointer;border:none;background:none;color:var(--text3);font-size:9px;font-weight:700;transition:all .25s;min-width:52px;position:relative;letter-spacing:.3px}
+    .bn-btn svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;transition:all .25s}
+    .bn-btn.active{color:var(--pri-l)}
+    .bn-btn.active svg{stroke:var(--pri-l);filter:drop-shadow(0 0 8px rgba(124,108,240,.4))}
+    .bn-btn.active::before{content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:20px;height:3px;background:linear-gradient(90deg,var(--pri),var(--pri-l));border-radius:0 0 4px 4px}
+
+    .mobile-header{display:none;background:rgba(12,14,22,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:16px 18px;border-bottom:1px solid var(--border);align-items:center;gap:12px}
+    .mobile-header img{width:34px;height:34px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+    .mobile-header h1{font-size:17px;font-weight:800;flex:1;letter-spacing:-.3px}
+    .mobile-header .m-badge{font-size:8px;background:linear-gradient(135deg,var(--pri),var(--pri-d));color:white;padding:4px 10px;border-radius:20px;font-weight:800;letter-spacing:.5px}
+
+    @media(max-width:767px){
+      .sidebar{display:none}
+      .main-content{margin-left:0}
+      .main-header{display:none}
+      .mobile-header{display:flex}
+      .bottom-nav{display:block}
+      body{padding-bottom:76px}
+    }
+
+    .tab-page{display:none;padding:24px 28px}
+    .tab-page.active{display:block;animation:pageIn .4s cubic-bezier(.4,0,.2,1)}
+    @keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    @keyframes toastIn{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
+    @keyframes modalIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+    @media(max-width:767px){.tab-page{padding:16px}}
+
+    .section-title{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+    .section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+    @media(min-width:768px){.stat-grid{grid-template-columns:repeat(4,1fr);gap:16px}}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px 18px;position:relative;overflow:hidden;animation:cardIn .4s cubic-bezier(.4,0,.2,1) both;transition:transform .2s,border-color .3s}
+    .stat-card:hover{transform:translateY(-2px);border-color:var(--border2)}
+    .stat-card::before{content:'';position:absolute;top:0;right:0;width:80px;height:80px;border-radius:50%;filter:blur(30px);opacity:.5}
+    .stat-card:nth-child(1)::before{background:var(--pri)}
+    .stat-card:nth-child(2)::before{background:var(--acc)}
+    .stat-card:nth-child(3)::before{background:var(--warn)}
+    .stat-card:nth-child(4)::before{background:var(--suc)}
+    .stat-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+    .stat-icon svg{width:20px;height:20px;stroke-width:2}
+    .stat-val{font-size:32px;font-weight:900;letter-spacing:-1.5px;margin-bottom:2px;animation:countUp .5s ease both}
+    .stat-lbl{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.3px}
+
+    .g-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px;animation:cardIn .4s cubic-bezier(.4,0,.2,1) both;transition:border-color .3s,box-shadow .3s}
+    .g-card:hover{border-color:var(--border2);box-shadow:var(--glow)}
+
+    .search-wrap{position:relative;margin-bottom:16px}
+    .search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--text3);stroke-width:1.8;pointer-events:none}
+    .search-input{width:100%;padding:13px 14px 13px 42px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:all .25s}
+    .search-input:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-bg);background:var(--card2)}
+    .search-input::placeholder{color:var(--text3)}
+
+    .u-row{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);margin-bottom:8px;cursor:pointer;transition:all .2s;animation:cardIn .35s cubic-bezier(.4,0,.2,1) both}
+    .u-row:hover{background:var(--card-h);border-color:var(--border2);transform:translateX(3px)}
+    .u-avatar{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px;font-weight:800;position:relative;overflow:hidden;background-size:cover;background-position:center}
+    .u-avatar img{width:100%;height:100%;object-fit:cover;border-radius:14px;position:absolute;top:0;left:0}
+    .u-avatar::after{content:'';position:absolute;bottom:1px;right:1px;width:10px;height:10px;border-radius:50%;border:2px solid var(--card);background:var(--suc);z-index:2}
+    .u-info{flex:1;min-width:0}
+    .u-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .u-sub{font-size:12px;color:var(--text3);margin-top:2px;display:flex;align-items:center;gap:4px}
+    .u-badge{font-size:9px;padding:4px 10px;border-radius:20px;font-weight:800;flex-shrink:0;letter-spacing:.3px}
+    .u-actions{display:flex;gap:6px;flex-shrink:0}
+
+    .toggle-sw{position:relative;width:42px;height:24px;cursor:pointer;display:inline-block;flex-shrink:0}
+    .toggle-sw input{opacity:0;width:0;height:0}
+    .toggle-sw .slider{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--el);border-radius:24px;transition:all .3s}
+    .toggle-sw .slider::before{content:'';position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:white;border-radius:50%;transition:all .3s}
+    .toggle-sw input:checked+.slider{background:linear-gradient(135deg,var(--pri),var(--pri-d))}
+    .toggle-sw input:checked+.slider::before{transform:translateX(18px)}
+
+    .v-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:12px;animation:cardIn .35s cubic-bezier(.4,0,.2,1) both;transition:all .25s;position:relative;overflow:hidden}
+    .v-card:hover{border-color:var(--border2);box-shadow:var(--glow)}
+    .v-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pri),var(--acc));opacity:0;transition:opacity .3s}
+    .v-card:hover::after{opacity:1}
+    .v-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:10px}
+    .v-title{font-size:16px;font-weight:800;letter-spacing:-.2px}
+    .v-company{font-size:13px;color:var(--acc);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+    .v-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .v-tag{font-size:11px;padding:5px 12px;border-radius:20px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+    .v-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px;border-top:1px solid var(--border)}
+
+    .a-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:12px;animation:cardIn .35s cubic-bezier(.4,0,.2,1) both;transition:all .25s}
+    .a-card:hover{border-color:var(--border2)}
+    .a-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .a-name{font-size:15px;font-weight:800}
+    .a-phone{font-size:13px;color:var(--acc);font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+    .a-details{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+    .a-msg{font-size:13px;color:var(--text2);background:var(--el);padding:12px 14px;border-radius:var(--r-sm);margin-bottom:12px;line-height:1.6;border-left:3px solid var(--pri)}
+
+    .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border:none;border-radius:var(--r-sm);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit;letter-spacing:.2px;position:relative;overflow:hidden}
+    .btn:active{transform:scale(.95)}
+    .btn-pri{background:linear-gradient(135deg,var(--pri),var(--pri-d));color:white;box-shadow:0 4px 16px rgba(124,108,240,.3)}
+    .btn-pri:hover{box-shadow:0 6px 24px rgba(124,108,240,.4);transform:translateY(-1px)}
+    .btn-suc{background:linear-gradient(135deg,var(--suc),#059669);color:white;box-shadow:0 4px 12px rgba(16,185,129,.2)}
+    .btn-warn{background:var(--warn-bg);color:var(--warn);border:1px solid rgba(245,158,11,.15)}
+    .btn-warn:hover{background:rgba(245,158,11,.15)}
+    .btn-danger{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(239,68,68,.15)}
+    .btn-danger:hover{background:rgba(239,68,68,.15)}
+    .btn-ghost{background:var(--el);color:var(--text2);border:1px solid var(--border)}
+    .btn-ghost:hover{background:var(--el2);color:var(--text);border-color:var(--border2)}
+    .btn-block{width:100%;justify-content:center;padding:13px}
+    .btn-lg{padding:13px 24px;font-size:13px;border-radius:var(--r-md)}
+    .btn-sm{padding:7px 12px;font-size:11px}
+    .btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+    .form-group{margin-bottom:16px}
+    .form-group label{display:block;font-size:11px;color:var(--text3);margin-bottom:7px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+    .form-group input,.form-group textarea,.form-group select{width:100%;padding:13px 16px;background:var(--el);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:all .25s}
+    .form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-bg);background:var(--card2)}
+    .form-group textarea{resize:vertical;min-height:90px;line-height:1.6}
+    .form-group select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235c6188' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+    .form-group input::placeholder,.form-group textarea::placeholder{color:var(--text3)}
+
+    .modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:300;align-items:flex-end;justify-content:center}
+    .modal-overlay.show{display:flex}
+    @media(min-width:768px){.modal-overlay.show{align-items:center}.modal{border-radius:var(--r)!important;max-width:540px;margin:0 auto}}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:24px 24px 0 0;width:100%;max-width:500px;padding:28px 24px calc(24px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow-y:auto;animation:modalIn .35s cubic-bezier(.4,0,.2,1)}
+    .modal-handle{width:40px;height:4px;border-radius:4px;background:var(--el);margin:0 auto 20px}
+    .modal h3{font-size:18px;font-weight:800;margin-bottom:20px;text-align:center;letter-spacing:-.3px}
+    .modal-actions{display:flex;gap:10px;margin-top:20px}
+
+    .empty{text-align:center;padding:50px 20px}
+    .empty-icon{width:56px;height:56px;border-radius:18px;background:var(--el);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+    .empty-icon svg{width:24px;height:24px;stroke:var(--text3);stroke-width:1.8}
+    .empty-ti{font-size:15px;font-weight:700;margin-bottom:6px}
+    .empty-de{font-size:13px;color:var(--text3)}
+    .loading{text-align:center;padding:50px}
+    .spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--pri);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+    .toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--suc),#059669);color:white;padding:14px 28px;border-radius:var(--r-md);font-size:14px;font-weight:700;z-index:500;animation:toastIn .4s ease;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+
+    .welcome-banner{background:linear-gradient(135deg,rgba(124,108,240,.12),rgba(34,211,197,.08));border:1px solid rgba(124,108,240,.15);border-radius:var(--r);padding:24px;margin-bottom:24px;position:relative;overflow:hidden;animation:cardIn .4s ease both}
+    .welcome-banner::before{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--pri);opacity:.06;filter:blur(20px)}
+    .welcome-banner h3{font-size:20px;font-weight:800;margin-bottom:6px;background:linear-gradient(135deg,var(--text),var(--pri-l));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .welcome-banner p{font-size:13px;color:var(--text2);line-height:1.5}
+
+    .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+    @media(min-width:768px){.quick-grid{grid-template-columns:repeat(3,1fr)}}
+    .q-action{background:var(--card);border:1px solid var(--border);border-radius:var(--r-md);padding:16px;cursor:pointer;transition:all .25s;display:flex;align-items:center;gap:12px}
+    .q-action:hover{background:var(--card-h);border-color:var(--border2);transform:translateY(-2px)}
+    .q-action:active{transform:scale(.97)}
+    .q-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .q-icon svg{width:18px;height:18px;stroke-width:2}
+    .q-text{font-size:12px;font-weight:700;letter-spacing:-.1px}
+
+    .msg-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:24px;animation:cardIn .4s ease both}
+
+    /* Msg type tabs */
+    .msg-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+    .msg-tab{padding:10px 18px;border-radius:var(--r-sm);background:var(--el);color:var(--text2);border:1px solid var(--border);font-size:12px;font-weight:700;cursor:pointer;transition:all .25s;font-family:inherit;display:flex;align-items:center;gap:6px}
+    .msg-tab.active{background:var(--pri-bg2);color:var(--pri-l);border-color:var(--pri)}
+    .msg-tab svg{width:16px;height:16px;stroke-width:2}
+
+    /* Broadcast toggle */
+    .broadcast-toggle{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--el);border-radius:var(--r-sm);margin-bottom:16px;border:1px solid var(--border)}
+    .broadcast-toggle .bt-label{flex:1;font-size:13px;font-weight:700}
+    .broadcast-toggle .bt-desc{font-size:11px;color:var(--text3);margin-top:2px;font-weight:400}
+
+    /* Media preview */
+    .media-preview{margin-bottom:16px;border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--border);max-height:200px;display:none}
+    .media-preview img,.media-preview video{width:100%;max-height:200px;object-fit:cover;display:block}
+
+    /* Status indicator for broadcast */
+    .broadcast-status{background:var(--card2);border:1px solid var(--border);border-radius:var(--r-sm);padding:16px;margin-top:16px;display:none}
+    .broadcast-status .bs-title{font-size:13px;font-weight:700;margin-bottom:8px}
+    .broadcast-status .bs-bar{height:6px;background:var(--el);border-radius:6px;overflow:hidden;margin-bottom:8px}
+    .broadcast-status .bs-bar-fill{height:100%;background:linear-gradient(90deg,var(--pri),var(--acc));border-radius:6px;transition:width .3s;width:0}
+    .broadcast-status .bs-info{font-size:11px;color:var(--text3)}
+  </style>
+</head>
+<body>
+  <div id="access-denied" class="denied" style="display:none">
+    <div class="denied-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+    <h2>Kirish taqiqlangan</h2>
+    <p>Sizda admin huquqlari mavjud emas.</p>
+  </div>
+
+  <div id="admin-app" style="display:none">
+    <div class="mobile-header">
+      <img src="/bot/logo.png" alt="Imkon">
+      <h1>Admin Panel</h1>
+      <span class="m-badge">ADMIN</span>
+    </div>
+
+    <div class="admin-layout">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <img src="/bot/logo.png" alt="Imkon" class="sidebar-brand-logo">
+          <div class="sidebar-brand-text"><h1>Imkon CRM</h1><span>Admin panel</span></div>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section">
+          <span class="sidebar-label">Asosiy</span>
+          <nav class="sidebar-nav">
+            <button class="s-btn active" data-tab="dashboard"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Dashboard</button>
+            <button class="s-btn" data-tab="users"><svg viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Foydalanuvchilar<span class="s-count" id="user-count">-</span></button>
+          </nav>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section">
+          <span class="sidebar-label">Germany Live</span>
+          <nav class="sidebar-nav">
+            <button class="s-btn" data-tab="vacancies"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>Vakansiyalar</button>
+            <button class="s-btn" data-tab="applications"><svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Arizalar<span class="s-count" id="app-count">-</span></button>
+          </nav>
+        </div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section">
+          <span class="sidebar-label">Boshqa</span>
+          <nav class="sidebar-nav">
+            <button class="s-btn" data-tab="message"><svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Xabar yuborish</button>
+          </nav>
+        </div>
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-info">
+            <div class="sidebar-footer-avatar" id="admin-avatar">A</div>
+            <div class="sidebar-footer-text"><div id="admin-name-sidebar">Admin</div><div>Imkon CRM &copy; 2026</div></div>
+            <div class="sidebar-footer-badge"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <div class="main-header">
+          <h2 id="page-title-desktop">Dashboard</h2>
+          <span class="header-time" id="header-time"></span>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="tab-dashboard" class="tab-page active">
+          <div class="welcome-banner">
+            <h3 id="welcome-text">Xush kelibsiz, Admin! \ud83d\udc4b</h3>
+            <p>Imkon CRM admin paneliga xush kelibsiz. Barcha ma'lumotlarni shu yerdan boshqaring.</p>
+          </div>
+          <div class="section-title">Statistika</div>
+          <div id="admin-dash-c"><div class="loading"><div class="spinner"></div></div></div>
+          <div class="section-title" style="margin-top:8px">Tezkor amallar</div>
+          <div class="quick-grid" id="quick-actions">
+            <div class="q-action" data-qaction="add-vac">
+              <div class="q-icon" style="background:var(--pri-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--pri-l)"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+              <div class="q-text">Vakansiya qo'shish</div>
+            </div>
+            <div class="q-action" data-qaction="users">
+              <div class="q-icon" style="background:var(--acc-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--acc)"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+              <div class="q-text">Userlarni ko'rish</div>
+            </div>
+            <div class="q-action" data-qaction="message">
+              <div class="q-icon" style="background:var(--suc-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--suc)"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+              <div class="q-text">Xabar yuborish</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- USERS -->
+        <div id="tab-users" class="tab-page">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" class="search-input" id="user-search" placeholder="Ism, username yoki telefon bo'yicha qidirish...">
+          </div>
+          <div id="users-list"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <!-- VACANCIES -->
+        <div id="tab-vacancies" class="tab-page">
+          <button class="btn btn-pri btn-lg btn-block" id="add-vac-btn" style="margin-bottom:18px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="pointer-events:none"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span style="pointer-events:none">Yangi vakansiya qo'shish</span>
+          </button>
+          <div id="vac-list"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <!-- APPLICATIONS -->
+        <div id="tab-applications" class="tab-page">
+          <div id="apps-list"><div class="loading"><div class="spinner"></div></div></div>
+        </div>
+
+        <!-- MESSAGE -->
+        <div id="tab-message" class="tab-page">
+          <div class="msg-card">
+            <!-- Broadcast toggle -->
+            <div class="broadcast-toggle">
+              <div>
+                <div class="bt-label">Hammaga yuborish (Broadcast)</div>
+                <div class="bt-desc">Barcha foydalanuvchilarga xabar yuboriladi</div>
+              </div>
+              <label class="toggle-sw">
+                <input type="checkbox" id="msg-broadcast">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- User select (hidden when broadcast) -->
+            <div class="form-group" id="msg-target-wrap">
+              <label>Qabul qiluvchi</label>
+              <select id="msg-target"><option value="">Foydalanuvchini tanlang...</option></select>
+            </div>
+
+            <!-- Message type tabs -->
+            <div class="msg-tabs" id="msg-tabs-bar">
+              <button type="button" class="msg-tab active" data-mtype="text">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="pointer-events:none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span style="pointer-events:none">Matn</span>
+              </button>
+              <button type="button" class="msg-tab" data-mtype="photo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="pointer-events:none"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span style="pointer-events:none">Rasm</span>
+              </button>
+              <button type="button" class="msg-tab" data-mtype="video">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="pointer-events:none"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span style="pointer-events:none">Video</span>
+              </button>
+            </div>
+
+            <!-- Media URL input (for photo/video) -->
+            <div id="media-url-wrap" style="display:none;margin-bottom:16px">
+              <!-- File upload -->
+              <label style="display:block;font-size:11px;color:var(--text3);margin-bottom:7px;font-weight:700;letter-spacing:.5px;text-transform:uppercase">Fayl yuklash yoki URL kiriting</label>
+              <div style="display:flex;gap:8px;margin-bottom:10px">
+                <label id="file-pick-btn" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;background:var(--pri-bg);border:2px dashed var(--pri);border-radius:var(--r-sm);color:var(--pri);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="pointer-events:none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span id="file-pick-text" style="pointer-events:none">Faylni tanlang</span>
+                  <input type="file" id="msg-media-file" accept="image/*,video/*" style="display:none">
+                </label>
+              </div>
+              <!-- Upload progress -->
+              <div id="upload-progress" style="display:none;margin-bottom:10px">
+                <div style="background:var(--el);border-radius:8px;height:6px;overflow:hidden">
+                  <div id="upload-bar" style="height:100%;background:linear-gradient(90deg,var(--pri),var(--acc));width:0%;transition:width .3s"></div>
+                </div>
+                <div id="upload-status" style="font-size:11px;color:var(--text3);margin-top:4px">Yuklanmoqda...</div>
+              </div>
+              <!-- OR divider -->
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+                <div style="flex:1;height:1px;background:var(--border)"></div>
+                <span style="font-size:10px;color:var(--text3);font-weight:700">YOKI URL KIRITING</span>
+                <div style="flex:1;height:1px;background:var(--border)"></div>
+              </div>
+              <input type="text" id="msg-media-url" placeholder="https://example.com/image.jpg yoki video link..." style="width:100%;padding:13px 16px;background:var(--el);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);font-size:14px;font-family:inherit;outline:none;box-sizing:border-box">
+            </div>
+
+            <!-- Media preview -->
+            <div class="media-preview" id="media-preview"></div>
+
+            <!-- Caption / Text -->
+            <div class="form-group">
+              <label id="msg-text-label">Xabar matni</label>
+              <textarea id="msg-text" rows="5" placeholder="Xabar matnini kiriting..."></textarea>
+            </div>
+
+            <button class="btn btn-pri btn-lg btn-block" id="msg-send-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="pointer-events:none"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              <span style="pointer-events:none">Xabar yuborish</span>
+            </button>
+
+            <!-- Broadcast result -->
+            <div class="broadcast-status" id="broadcast-status">
+              <div class="bs-title">Broadcast natijasi</div>
+              <div class="bs-bar"><div class="bs-bar-fill" id="bs-bar-fill"></div></div>
+              <div class="bs-info" id="bs-info"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="bn-btn active" data-tab="dashboard"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Boshqaruv</span></button>
+        <button class="bn-btn" data-tab="users"><svg viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Userlar</span></button>
+        <button class="bn-btn" data-tab="vacancies"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><span>Vakansiya</span></button>
+        <button class="bn-btn" data-tab="applications"><svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Arizalar</span></button>
+        <button class="bn-btn" data-tab="message"><svg viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Xabar</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VACANCY MODAL -->
+  <div id="vac-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h3 id="vac-modal-title">Yangi vakansiya</h3>
+      <form id="vac-form">
+        <input type="hidden" id="vf-id" value="">
+        <div class="form-group"><label>Sarlavha *</label><input type="text" id="vf-title" required placeholder="Masalan: Yig'uvchi"></div>
+        <div class="form-group"><label>Kompaniya *</label><input type="text" id="vf-company" required placeholder="Kompaniya nomi"></div>
+        <div class="form-group"><label>Joylashuv</label><input type="text" id="vf-location" placeholder="Masalan: Berlin, Germaniya"></div>
+        <div class="form-group"><label>Tavsif</label><textarea id="vf-desc" placeholder="Vakansiya haqida batafsil..."></textarea></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label>Maosh (dan)</label><input type="number" id="vf-sal-from" placeholder="1500"></div>
+          <div class="form-group"><label>Maosh (gacha)</label><input type="number" id="vf-sal-to" placeholder="2500"></div>
+        </div>
+        <div class="form-group"><label>Valyuta</label><input type="text" id="vf-currency" value="EUR" placeholder="EUR"></div>
+        <div class="form-group"><label>Talablar</label><textarea id="vf-reqs" placeholder="Talablar ro'yxati..."></textarea></div>
+        <div class="form-group"><label>Aloqa ma'lumotlari</label><input type="text" id="vf-contact" placeholder="Telefon yoki email"></div>
+        <!-- Vacancy image -->
+        <div class="form-group">
+          <label>Rasm (ixtiyoriy)</label>
+          <div style="display:flex;gap:8px;align-items:stretch">
+            <label style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;background:var(--pri-bg);border:2px dashed var(--pri);border-radius:var(--r-sm);color:var(--pri);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="pointer-events:none"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span id="vf-img-text" style="pointer-events:none">Rasm tanlang</span>
+              <input type="file" id="vf-image-file" accept="image/*" style="display:none">
+            </label>
+          </div>
+          <div id="vf-img-progress" style="display:none;margin-top:8px">
+            <div style="background:var(--el);border-radius:8px;height:5px;overflow:hidden"><div id="vf-img-bar" style="height:100%;background:linear-gradient(90deg,var(--pri),var(--acc));width:0%;transition:width .3s"></div></div>
+            <div id="vf-img-status" style="font-size:11px;color:var(--text3);margin-top:4px"></div>
+          </div>
+          <input type="hidden" id="vf-image-url" value="">
+          <div id="vf-img-preview" style="display:none;margin-top:8px;border-radius:var(--r-sm);overflow:hidden"><img id="vf-img-preview-img" style="width:100%;max-height:200px;object-fit:cover;border-radius:var(--r-sm)"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" style="flex:1" id="vac-cancel-btn">Bekor qilish</button>
+          <button type="submit" class="btn btn-pri" style="flex:1" id="vf-submit">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- USER DETAIL MODAL -->
+  <div id="user-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h3>Foydalanuvchi</h3>
+      <div id="user-detail-c"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost btn-block" id="user-modal-close-btn">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var tg=window.Telegram&&window.Telegram.WebApp;
+    if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#0c0e16');tg.setBackgroundColor('#07080d')}catch(e){}}
+    var tgUser=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+    var tgId=tgUser&&tgUser.id?String(tgUser.id).trim():'';
+    var ADMIN_IDS=(Array.isArray(window.__ADMIN_IDS__)?window.__ADMIN_IDS__:[]).map(function(id){return String(id||'').trim()}).filter(Boolean);
+    var GL_API='/api/v1/germany-live';
+    var TAB_TITLES={dashboard:'Dashboard',users:'Foydalanuvchilar',vacancies:'GL Vakansiyalar',applications:'GL Arizalar',message:'Xabar yuborish'};
+    var currentMsgType='text';
+    var isBroadcast=false;
+
+    function updateClock(){var el=document.getElementById('header-time');if(el){var d=new Date();el.textContent=d.toLocaleString('uz-UZ',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}}
+    updateClock();setInterval(updateClock,30000);
+
+    if(!tgId||ADMIN_IDS.indexOf(tgId)===-1){
+      document.getElementById('access-denied').style.display='flex';
+    } else {
+      document.getElementById('admin-app').style.display='block';
+      if(tgUser){
+        var aName=(tgUser.first_name||'Admin');
+        var el1=document.getElementById('admin-name-sidebar');if(el1)el1.textContent=aName;
+        var el2=document.getElementById('admin-avatar');if(el2)el2.textContent=(aName[0]||'A').toUpperCase();
+        var el3=document.getElementById('welcome-text');if(el3)el3.textContent='Xush kelibsiz, '+aName+'! \ud83d\udc4b';
+      }
+      initAdmin();
+    }
+
+    function initAdmin(){
+      loadAdminDash();
+      var allBtns=document.querySelectorAll('[data-tab]');
+      var pages=document.querySelectorAll('.tab-page');
+      var loaded={dashboard:true};
+      allBtns.forEach(function(b){b.addEventListener('click',function(){
+        var tab=b.dataset.tab;
+        allBtns.forEach(function(x){x.classList.remove('active')});
+        pages.forEach(function(p){p.classList.remove('active')});
+        document.querySelectorAll('[data-tab="'+tab+'"]').forEach(function(x){x.classList.add('active')});
+        document.getElementById('tab-'+tab).classList.add('active');
+        var dtEl=document.getElementById('page-title-desktop');
+        if(dtEl)dtEl.textContent=TAB_TITLES[tab]||tab;
+        if(!loaded[tab]){loadTab(tab);loaded[tab]=true}
+        try{tg.HapticFeedback.impactOccurred('light')}catch(e){}
+      })});
+    }
+    function switchTab(tab){
+      document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.remove('active')});
+      document.querySelectorAll('.tab-page').forEach(function(p){p.classList.remove('active')});
+      document.querySelectorAll('[data-tab="'+tab+'"]').forEach(function(x){x.classList.add('active')});
+      document.getElementById('tab-'+tab).classList.add('active');
+      var dtEl=document.getElementById('page-title-desktop');if(dtEl)dtEl.textContent=TAB_TITLES[tab]||tab;
+      loadTab(tab);
+    }
+    function loadTab(t){
+      if(t==='users')loadUsers();
+      else if(t==='vacancies')loadVacancies();
+      else if(t==='applications')loadApps();
+      else if(t==='message')loadMsgTargets();
+    }
+    function xhrPost(url,data,onOk,onErr){
+      var xhr=new XMLHttpRequest();
+      xhr.open('POST',url,true);
+      xhr.setRequestHeader('Content-Type','application/json');
+      xhr.timeout=30000;
+      xhr.onload=function(){
+        if(xhr.status>=200&&xhr.status<300){
+          try{var j=JSON.parse(xhr.responseText);onOk(j)}catch(e){onOk({})}
+        } else {
+          onErr('HTTP '+xhr.status+': '+xhr.responseText.substring(0,200));
+        }
+      };
+      xhr.onerror=function(){onErr('Network error')};
+      xhr.ontimeout=function(){onErr('Timeout')};
+      xhr.send(JSON.stringify(data));
+    }
+    function xhrPut(url,data,onOk,onErr){
+      var xhr=new XMLHttpRequest();
+      xhr.open('PUT',url,true);
+      xhr.setRequestHeader('Content-Type','application/json');
+      xhr.timeout=30000;
+      xhr.onload=function(){
+        if(xhr.status>=200&&xhr.status<300){
+          try{var j=JSON.parse(xhr.responseText);onOk(j)}catch(e){onOk({})}
+        } else {onErr('HTTP '+xhr.status+': '+xhr.responseText.substring(0,200))}
+      };
+      xhr.onerror=function(){onErr('Network error')};
+      xhr.ontimeout=function(){onErr('Timeout')};
+      xhr.send(JSON.stringify(data));
+    }
+    function apiFetch(url){return new Promise(function(resolve,reject){var xhr=new XMLHttpRequest();xhr.open('GET',url,true);xhr.timeout=15000;xhr.onload=function(){if(xhr.status>=200&&xhr.status<300){try{resolve(JSON.parse(xhr.responseText))}catch(e){reject(new Error('JSON parse error'))}}else{reject(new Error('HTTP '+xhr.status))}};xhr.onerror=function(){reject(new Error('Network error'))};xhr.ontimeout=function(){reject(new Error('Timeout'))};xhr.send()})}
+    function showToast(msg,isErr){var t=document.createElement('div');t.className='toast';if(isErr)t.style.background='linear-gradient(135deg,var(--danger),#dc2626)';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove()},3000)}
+
+    /* === DASHBOARD === */
+    function loadAdminDash(){
+      var el=document.getElementById('admin-dash-c');
+      apiFetch(GL_API+'/admin/dashboard').then(function(d){
+        var uc=document.getElementById('user-count');if(uc)uc.textContent=d.totalUsers||0;
+        var ac=document.getElementById('app-count');if(ac)ac.textContent=d.totalApplications||0;
+        el.innerHTML='<div class="stat-grid">'
+          +'<div class="stat-card" style="animation-delay:.05s"><div class="stat-icon" style="background:var(--pri-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--pri-l)"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="stat-val" style="color:var(--pri-l)">'+(d.totalUsers||0)+'</div><div class="stat-lbl">Foydalanuvchilar</div></div>'
+          +'<div class="stat-card" style="animation-delay:.1s"><div class="stat-icon" style="background:var(--acc-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--acc)"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><div class="stat-val" style="color:var(--acc)">'+(d.activeVacancies||0)+'</div><div class="stat-lbl">Faol vakansiyalar</div></div>'
+          +'<div class="stat-card" style="animation-delay:.15s"><div class="stat-icon" style="background:var(--warn-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--warn)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="stat-val" style="color:var(--warn)">'+(d.totalApplications||0)+'</div><div class="stat-lbl">Jami arizalar</div></div>'
+          +'<div class="stat-card" style="animation-delay:.2s"><div class="stat-icon" style="background:var(--suc-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--suc)"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div class="stat-val" style="color:var(--suc)">'+(d.newApplications||0)+'</div><div class="stat-lbl">Yangi arizalar</div></div>'
+          +'</div>';
+      }).catch(function(){el.innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div class="empty-ti">Yuklanmadi</div><div class="empty-de">Internet aloqasini tekshiring</div><button class="btn btn-ghost" style="margin-top:14px" onclick="loadAdminDash()">Qayta yuklash</button></div>'});
+    }
+
+    /* === USERS === */
+    var allUsers=[];
+    var userPhotos={};
+    function loadUsers(){
+      var el=document.getElementById('users-list');
+      apiFetch(GL_API+'/admin/users?page=1&limit=200').then(function(res){
+        allUsers=res.data||res;
+        renderUsers(allUsers);
+        loadMsgTargets();
+        loadUserPhotos();
+      }).catch(function(){el.innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="empty-ti">Yuklanmadi</div></div>'});
+    }
+    function loadUserPhotos(){
+      allUsers.forEach(function(u){
+        if(u.telegramId&&!userPhotos[u.telegramId]){
+          apiFetch(GL_API+'/admin/users/'+u.telegramId+'/photo').then(function(r){
+            if(r.photoUrl){
+              userPhotos[u.telegramId]=r.photoUrl;
+              var imgEl=document.getElementById('uphoto-'+u.telegramId);
+              if(imgEl){
+                var img=document.createElement('img');
+                img.src=r.photoUrl;
+                img.onerror=function(){this.remove()};
+                imgEl.appendChild(img);
+              }
+            }
+          }).catch(function(){});
+        }
+      });
+    }
+    var gradients=['linear-gradient(135deg,#7c6cf0,#5b4bc9)','linear-gradient(135deg,#22d3c5,#0d9488)','linear-gradient(135deg,#f59e0b,#d97706)','linear-gradient(135deg,#ef4444,#dc2626)','linear-gradient(135deg,#3b82f6,#2563eb)','linear-gradient(135deg,#ec4899,#db2777)'];
+    function renderUsers(list){
+      var el=document.getElementById('users-list');
+      if(!list||!list.length){el.innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="empty-ti">Foydalanuvchilar topilmadi</div></div>';return}
+      var h='';
+      list.forEach(function(u,i){
+        var initial=((u.firstName||'')[0]||'?').toUpperCase();
+        var name=((u.firstName||'')+' '+(u.lastName||'')).trim()||'Nomsiz';
+        var sub='@'+(u.username||'\u2014');
+        var phone=u.phone||'';
+        var grad=gradients[i%gradients.length];
+        var photoHtml=userPhotos[u.telegramId]?'<img src="'+userPhotos[u.telegramId]+'" onerror="this.remove()">':'';
+        var badgeHtml=u.isAdmin?'<span class="u-badge" style="background:var(--danger-bg);color:var(--danger)">Admin</span>':'';
+        h+='<div class="u-row" style="animation-delay:'+i*0.025+'s" data-show-user="'+i+'">'
+          +'<div class="u-avatar" id="uphoto-'+u.telegramId+'" style="background:'+grad+';color:white">'+initial+photoHtml+'</div>'
+          +'<div class="u-info"><div class="u-name">'+name+'</div><div class="u-sub">'+sub+(phone?' \u00B7 '+phone:'')+'</div></div>'
+          +badgeHtml+'</div>';
+      });
+      el.innerHTML=h;
+    }
+    document.getElementById('user-search').addEventListener('input',function(){
+      var q=this.value.toLowerCase();
+      if(!q){renderUsers(allUsers);return}
+      renderUsers(allUsers.filter(function(u){return((u.firstName||'')+' '+(u.lastName||'')+' '+(u.username||'')+' '+(u.phone||'')).toLowerCase().indexOf(q)!==-1}));
+    });
+    function showUser(jsonStr){
+      var u=JSON.parse(jsonStr);var el=document.getElementById('user-detail-c');
+      var name=((u.firstName||'')+' '+(u.lastName||'')).trim()||'Nomsiz';
+      var regDate=u.createdAt?new Date(u.createdAt).toLocaleDateString('uz-UZ',{year:'numeric',month:'long',day:'numeric'}):'\u2014';
+      var initial=((u.firstName||'')[0]||'?').toUpperCase();
+      var photoSrc=userPhotos[u.telegramId];
+      var fallbackDiv='<div style="width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,var(--pri),var(--pri-d));display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:26px;font-weight:900;color:white">'+initial+'</div>';
+      var avatarContent=photoSrc
+        ?'<img id="umodal-photo" src="'+photoSrc+'" style="width:64px;height:64px;border-radius:20px;object-fit:cover;margin:0 auto 12px;display:block">'
+        :fallbackDiv;
+      var adminChecked=u.isAdmin?'checked':'';
+      el.innerHTML='<div style="text-align:center;padding:16px 0">'+avatarContent+'<div style="font-size:20px;font-weight:800;margin-bottom:4px">'+name+'</div><div style="font-size:13px;color:var(--text3)">@'+(u.username||'\u2014')+'</div></div>'
+        +'<div style="background:var(--el);border-radius:var(--r-md);padding:4px;margin-top:16px">'
+        +'<div style="display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)"><span style="color:var(--text3);font-size:13px">Telegram ID</span><span style="font-size:14px;font-weight:700;font-variant-numeric:tabular-nums">'+(u.telegramId||'\u2014')+'</span></div>'
+        +'<div style="display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)"><span style="color:var(--text3);font-size:13px">Telefon</span><span style="font-size:14px;font-weight:700;color:var(--acc)">'+(u.phone||'\u2014')+'</span></div>'
+        +'<div style="display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)"><span style="color:var(--text3);font-size:13px">Til</span><span style="font-size:14px;font-weight:700">'+(u.languageCode||'\u2014')+'</span></div>'
+        +'<div style="display:flex;justify-content:space-between;padding:12px 14px"><span style="color:var(--text3);font-size:13px">Ro\u2019yxatdan o\u2019tgan</span><span style="font-size:14px;font-weight:700">'+regDate+'</span></div>'
+        +'</div>'
+        +'<div style="display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--el);border-radius:var(--r-sm);margin-top:16px;border:1px solid var(--border)">'
+        +'<div style="flex:1"><div style="font-size:13px;font-weight:700">Admin huquqi</div><div style="font-size:11px;color:var(--text3);margin-top:2px">Foydalanuvchini admin qilish/olish</div></div>'
+        +'<label class="toggle-sw"><input type="checkbox" '+adminChecked+' data-toggle-admin="'+u.id+'"><span class="slider"></span></label>'
+        +'</div>'
+        +'<button class="btn btn-pri btn-lg btn-block" style="margin-top:16px" data-quick-msg="'+u.telegramId+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="pointer-events:none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span style="pointer-events:none">Xabar yuborish</span></button>';
+      document.getElementById('user-modal').classList.add('show');
+      /* photo onerror fallback */
+      var photoEl=document.getElementById('umodal-photo');
+      if(photoEl){photoEl.onerror=function(){this.outerHTML=fallbackDiv}}
+    }
+    function closeUserModal(){document.getElementById('user-modal').classList.remove('show')}
+    function quickMsg(tid){
+      closeUserModal();switchTab('message');
+      setTimeout(function(){
+        document.getElementById('msg-broadcast').checked=false;
+        toggleBroadcast();
+        document.getElementById('msg-target').value=tid;
+        document.getElementById('msg-text').focus();
+      },200);
+    }
+
+    /* === TOGGLE ADMIN === */
+    function toggleAdmin(userId,isAdmin){
+      xhrPut(GL_API+'/admin/users/'+userId+'/admin',{isAdmin:isAdmin},function(){
+        showToast(isAdmin?'Admin huquqi berildi!':'Admin huquqi olib tashlandi!');
+        loadUsers();
+      },function(){showToast('Xatolik yuz berdi',true)});
+    }
+
+    /* === GL VACANCIES === */
+    function loadVacancies(){
+      var el=document.getElementById('vac-list');
+      apiFetch(GL_API+'/admin/vacancies?limit=100').then(function(res){
+        var data=res.data||res;
+        if(!data||!data.length){el.innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><div class="empty-ti">Vakansiyalar yo\u2019q</div><div class="empty-de">Yangi vakansiya qo\u2019shish uchun yuqoridagi tugmani bosing</div></div>';return}
+        var h='';
+        data.forEach(function(v,i){
+          var sal='';
+          if(v.salaryFrom&&v.salaryTo)sal=v.salaryFrom+' - '+v.salaryTo+' '+(v.currency||'EUR');
+          else if(v.salaryFrom)sal=v.salaryFrom+'+ '+(v.currency||'EUR');
+          var statusBadge=v.isActive
+            ?'<span class="u-badge" style="background:var(--suc-bg);color:var(--suc)">\u2022 Faol</span>'
+            :'<span class="u-badge" style="background:var(--danger-bg);color:var(--danger)">\u2022 Nofaol</span>';
+          h+='<div class="v-card" style="animation-delay:'+i*0.04+'s">'
+            +(v.imageUrl?'<div style="margin:-16px -16px 12px -16px;border-radius:var(--r-md) var(--r-md) 0 0;overflow:hidden;max-height:180px"><img src="'+v.imageUrl+'" style="width:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display=\'none\'"></div>':'')
+            +'<div class="v-head"><div class="v-title">'+v.title+'</div>'+statusBadge+'</div>'
+            +'<div class="v-company"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>'+v.company+'</div>'
+            +'<div class="v-meta">'
+            +(v.location?'<span class="v-tag" style="background:var(--info-bg);color:var(--info)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'+v.location+'</span>':'')
+            +(sal?'<span class="v-tag" style="background:var(--suc-bg);color:var(--suc)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'+sal+'</span>':'')
+            +'</div>'
+            +'<div class="v-actions">'
+            +(v.isActive
+              ?'<button class="btn btn-warn btn-sm" data-vac-toggle="'+v.id+'" data-vac-active="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="pointer-events:none"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg><span style="pointer-events:none">Nofaol qilish</span></button>'
+              :'<button class="btn btn-suc btn-sm" data-vac-toggle="'+v.id+'" data-vac-active="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="pointer-events:none"><polyline points="20 6 9 17 4 12"/></svg><span style="pointer-events:none">Faollashtirish</span></button>')
+            +'<button class="btn btn-warn btn-sm" data-vac-edit="'+v.id+'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="pointer-events:none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span style="pointer-events:none">Tahrirlash</span></button>'
+            +'<button class="btn btn-danger btn-sm" data-vac-delete="'+v.id+'"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="pointer-events:none"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span style="pointer-events:none">O\u2019chirish</span></button>'
+            +'</div></div>';
+        });
+        el.innerHTML=h;
+      }).catch(function(){el.innerHTML='<div class="empty"><div class="empty-ti">Yuklanmadi</div></div>'});
+    }
+    var editingVac=null;
+    function openVacModal(vacData){
+      editingVac=vacData||null;
+      document.getElementById('vac-modal-title').textContent=vacData?'Vakansiyani tahrirlash':'Yangi vakansiya';
+      document.getElementById('vf-id').value=vacData?vacData.id:'';
+      document.getElementById('vf-title').value=vacData?vacData.title:'';
+      document.getElementById('vf-company').value=vacData?vacData.company:'';
+      document.getElementById('vf-location').value=vacData?(vacData.location||''):'';
+      document.getElementById('vf-desc').value=vacData?(vacData.description||''):'';
+      document.getElementById('vf-sal-from').value=vacData?(vacData.salaryFrom||''):'';
+      document.getElementById('vf-sal-to').value=vacData?(vacData.salaryTo||''):'';
+      document.getElementById('vf-currency').value=vacData?(vacData.currency||'EUR'):'EUR';
+      document.getElementById('vf-reqs').value=vacData?(vacData.requirements||''):'';
+      document.getElementById('vf-contact').value=vacData?(vacData.contactInfo||''):'';
+      /* image */
+      var imgUrl=vacData?(vacData.imageUrl||''):'';
+      document.getElementById('vf-image-url').value=imgUrl;
+      document.getElementById('vf-image-file').value='';
+      document.getElementById('vf-img-text').textContent='Rasm tanlang';
+      document.getElementById('vf-img-progress').style.display='none';
+      if(imgUrl){
+        document.getElementById('vf-img-preview').style.display='block';
+        document.getElementById('vf-img-preview-img').src=imgUrl;
+      } else {
+        document.getElementById('vf-img-preview').style.display='none';
+      }
+      document.getElementById('vac-modal').classList.add('show');
+    }
+    function closeVacModal(){document.getElementById('vac-modal').classList.remove('show');editingVac=null}
+    document.getElementById('vac-form').addEventListener('submit',function(e){
+      e.preventDefault();e.stopPropagation();
+      var btn=document.getElementById('vf-submit');btn.disabled=true;btn.textContent='Saqlanmoqda...';
+      var title=document.getElementById('vf-title').value.trim();
+      var company=document.getElementById('vf-company').value.trim();
+      if(!title){btn.disabled=false;btn.textContent='Saqlash';showToast('Sarlavha kiriting!',true);return}
+      if(!company){btn.disabled=false;btn.textContent='Saqlash';showToast('Kompaniya kiriting!',true);return}
+      var body={title:title,company:company};
+      var loc=document.getElementById('vf-location').value.trim();if(loc)body.location=loc;
+      var desc=document.getElementById('vf-desc').value.trim();if(desc)body.description=desc;
+      var sf=document.getElementById('vf-sal-from').value;if(sf)body.salaryFrom=Number(sf);
+      var st=document.getElementById('vf-sal-to').value;if(st)body.salaryTo=Number(st);
+      var cur=document.getElementById('vf-currency').value.trim();if(cur)body.currency=cur;
+      var reqs=document.getElementById('vf-reqs').value.trim();if(reqs)body.requirements=reqs;
+      var ci=document.getElementById('vf-contact').value.trim();if(ci)body.contactInfo=ci;
+      var imgUrl=document.getElementById('vf-image-url').value.trim();if(imgUrl)body.imageUrl=imgUrl;
+      var id=document.getElementById('vf-id').value;
+      var createUrl=id?(GL_API+'/admin/vacancies/'+id):(GL_API+'/admin/vacancies'+(tgId?'?tgId='+encodeURIComponent(tgId):''));
+      var done=function(){btn.disabled=false;btn.textContent='Saqlash';closeVacModal();showToast(id?'Vakansiya yangilandi!':'Vakansiya qo\u2019shildi!');loadVacancies()};
+      var fail=function(msg){btn.disabled=false;btn.textContent='Saqlash';showToast('Xatolik: '+msg,true)};
+      if(id){xhrPut(createUrl,body,done,fail)}else{xhrPost(createUrl,body,done,fail)}
+    });
+    function editVac(vacId){apiFetch(GL_API+'/admin/vacancies?limit=100').then(function(res){var data=res.data||res;var v=data.find(function(x){return x.id===vacId});if(v)openVacModal(v)})}
+    function deleteVac(vacId){if(!confirm('Vakansiyani o\u2019chirishni tasdiqlaysizmi?'))return;var xhr=new XMLHttpRequest();xhr.open('DELETE',GL_API+'/admin/vacancies/'+vacId,true);xhr.onload=function(){showToast('Vakansiya o\u2019chirildi');loadVacancies()};xhr.onerror=function(){showToast('Xatolik',true)};xhr.send()}
+    function toggleVac(vacId,active){xhrPut(GL_API+'/admin/vacancies/'+vacId,{isActive:active},function(){showToast(active?'Faollashtirildi':'Nofaol qilindi');loadVacancies()},function(e){showToast('Xatolik: '+e,true)})}
+
+    /* === GL APPLICATIONS === */
+    function loadApps(){
+      var el=document.getElementById('apps-list');
+      apiFetch(GL_API+'/admin/applications?limit=100').then(function(res){
+        var data=res.data||res;
+        if(!data||!data.length){el.innerHTML='<div class="empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="empty-ti">Arizalar yo\u2019q</div></div>';return}
+        var h='';
+        data.forEach(function(a,i){
+          var dt=new Date(a.createdAt).toLocaleDateString('uz-UZ',{year:'numeric',month:'short',day:'numeric'});
+          var sc=a.status==='new'?'var(--warn)':a.status==='approved'?'var(--suc)':'var(--text3)';
+          var sl=a.status==='new'?'Yangi':a.status==='approved'?'Qabul qilindi':a.status;
+          h+='<div class="a-card" style="animation-delay:'+i*0.04+'s">'
+            +'<div class="a-head"><div class="a-name">'+a.fullName+'</div><span class="u-badge" style="background:'+sc+'18;color:'+sc+'">\u2022 '+sl+'</span></div>'
+            +'<div class="a-phone"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72"/></svg>'+a.phone+'</div>'
+            +'<div class="a-details">'
+            +'<span class="v-tag" style="background:var(--el);color:var(--text2)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'+dt+'</span>'
+            +(a.username?'<span class="v-tag" style="background:var(--el);color:var(--text2)">@'+a.username+'</span>':'')
+            +(a.vacancy?'<span class="v-tag" style="background:var(--pri-bg);color:var(--pri-l)">'+a.vacancy.title+'</span>':'')
+            +'</div>'
+            +(a.message?'<div class="a-msg">'+a.message+'</div>':'')
+            +(a.cvFile?'<a href="'+a.cvFile+'" target="_blank" class="btn btn-ghost" style="margin-top:4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>CV ko\u2019rish</a>':'')
+            +'</div>';
+        });
+        el.innerHTML=h;
+      }).catch(function(){el.innerHTML='<div class="empty"><div class="empty-ti">Yuklanmadi</div></div>'});
+    }
+
+    /* === MESSAGING === */
+    function loadMsgTargets(){
+      var sel=document.getElementById('msg-target');
+      if(allUsers.length){
+        var opts='<option value="">Foydalanuvchini tanlang...</option>';
+        allUsers.forEach(function(u){var name=((u.firstName||'')+' '+(u.lastName||'')).trim()||'Nomsiz';opts+='<option value="'+u.telegramId+'">'+name+' (@'+(u.username||'\u2014')+')</option>'});
+        sel.innerHTML=opts;
+      } else {apiFetch(GL_API+'/admin/users?page=1&limit=200').then(function(res){allUsers=res.data||res;loadMsgTargets()})}
+    }
+
+    function toggleBroadcast(){
+      isBroadcast=document.getElementById('msg-broadcast').checked;
+      document.getElementById('msg-target-wrap').style.display=isBroadcast?'none':'block';
+    }
+
+    function setMsgType(type){
+      currentMsgType=type;
+      var tabs=document.querySelectorAll('.msg-tab');
+      for(var i=0;i<tabs.length;i++){
+        if(tabs[i].getAttribute('data-mtype')===type){tabs[i].classList.add('active')}
+        else{tabs[i].classList.remove('active')}
+      }
+      var mediaWrap=document.getElementById('media-url-wrap');
+      var preview=document.getElementById('media-preview');
+      var label=document.getElementById('msg-text-label');
+      if(type==='text'){
+        mediaWrap.style.display='none';
+        preview.style.display='none';
+        label.textContent='Xabar matni';
+      } else {
+        mediaWrap.style.display='block';
+        label.textContent='Caption (ixtiyoriy)';
+      }
+    }
+    /* Event delegation for msg type tabs */
+    document.getElementById('msg-tabs-bar').addEventListener('click',function(e){
+      var el=e.target;
+      while(el&&el!==this){
+        if(el.classList&&el.classList.contains('msg-tab')){
+          var type=el.getAttribute('data-mtype');
+          if(type)setMsgType(type);
+          return;
+        }
+        el=el.parentNode;
+      }
+    });
+
+    document.getElementById('msg-media-url').addEventListener('input',function(){
+      var url=this.value.trim();
+      var preview=document.getElementById('media-preview');
+      if(!url){preview.style.display='none';return}
+      preview.style.display='block';
+      if(currentMsgType==='photo'){
+        preview.innerHTML='<img src="'+url+'" onerror="this.parentElement.style.display=\'none\'">';
+      } else {
+        preview.innerHTML='<video src="'+url+'" controls style="max-height:200px;width:100%" onerror="this.parentElement.style.display=\'none\'"><\/video>';
+      }
+    });
+
+    document.getElementById('msg-media-file').addEventListener('change',function(){
+      var file=this.files[0];
+      if(!file)return;
+      var maxSize=50*1024*1024;
+      if(file.size>maxSize){showToast('Fayl hajmi 50MB dan oshmasligi kerak!',true);this.value='';return}
+      var progressWrap=document.getElementById('upload-progress');
+      var bar=document.getElementById('upload-bar');
+      var status=document.getElementById('upload-status');
+      var pickText=document.getElementById('file-pick-text');
+      var urlInput=document.getElementById('msg-media-url');
+      progressWrap.style.display='block';
+      bar.style.width='0%';
+      status.textContent='Yuklanmoqda... 0%';
+      pickText.textContent=file.name;
+      var fd=new FormData();
+      fd.append('file',file);
+      var xhr=new XMLHttpRequest();
+      xhr.open('POST',GL_API+'/admin/upload-media',true);
+      xhr.upload.onprogress=function(e){
+        if(e.lengthComputable){
+          var pct=Math.round(e.loaded/e.total*100);
+          bar.style.width=pct+'%';
+          status.textContent='Yuklanmoqda... '+pct+'%';
+        }
+      };
+      xhr.onload=function(){
+        if(xhr.status>=200&&xhr.status<300){
+          try{
+            var res=JSON.parse(xhr.responseText);
+            var fullUrl=window.location.origin+res.url;
+            urlInput.value=fullUrl;
+            bar.style.width='100%';
+            status.textContent='✅ Yuklandi!';
+            setTimeout(function(){progressWrap.style.display='none'},2000);
+            var preview=document.getElementById('media-preview');
+            preview.style.display='block';
+            if(currentMsgType==='photo'){
+              preview.innerHTML='<img src="'+fullUrl+'" onerror="this.parentElement.style.display=\'none\'">';
+            } else {
+              preview.innerHTML='<video src="'+fullUrl+'" controls style="max-height:200px;width:100%" onerror="this.parentElement.style.display=\'none\'"><\/video>';
+            }
+            showToast('Fayl muvaffaqiyatli yuklandi!');
+          }catch(e){
+            status.textContent='❌ Xatolik';
+            showToast('Javobni o\'qishda xatolik',true);
+          }
+        } else {
+          status.textContent='❌ Xatolik: '+xhr.status;
+          showToast('Yuklashda xatolik: '+xhr.status,true);
+        }
+      };
+      xhr.onerror=function(){
+        status.textContent='❌ Tarmoq xatoligi';
+        showToast('Tarmoq xatoligi',true);
+      };
+      xhr.send(fd);
+    });
+
+    function sendMsg(){
+      var text=document.getElementById('msg-text').value.trim();
+      var mediaUrlEl=document.getElementById('msg-media-url');
+      var mediaUrl=mediaUrlEl?mediaUrlEl.value.trim():'';
+      var btn=document.getElementById('msg-send-btn');
+      var bsEl=document.getElementById('broadcast-status');
+
+      if(currentMsgType==='text'&&!text){showToast('Xabar matnini kiriting',true);return}
+      if((currentMsgType==='photo'||currentMsgType==='video')&&!mediaUrl){showToast('Fayl yuklang yoki URL kiriting',true);return}
+
+      btn.disabled=true;btn.style.opacity='.6';
+
+      var clearForm=function(){
+        document.getElementById('msg-text').value='';
+        if(mediaUrlEl)mediaUrlEl.value='';
+        document.getElementById('media-preview').style.display='none';
+        document.getElementById('upload-progress').style.display='none';
+        document.getElementById('msg-media-file').value='';
+        document.getElementById('file-pick-text').textContent='📎 Fayl tanlash';
+        btn.disabled=false;btn.style.opacity='1';
+        try{tg.HapticFeedback.notificationOccurred('success')}catch(e){}
+      };
+
+      if(isBroadcast){
+        var body={};
+        if(currentMsgType==='text'){body={text:text}}
+        else{body={mediaType:currentMsgType,mediaUrl:mediaUrl};if(text)body.caption=text}
+        bsEl.style.display='block';
+        document.getElementById('bs-info').textContent='Yuborilmoqda...';
+        document.getElementById('bs-bar-fill').style.width='30%';
+        xhrPost(GL_API+'/admin/users/broadcast',body,function(res){
+          clearForm();
+          document.getElementById('bs-bar-fill').style.width='100%';
+          var pct=res.total>0?Math.round(res.sent/res.total*100):0;
+          document.getElementById('bs-info').textContent='Yuborildi: '+res.sent+' / '+res.total+' ('+pct+'%) | Xato: '+res.failed;
+          showToast('Broadcast tugadi! '+res.sent+'/'+res.total+' yuborildi');
+        },function(err){
+          btn.disabled=false;btn.style.opacity='1';bsEl.style.display='none';
+          showToast('Broadcast xatoligi: '+err,true);
+        });
+      } else {
+        var target=document.getElementById('msg-target').value;
+        if(!target){btn.disabled=false;btn.style.opacity='1';showToast('Foydalanuvchini tanlang',true);return}
+        var url,body;
+        if(currentMsgType==='text'){
+          url=GL_API+'/admin/users/send-message';
+          body={telegramId:Number(target),text:text};
+        } else {
+          url=GL_API+'/admin/users/send-media';
+          body={telegramId:Number(target),type:currentMsgType,mediaUrl:mediaUrl};
+          if(text)body.caption=text;
+        }
+        xhrPost(url,body,function(res){
+          if(res.success===false){btn.disabled=false;btn.style.opacity='1';showToast('Yuborilmadi: '+(res.message||''),true);return}
+          clearForm();
+          showToast('Xabar muvaffaqiyatli yuborildi!');
+        },function(err){
+          btn.disabled=false;btn.style.opacity='1';
+          showToast('Xatolik: '+err,true);
+        });
+      }
+    }
+
+    document.getElementById('msg-send-btn').addEventListener('click',function(e){
+      e.preventDefault();
+      sendMsg();
+    });
+
+    document.getElementById('msg-broadcast').addEventListener('change',function(){
+      toggleBroadcast();
+    });
+
+    /* Vacancy button */
+    document.getElementById('add-vac-btn').addEventListener('click',function(e){
+      e.preventDefault();
+      openVacModal();
+    });
+
+    /* Vacancy cancel button */
+    document.getElementById('vac-cancel-btn').addEventListener('click',function(e){
+      e.preventDefault();
+      closeVacModal();
+    });
+
+    /* User modal close */
+    document.getElementById('user-modal-close-btn').addEventListener('click',function(e){
+      e.preventDefault();
+      closeUserModal();
+    });
+
+    /* User list - event delegation for clicking user rows */
+    document.getElementById('users-list').addEventListener('click',function(e){
+      var el=e.target;
+      while(el&&el!==this){
+        if(el.getAttribute&&el.getAttribute('data-show-user')!==null){
+          var idx=parseInt(el.getAttribute('data-show-user'));
+          if(allUsers[idx])showUser(JSON.stringify(allUsers[idx]));
+          return;
+        }
+        el=el.parentNode;
+      }
+    });
+
+    /* User modal - event delegation for admin toggle & quick msg */
+    document.getElementById('user-modal').addEventListener('click',function(e){
+      var el=e.target;
+      while(el&&el!==this){
+        if(el.getAttribute&&el.getAttribute('data-quick-msg')){
+          quickMsg(el.getAttribute('data-quick-msg'));
+          return;
+        }
+        el=el.parentNode;
+      }
+    });
+    document.getElementById('user-modal').addEventListener('change',function(e){
+      var el=e.target;
+      if(el.getAttribute&&el.getAttribute('data-toggle-admin')){
+        var userId=el.getAttribute('data-toggle-admin');
+        toggleAdmin(userId,el.checked);
+      }
+    });
+
+    /* Quick actions on dashboard */
+    document.getElementById('quick-actions').addEventListener('click',function(e){
+      var el=e.target;
+      while(el&&el!==this){
+        if(el.getAttribute&&el.getAttribute('data-qaction')){
+          var action=el.getAttribute('data-qaction');
+          if(action==='add-vac'){switchTab('vacancies');setTimeout(openVacModal,300)}
+          else if(action==='users'){switchTab('users')}
+          else if(action==='message'){switchTab('message')}
+          return;
+        }
+        el=el.parentNode;
+      }
+    });
+
+    /* Vacancy list - event delegation for toggle/edit/delete */
+    document.getElementById('vac-list').addEventListener('click',function(e){
+      var el=e.target;
+      while(el&&el!==this){
+        if(el.getAttribute&&el.getAttribute('data-vac-toggle')){
+          e.stopPropagation();
+          var vid=el.getAttribute('data-vac-toggle');
+          var active=el.getAttribute('data-vac-active')==='true';
+          toggleVac(vid,active);
+          return;
+        }
+        if(el.getAttribute&&el.getAttribute('data-vac-edit')){
+          e.stopPropagation();
+          editVac(el.getAttribute('data-vac-edit'));
+          return;
+        }
+        if(el.getAttribute&&el.getAttribute('data-vac-delete')){
+          e.stopPropagation();
+          deleteVac(el.getAttribute('data-vac-delete'));
+          return;
+        }
+        el=el.parentNode;
+      }
+    });
+
+    /* Vacancy image upload */
+    document.getElementById('vf-image-file').addEventListener('change',function(){
+      var file=this.files[0];
+      if(!file)return;
+      if(file.size>10*1024*1024){showToast('Rasm hajmi 10MB dan oshmasligi kerak!',true);this.value='';return}
+      var progressWrap=document.getElementById('vf-img-progress');
+      var bar=document.getElementById('vf-img-bar');
+      var status=document.getElementById('vf-img-status');
+      var pickText=document.getElementById('vf-img-text');
+      progressWrap.style.display='block';
+      bar.style.width='0%';
+      status.textContent='Yuklanmoqda...';
+      pickText.textContent=file.name;
+      var fd=new FormData();
+      fd.append('file',file);
+      var xhr=new XMLHttpRequest();
+      xhr.open('POST',GL_API+'/admin/upload-media',true);
+      xhr.upload.onprogress=function(e){
+        if(e.lengthComputable){
+          var pct=Math.round(e.loaded/e.total*100);
+          bar.style.width=pct+'%';
+          status.textContent='Yuklanmoqda... '+pct+'%';
+        }
+      };
+      xhr.onload=function(){
+        if(xhr.status>=200&&xhr.status<300){
+          try{
+            var res=JSON.parse(xhr.responseText);
+            var fullUrl=window.location.origin+res.url;
+            document.getElementById('vf-image-url').value=fullUrl;
+            bar.style.width='100%';
+            status.textContent='\u2705 Yuklandi!';
+            setTimeout(function(){progressWrap.style.display='none'},1500);
+            document.getElementById('vf-img-preview').style.display='block';
+            document.getElementById('vf-img-preview-img').src=fullUrl;
+            showToast('Rasm yuklandi!');
+          }catch(ex){status.textContent='\u274C Xatolik';showToast('Xatolik',true)}
+        } else {status.textContent='\u274C Xatolik: '+xhr.status;showToast('Yuklashda xatolik',true)}
+      };
+      xhr.onerror=function(){status.textContent='\u274C Tarmoq xatoligi';showToast('Tarmoq xatoligi',true)};
+      xhr.send(fd);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Imkon CRM</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0f1117;--bg-card:#1a1d27;--bg-hover:#1f2330;--bg-el:#252836;
+      --text:#eef0f6;--text-sec:#8b8fa3;--text-m:#5d6178;
+      --pri:#6c5ce7;--pri-l:#a29bfe;--pri-g:rgba(108,92,231,.15);
+      --acc:#00cec9;--acc-g:rgba(0,206,201,.12);
+      --suc:#00b894;--suc-bg:rgba(0,184,148,.12);
+      --warn:#fdcb6e;--warn-bg:rgba(253,203,110,.12);
+      --border:rgba(255,255,255,.06);--shadow:0 4px 24px rgba(0,0,0,.3);
+      --r:16px;--r-sm:12px;--r-xs:8px;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);padding-bottom:90px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+    .header{background:linear-gradient(135deg,#1a1d27,#252836);padding:20px 20px 28px;position:relative;overflow:hidden;border-bottom:1px solid var(--border)}
+    .header::before{content:'';position:absolute;top:-60px;right:-60px;width:180px;height:180px;background:radial-gradient(circle,var(--pri-g),transparent 70%);border-radius:50%}
+    .header::after{content:'';position:absolute;bottom:-40px;left:-40px;width:120px;height:120px;background:radial-gradient(circle,var(--acc-g),transparent 70%);border-radius:50%}
+    .h-content{position:relative;z-index:1;display:flex;align-items:center;gap:14px}
+    .h-logo{width:46px;height:46px;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(108,92,231,.3);flex-shrink:0}
+    .h-logo img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+    .h-info h1{font-size:20px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(135deg,#fff,#a29bfe);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .h-info p{font-size:12px;color:var(--text-sec);margin-top:2px;font-weight:500}
+    .h-phone{display:flex;align-items:center;gap:6px;margin-top:6px}
+    .h-phone a{color:var(--acc);font-size:13px;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:5px}
+
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(26,29,39,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:200}
+    .nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;cursor:pointer;border:none;background:none;color:var(--text-m);font-size:10px;font-weight:600;transition:all .3s;min-width:56px;position:relative}
+    .nav-item .ni{transition:transform .3s}
+    .nav-item.active{color:var(--pri-l)}
+    .nav-item.active .ni{transform:translateY(-2px)}
+    .nav-item.active::after{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:20px;height:3px;background:linear-gradient(90deg,var(--pri),var(--acc));border-radius:0 0 4px 4px}
+
+    .page{display:none;padding:16px 16px 20px;min-height:calc(100vh - 130px)}
+    .page.active{display:block;animation:fadeIn .35s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+    .sec-title{font-size:17px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+    .sec-sub{font-size:12px;color:var(--text-sec);margin-top:-10px;margin-bottom:16px}
+
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+    .st{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:18px 16px;text-align:center;animation:slideUp .4s ease both;position:relative;overflow:hidden}
+    .st::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+    .st:nth-child(1){animation-delay:.05s}.st:nth-child(1)::before{background:linear-gradient(90deg,var(--pri),var(--pri-l))}
+    .st:nth-child(2){animation-delay:.1s}.st:nth-child(2)::before{background:linear-gradient(90deg,var(--acc),#55efc4)}
+    .st:nth-child(3){animation-delay:.15s}.st:nth-child(3)::before{background:linear-gradient(90deg,var(--warn),#f9ca24)}
+    .st:nth-child(4){animation-delay:.2s}.st:nth-child(4)::before{background:linear-gradient(90deg,var(--suc),#55efc4)}
+    .st .si{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+    .st .sv{font-size:28px;font-weight:800;letter-spacing:-1px}
+    .st .sl{font-size:11px;color:var(--text-sec);margin-top:4px;font-weight:500}
+
+    .wc{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:20px;animation:slideUp .4s ease both;animation-delay:.25s;position:relative;overflow:hidden}
+    .wc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--pri),var(--acc))}
+    .wc-g{font-size:16px;font-weight:700;margin-bottom:6px}
+    .wc-t{font-size:13px;color:var(--text-sec);line-height:1.6}
+
+    .vc{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:12px;animation:slideUp .35s ease both;transition:border-color .3s,background .3s}
+    .vc:active{background:var(--bg-hover)}
+    .vc-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+    .vc-ic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;overflow:hidden}
+    .vc-ic img{width:100%;height:100%;object-fit:cover}
+    .vc-ti{font-size:15px;font-weight:700;margin-bottom:6px}
+    .vc-tags{display:flex;flex-wrap:wrap;gap:6px}
+    .vc-tag{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--bg-el);color:var(--text-sec);font-weight:500;display:flex;align-items:center;gap:4px}
+    .vc-sal{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:700;color:var(--suc);background:var(--suc-bg);padding:6px 14px;border-radius:var(--r-xs);margin-bottom:10px}
+    .vc-desc{font-size:13px;color:var(--text-sec);line-height:1.6;margin-bottom:14px;white-space:pre-line}
+    .vc-reqs{font-size:12px;color:var(--text-m);line-height:1.5;margin-bottom:14px;padding:10px 14px;background:var(--bg-el);border-radius:var(--r-xs)}
+    .vc-reqs strong{color:var(--text-sec);font-weight:600}
+    .btn-apply{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;background:linear-gradient(135deg,var(--pri),#8b5cf6);color:white;border:none;border-radius:var(--r-sm);font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;transition:all .2s;box-shadow:0 4px 16px rgba(108,92,231,.3)}
+    .btn-apply:active{transform:scale(.96);opacity:.9}
+
+    .ac{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;animation:slideUp .35s ease both;transition:background .3s}
+    .ac:active{background:var(--bg-hover)}
+    .ac-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+    .ac-info{flex:1;min-width:0}
+    .ac-ti{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ac-sub{font-size:12px;color:var(--text-sec);margin-top:3px}
+    .ac-badge{font-size:10px;padding:4px 10px;border-radius:20px;font-weight:700;white-space:nowrap;flex-shrink:0;text-transform:uppercase;letter-spacing:.3px}
+
+    .gl-hero{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:0;text-align:center;margin-bottom:14px;position:relative;overflow:hidden}
+    .gl-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#000,#DD0000,#FFCC00);z-index:2}
+    .gl-hero-img{width:100%;height:180px;object-fit:cover;display:block}
+    .gl-hero-body{padding:20px 20px 28px}
+    .gl-ti{font-size:18px;font-weight:800;margin-bottom:8px}
+    .gl-de{font-size:13px;color:var(--text-sec);line-height:1.6;margin-bottom:20px;max-width:280px;margin-left:auto;margin-right:auto}
+    .btn-ch{display:inline-flex;align-items:center;gap:10px;padding:12px 28px;background:linear-gradient(135deg,#0088cc,#00b4d8);color:white;border:none;border-radius:var(--r-sm);font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;box-shadow:0 4px 16px rgba(0,136,204,.3);transition:all .2s}
+    .btn-ch:active{transform:scale(.96)}
+    .ic{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;margin-bottom:12px}
+    .ic-ti{font-size:14px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+    .ic-tx{font-size:13px;color:var(--text-sec);line-height:1.6}
+    .ll a{display:flex;align-items:center;gap:10px;padding:12px 0;color:var(--pri-l);text-decoration:none;font-size:14px;font-weight:500;border-bottom:1px solid var(--border);transition:opacity .2s}
+    .ll a:last-child{border-bottom:none}
+
+    .ph{background:linear-gradient(135deg,var(--bg-card),var(--bg-el));border:1px solid var(--border);border-radius:var(--r);padding:32px 20px 28px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden}
+    .ph::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--pri),var(--acc))}
+    .pa{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--pri),var(--acc));display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 8px 24px rgba(108,92,231,.25);overflow:hidden}
+    .pa svg{width:36px;height:36px;stroke:white;fill:none;stroke-width:1.5}
+    .pa img{width:100%;height:100%;object-fit:cover}
+    .pn{font-size:22px;font-weight:800}
+    .pp{font-size:14px;color:var(--text-sec);margin-top:4px}
+    .p-phone{font-size:15px;color:var(--acc);margin-top:6px;font-weight:600}
+    .ps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+    .psc{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:16px;text-align:center}
+    .psv{font-size:22px;font-weight:800;color:var(--pri-l)}
+    .psl{font-size:11px;color:var(--text-sec);margin-top:4px;font-weight:500}
+    .pr{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+    .prw{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--border)}
+    .prw:last-child{border-bottom:none}
+    .prl{font-size:13px;color:var(--text-sec);display:flex;align-items:center;gap:8px}
+    .prv{font-size:14px;font-weight:600}
+
+    .gl-vac-sec{margin-top:16px}
+    .gl-vc{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:12px;animation:slideUp .35s ease both}
+    .gl-vc-ti{font-size:15px;font-weight:700;margin-bottom:6px}
+    .gl-vc-comp{font-size:12px;color:var(--acc);margin-bottom:8px;font-weight:600}
+    .gl-vc-desc{font-size:13px;color:var(--text-sec);line-height:1.5;margin-bottom:10px}
+    .gl-vc-sal{font-size:14px;font-weight:700;color:var(--suc);margin-bottom:12px}
+    .gl-vc-loc{font-size:12px;color:var(--text-m);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+    .btn-cv{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:linear-gradient(135deg,#e17055,#d63031);color:white;border:none;border-radius:var(--r-sm);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 4px 12px rgba(214,48,49,.3)}
+    .btn-cv:active{transform:scale(.96)}
+    .modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:300;align-items:flex-end;justify-content:center}
+    .modal-overlay.show{display:flex}
+    .modal{background:var(--bg-card);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:28px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow-y:auto;animation:slideUp .3s ease}
+    .modal h3{font-size:18px;font-weight:700;margin-bottom:20px;text-align:center}
+    .m-field{margin-bottom:14px}
+    .m-field label{display:block;font-size:12px;color:var(--text-sec);margin-bottom:6px;font-weight:600}
+    .m-field input,.m-field textarea{width:100%;padding:12px 14px;background:var(--bg-el);border:1px solid var(--border);border-radius:var(--r-xs);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:border-color .2s}
+    .m-field input:focus,.m-field textarea:focus{border-color:var(--pri)}
+    .m-field textarea{resize:vertical;min-height:80px}
+    .m-field input[type=file]{padding:10px;font-size:13px}
+    .m-btns{display:flex;gap:10px;margin-top:20px}
+    .m-btn-cancel{flex:1;padding:12px;background:var(--bg-el);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);font-size:14px;font-weight:600;cursor:pointer}
+    .m-btn-submit{flex:1;padding:12px;background:linear-gradient(135deg,var(--pri),#8b5cf6);color:white;border:none;border-radius:var(--r-sm);font-size:14px;font-weight:700;cursor:pointer}
+    .m-btn-submit:disabled{opacity:.5;cursor:not-allowed}
+
+    .empty{text-align:center;padding:48px 20px}
+    .empty-ic{margin-bottom:16px;opacity:.4}
+    .empty-ti{font-size:16px;font-weight:600;margin-bottom:6px}
+    .empty-de{font-size:13px;color:var(--text-sec);line-height:1.5}
+    .loading{text-align:center;padding:48px 20px}
+    .spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--pri);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+    .lt{font-size:14px;color:var(--text-sec)}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .err{text-align:center;padding:40px 20px}
+    .err-ic{font-size:44px;margin-bottom:12px;opacity:.5}
+    .err-tx{font-size:14px;color:var(--text-sec);margin-bottom:16px}
+    .btn-re{padding:10px 24px;background:var(--bg-el);color:var(--text);border:1px solid var(--border);border-radius:var(--r-xs);font-size:13px;font-weight:600;cursor:pointer}
+
+    .flag-icon{width:48px;height:32px;border-radius:4px;object-fit:cover;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  </style>
+</head>
+<body>
+  <div class="header"><div class="h-content">
+    <div class="h-logo"><img src="/bot/logo.png" alt="Imkon"></div>
+    <div class="h-info">
+      <h1>Imkon CRM</h1>
+      <p>Ishga joylashish platformasi</p>
+      <div class="h-phone"><a href="#"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Call Center</a></div>
+    </div>
+  </div></div>
+
+  <div id="pg-dash" class="page active">
+    <div class="sec-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</div>
+    <div id="dash-c"><div class="loading"><div class="spinner"></div><p class="lt">Yuklanmoqda...</p></div></div>
+  </div>
+
+  <div id="pg-vac" class="page">
+    <div class="sec-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>Vakansiyalar</div>
+    <div class="sec-sub">Hozirda mavjud ish o'rinlari</div>
+    <div id="vac-c"><div class="loading"><div class="spinner"></div><p class="lt">Yuklanmoqda...</p></div></div>
+  </div>
+
+  <div id="pg-app" class="page">
+    <div class="sec-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Arizalarim</div>
+    <div class="sec-sub">Sizning barcha arizalaringiz</div>
+    <div id="app-c"><div class="loading"><div class="spinner"></div><p class="lt">Yuklanmoqda...</p></div></div>
+  </div>
+
+  <div id="pg-ger" class="page">
+    <div class="sec-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Germaniya Live</div>
+    <div class="gl-hero">
+      <img src="/bot/german-live.jpg" alt="Germaniya Live" class="gl-hero-img">
+      <div class="gl-hero-body">
+        <div class="gl-ti">Germaniya LIVE & Imkon</div>
+        <div class="gl-de">Germaniyada ishlash va yashash haqida eng so'nggi yangiliklar va vakansiyalar.</div>
+        <a href="https://t.me/Germaniya_Live" class="btn-ch" target="_blank">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M11.944 0A12 12 0 1 0 24 12.056A12.013 12.013 0 0 0 11.944 0Zm5.654 8.22l-1.8 8.49c-.136.612-.492.763-.998.475l-2.76-2.034l-1.33 1.28c-.148.148-.272.272-.556.272l.198-2.81l5.11-4.616c.222-.198-.048-.308-.344-.11l-6.316 3.978l-2.722-.85c-.592-.184-.604-.592.124-.876l10.636-4.1c.492-.176.924.12.758.9Z"/></svg>
+          Kanalga o'tish
+        </a>
+      </div>
+    </div>
+    <div class="ic"><div class="ic-ti"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Kanal haqida</div><div class="ic-tx">Germaniyada ishlash imkoniyatlari, viza jarayonlari, hujjatlar tayyorlash va boshqa foydali ma'lumotlar.</div></div>
+    <div class="ic"><div class="ic-ti"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Foydali havolalar</div>
+      <div class="ll">
+        <a href="https://t.me/Germaniya_Live" target="_blank"><svg width="20" height="20" viewBox="0 0 24 24" fill="var(--pri-l)"><path d="M11.944 0A12 12 0 1 0 24 12.056A12.013 12.013 0 0 0 11.944 0Zm5.654 8.22l-1.8 8.49c-.136.612-.492.763-.998.475l-2.76-2.034l-1.33 1.28c-.148.148-.272.272-.556.272l.198-2.81l5.11-4.616c.222-.198-.048-.308-.344-.11l-6.316 3.978l-2.722-.85c-.592-.184-.604-.592.124-.876l10.636-4.1c.492-.176.924.12.758.9Z"/></svg>Telegram kanal</a>
+        <a href="https://www.instagram.com/germaniya_live/" target="_blank"><svg width="20" height="20" viewBox="0 0 24 24" fill="var(--pri-l)"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>Instagram</a>
+        <a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--pri-l)" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Call Center</a>
+      </div>
+    </div>
+    <div class="gl-vac-sec">
+      <div class="sec-title" style="margin-top:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>Germaniya Live vakansiyalari</div>
+      <div id="gl-vac-c"><div class="loading"><div class="spinner"></div><p class="lt">Yuklanmoqda...</p></div></div>
+    </div>
+  </div>
+
+  <div id="pg-prof" class="page">
+    <div id="prof-c"><div class="loading"><div class="spinner"></div><p class="lt">Yuklanmoqda...</p></div></div>
+  </div>
+
+  <!-- CV Submit Modal -->
+  <div id="cv-modal" class="modal-overlay">
+    <div class="modal">
+      <h3>CV yuborish</h3>
+      <form id="cv-form">
+        <input type="hidden" id="cv-vacancy-id" value="">
+        <div class="m-field"><label>To'liq ism</label><input type="text" id="cv-name" required placeholder="Ismingiz"></div>
+        <div class="m-field"><label>Telefon raqam</label><input type="tel" id="cv-phone" required placeholder="+998..."></div>
+        <div class="m-field"><label>Xabar (ixtiyoriy)</label><textarea id="cv-msg" placeholder="Qo'shimcha ma'lumot..."></textarea></div>
+        <div class="m-field"><label>CV fayl (PDF, DOC, JPG)</label>
+          <input type="file" id="cv-file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0)">
+          <label for="cv-file" id="cv-file-zone" style="display:block;border:2px dashed var(--border);border-radius:var(--r-xs);padding:20px;text-align:center;cursor:pointer;transition:border-color .2s;background:var(--bg-el)">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-sec)" stroke-width="1.5" style="margin-bottom:8px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+            <div id="cv-file-text" style="font-size:13px;color:var(--text-sec)">📎 Faylni tanlash uchun bosing</div>
+          </label>
+        </div>
+        <div class="m-btns">
+          <button type="button" class="m-btn-cancel" id="cv-cancel-btn">Bekor qilish</button>
+          <button type="submit" class="m-btn-submit" id="cv-submit-btn">Yuborish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" data-page="dash"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Bosh sahifa</button>
+    <button class="nav-item" data-page="vac"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></span>Ishlar</button>
+    <button class="nav-item" data-page="app"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>Arizalar</button>
+    <button class="nav-item" data-page="ger"><span class="ni"><img src="/bot/german-live.jpg" alt="GL" style="width:36px;height:36px;border-radius:8px;object-fit:cover"></span></button>
+    <button class="nav-item" data-page="prof"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Profil</button>
+  </div>
+
+  <script>
+    var tg=window.Telegram&&window.Telegram.WebApp;
+    if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#1a1d27')}catch(e){}try{tg.setBackgroundColor('#0f1117')}catch(e){}}
+    var tgUser=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+    var tgId=tgUser?tgUser.id:'';
+    var tgName=tgUser?(tgUser.first_name||''):'';
+    var tgPhoto=tgUser&&tgUser.photo_url?tgUser.photo_url:'';
+    var API='/api/v1/bot';
+    var GL_API='/api/v1/germany-live';
+    var DOMAIN=location.origin;
+
+    /* Country flag images map */
+    var FLAGS={
+      SK:'https://flagcdn.com/w40/sk.png',
+      BG:'https://flagcdn.com/w40/bg.png',
+      RO:'https://flagcdn.com/w40/ro.png',
+      DE:'https://flagcdn.com/w40/de.png',
+      PL:'https://flagcdn.com/w40/pl.png',
+      CZ:'https://flagcdn.com/w40/cz.png',
+      HU:'https://flagcdn.com/w40/hu.png',
+      LT:'https://flagcdn.com/w40/lt.png',
+      LV:'https://flagcdn.com/w40/lv.png',
+      EE:'https://flagcdn.com/w40/ee.png',
+      HR:'https://flagcdn.com/w40/hr.png',
+      SI:'https://flagcdn.com/w40/si.png',
+      FI:'https://flagcdn.com/w40/fi.png',
+      SE:'https://flagcdn.com/w40/se.png',
+      NO:'https://flagcdn.com/w40/no.png',
+      DK:'https://flagcdn.com/w40/dk.png',
+      AT:'https://flagcdn.com/w40/at.png',
+      CH:'https://flagcdn.com/w40/ch.png',
+      IT:'https://flagcdn.com/w40/it.png',
+      ES:'https://flagcdn.com/w40/es.png',
+      FR:'https://flagcdn.com/w40/fr.png',
+      GB:'https://flagcdn.com/w40/gb.png',
+      US:'https://flagcdn.com/w40/us.png',
+      KR:'https://flagcdn.com/w40/kr.png',
+      JP:'https://flagcdn.com/w40/jp.png',
+      UZ:'https://flagcdn.com/w40/uz.png',
+      RU:'https://flagcdn.com/w40/ru.png',
+      TR:'https://flagcdn.com/w40/tr.png',
+      AE:'https://flagcdn.com/w40/ae.png',
+      SA:'https://flagcdn.com/w40/sa.png'
+    };
+
+    function flImg(code){
+      if(!code||code.length<2)return '<img class="flag-icon" src="https://flagcdn.com/w40/xx.png" alt="">';
+      var c=code.toUpperCase().slice(0,2);
+      var url=FLAGS[c]||('https://flagcdn.com/w40/'+c.toLowerCase()+'.png');
+      return '<img class="flag-icon" src="'+url+'" alt="'+c+'">';
+    }
+
+    var navBtns=document.querySelectorAll('.nav-item');
+    var pgs=document.querySelectorAll('.page');
+    var cur='dash',ld={};
+
+    navBtns.forEach(function(b){b.addEventListener('click',function(){
+      var p=b.dataset.page;if(p===cur)return;
+      navBtns.forEach(function(n){n.classList.remove('active')});
+      pgs.forEach(function(pg){pg.classList.remove('active')});
+      b.classList.add('active');
+      document.getElementById('pg-'+p).classList.add('active');
+      cur=p;
+      if(!ld[p]){lp(p);ld[p]=true}
+      try{tg.HapticFeedback.impactOccurred('light')}catch(e){}
+    })});
+
+    function xhrGet(url){
+      return new Promise(function(resolve,reject){
+        var xhr=new XMLHttpRequest();
+        xhr.open('GET',url,true);
+        xhr.timeout=15000;
+        xhr.onload=function(){
+          if(xhr.status>=200&&xhr.status<300){
+            try{resolve(JSON.parse(xhr.responseText))}catch(e){resolve(null)}
+          } else {resolve(null)}
+        };
+        xhr.onerror=function(){resolve(null)};
+        xhr.ontimeout=function(){resolve(null)};
+        xhr.send();
+      });
+    }
+    function api(path){return xhrGet(API+path)}
+    function glApi(path){return xhrGet(GL_API+path)}
+
+    function lp(p){
+      if(p==='dash')loadDash();else if(p==='vac')loadVac();
+      else if(p==='app')loadApps();else if(p==='prof')loadProf();
+      else if(p==='ger')loadGlVac();
+    }
+
+    function loadDash(){
+      var el=document.getElementById('dash-c');
+      var prom;
+      if(tgId){prom=api('/dashboard?tgId='+tgId)}
+      else{prom=api('/vacancies').then(function(v){return{totalVacancies:v?v.length:0,myApplications:0,activeApplications:0,successApplications:0,userName:tgName}})}
+      prom.then(function(d){
+        if(!d){el.innerHTML='<div class="err"><div class="err-ic">\u26A0\uFE0F</div><div class="err-tx">Yuklanmadi</div><button class="btn-re" onclick="loadDash()">Qayta yuklash</button></div>';return}
+        el.innerHTML='<div class="stats">'
+          +'<div class="st"><div class="si" style="background:var(--pri-g)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--pri-l)" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><div class="sv">'+(d.totalVacancies||0)+'</div><div class="sl">Faol vakansiyalar</div></div>'
+          +'<div class="st"><div class="si" style="background:var(--acc-g)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="sv">'+(d.myApplications||0)+'</div><div class="sl">Arizalarim</div></div>'
+          +'<div class="st"><div class="si" style="background:var(--warn-bg)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="sv">'+(d.activeApplications||0)+'</div><div class="sl">Jarayondagi</div></div>'
+          +'<div class="st"><div class="si" style="background:var(--suc-bg)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--suc)" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="sv">'+(d.successApplications||0)+'</div><div class="sl">Muvaffaqiyatli</div></div>'
+          +'</div>'
+          +'<div class="wc"><div class="wc-g">'+(d.userName?'Salom, '+d.userName+'! \u{1F44B}':'Xush kelibsiz! \u{1F44B}')+'</div><div class="wc-t">Vakansiyalarni ko\'ring, ariza topshiring va arizangiz holatini kuzating.</div></div>';
+      });
+    }
+
+    function loadVac(){
+      var el=document.getElementById('vac-c');
+      api('/vacancies').then(function(data){
+        if(!data){el.innerHTML='<div class="err"><div class="err-ic">\u26A0\uFE0F</div><div class="err-tx">Yuklanmadi</div><button class="btn-re" onclick="loadVac()">Qayta yuklash</button></div>';return}
+        if(!data.length){el.innerHTML='<div class="empty"><div class="empty-ti">Vakansiyalar topilmadi</div><div class="empty-de">Tez orada yangi vakansiyalar qo\'shiladi!</div></div>';return}
+        var html='';
+        data.forEach(function(v,i){
+          var colors=['var(--pri-g)','var(--acc-g)','var(--warn-bg)','var(--suc-bg)'];
+          var bg=colors[i%colors.length];
+          var sal='';
+          if(v.salaryFrom&&v.salaryTo)sal='<div class="vc-sal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'+v.salaryFrom+' - '+v.salaryTo+' '+(v.currency||'\u20AC')+'</div>';
+          else if(v.salaryFrom)sal='<div class="vc-sal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'+v.salaryFrom+'+ '+(v.currency||'\u20AC')+'</div>';
+          var btn=v.applyLink?'<a href="'+DOMAIN+'/apply/'+v.applyLink+'" class="btn-apply" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>Ariza topshirish</a>':'';
+          var desc=v.description?'<div class="vc-desc">'+v.description.substring(0,200)+(v.description.length>200?'...':'')+'</div>':'';
+          var reqs=v.requirements?'<div class="vc-reqs"><strong>Talablar:</strong> '+v.requirements+'</div>':'';
+          html+='<div class="vc" style="animation-delay:'+i*0.07+'s"><div class="vc-top"><div class="vc-ic" style="background:'+bg+'">'+flImg(v.countryCode)+'</div><div><div class="vc-ti">'+(v.title||'')+'</div><div class="vc-tags">'+(v.country?'<span class="vc-tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'+v.country+'</span>':'')+(v.job?'<span class="vc-tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>'+v.job+'</span>':'')+'</div></div></div>'+sal+desc+reqs+btn+'</div>';
+        });
+        el.innerHTML=html;
+      });
+    }
+
+    function loadApps(){
+      var el=document.getElementById('app-c');
+      if(!tgId){el.innerHTML='<div class="empty"><div class="empty-ti">Tizimga kiring</div><div class="empty-de">Arizalaringizni ko\'rish uchun botga telefon raqamingizni yuboring.</div></div>';return}
+      api('/applications?tgId='+tgId).then(function(data){
+        if(!data){el.innerHTML='<div class="err"><div class="err-ic">\u26A0\uFE0F</div><div class="err-tx">Yuklanmadi</div><button class="btn-re" onclick="ld.app=false;loadApps()">Qayta yuklash</button></div>';return}
+        if(!data.length){el.innerHTML='<div class="empty"><div class="empty-ti">Arizalar topilmadi</div><div class="empty-de">Vakansiyalar bo\'limidan ariza topshiring!</div></div>';return}
+        var html='';
+        data.forEach(function(a,i){
+          var dt=new Date(a.createdAt).toLocaleDateString('uz-UZ');
+          html+='<div class="ac" style="animation-delay:'+i*0.05+'s"><div class="ac-dot" style="background:'+(a.statusColor||'#5d6178')+'"></div><div class="ac-info"><div class="ac-ti">'+(a.targetCountry||'')+' \u2014 '+(a.targetJob||'')+'</div><div class="ac-sub">'+dt+(a.vacancyTitle?' \u00B7 '+a.vacancyTitle:'')+'</div></div><span class="ac-badge" style="background:'+(a.statusColor||'#5d6178')+'20;color:'+(a.statusColor||'#8b8fa3')+'">'+(a.statusLabel||'Yangi')+'</span></div>';
+        });
+        el.innerHTML=html;
+      });
+    }
+
+    function loadProf(){
+      var el=document.getElementById('prof-c');
+      if(!tgId){el.innerHTML='<div class="empty"><div class="empty-ti">Tizimga kiring</div><div class="empty-de">Profilingizni ko\'rish uchun botga telefon raqamingizni yuboring.</div></div>';return}
+      api('/profile?tgId='+tgId).then(function(d){
+        if(!d){el.innerHTML='<div class="ph"><div class="pa"><svg viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="pn">'+(tgName||'Foydalanuvchi')+'</div><div class="pp">Profil topilmadi</div></div><div class="ic"><div class="ic-tx" style="text-align:center">Botga telefon raqamingizni yuboring.</div></div>';return}
+        var regD=d.registeredAt?new Date(d.registeredAt).toLocaleDateString('uz-UZ'):'\u2014';
+        var fn=((d.firstName||'')+' '+(d.lastName||'')).trim()||tgName||'Foydalanuvchi';
+        var lang=d.languageCode==='uz'?"O\'zbek":d.languageCode||"O\'zbek";
+        var avatarHtml;
+        if(d.photoUrl){avatarHtml='<div class="pa"><img src="'+d.photoUrl+'" alt="avatar" onerror="this.style.display=\'none\'"></div>'}
+        else if(tgPhoto){avatarHtml='<div class="pa"><img src="'+tgPhoto+'" alt="avatar" onerror="this.style.display=\'none\'"></div>'}
+        else{avatarHtml='<div class="pa"><svg viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>'}
+        var phoneHtml=d.phone?'<div class="p-phone">'+d.phone+'</div>':'';
+        el.innerHTML='<div class="ph">'+avatarHtml+'<div class="pn">'+fn+'</div><div class="pp">@'+(d.username||'\u2014')+'</div>'+phoneHtml+'</div>'
+          +'<div class="ps"><div class="psc"><div class="psv">'+(d.applicationsCount||0)+'</div><div class="psl">Arizalar</div></div><div class="psc"><div class="psv">'+regD+'</div><div class="psl">Ro\'yxatdan o\'tgan</div></div></div>'
+          +'<div class="pr"><div class="prw"><span class="prl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Telefon</span><span class="prv">'+(d.phone||'\u2014')+'</span></div><div class="prw"><span class="prl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Til</span><span class="prv">'+lang+'</span></div><div class="prw"><span class="prl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>Telegram ID</span><span class="prv">'+tgId+'</span></div></div>';
+      });
+    }
+
+    /* === Germany Live vacancies === */
+    function loadGlVac(){
+      var el=document.getElementById('gl-vac-c');
+      glApi('/vacancies/active').then(function(data){
+        if(!data||!data.length){el.innerHTML='<div class="empty"><div class="empty-ti">Hozircha vakansiya yo\'q</div><div class="empty-de">Tez orada yangi Germaniya Live vakansiyalari qo\'shiladi!</div></div>';return}
+        var html='';
+        data.forEach(function(v,i){
+          var salText='';
+          if(v.salaryFrom&&v.salaryTo)salText=v.salaryFrom+' - '+v.salaryTo+' '+(v.currency||'EUR');
+          else if(v.salaryFrom)salText=v.salaryFrom+'+ '+(v.currency||'EUR');
+          html+='<div class="gl-vc" style="animation-delay:'+i*0.07+'s">'
+            +(v.imageUrl?'<div style="margin:-18px -18px 14px -18px;border-radius:16px 16px 0 0;overflow:hidden;max-height:200px"><img src="'+v.imageUrl+'" style="width:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display=\'none\'"></div>':'')
+            +'<div class="gl-vc-ti">'+v.title+'</div>'
+            +'<div class="gl-vc-comp">'+v.company+'</div>'
+            +(v.location?'<div class="gl-vc-loc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'+v.location+'</div>':'')
+            +(salText?'<div class="gl-vc-sal">'+salText+'</div>':'')
+            +(v.description?'<div class="gl-vc-desc">'+v.description.substring(0,150)+(v.description.length>150?'...':'')+'</div>':'')
+            +'<button class="btn-cv" data-cv-open="'+v.id+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="pointer-events:none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg><span style="pointer-events:none">CV yuborish</span></button>'
+            +'</div>';
+        });
+        el.innerHTML=html;
+      });
+    }
+
+    /* === CV Modal === */
+    function openCvModal(vacancyId){
+      document.getElementById('cv-vacancy-id').value=vacancyId;
+      document.getElementById('cv-modal').classList.add('show');
+      if(tgUser){
+        document.getElementById('cv-name').value=(tgUser.first_name||'')+' '+(tgUser.last_name||'');
+      }
+    }
+    function closeCvModal(){
+      document.getElementById('cv-modal').classList.remove('show');
+      document.getElementById('cv-form').reset();
+      document.getElementById('cv-file-text').textContent='\u{1F4CE} Faylni tanlash uchun bosing';
+      document.getElementById('cv-file-text').style.color='var(--text-sec)';
+      document.getElementById('cv-file-zone').style.borderColor='var(--border)';
+    }
+    document.getElementById('cv-form').addEventListener('submit',function(e){
+      e.preventDefault();
+      var btn=document.getElementById('cv-submit-btn');
+      btn.disabled=true;btn.textContent='Yuborilmoqda...';
+      var fd=new FormData();
+      fd.append('vacancyId',document.getElementById('cv-vacancy-id').value);
+      fd.append('fullName',document.getElementById('cv-name').value);
+      fd.append('phone',document.getElementById('cv-phone').value);
+      fd.append('message',document.getElementById('cv-msg').value);
+      if(tgId)fd.append('telegramId',tgId);
+      if(tgUser&&tgUser.username)fd.append('username',tgUser.username);
+      var fileInput=document.getElementById('cv-file');
+      if(fileInput.files[0])fd.append('cv',fileInput.files[0]);
+      var xhr=new XMLHttpRequest();
+      xhr.open('POST',GL_API+'/apply',true);
+      xhr.onload=function(){
+        btn.disabled=false;btn.textContent='Yuborish';
+        if(xhr.status>=200&&xhr.status<300){
+          closeCvModal();
+          try{tg.HapticFeedback.notificationOccurred('success')}catch(ex){}
+          alert('CV muvaffaqiyatli yuborildi!');
+        } else {
+          alert('Xatolik yuz berdi ('+xhr.status+'). Qaytadan urinib ko\'ring.');
+        }
+      };
+      xhr.onerror=function(){
+        btn.disabled=false;btn.textContent='Yuborish';
+        alert('Tarmoq xatoligi. Qaytadan urinib ko\'ring.');
+      };
+      xhr.send(fd);
+    });
+
+    loadDash();ld['dash']=true;
+
+    /* Event delegation for GL vacancy CV button */
+    document.getElementById('gl-vac-c').addEventListener('click',function(e){
+      var el=e.target;
+      while(el&&el!==this){
+        if(el.getAttribute&&el.getAttribute('data-cv-open')){
+          openCvModal(el.getAttribute('data-cv-open'));
+          return;
+        }
+        el=el.parentNode;
+      }
+    });
+
+    /* CV cancel button */
+    document.getElementById('cv-cancel-btn').addEventListener('click',function(e){
+      e.preventDefault();
+      closeCvModal();
+    });
+
+    /* CV file input change → show filename */
+    var cvFileInput=document.getElementById('cv-file');
+    cvFileInput.addEventListener('change',function(){
+      var f=this.files&&this.files[0];
+      var txt=document.getElementById('cv-file-text');
+      var zone=document.getElementById('cv-file-zone');
+      if(f){
+        txt.textContent='✅ '+f.name+' ('+Math.round(f.size/1024)+' KB)';
+        txt.style.color='var(--suc)';
+        zone.style.borderColor='var(--suc)';
+      } else {
+        txt.textContent='📎 Faylni tanlash uchun bosing';
+        txt.style.color='var(--text-sec)';
+        zone.style.borderColor='var(--border)';
+      }
+    });
+  </script>
+</body>
+</html>
