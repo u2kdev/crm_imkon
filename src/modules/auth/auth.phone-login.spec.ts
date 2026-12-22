@@ -109,6 +109,20 @@ describe('AuthService.login (email yoki telefon)', () => {
     expect(generateTokens).not.toHaveBeenCalled();
   });
 
+  it('forgives accidental surrounding whitespace in the password', async () => {
+    const { service, generateTokens } = makeService([employee()]);
+    (bcrypt.compare as jest.Mock).mockImplementation(
+      async (candidate: string) => candidate === 'secret-password',
+    );
+
+    await service.login({
+      login: 'ceo@test.local',
+      password: '  secret-password ',
+    });
+
+    expect(generateTokens).toHaveBeenCalled();
+  });
+
   it('rejects wrong password for phone login', async () => {
     const { service, generateTokens } = makeService([employee()]);
     (bcrypt.compare as jest.Mock).mockResolvedValue(false);

@@ -47,8 +47,15 @@ export const useAuthStore = create<AuthState>()(
 
           set({ user, isAuthenticated: true, isLoading: false });
         } catch (error: any) {
+          const rawMessage = error?.response?.data?.message;
+          const serverMessage = Array.isArray(rawMessage)
+            ? rawMessage.join(', ')
+            : rawMessage;
           const message =
-            error.response?.data?.message || "Login yoki parol noto'g'ri";
+            serverMessage ||
+            (!error?.response
+              ? "Server bilan aloqa yo'q. Internetni tekshirib, qayta urinib ko'ring."
+              : "Serverda xatolik yuz berdi. Birozdan so'ng qayta urinib ko'ring.");
           throw new Error(message);
         }
       },

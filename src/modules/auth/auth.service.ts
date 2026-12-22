@@ -90,14 +90,22 @@ export class AuthService {
     }
 
     if (!user) {
+      this.logger.warn('Login failed: no active user found');
       throw new UnauthorizedException("Login yoki parol noto'g'ri");
     }
 
-    const isPasswordValid = await bcrypt.compare(
+    let isPasswordValid = await bcrypt.compare(
       loginDto.password,
       user.password,
     );
+    // Forgive accidental leading/trailing spaces from copy-paste without
+    // changing passwords that intentionally contain them.
+    const trimmedPassword = loginDto.password.trim();
+    if (!isPasswordValid && trimmedPassword !== loginDto.password) {
+      isPasswordValid = await bcrypt.compare(trimmedPassword, user.password);
+    }
     if (!isPasswordValid) {
+      this.logger.warn(`Login failed: wrong password (user ${user.id})`);
       throw new UnauthorizedException("Login yoki parol noto'g'ri");
     }
 
