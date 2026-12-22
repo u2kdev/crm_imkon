@@ -126,7 +126,7 @@ export default function OperatorDashboardPage() {
     try {
       const [statsRes, leadsRes, callbacksRes] = await Promise.all([
         operatorApi.getDashboard(),
-        operatorApi.getMyLeads({ limit: 5 }).catch(() => ({ data: [] })),
+        operatorApi.getLeads({ limit: 5 }).catch(() => ({ data: [] })),
         operatorApi.getCallbacks({ limit: 5 }).catch(() => ({ data: [] })),
       ]);
       setStats(statsRes.data);

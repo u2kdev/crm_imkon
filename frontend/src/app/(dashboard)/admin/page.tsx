@@ -346,10 +346,10 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
-        <ChartCard title="So'nggi lidlar" subtitle={`${data.recentLeads.length} ta yozuv`} icon={Target} actions={<Link href="/admin/leads" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>} bodyClassName="p-0">
-          {data.recentLeads.length > 0 ? (
+        <ChartCard title="So'nggi lidlar" subtitle={`${data.recentLeads?.length || 0} ta yozuv`} icon={Target} actions={<Link href="/admin/leads" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>} bodyClassName="p-0">
+          {data.recentLeads?.length > 0 ? (
             <div className="divide-y divide-[var(--border-primary)]">
-              {data.recentLeads.map((lead) => (
+              {data.recentLeads?.map((lead) => (
                 <Link key={lead.id} href={`/admin/leads/${lead.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
                   <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white" style={{ background: 'var(--gradient-primary)' }}>{initials(lead.fullName)}</span>
                   <div className="min-w-0 flex-1">
@@ -367,9 +367,9 @@ export default function AdminDashboardPage() {
 
         <div className="space-y-3 sm:space-y-4 xl:col-span-2">
           <ChartCard title="Chatlar" subtitle="Oxirgi xabarlar" icon={MessageSquare} actions={<Link href="/admin/messages" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>} bodyClassName="p-0">
-            {data.recentMessages.length > 0 ? (
+            {data.recentMessages?.length > 0 ? (
               <div className="divide-y divide-[var(--border-primary)]">
-                {data.recentMessages.map((msg) => (
+                {data.recentMessages?.map((msg) => (
                   <Link key={msg.id} href={`/admin/messages/${msg.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
                     <MessageSquare className="h-8 w-8 flex-shrink-0 text-[var(--accent-primary)]" />
                     <div className="min-w-0 flex-1">
@@ -384,10 +384,10 @@ export default function AdminDashboardPage() {
             )}
           </ChartCard>
 
-          <ChartCard title="ROP ro'yxati" subtitle={`${data.rops.length} ta ROP`} icon={UserCog} actions={<Link href="/admin/rops" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>}>
-            {data.rops.length > 0 ? (
+          <ChartCard title="ROP ro'yxati" subtitle={`${data.rops?.length || 0} ta ROP`} icon={UserCog} actions={<Link href="/admin/rops" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>}>
+            {data.rops?.length > 0 ? (
               <div className="space-y-1 divide-y divide-[var(--border-primary)]">
-                {data.rops.map((rop) => (
+                {data.rops?.map((rop) => (
                   <Link key={rop.id} href={`/admin/rops/${rop.id}`} className="flex items-center gap-3 px-4 py-2 transition-colors hover:bg-[var(--bg-surface)]">
                     <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white" style={{ background: 'var(--gradient-primary)' }}>{initials(rop.fullName)}</span>
                     <div className="min-w-0 flex-1">
