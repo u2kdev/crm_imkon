@@ -190,7 +190,7 @@ export default function AdminDashboardPage() {
       { label: 'Rad etilgan', value: stats.rejectCount, icon: XOctagon, tone: 'negative' as const, hint: 'Viza rad etilgan' },
     ];
 
-    const recentLeadItems = data.recentLeads.slice(0, 5).map((lead) => ({
+    const recentLeadItems = data.recentLeads?.slice(0, 5).map((lead) => ({
       title: lead.fullName,
       subtitle: lead.phone,
       meta: lead.status,
@@ -199,7 +199,7 @@ export default function AdminDashboardPage() {
       tone: 'neutral' as const,
     }));
 
-    const recentMessageItems = data.recentMessages.slice(0, 4).map((msg) => ({
+    const recentMessageItems = data.recentMessages?.slice(0, 4).map((msg) => ({
       title: msg.subject,
       subtitle: msg.sender,
       meta: timeAgo(msg.createdAt),

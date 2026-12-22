@@ -176,7 +176,7 @@ export default function RopDashboardPage() {
       { label: 'Qayta ishlash', value: stats.reprocessLeads, icon: RefreshCw, tone: 'negative' as const, hint: 'Qayta ko\'rib chiqish' },
     ];
 
-    const recentLeadItems = leads?.recent.slice(0, 5).map((lead) => ({
+    const recentLeadItems = leads?.recent?.slice(0, 5).map((lead) => ({
       title: lead.fullName,
       subtitle: lead.phone,
       meta: lead.status,

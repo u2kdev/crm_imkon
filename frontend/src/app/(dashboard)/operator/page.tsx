@@ -124,14 +124,13 @@ export default function OperatorDashboardPage() {
     if (showRefresh) setRefreshing(true);
     else setLoading(true);
     try {
-      const [statsRes, chartRes, leadsRes, callbacksRes] = await Promise.all([
+      const [statsRes, leadsRes, callbacksRes] = await Promise.all([
         operatorApi.getDashboard(),
-        operatorApi.getWeeklyChart().catch(() => ({ data: [] })),
         operatorApi.getMyLeads({ limit: 5 }).catch(() => ({ data: [] })),
         operatorApi.getCallbacks({ limit: 5 }).catch(() => ({ data: [] })),
       ]);
       setStats(statsRes.data);
-      setWeeklyChart(chartRes.data || []);
+      setWeeklyChart([]);
       setRecentLeads(leadsRes.data?.data || leadsRes.data || []);
       setCallbacks(callbacksRes.data?.data || callbacksRes.data || []);
       setLastUpdated(new Date());
