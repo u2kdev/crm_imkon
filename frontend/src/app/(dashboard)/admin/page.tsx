@@ -16,6 +16,9 @@ import {
   UserCheck,
   Users,
   XOctagon,
+  MessageSquare,
+  UserCog,
+  DollarSign,
 } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -34,6 +37,16 @@ import {
   timeAgo,
 } from '@/components/dashboard/format';
 import { CHART_RAMP, ACCENT, ECON_POSITIVE, ECON_NEGATIVE } from '@/components/dashboard/palette';
+import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/useIsMobile';
+import {
+  MobileKpiTile,
+  MobileQuickActions,
+  MobileChartPreview,
+  MobileRecentList,
+  MobileWelcomeStrip,
+} from '@/components/mobile';
+import { ClipboardList, Phone, Target } from 'lucide-react';
 
 interface DashboardData {
   stats: {
@@ -59,413 +72,336 @@ interface DashboardData {
   upcomingReminders: Array<{
     id: string;
     title: string;
-    description?: string;
-    reminderDate: string;
+    date: string;
+    type: string;
   }>;
   recentLeads: Array<{
     id: string;
     fullName: string;
     phone: string;
     status: string;
-    operator?: string | null;
-    paymentReceived?: boolean;
-    paymentAmount?: number | null;
-    assignedAt?: string | null;
+    createdAt: string;
+  }>;
+  recentMessages: Array<{
+    id: string;
+    subject: string;
+    sender: string;
+    createdAt: string;
+  }>;
+  rops: Array<{
+    id: string;
+    fullName: string;
+    email: string;
+    leadsCount: number;
+    activeOperators: number;
   }>;
 }
-
-interface AnalyticsData {
-  dailyStats: Array<{
-    date: string;
-    leads: number;
-    success: number;
-    reject: number;
-  }>;
-  summary: {
-    totalProcessed: number;
-    dateFrom: string;
-    dateTo: string;
-  };
-}
-
-type Period = 'today' | 'week' | 'month';
-
-const PERIOD_OPTIONS: { value: Period; label: string }[] = [
-  { value: 'today', label: 'Bugun' },
-  { value: 'week', label: 'Hafta' },
-  { value: 'month', label: 'Oy' },
-];
-
-const QUICK_LINKS: Array<{
-  label: string;
-  href: string;
-  icon: React.ElementType;
-}> = [
-  { label: 'Lidlar', href: '/admin/leads', icon: Users },
-  { label: 'Davlatlar', href: '/admin/countries', icon: Globe },
-  { label: 'Kasblar', href: '/admin/jobs', icon: Briefcase },
-  { label: 'Savollar', href: '/admin/questionnaires', icon: FileText },
-  { label: 'Panellar', href: '/admin/user-panels', icon: UserCheck },
-  { label: 'ROPlar', href: '/admin/rops', icon: ShieldCheck },
-];
 
 function AdminSkeleton() {
   return (
     <div className="space-y-4">
       <Skeleton className="h-[96px] rounded-2xl" />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-[132px] rounded-2xl" />
-        ))}
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+        {[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-[128px] rounded-2xl" />)}
       </div>
-      <div className="grid gap-4 lg:grid-cols-5">
-        <Skeleton className="h-[320px] rounded-2xl lg:col-span-3" />
-        <Skeleton className="h-[320px] rounded-2xl lg:col-span-2" />
-      </div>
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Skeleton className="h-[300px] rounded-2xl" />
-        <Skeleton className="h-[300px] rounded-2xl lg:col-span-2" />
+      <div className="grid gap-4 xl:grid-cols-5">
+        <Skeleton className="h-[320px] rounded-2xl xl:col-span-3" />
+        <Skeleton className="h-[320px] rounded-2xl xl:col-span-2" />
       </div>
     </div>
   );
 }
 
 export default function AdminDashboardPage() {
-  const [isLoading, setIsLoading] = useState(true);
+  const { user } = useAuthStore();
   const [data, setData] = useState<DashboardData | null>(null);
-  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [period, setPeriod] = useState<Period>('week');
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const isMobile = useIsMobile();
 
-  const fetchDashboard = useCallback(
-    async (showRefresh = false) => {
-      if (showRefresh) setIsRefreshing(true);
-      try {
-        const [dashRes, analyticsRes] = await Promise.all([
-          adminApi.getDashboard({ period }),
-          adminApi.getAnalytics(),
-        ]);
-        setData(dashRes.data);
-        setAnalytics(analyticsRes.data);
-      } catch (err) {
-        console.error('Admin dashboard yuklashda xatolik:', err);
-      } finally {
-        setIsLoading(false);
-        setIsRefreshing(false);
-      }
-    },
-    [period],
-  );
+  const fetchDashboard = useCallback(async (showRefresh = false) => {
+    if (showRefresh) setRefreshing(true);
+    else setLoading(true);
+    try {
+      const res = await adminApi.getDashboard();
+      setData(res.data);
+      setLastUpdated(new Date());
+    } catch (err) {
+      console.error('Admin dashboard yuklashda xatolik:', err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
 
   useEffect(() => {
     fetchDashboard();
   }, [fetchDashboard]);
 
-  const stats = data?.stats;
+  useEffect(() => {
+    const interval = setInterval(() => fetchDashboard(true), 60000);
+    return () => clearInterval(interval);
+  }, [fetchDashboard]);
 
-  const totalLeads = useMemo(() => {
-    if (!stats) return 0;
+  const userName = user?.fullName?.split(' ')[0] || '';
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Xayrli tong' : hour < 18 ? 'Xayrli kun' : 'Xayrli kech';
+  const todayFormatted = new Date().toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long' });
+
+  if (loading) return <AdminSkeleton />;
+
+  if (!data) {
     return (
-      (stats.assignedLeads || 0) +
-      (stats.inProgressLeads || 0) +
-      (stats.contractGiven || 0) +
-      (stats.depositPaid || 0) +
-      (stats.submittedMigration || 0) +
-      (stats.permitReceived || 0) +
-      (stats.visaSubmitted || 0) +
-      (stats.visaReady || 0) +
-      (stats.successCount || 0) +
-      (stats.visaRejected || 0) +
-      (stats.problematicCount || 0) +
-      (stats.waitingDocuments || 0) +
-      (stats.rejectCount || 0)
+      <div className="flex flex-col items-center justify-center gap-3 py-20">
+        <AlertTriangle className="h-10 w-10 text-[var(--text-secondary)]" />
+        <p className="text-sm text-[var(--text-muted)]">Ma'lumotlar yuklanmadi</p>
+        <button type="button" onClick={() => fetchDashboard()} className="btn btn-primary text-sm">
+          Qayta urinish
+        </button>
+      </div>
     );
-  }, [stats]);
-
-  const conversionRate = totalLeads > 0 ? percentOf(stats?.successCount ?? 0, totalLeads) : 0;
-
-  const stageData = useMemo(() => {
-    if (!stats) return [];
-    return [
-      { name: 'Yangi', value: stats.assignedLeads || 0, color: CHART_RAMP[0] },
-      { name: 'Jarayonda', value: stats.inProgressLeads || 0, color: CHART_RAMP[1] },
-      { name: 'Hujjat kutilmoqda', value: stats.waitingDocuments || 0, color: CHART_RAMP[2] },
-      { name: 'Shartnoma berildi', value: stats.contractGiven || 0, color: CHART_RAMP[3] },
-      { name: "To'lov qilindi", value: stats.depositPaid || 0, color: CHART_RAMP[4] },
-      { name: 'Migratsiya topshirildi', value: stats.submittedMigration || 0, color: CHART_RAMP[5] },
-      { name: 'Ruxsatnoma olindi', value: stats.permitReceived || 0, color: CHART_RAMP[6] },
-      { name: 'Vizaga topshirildi', value: stats.visaSubmitted || 0, color: CHART_RAMP[7] },
-      { name: 'Viza tayyor', value: stats.visaReady || 0, color: CHART_RAMP[8] },
-      { name: 'Muvaffaqiyatli', value: stats.successCount || 0, color: ECON_POSITIVE },
-      { name: 'Viza rad etildi', value: stats.visaRejected || 0, color: ECON_NEGATIVE },
-      { name: 'Muammoli', value: stats.problematicCount || 0, color: CHART_RAMP[9] },
-      { name: 'Rad etilgan', value: stats.rejectCount || 0, color: ECON_NEGATIVE },
-    ];
-  }, [stats]);
-
-  if (isLoading) {
-    return <AdminSkeleton />;
   }
 
+  const { stats } = data;
+
+  // ============================================================
+  // MOBILE RENDER
+  // ============================================================
+  if (isMobile === true) {
+    const quickActions = [
+      { label: 'Lidlar', href: '/admin/leads', icon: Target, tone: 'accent' as const },
+      { label: 'Chatlar', href: '/admin/messages', icon: MessageSquare, tone: 'neutral' as const },
+      { label: 'ROP', href: '/admin/rops', icon: UserCog, tone: 'neutral' as const },
+      { label: 'Zavqlar', href: '/admin/voip', icon: Phone, tone: 'neutral' as const },
+    ];
+
+    const kpiTiles = [
+      { label: 'Tayinlangan', value: stats.assignedLeads, icon: Target, tone: 'neutral' as const, hint: 'Adminlarga' },
+      { label: 'Jarayonda', value: stats.inProgressLeads, icon: Clock, tone: 'neutral' as const, hint: 'Ishlanmoqda' },
+      { label: 'Shartnoma', value: stats.contractGiven, icon: FileText, tone: 'positive' as const, hint: 'Berilgan' },
+      { label: 'Depozit', value: stats.depositPaid, icon: DollarSign, tone: 'positive' as const, hint: 'To\'langan' },
+      { label: 'Muvaffaqiyat', value: stats.successCount, icon: CheckCircle2, tone: 'positive' as const, hint: 'Yakunlangan' },
+      { label: 'Rad etilgan', value: stats.rejectCount, icon: XOctagon, tone: 'negative' as const, hint: 'Viza rad etilgan' },
+    ];
+
+    const recentLeadItems = data.recentLeads.slice(0, 5).map((lead) => ({
+      title: lead.fullName,
+      subtitle: lead.phone,
+      meta: lead.status,
+      href: `/admin/leads/${lead.id}`,
+      icon: Target,
+      tone: 'neutral' as const,
+    }));
+
+    const recentMessageItems = data.recentMessages.slice(0, 4).map((msg) => ({
+      title: msg.subject,
+      subtitle: msg.sender,
+      meta: timeAgo(msg.createdAt),
+      href: `/admin/messages/${msg.id}`,
+      icon: MessageSquare,
+      tone: 'neutral' as const,
+    }));
+
+    return (
+      <div className="space-y-4 animate-fade-in">
+        <MobileWelcomeStrip
+          greeting={greeting}
+          userName={userName}
+          roleLabel="Admin"
+          todayFormatted={todayFormatted}
+          onRefresh={() => fetchDashboard(true)}
+          refreshing={refreshing}
+          icon={Users}
+        />
+
+        <MobileQuickActions items={quickActions} />
+
+        <div className="grid grid-cols-3 gap-2">
+          {kpiTiles.map((tile, idx) => (
+            <MobileKpiTile key={tile.label + idx} {...tile} />
+          ))}
+        </div>
+
+        <MobileChartPreview
+          title="Lidlar holati"
+          subtitle={`Tayinlangan: ${stats.assignedLeads}`}
+          icon={BarChart3}
+          action={{ label: 'Batafsil', href: '/admin/leads' }}
+        >
+          <DonutChart
+            data={[
+              { name: 'Jarayonda', value: stats.inProgressLeads, color: ACCENT },
+              { name: 'Shartnoma', value: stats.contractGiven, color: ECON_POSITIVE },
+              { name: 'Depozit', value: stats.depositPaid, color: CHART_RAMP[2] },
+              { name: 'Muvaffaqiyat', value: stats.successCount, color: ECON_POSITIVE },
+              { name: 'Rad etilgan', value: stats.rejectCount, color: ECON_NEGATIVE },
+              { name: 'Kutilmoqda', value: stats.waitingDocuments, color: CHART_RAMP[4] },
+            ].filter((d) => d.value > 0)}
+            centerLabel="Lidlar"
+            centerValue={stats.assignedLeads}
+            height={200}
+            emptyText="Ma'lumot yo'q"
+          />
+        </MobileChartPreview>
+
+        <MobileRecentList
+          title="So'nggi lidlar"
+          items={recentLeadItems}
+          action={{ label: 'Barchasi', href: '/admin/leads' }}
+          icon={Target}
+          maxItems={4}
+        />
+
+        <MobileRecentList
+          title="Chatlar"
+          items={recentMessageItems}
+          action={{ label: 'Barchasi', href: '/admin/messages' }}
+          icon={MessageSquare}
+          maxItems={4}
+        />
+      </div>
+    );
+  }
+
+  // ============================================================
+  // DESKTOP RENDER (existing)
+  // ============================================================
   return (
     <div className="space-y-4 animate-fade-in sm:space-y-5">
       <PageHeader
-        eyebrow="Admin"
-        title="Administrator paneli"
-        subtitle="Lidlar, hujjatlar va viza jarayoni nazorati"
-        icon={ShieldCheck}
+        eyebrow="Administrator paneli"
+        title={`${greeting}${userName ? `, ${userName}` : ''}`}
+        subtitle="Lidlar, mijozlar va ROP nazorati"
+        icon={Users}
         actions={
-          <PeriodSelector
-            options={PERIOD_OPTIONS}
-            value={period}
-            onChange={(v) => setPeriod(v as Period)}
-            onRefresh={() => fetchDashboard(true)}
-            refreshing={isRefreshing}
-          />
+          <>
+            {lastUpdated && (
+              <span className="hidden items-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--text-muted)] sm:inline-flex">
+                <Bell className="h-3 w-3 text-[var(--econ-positive)]" />
+                {lastUpdated.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => fetchDashboard(true)}
+              disabled={refreshing}
+              className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] p-2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+              aria-label="Yangilash"
+            >
+              <AlertTriangle className={cn('h-4 w-4', refreshing && 'animate-spin')} />
+            </button>
+          </>
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <KpiTile
-          label="Jami lidlar"
-          value={formatNumber(totalLeads)}
-          icon={Users}
-          tone="neutral"
-          hint={`Konversiya: ${conversionRate.toFixed(1)}%`}
-          href="/admin/leads"
-        />
-        <KpiTile
-          label="Jarayonda"
-          value={formatNumber(stats?.inProgressLeads ?? 0)}
-          icon={Clock}
-          tone="neutral"
-          hint={`${stats?.waitingDocuments ?? 0} ta hujjat kutilmoqda`}
-        />
-        <KpiTile
-          label="Muvaffaqiyatli"
-          value={formatNumber(stats?.successCount ?? 0)}
-          icon={CheckCircle2}
-          tone="positive"
-          hint={`+${stats?.todayUserPanels ?? 0} bugun yangi panel`}
-        />
-        <KpiTile
-          label="Rad etilgan"
-          value={formatNumber(stats?.rejectCount ?? 0)}
-          icon={XOctagon}
-          tone="negative"
-          hint={`${stats?.problematicCount ?? 0} ta muammoli lid`}
-        />
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
+        <KpiTile label="Tayinlangan lidlar" value={stats.assignedLeads} icon={Target} tone="neutral" hint="Adminlarga tayinlangan" />
+        <KpiTile label="Jarayondagi" value={stats.inProgressLeads} icon={Clock} tone="neutral" hint="Ishlanayotgan" />
+        <KpiTile label="Shartnoma berilgan" value={stats.contractGiven} icon={FileText} tone="positive" hint="Shartnoma topshirilgan" />
+        <KpiTile label="Depozit to'langan" value={stats.depositPaid} icon={DollarSign} tone="positive" hint="Depozit qabul qilingan" />
+        <KpiTile label="Muvaffaqiyatli" value={stats.successCount} icon={CheckCircle2} tone="positive" hint="To'liq yakunlangan" />
+        <KpiTile label="Rad etilgan" value={stats.rejectCount} icon={XOctagon} tone="negative" hint="Viza rad etilgan" />
       </div>
 
-      <div className="grid gap-3 sm:gap-4 lg:grid-cols-5">
-        <ChartCard
-          title="Status taqsimoti"
-          subtitle={`${formatNumber(totalLeads)} ta lid · bo'limlar kesimida`}
-          icon={BarChart3}
-          className="lg:col-span-3"
-        >
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <ChartCard title="Lidlar holati" subtitle={`Tayinlangan: ${stats.assignedLeads}`} icon={BarChart3} className="xl:col-span-3">
           <DonutChart
-            data={stageData}
-            centerLabel="Jami lid"
-            centerValue={formatNumber(totalLeads)}
-            height={230}
-            emptyText="Status ma'lumotlari yo'q"
+            data={[
+              { name: 'Jarayonda', value: stats.inProgressLeads, color: ACCENT },
+              { name: 'Shartnoma', value: stats.contractGiven, color: ECON_POSITIVE },
+              { name: 'Depozit', value: stats.depositPaid, color: CHART_RAMP[2] },
+              { name: 'Muvaffaqiyat', value: stats.successCount, color: ECON_POSITIVE },
+              { name: 'Rad etilgan', value: stats.rejectCount, color: ECON_NEGATIVE },
+              { name: 'Kutilmoqda', value: stats.waitingDocuments, color: CHART_RAMP[4] },
+            ].filter((d) => d.value > 0)}
+            centerLabel="Lidlar"
+            centerValue={stats.assignedLeads}
+            height={240}
+            emptyText="Ma'lumot yo'q"
           />
         </ChartCard>
 
-        <ChartCard
-          title="Kunlik dinamika"
-          subtitle={`Oxirgi 7 kun · ${formatNumber(analytics?.summary?.totalProcessed ?? 0)} amal`}
-          icon={BarChart3}
-          className="lg:col-span-2"
-        >
-          <TrendChart
-            data={analytics?.dailyStats || []}
-            xKey="date"
-            height={230}
-            emptyText="Trend ma'lumotlari yo'q"
-            series={[
-              { key: 'leads', label: 'Lidlar', color: ACCENT, type: 'area' },
-              { key: 'success', label: 'Muvaffaqiyat', color: ECON_POSITIVE, type: 'bar' },
-              { key: 'reject', label: 'Rad etilgan', color: ECON_NEGATIVE, type: 'line' },
-            ]}
-          />
+        <ChartCard title="Foydalanuvchilar" subtitle={`${stats.totalUserPanels} ta panel`} icon={Users} className="xl:col-span-2">
+          <div className="grid gap-2 sm:grid-cols-3">
+            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
+              <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Jami panellar</p>
+              <p className="mt-0.5 text-lg font-bold text-[var(--accent-primary)] tabular-nums">{stats.totalUserPanels}</p>
+            </div>
+            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
+              <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Bugun qo'shilgan</p>
+              <p className="mt-0.5 text-lg font-bold text-[var(--accent-primary)] tabular-nums">{stats.todayUserPanels}</p>
+            </div>
+            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
+              <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Bugun qayta ishlangan</p>
+              <p className="mt-0.5 text-lg font-bold text-[var(--accent-primary)] tabular-nums">{stats.processedToday}</p>
+            </div>
+          </div>
         </ChartCard>
       </div>
 
-      <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
-        <ChartCard
-          title="Eslatmalar"
-          subtitle="Yaqin 3 kun ichida"
-          icon={Bell}
-          actions={
-            <Link
-              href="/admin/reminders"
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
-            >
-              Barchasi <ArrowRight className="h-3 w-3" />
-            </Link>
-          }
-          bodyClassName="p-0"
-        >
-          {data?.upcomingReminders && data.upcomingReminders.length > 0 ? (
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <ChartCard title="So'nggi lidlar" subtitle={`${data.recentLeads.length} ta yozuv`} icon={Target} actions={<Link href="/admin/leads" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>} bodyClassName="p-0">
+          {data.recentLeads.length > 0 ? (
             <div className="divide-y divide-[var(--border-primary)]">
-              {data.upcomingReminders.slice(0, 5).map((r) => {
-                const urgent =
-                  new Date(r.reminderDate).getTime() - Date.now() < 24 * 60 * 60 * 1000;
-                return (
-                  <div key={r.id} className="flex items-start gap-3 px-4 py-3 sm:px-5">
-                    <span
-                      className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full"
-                      style={{ background: urgent ? ECON_NEGATIVE : ECON_POSITIVE }}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-medium text-[var(--text-primary)]">
-                        {r.title}
-                      </p>
-                      {r.description && (
-                        <p className="truncate text-[11px] text-[var(--text-muted)]">
-                          {r.description}
-                        </p>
-                      )}
-                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-[var(--text-dim)]">
-                        <Clock className="h-3 w-3" />
-                        {new Date(r.reminderDate).toLocaleDateString('uz-UZ')}{' '}
-                        {new Date(r.reminderDate).toLocaleTimeString('uz-UZ', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </p>
-                    </div>
-                    {urgent && (
-                      <span className="flex-shrink-0 rounded-full bg-[var(--econ-negative-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--econ-negative)]">
-                        Shoshilinch
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="px-4 pb-4">
-              <EmptyState icon={Bell} title="Eslatmalar yo'q" compact />
-            </div>
-          )}
-        </ChartCard>
-
-        <ChartCard
-          title="So'nggi lidlar"
-          subtitle={`${data?.recentLeads?.length ?? 0} ta oxirgi yozuv`}
-          icon={Users}
-          className="lg:col-span-2"
-          actions={
-            <Link
-              href="/admin/leads"
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
-            >
-              Barchasi <ArrowRight className="h-3 w-3" />
-            </Link>
-          }
-          bodyClassName="p-0"
-        >
-          {data?.recentLeads && data.recentLeads.length > 0 ? (
-            <div className="divide-y divide-[var(--border-primary)]">
-              {data.recentLeads.slice(0, 6).map((lead) => (
-                <Link
-                  key={lead.id}
-                  href={`/admin/leads/${lead.id}`}
-                  className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:gap-4 sm:px-5"
-                >
-                  <span
-                    className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white"
-                    style={{ background: 'var(--gradient-primary)' }}
-                  >
-                    {initials(lead.fullName)}
-                  </span>
+              {data.recentLeads.map((lead) => (
+                <Link key={lead.id} href={`/admin/leads/${lead.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
+                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white" style={{ background: 'var(--gradient-primary)' }}>{initials(lead.fullName)}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-semibold text-[var(--text-primary)]">
-                      {lead.fullName || "Noma'lum"}
-                    </p>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--text-muted)]">
-                      <span className="tabular-nums">{lead.phone}</span>
-                      {lead.operator && (
-                        <span className="inline-flex items-center gap-1 text-[var(--text-dim)]">
-                          <Users className="h-3 w-3" />
-                          {lead.operator}
-                        </span>
-                      )}
-                    </div>
+                    <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{lead.fullName}</p>
+                    <p className="truncate text-[11px] text-[var(--text-muted)]">{lead.phone}</p>
                   </div>
-                  <div className="flex flex-shrink-0 flex-col items-end gap-1">
-                    <StatusBadge status={lead.status} />
-                    <span className="hidden text-[10px] text-[var(--text-dim)] sm:block">
-                      {timeAgo(lead.assignedAt) || formatDateShort(lead.assignedAt || undefined)}
-                    </span>
-                  </div>
+                  <span className="flex-shrink-0 text-[11px] text-[var(--text-secondary)]">{lead.status}</span>
                 </Link>
               ))}
             </div>
           ) : (
-            <div className="px-4 pb-4">
-              <EmptyState icon={Users} title="Hozircha lidlar yo'q" compact />
-            </div>
+            <EmptyState icon={Target} title="Lidlar yo'q" compact />
           )}
         </ChartCard>
+
+        <div className="space-y-3 sm:space-y-4 xl:col-span-2">
+          <ChartCard title="Chatlar" subtitle="Oxirgi xabarlar" icon={MessageSquare} actions={<Link href="/admin/messages" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>} bodyClassName="p-0">
+            {data.recentMessages.length > 0 ? (
+              <div className="divide-y divide-[var(--border-primary)]">
+                {data.recentMessages.map((msg) => (
+                  <Link key={msg.id} href={`/admin/messages/${msg.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
+                    <MessageSquare className="h-8 w-8 flex-shrink-0 text-[var(--accent-primary)]" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{msg.subject}</p>
+                      <p className="truncate text-[11px] text-[var(--text-muted)]">{msg.sender} · {timeAgo(msg.createdAt)}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <EmptyState icon={MessageSquare} title="Xabarlar yo'q" compact />
+            )}
+          </ChartCard>
+
+          <ChartCard title="ROP ro'yxati" subtitle={`${data.rops.length} ta ROP`} icon={UserCog} actions={<Link href="/admin/rops" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>}>
+            {data.rops.length > 0 ? (
+              <div className="space-y-1 divide-y divide-[var(--border-primary)]">
+                {data.rops.map((rop) => (
+                  <Link key={rop.id} href={`/admin/rops/${rop.id}`} className="flex items-center gap-3 px-4 py-2 transition-colors hover:bg-[var(--bg-surface)]">
+                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white" style={{ background: 'var(--gradient-primary)' }}>{initials(rop.fullName)}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{rop.fullName}</p>
+                      <p className="truncate text-[11px] text-[var(--text-muted)]">{rop.email}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs font-semibold text-[var(--accent-primary)]">{rop.leadsCount} lid</p>
+                      <p className="text-[10px] text-[var(--text-muted)]">{rop.activeOperators} operator</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <EmptyState icon={UserCog} title="ROP yo'q" compact />
+            )}
+          </ChartCard>
+        </div>
       </div>
-
-      <section className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4 shadow-[var(--shadow-sm)] sm:p-5">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span
-              className="flex h-8 w-8 items-center justify-center rounded-lg"
-              style={{ background: 'var(--accent-muted)', color: 'var(--accent-primary)' }}
-            >
-              <Briefcase className="h-4 w-4" />
-            </span>
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              Tezkor havolalar
-            </h2>
-          </div>
-          <span className="text-[11px] text-[var(--text-muted)]">
-            Bugun ishlangan:{' '}
-            <span className="font-semibold text-[var(--text-primary)]">
-              {stats?.processedToday ?? 0}
-            </span>
-            {stats?.unreadNotifications ? (
-              <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-[var(--accent-muted)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)]">
-                <Bell className="h-3 w-3" />
-                {stats.unreadNotifications}
-              </span>
-            ) : null}
-          </span>
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
-          {QUICK_LINKS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="group flex items-center gap-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 py-2.5 transition hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:shadow-[var(--shadow-md)]"
-              >
-                <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--bg-card)] text-[var(--accent-primary)] transition-transform group-hover:scale-105">
-                  <Icon className="h-4 w-4" strokeWidth={1.9} />
-                </span>
-                <span className="truncate text-xs font-medium text-[var(--text-secondary)]">
-                  {item.label}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {totalLeads === 0 && (
-        <div className="flex items-center gap-2 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 py-2 text-[11px] text-[var(--text-muted)]">
-          <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0 text-[var(--text-secondary)]" />
-          Tanlangan davrda hozircha administratorga biriktirilgan lidlar yo&apos;q.
-        </div>
-      )}
     </div>
   );
 }

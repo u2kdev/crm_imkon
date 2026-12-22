@@ -15,6 +15,8 @@ import {
   User,
   Settings,
   Bell,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import {
   getMenuGroupsForRole,
@@ -98,8 +100,9 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
       telegramApp.disableVerticalSwipes?.();
       const setColors = () => {
         const isDark = document.documentElement.classList.contains('dark');
-        telegramApp.setHeaderColor?.(isDark ? '#000000' : '#F2F2F7');
-        telegramApp.setBackgroundColor?.(isDark ? '#000000' : '#F2F2F7');
+        // Use new mobile token values (soft graphite)
+        telegramApp.setHeaderColor?.(isDark ? '#10161e' : '#f0f4f9');
+        telegramApp.setBackgroundColor?.(isDark ? '#10161e' : '#f0f4f9');
       };
       setColors();
       const observer = new MutationObserver(setColors);
@@ -191,18 +194,13 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
 
-        {/* Large title in content area */}
-        {showLargeTitle && largeTitle && (
-          <div className="absolute bottom-0 left-0 right-0 px-4 pb-3 pointer-events-none transition-transform duration-200" style={{ transform: 'translateY(0)' }}>
-            <h1 className="ios-large-title">{largeTitle}</h1>
-          </div>
-        )}
+        {/* Large title in content area — removed duplicate absolute block */}
       </header>
 
-      {/* Content area with padding for navbar and tabbar */}
+      {/* Content area with padding for navbar and tabbar + horizontal padding 16px */}
       <main
         ref={contentRef}
-        className="ios-content ios-safe-bottom pb-[calc(90px+env(safe-area-inset-bottom,0))] pt-[calc(44px+env(safe-area-inset-top,0))]"
+        className="ios-content ios-safe-bottom pb-[calc(90px+env(safe-area-inset-bottom,0))] pt-[calc(44px+env(safe-area-inset-top,0))] px-4"
         style={{ minHeight: '100dvh' }}
       >
         {children}
