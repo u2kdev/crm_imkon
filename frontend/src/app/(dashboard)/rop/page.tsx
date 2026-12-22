@@ -32,6 +32,7 @@ import { PeriodSelector } from '@/components/dashboard/PeriodSelector';
 import { formatDateShort, initials, timeAgo } from '@/components/dashboard/format';
 import { CHART_RAMP, ACCENT, ECON_POSITIVE, ECON_NEGATIVE } from '@/components/dashboard/palette';
 import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/store';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import {
   MobileKpiTile,
