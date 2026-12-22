@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { authApi } from '@/lib/api';
+import { authApi, userApi } from '@/lib/api';
 
 interface User {
   id: string;
@@ -116,17 +116,31 @@ export const useAuthStore = create<AuthState>()(
           return;
         }
 
+        // Try staff profile endpoint first
         try {
           const response = await authApi.getProfile();
           set({ user: response.data, isAuthenticated: true, isLoading: false });
-        } catch {
-          sessionStorage.removeItem('access_token');
-          sessionStorage.removeItem('refresh_token');
-          sessionStorage.removeItem('is_impersonate');
-          localStorage.removeItem('access_token');
-          localStorage.removeItem('refresh_token');
-          set({ user: null, isAuthenticated: false, isLoading: false });
+          return;
+        } catch (err) {
+          // If staff profile fails, try user-panel profile (for client users)
+          if (err?.response?.status === 401) {
+            try {
+              const response = await userApi.getProfile();
+              set({ user: response.data, isAuthenticated: true, isLoading: false });
+              return;
+            } catch {
+              // Both failed - clear tokens
+            }
+          }
         }
+
+        // Both endpoints failed - clear tokens
+        sessionStorage.removeItem('access_token');
+        sessionStorage.removeItem('refresh_token');
+        sessionStorage.removeItem('is_impersonate');
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        set({ user: null, isAuthenticated: false, isLoading: false });
       },
       setUser: (user: User) => {
         set({ user });
