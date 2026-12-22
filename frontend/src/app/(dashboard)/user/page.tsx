@@ -1,6 +1,5 @@
 ﻿'use client';
 
-import axios from 'axios';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -136,9 +135,9 @@ export default function UserDashboardPage() {
         token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
         retries++;
       }
-      // Use axios directly with explicit token to bypass any interceptor issues
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
-      const res = await axios.get(`${API_URL}/user-panel/dashboard`, {
+      // Use the shared api instance with explicit token header to bypass interceptor issues
+      const { api } = await import('@/lib/api');
+      const res = await api.get('/user-panel/dashboard', {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
       setData(res.data);
