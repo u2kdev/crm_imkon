@@ -143,7 +143,7 @@ export function ForceLeadCreationModal({
       <div className="fixed inset-0 overflow-y-auto">
         <div className="flex min-h-full items-center justify-center p-3 sm:p-4">
           <DialogPanel
-            className={`w-full max-w-lg transform overflow-hidden rounded-3xl shadow-2xl shadow-black/50 transition-all duration-300 ${
+            className={`w-full max-w-lg transform overflow-hidden rounded-3xl shadow-2xl shadow-black/50 transition duration-300 ${
               shake ? 'animate-[headShake_0.6s_ease-in-out]' : ''
             }`}
             style={{
@@ -257,7 +257,7 @@ export function ForceLeadCreationModal({
                         onChange={(e) => setFirstName(e.target.value)}
                         placeholder="Ismni kiriting"
                         required
-                        className="w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 outline-none placeholder:opacity-40"
+                        className="w-full px-3.5 py-2.5 rounded-xl text-sm transition duration-200 outline-none placeholder:opacity-40"
                         style={{
                           background: 'var(--bg-input)',
                           border: '1px solid var(--border-primary)',
@@ -286,7 +286,7 @@ export function ForceLeadCreationModal({
                         onChange={(e) => setLastName(e.target.value)}
                         placeholder="Familiyani kiriting"
                         required
-                        className="w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 outline-none placeholder:opacity-40"
+                        className="w-full px-3.5 py-2.5 rounded-xl text-sm transition duration-200 outline-none placeholder:opacity-40"
                         style={{
                           background: 'var(--bg-input)',
                           border: '1px solid var(--border-primary)',
@@ -312,7 +312,7 @@ export function ForceLeadCreationModal({
                       value={middleName}
                       onChange={(e) => setMiddleName(e.target.value)}
                       placeholder="Otasining ismini kiriting"
-                      className="w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 outline-none placeholder:opacity-40"
+                      className="w-full px-3.5 py-2.5 rounded-xl text-sm transition duration-200 outline-none placeholder:opacity-40"
                       style={{
                         background: 'var(--bg-input)',
                         border: '1px solid var(--border-primary)',
@@ -339,7 +339,7 @@ export function ForceLeadCreationModal({
                     <select
                       value={targetCountry}
                       onChange={(e) => setTargetCountry(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 outline-none appearance-none cursor-pointer"
+                      className="w-full px-3.5 py-2.5 rounded-xl text-sm transition duration-200 outline-none appearance-none cursor-pointer"
                       style={{
                         background: 'var(--bg-input)',
                         border: '1px solid var(--border-primary)',
@@ -376,7 +376,7 @@ export function ForceLeadCreationModal({
                       value={targetJob}
                       onChange={(e) => setTargetJob(e.target.value)}
                       placeholder="Masalan: Zavod ishchisi, Quruvchi..."
-                      className="w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 outline-none placeholder:opacity-40"
+                      className="w-full px-3.5 py-2.5 rounded-xl text-sm transition duration-200 outline-none placeholder:opacity-40"
                       style={{
                         background: 'var(--bg-input)',
                         border: '1px solid var(--border-primary)',
@@ -405,7 +405,7 @@ export function ForceLeadCreationModal({
                       onChange={(e) => setDescription(e.target.value)}
                       placeholder="Qo'ng'iroq haqida qisqacha ma'lumot..."
                       rows={2}
-                      className="w-full px-3.5 py-2.5 rounded-xl text-sm transition-all duration-200 outline-none resize-none placeholder:opacity-40"
+                      className="w-full px-3.5 py-2.5 rounded-xl text-sm transition duration-200 outline-none resize-none placeholder:opacity-40"
                       style={{
                         background: 'var(--bg-input)',
                         border: '1px solid var(--border-primary)',
@@ -425,12 +425,12 @@ export function ForceLeadCreationModal({
                   disabled={
                     isSubmitting || !firstName.trim() || !lastName.trim()
                   }
-                  className="w-full mt-5 py-3 rounded-xl font-semibold text-sm text-white transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full mt-5 py-3 rounded-xl font-semibold text-sm text-white transition duration-200 flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
                   style={{
                     background:
                       isSubmitting || !firstName.trim() || !lastName.trim()
                         ? 'var(--text-dim)'
-                        : 'linear-gradient(135deg, #3b82f6, #2563eb)',
+                        : 'linear-gradient(135deg, #22C4EE, #0D9DC7)',
                     boxShadow:
                       firstName.trim() && lastName.trim() && !isSubmitting
                         ? '0 4px 14px -2px rgba(59, 130, 246, 0.4)'

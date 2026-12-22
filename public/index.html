@@ -78,20 +78,13 @@
     .btn-apply{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;background:linear-gradient(135deg,var(--pri),#8b5cf6);color:white;border:none;border-radius:var(--r-sm);font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;transition:all .2s;box-shadow:0 4px 16px rgba(108,92,231,.3)}
     .btn-apply:active{transform:scale(.96);opacity:.9}
 
-    .ac{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:10px;animation:slideUp .35s ease both;transition:all .25s;position:relative;overflow:hidden}
-    .ac:active{background:var(--bg-hover);transform:scale(.99)}
-    .ac::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:0 3px 3px 0}
-    .ac-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-    .ac-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-    .ac-icon svg{width:18px;height:18px;stroke-width:2}
+    .ac{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;animation:slideUp .35s ease both;transition:background .3s}
+    .ac:active{background:var(--bg-hover)}
+    .ac-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
     .ac-info{flex:1;min-width:0}
-    .ac-ti{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
-    .ac-sub{font-size:12px;color:var(--text-sec);margin-top:3px;display:flex;align-items:center;gap:6px}
-    .ac-sub svg{width:12px;height:12px;stroke:var(--text-m);flex-shrink:0}
-    .ac-badge{font-size:9px;padding:5px 10px;border-radius:20px;font-weight:800;white-space:nowrap;flex-shrink:0;letter-spacing:.5px;text-transform:uppercase;display:inline-flex;align-items:center;gap:4px}
-    .ac-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
-    .ac-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
-    .ac-detail{font-size:11px;color:var(--text-m);display:flex;align-items:center;gap:4px;font-weight:500}
+    .ac-ti{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ac-sub{font-size:12px;color:var(--text-sec);margin-top:3px}
+    .ac-badge{font-size:10px;padding:4px 10px;border-radius:20px;font-weight:700;white-space:nowrap;flex-shrink:0;text-transform:uppercase;letter-spacing:.3px}
 
     .gl-hero{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:0;text-align:center;margin-bottom:14px;position:relative;overflow:hidden}
     .gl-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#000,#DD0000,#FFCC00);z-index:2}
@@ -233,35 +226,19 @@
         <div class="m-field"><label>Telefon raqam</label><input type="tel" id="cv-phone" required placeholder="+998..."></div>
         <div class="m-field"><label>Xabar (ixtiyoriy)</label><textarea id="cv-msg" placeholder="Qo'shimcha ma'lumot..."></textarea></div>
         <div class="m-field"><label>CV fayl (PDF, DOC, JPG)</label>
-          <input type="file" id="cv-file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="display:block;margin-top:8px">
-          <div id="cv-file-text" style="font-size:13px;color:var(--text-sec);margin-top:8px">📎 Faylni tanlash uchun bosing</div>
+          <input type="file" id="cv-file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0)">
+          <label for="cv-file" id="cv-file-zone" style="display:block;border:2px dashed var(--border);border-radius:var(--r-xs);padding:20px;text-align:center;cursor:pointer;transition:border-color .2s;background:var(--bg-el)">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-sec)" stroke-width="1.5" style="margin-bottom:8px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+            <div id="cv-file-text" style="font-size:13px;color:var(--text-sec)">📎 Faylni tanlash uchun bosing</div>
+          </label>
         </div>
         <div class="m-btns">
-          <button type="button" class="m-btn-cancel" onclick="closeCvModal()">Bekor qilish</button>
+          <button type="button" class="m-btn-cancel" id="cv-cancel-btn">Bekor qilish</button>
           <button type="submit" class="m-btn-submit" id="cv-submit-btn">Yuborish</button>
         </div>
       </form>
     </div>
   </div>
-    <!-- CV Submit Modal (simple div, default input) -->
-    <div id="cv-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:300;align-items:center;justify-content:center">
-      <div style="background:#222;border-radius:12px;margin:16px auto;max-width:480px;text-align:center;padding:24px">
-        <h3 style="color:#fff;margin-bottom:12px">CV yuborish</h3>
-        <form id="cv-form">
-          <input type="hidden" id="cv-vacancy-id" value="">
-          <div class="m-field"><label style="color:#fff">To'liq ism</label><input type="text" id="cv-name" required placeholder="Ismingiz"></div>
-          <div class="m-field"><label style="color:#fff">Telefon raqam</label><input type="tel" id="cv-phone" required placeholder="+998..."></div>
-          <div class="m-field"><label style="color:#fff">Xabar (ixtiyoriy)</label><textarea id="cv-msg" placeholder="Qo'shimcha ma'lumot..."></textarea></div>
-          <div class="m-field"><label style="color:#fff">CV fayl (PDF, DOC, JPG)</label>
-            <input type="file" id="cv-file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" style="display:block;margin-top:8px">
-          </div>
-          <div class="m-btns" style="margin-top:16px">
-            <button type="button" class="m-btn-cancel" onclick="closeCvModal()">Bekor qilish</button>
-            <button type="submit" class="m-btn-submit" id="cv-submit-btn">Yuborish</button>
-          </div>
-        </form>
-      </div>
-    </div>
 
   <div class="bottom-nav">
     <button class="nav-item active" data-page="dash"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Bosh sahifa</button>
@@ -271,275 +248,6 @@
     <button class="nav-item" data-page="prof"><span class="ni"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Profil</button>
   </div>
 
-  <script>
-    var tg=window.Telegram&&window.Telegram.WebApp;
-    if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#1a1d27')}catch(e){}try{tg.setBackgroundColor('#0f1117')}catch(e){}}
-    var tgUser=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
-    var tgId=tgUser?tgUser.id:'';
-    var tgName=tgUser?(tgUser.first_name||''):'';
-    var tgPhoto=tgUser&&tgUser.photo_url?tgUser.photo_url:'';
-    var API='/api/v1/bot';
-    var GL_API='/api/v1/germany-live';
-    var DOMAIN=location.origin;
-
-    /* Country flag images map */
-    var FLAGS={
-      SK:'https://flagcdn.com/w40/sk.png',
-      BG:'https://flagcdn.com/w40/bg.png',
-      RO:'https://flagcdn.com/w40/ro.png',
-      DE:'https://flagcdn.com/w40/de.png',
-      PL:'https://flagcdn.com/w40/pl.png',
-      CZ:'https://flagcdn.com/w40/cz.png',
-      HU:'https://flagcdn.com/w40/hu.png',
-      LT:'https://flagcdn.com/w40/lt.png',
-      LV:'https://flagcdn.com/w40/lv.png',
-      EE:'https://flagcdn.com/w40/ee.png',
-      HR:'https://flagcdn.com/w40/hr.png',
-      SI:'https://flagcdn.com/w40/si.png',
-      FI:'https://flagcdn.com/w40/fi.png',
-      SE:'https://flagcdn.com/w40/se.png',
-      NO:'https://flagcdn.com/w40/no.png',
-      DK:'https://flagcdn.com/w40/dk.png',
-      AT:'https://flagcdn.com/w40/at.png',
-      CH:'https://flagcdn.com/w40/ch.png',
-      IT:'https://flagcdn.com/w40/it.png',
-      ES:'https://flagcdn.com/w40/es.png',
-      FR:'https://flagcdn.com/w40/fr.png',
-      GB:'https://flagcdn.com/w40/gb.png',
-      US:'https://flagcdn.com/w40/us.png',
-      KR:'https://flagcdn.com/w40/kr.png',
-      JP:'https://flagcdn.com/w40/jp.png',
-      UZ:'https://flagcdn.com/w40/uz.png',
-      RU:'https://flagcdn.com/w40/ru.png',
-      TR:'https://flagcdn.com/w40/tr.png',
-      AE:'https://flagcdn.com/w40/ae.png',
-      SA:'https://flagcdn.com/w40/sa.png'
-    };
-
-    function flImg(code){
-      if(!code||code.length<2)return '<img class="flag-icon" src="https://flagcdn.com/w40/xx.png" alt="">';
-      var c=code.toUpperCase().slice(0,2);
-      var url=FLAGS[c]||('https://flagcdn.com/w40/'+c.toLowerCase()+'.png');
-      return '<img class="flag-icon" src="'+url+'" alt="'+c+'">';
-    }
-
-    var navBtns=document.querySelectorAll('.nav-item');
-    var pgs=document.querySelectorAll('.page');
-    var cur='dash',ld={};
-
-    navBtns.forEach(function(b){b.addEventListener('click',function(){
-      var p=b.dataset.page;if(p===cur)return;
-      navBtns.forEach(function(n){n.classList.remove('active')});
-      pgs.forEach(function(pg){pg.classList.remove('active')});
-      b.classList.add('active');
-      document.getElementById('pg-'+p).classList.add('active');
-      cur=p;
-      if(!ld[p]){lp(p);ld[p]=true}
-      try{tg.HapticFeedback.impactOccurred('light')}catch(e){}
-    })});
-
-    function api(path){return fetch(API+path).then(function(r){if(!r.ok)return null;return r.json()}).catch(function(){return null})}
-    function glApi(path){return fetch(GL_API+path).then(function(r){if(!r.ok)return null;return r.json()}).catch(function(){return null})}
-
-    function lp(p){
-      if(p==='dash')loadDash();else if(p==='vac')loadVac();
-      else if(p==='app')loadApps();else if(p==='prof')loadProf();
-      else if(p==='ger')loadGlVac();
-    }
-
-    function loadDash(){
-      var el=document.getElementById('dash-c');
-      var prom;
-      if(tgId){prom=api('/dashboard?tgId='+tgId)}
-      else{prom=api('/vacancies').then(function(v){return{totalVacancies:v?v.length:0,myApplications:0,activeApplications:0,successApplications:0,userName:tgName}})}
-      prom.then(function(d){
-        if(!d){el.innerHTML='<div class="err"><div class="err-ic">\u26A0\uFE0F</div><div class="err-tx">Yuklanmadi</div><button class="btn-re" onclick="loadDash()">Qayta yuklash</button></div>';return}
-        el.innerHTML='<div class="stats">'
-          +'<div class="st"><div class="si" style="background:var(--pri-g)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--pri-l)" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div><div class="sv">'+(d.totalVacancies||0)+'</div><div class="sl">Faol vakansiyalar</div></div>'
-          +'<div class="st"><div class="si" style="background:var(--acc-g)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="sv">'+(d.myApplications||0)+'</div><div class="sl">Arizalarim</div></div>'
-          +'<div class="st"><div class="si" style="background:var(--warn-bg)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="sv">'+(d.activeApplications||0)+'</div><div class="sl">Jarayondagi</div></div>'
-          +'<div class="st"><div class="si" style="background:var(--suc-bg)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--suc)" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="sv">'+(d.successApplications||0)+'</div><div class="sl">Muvaffaqiyatli</div></div>'
-          +'</div>'
-          +'<div class="wc"><div class="wc-g">'+(d.userName?'Salom, '+d.userName+'! \u{1F44B}':'Xush kelibsiz! \u{1F44B}')+'</div><div class="wc-t">Vakansiyalarni ko\'ring, ariza topshiring va arizangiz holatini kuzating.</div></div>';
-      });
-    }
-
-    function loadVac(){
-      var el=document.getElementById('vac-c');
-      api('/vacancies').then(function(data){
-        if(!data){el.innerHTML='<div class="err"><div class="err-ic">\u26A0\uFE0F</div><div class="err-tx">Yuklanmadi</div><button class="btn-re" onclick="loadVac()">Qayta yuklash</button></div>';return}
-        if(!data.length){el.innerHTML='<div class="empty"><div class="empty-ti">Vakansiyalar topilmadi</div><div class="empty-de">Tez orada yangi vakansiyalar qo\'shiladi!</div></div>';return}
-        var html='';
-        data.forEach(function(v,i){
-          var colors=['var(--pri-g)','var(--acc-g)','var(--warn-bg)','var(--suc-bg)'];
-          var bg=colors[i%colors.length];
-          var sal='';
-          if(v.salaryFrom&&v.salaryTo)sal='<div class="vc-sal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'+v.salaryFrom+' - '+v.salaryTo+' '+(v.currency||'\u20AC')+'</div>';
-          else if(v.salaryFrom)sal='<div class="vc-sal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>'+v.salaryFrom+'+ '+(v.currency||'\u20AC')+'</div>';
-          var btn=v.applyLink?'<a href="'+DOMAIN+'/apply/'+v.applyLink+'" class="btn-apply" target="_blank"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>Ariza topshirish</a>':'';
-          var desc=v.description?'<div class="vc-desc">'+v.description.substring(0,200)+(v.description.length>200?'...':'')+'</div>':'';
-          var reqs=v.requirements?'<div class="vc-reqs"><strong>Talablar:</strong> '+v.requirements+'</div>':'';
-          html+='<div class="vc" style="animation-delay:'+i*0.07+'s"><div class="vc-top"><div class="vc-ic" style="background:'+bg+'">'+flImg(v.countryCode)+'</div><div><div class="vc-ti">'+(v.title||'')+'</div><div class="vc-tags">'+(v.country?'<span class="vc-tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'+v.country+'</span>':'')+(v.job?'<span class="vc-tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>'+v.job+'</span>':'')+'</div></div></div>'+sal+desc+reqs+btn+'</div>';
-        });
-        el.innerHTML=html;
-      });
-    }
-
-    function loadApps(){
-      var el=document.getElementById('app-c');
-      if(!tgId){el.innerHTML='<div class="empty"><div class="empty-ti">Tizimga kiring</div><div class="empty-de">Arizalaringizni ko\'rish uchun botga telefon raqamingizni yuboring.</div></div>';return}
-      api('/applications?tgId='+tgId).then(function(data){
-        if(!data){el.innerHTML='<div class="err"><div class="err-ic">\u26A0\uFE0F</div><div class="err-tx">Yuklanmadi</div><button class="btn-re" onclick="ld.app=false;loadApps()">Qayta yuklash</button></div>';return}
-        if(!data.length){el.innerHTML='<div class="empty"><div class="empty-ti">Arizalar topilmadi</div><div class="empty-de">Vakansiyalar bo\'limidan ariza topshiring!</div></div>';return}
-        var html='';
-        var statusMap={
-          'NEW':{lbl:'Yangi',color:'#fdcb6e',bg:'rgba(253,203,110,.12)',icon:'circle'},
-          'ASSIGNED_TO_OPERATOR':{lbl:'Operatorda',color:'#a29bfe',bg:'rgba(162,155,254,.12)',icon:'user'},
-          'IN_PROGRESS':{lbl:'Jarayonda',color:'#00cec9',bg:'rgba(0,206,201,.12)',icon:'clock'},
-          'APPROVED':{lbl:'Tasdiqlangan',color:'#00b894',bg:'rgba(0,184,148,.12)',icon:'check'},
-          'REJECTED':{lbl:'Rad etilgan',color:'#d63031',bg:'rgba(214,48,49,.12)',icon:'x'},
-          'COMPLETED':{lbl:'Yakunlangan',color:'#00b894',bg:'rgba(0,184,148,.12)',icon:'check-circle'}
-        };
-        data.forEach(function(a,i){
-          var dt=new Date(a.createdAt).toLocaleDateString('uz-UZ');
-          var st=statusMap[a.status]||statusMap[(a.statusLabel||'').toUpperCase()]||{lbl:a.statusLabel||a.status||'Yangi',color:a.statusColor||'#8b8fa3',bg:(a.statusColor||'#8b8fa3')+'18'};
-          var lbl=st.lbl;
-          var clr=a.statusColor||st.color;
-          var bgClr=st.bg||(clr+'18');
-          var country=a.targetCountry||'';
-          var job=a.targetJob||'';
-          var title=country+(country&&job?' \u2014 ':'')+job;
-          if(!title)title=a.vacancyTitle||'Ariza #'+(i+1);
-          var cCode=(country||'').toUpperCase().slice(0,2);
-          var flagUrl=FLAGS[cCode]?FLAGS[cCode]:null;
-          var iconHtml=flagUrl
-            ?'<div class="ac-icon" style="background:'+bgClr+';padding:0;overflow:hidden"><img src="'+flagUrl+'" style="width:100%;height:100%;object-fit:cover;border-radius:12px" onerror="this.parentElement.innerHTML=\'<svg viewBox=\\\'0 0 24 24\\\' fill=\\\'none\\\' stroke=\\\''+clr+'\\\' stroke-width=\\\'2\\\'><path d=\\\'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\\\'/><polyline points=\\\'14 2 14 8 20 8\\\'/></svg>\'"></div>'
-            :'<div class="ac-icon" style="background:'+bgClr+'"><svg viewBox="0 0 24 24" fill="none" stroke="'+clr+'"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>';
-          html+='<div class="ac" style="animation-delay:'+i*0.06+'s"><style>.ac:nth-child('+(i+1)+')::before{background:'+clr+'}</style>'
-            +'<div class="ac-top">'+iconHtml
-            +'<div class="ac-info"><div class="ac-ti">'+title+'</div>'
-            +'<div class="ac-sub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'+dt+(a.vacancyTitle?' \u00B7 '+a.vacancyTitle:'')+'</div></div>'
-            +'<span class="ac-badge" style="background:'+bgClr+';color:'+clr+'">'+lbl+'</span></div>'
-            +'<div class="ac-bottom">'
-            +'<span class="ac-detail"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'+dt+'</span>'
-            +'<span class="ac-detail" style="color:'+clr+'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>'+lbl+'</span>'
-            +'</div></div>';
-        });
-        el.innerHTML=html;
-      });
-    }
-
-    function loadProf(){
-      var el=document.getElementById('prof-c');
-      if(!tgId){el.innerHTML='<div class="empty"><div class="empty-ti">Tizimga kiring</div><div class="empty-de">Profilingizni ko\'rish uchun botga telefon raqamingizni yuboring.</div></div>';return}
-      api('/profile?tgId='+tgId).then(function(d){
-        if(!d){el.innerHTML='<div class="ph"><div class="pa"><svg viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="pn">'+(tgName||'Foydalanuvchi')+'</div><div class="pp">Profil topilmadi</div></div><div class="ic"><div class="ic-tx" style="text-align:center">Botga telefon raqamingizni yuboring.</div></div>';return}
-        var regD=d.registeredAt?new Date(d.registeredAt).toLocaleDateString('uz-UZ'):'\u2014';
-        var fn=((d.firstName||'')+' '+(d.lastName||'')).trim()||tgName||'Foydalanuvchi';
-        var lang=d.languageCode==='uz'?"O\'zbek":d.languageCode||"O\'zbek";
-        var avatarHtml;
-        if(d.photoUrl){avatarHtml='<div class="pa"><img src="'+d.photoUrl+'" alt="avatar" onerror="this.style.display=\'none\'"></div>'}
-        else if(tgPhoto){avatarHtml='<div class="pa"><img src="'+tgPhoto+'" alt="avatar" onerror="this.style.display=\'none\'"></div>'}
-        else{avatarHtml='<div class="pa"><svg viewBox="0 0 24 24" stroke="white" fill="none" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>'}
-        var phoneHtml=d.phone?'<div class="p-phone">'+d.phone+'</div>':'';
-        el.innerHTML='<div class="ph">'+avatarHtml+'<div class="pn">'+fn+'</div><div class="pp">@'+(d.username||'\u2014')+'</div>'+phoneHtml+'</div>'
-          +'<div class="ps"><div class="psc"><div class="psv">'+(d.applicationsCount||0)+'</div><div class="psl">Arizalar</div></div><div class="psc"><div class="psv">'+regD+'</div><div class="psl">Ro\'yxatdan o\'tgan</div></div></div>'
-          +'<div class="pr"><div class="prw"><span class="prl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Telefon</span><span class="prv">'+(d.phone||'\u2014')+'</span></div><div class="prw"><span class="prl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Til</span><span class="prv">'+lang+'</span></div><div class="prw"><span class="prl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>Telegram ID</span><span class="prv">'+tgId+'</span></div></div>';
-      });
-    }
-
-    /* === Germany Live vacancies === */
-    function loadGlVac(){
-      var el=document.getElementById('gl-vac-c');
-      glApi('/vacancies/active').then(function(data){
-        if(!data||!data.length){el.innerHTML='<div class="empty"><div class="empty-ti">Hozircha vakansiya yo\'q</div><div class="empty-de">Tez orada yangi Germaniya Live vakansiyalari qo\'shiladi!</div></div>';return}
-        var html='<div class="gl-tg-link" style="display:flex;align-items:center;gap:8px;margin-bottom:18px;padding:12px 18px;border-radius:12px;background:#e8f5fd;color:#0088cc;font-size:16px;font-weight:500"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0088cc" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg><span>Telegram orqali murojaat: <a href="https://t.me/Germany_livebot" target="_blank" style="color:#0088cc;text-decoration:underline;font-weight:500">@Germany_livebot</a></span></div>';
-        data.forEach(function(v,i){
-          var salText='';
-          if(v.salaryFrom&&v.salaryTo)salText=v.salaryFrom+' - '+v.salaryTo+' '+(v.currency||'EUR');
-          else if(v.salaryFrom)salText=v.salaryFrom+'+ '+(v.currency||'EUR');
-          html+='<div class="gl-vc" style="animation-delay:'+i*0.07+'s">'
-            +(v.imageUrl?'<div style="margin:-18px -18px 14px -18px;border-radius:16px 16px 0 0;overflow:hidden;max-height:200px"><img src="'+v.imageUrl+'" style="width:100%;object-fit:cover;display:block" onerror="this.parentElement.style.display=\'none\'"></div>':'')
-            +'<div class="gl-vc-ti">'+v.title+'</div>'
-            +'<div class="gl-vc-comp">'+v.company+'</div>'
-            +(v.location?'<div class="gl-vc-loc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'+v.location+'</div>':'')
-            +(salText?'<div class="gl-vc-sal">'+salText+'</div>':'')
-            +(v.description?'<div class="gl-vc-desc">'+v.description.substring(0,150)+(v.description.length>150?'...':'')+'</div>':'')
-            +'<div class="gl-contact" style="margin-top:12px;padding:10px 0;display:flex;align-items:center;gap:8px;font-size:15px;color:#0088cc;font-weight:500">'
-            +(v.contactPhone?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0088cc" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> '+v.contactPhone:'')
-            +(v.contactTelegram?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0088cc" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/></svg> <a href="https://t.me/'+v.contactTelegram+'" target="_blank" style="color:#0088cc;text-decoration:underline">@'+v.contactTelegram+'</a>':'')
-            +(v.contactPhone||v.contactTelegram?'':'<span style="color:#888">Aloqa ma 27lumotlari yo 27q</span>')
-            +'</div>'
-            +'</div>';
-        });
-        el.innerHTML=html;
-      });
-    }
-
-    /* === CV Modal === */
-    function openCvModal(vacancyId){
-      document.getElementById('cv-vacancy-id').value=vacancyId;
-      document.getElementById('cv-modal').classList.add('show');
-      if(tgUser){
-        document.getElementById('cv-name').value=(tgUser.first_name||'')+' '+(tgUser.last_name||'');
-      }
-    }
-    function closeCvModal(){
-      document.getElementById('cv-modal').classList.remove('show');
-      document.getElementById('cv-form').reset();
-      var ft=document.getElementById('cv-file-text');
-      var fz=document.getElementById('cv-file-zone');
-      if(ft){ft.textContent='\u{1F4CE} Faylni tanlash uchun bosing';ft.style.color='var(--text-sec)'}
-      if(fz){fz.style.borderColor='var(--border)'}
-    }
-    document.getElementById('cv-form').addEventListener('submit',function(e){
-      e.preventDefault();
-      var btn=document.getElementById('cv-submit-btn');
-      btn.disabled=true;btn.textContent='Yuborilmoqda...';
-      var fd=new FormData();
-      fd.append('vacancyId',document.getElementById('cv-vacancy-id').value);
-      fd.append('fullName',document.getElementById('cv-name').value);
-      fd.append('phone',document.getElementById('cv-phone').value);
-      fd.append('message',document.getElementById('cv-msg').value);
-      if(tgId)fd.append('telegramId',tgId);
-      if(tgUser&&tgUser.username)fd.append('username',tgUser.username);
-      var fileInput=document.getElementById('cv-file');
-      if(fileInput.files[0])fd.append('cv',fileInput.files[0]);
-      fetch(GL_API+'/apply',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(res){
-        btn.disabled=false;btn.textContent='Yuborish';
-        closeCvModal();
-        try{tg.HapticFeedback.notificationOccurred('success')}catch(ex){}
-        alert('CV muvaffaqiyatli yuborildi!');
-      }).catch(function(){
-        btn.disabled=false;btn.textContent='Yuborish';
-        alert('Xatolik yuz berdi. Qaytadan urinib ko\'ring.');
-      });
-    });
-
-    loadDash();ld['dash']=true;
-
-    /* CV file input change → show filename */
-    var cvFileInput=document.getElementById('cv-file');
-    cvFileInput.addEventListener('change',function(){
-      var f=this.files&&this.files[0];
-      var txt=document.getElementById('cv-file-text');
-      var zone=document.getElementById('cv-file-zone');
-      if(f){
-        txt.textContent='\u2705 '+f.name+' ('+Math.round(f.size/1024)+' KB)';
-        txt.style.color='var(--suc)';
-        zone.style.borderColor='var(--suc)';
-        // Vibration feedback for Telegram WebApp and browsers
-        if(window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback){
-          try{window.Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}
-        } else if(navigator.vibrate){
-          navigator.vibrate(100);
-        }
-      } else {
-        txt.textContent='\u{1F4CE} Faylni tanlash uchun bosing';
-        txt.style.color='var(--text-sec)';
-        zone.style.borderColor='var(--border)';
-      }
-    });
-  </script>
+  <script src="/bot/bot/app.js"></script>
 </body>
 </html>

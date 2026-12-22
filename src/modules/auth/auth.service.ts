@@ -2,6 +2,7 @@ import {
   Injectable,
   UnauthorizedException,
   BadRequestException,
+  ForbiddenException,
   NotFoundException,
   Logger,
 } from '@nestjs/common';
@@ -17,7 +18,18 @@ import { v4 as uuidv4 } from 'uuid';
 import { User } from '../core/users/entities';
 import { UserPanel } from '../user-panel/entities';
 import { RefreshToken } from './entities';
-import { LoginDto, ChangePasswordDto, UserPanelLoginDto } from './dto';
+import {
+  LoginDto,
+  ChangePasswordDto,
+  UserPanelLoginDto,
+  TelegramLoginDto,
+} from './dto';
+import { TelegramInitDataService } from '../telegram-bot/telegram-init-data.service';
+import {
+  EMPLOYEE_ROLES,
+  TelegramEmployeeLinkService,
+} from '../telegram-bot/telegram-employee-link.service';
+import { Role } from '../../common/constants/roles.constant';
 
 @Injectable()
 export class AuthService {
@@ -32,15 +44,53 @@ export class AuthService {
     private refreshTokenRepository: Repository<RefreshToken>,
     private jwtService: JwtService,
     private configService: ConfigService,
+    private readonly telegramInitData: TelegramInitDataService,
+    private readonly telegramEmployeeLink: TelegramEmployeeLinkService,
   ) {}
 
+  /**
+   * Login: email yoki telefon raqam orqali. Telefon istalgan formatda
+   * qabul qilinadi (+998 90 123 45 67, 998901234567, 901234567) va
+   * oxirgi 9 raqamga normallashtiriladi (telefoniya bilan bir xil qoida).
+   */
   async login(loginDto: LoginDto, ipAddress?: string, deviceInfo?: string) {
-    const user = await this.userRepository.findOne({
-      where: { email: loginDto.email, isActive: true },
-    });
+    const identifier = (loginDto.login || '').trim();
+    const digits = identifier.replace(/\D/g, '');
+    const isPhone = digits.length >= 9 && !identifier.includes('@');
+
+    let user: User | null = null;
+
+    if (isPhone) {
+      const last9 = digits.slice(-9);
+      // Telefon noyob emas: bitta raqam bir nechta faol xodimga bog'langan
+      // bo'lsa, noaniqlikni email orqali hal qilamiz (ma'lumot oshkor qilmasdan).
+      const matches = await this.userRepository
+        .createQueryBuilder('user')
+        .addSelect('user.password')
+        .where("right(regexp_replace(user.phone, '\\D', '', 'g'), 9) = :last9", {
+          last9,
+        })
+        .andWhere('user.isActive = :isActive', { isActive: true })
+        .getMany();
+
+      if (matches.length > 1) {
+        throw new UnauthorizedException(
+          "Bu telefon raqam bir nechta xodimga bog'langan. Email orqali kiring.",
+        );
+      }
+
+      user = matches[0] || null;
+    } else {
+      user = await this.userRepository
+        .createQueryBuilder('user')
+        .addSelect('user.password')
+        .where('user.email = :email', { email: identifier })
+        .andWhere('user.isActive = :isActive', { isActive: true })
+        .getOne();
+    }
 
     if (!user) {
-      throw new UnauthorizedException("Email yoki parol noto'g'ri");
+      throw new UnauthorizedException("Login yoki parol noto'g'ri");
     }
 
     const isPasswordValid = await bcrypt.compare(
@@ -48,7 +98,7 @@ export class AuthService {
       user.password,
     );
     if (!isPasswordValid) {
-      throw new UnauthorizedException("Email yoki parol noto'g'ri");
+      throw new UnauthorizedException("Login yoki parol noto'g'ri");
     }
 
     const tokens = await this.generateTokens(user, ipAddress, deviceInfo);
@@ -66,14 +116,74 @@ export class AuthService {
     };
   }
 
+  /**
+   * Telegram Mini App (WebApp) initData orqali xodim sessiyasini ochish.
+   * initData HMAC-SHA256 bilan tekshiriladi, so'ng Telegram ID faol xodim
+   * profili bilan bog'langanligi qidiradi (CEO/ROP/Admin/Operator).
+   */
+  async telegramLogin(
+    dto: TelegramLoginDto,
+    ipAddress?: string,
+    deviceInfo?: string,
+  ) {
+    const auth = this.telegramInitData.validate(dto.initData);
+    const user = await this.telegramEmployeeLink.findActiveEmployeeByTelegramId(
+      auth.telegramId,
+    );
+
+    if (
+      !user ||
+      user.isActive !== true ||
+      user.deletedAt ||
+      !EMPLOYEE_ROLES.includes(user.role as Role)
+    ) {
+      throw new ForbiddenException(
+        "Telegram akkaunt xodim profiliga ulanmagan. Avval CRM sozlamalarida Telegram ulash kodini oling va botga /link buyrug'ini yuboring.",
+      );
+    }
+
+    const tokens = await this.generateTokens(
+      user,
+      ipAddress,
+      deviceInfo || 'Telegram WebApp',
+    );
+
+    await this.userRepository.update(user.id, { lastLoginAt: new Date() });
+
+    return {
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        role: user.role,
+      },
+      ...tokens,
+    };
+  }
+
+  async getTelegramLinkStatus(userId: string) {
+    return this.telegramEmployeeLink.getLinkStatus(userId);
+  }
+
+  async createTelegramLinkCode(userId: string) {
+    return this.telegramEmployeeLink.createLinkCode(userId);
+  }
+
+  async unlinkTelegram(userId: string) {
+    return this.telegramEmployeeLink.unlink(userId);
+  }
+
   async userPanelLogin(
     dto: UserPanelLoginDto,
     ipAddress?: string,
     deviceInfo?: string,
   ) {
-    const panel = await this.userPanelRepository.findOne({
-      where: { login: dto.login, isActive: true },
-    });
+    const panel = await this.userPanelRepository
+      .createQueryBuilder('panel')
+      .addSelect('panel.passwordHash')
+      .where('panel.login = :login', { login: dto.login })
+      .andWhere('panel.isActive = :isActive', { isActive: true })
+      .getOne();
 
     if (!panel) {
       throw new UnauthorizedException("Login yoki parol noto'g'ri");
@@ -87,26 +197,27 @@ export class AuthService {
       throw new UnauthorizedException("Login yoki parol noto'g'ri");
     }
 
-    const payload = {
-      sub: panel.id,
-      email: panel.email,
-      role: 'user',
-    };
-
-    const accessToken = this.jwtService.sign(payload, {
-      secret: this.configService.get('jwt.accessSecret'),
-      expiresIn: '1h', // reduced from 7d
-    });
-
     const refreshToken = uuidv4();
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 30); // 30d refresh
-    await this.refreshTokenRepository.save({
+    const savedRefreshToken = await this.refreshTokenRepository.save({
       userId: panel.id,
       token: refreshToken,
       expiresAt,
       ipAddress,
       deviceInfo,
+    });
+
+    const payload = {
+      sub: panel.id,
+      email: panel.email,
+      role: 'user',
+      sid: savedRefreshToken.id,
+    };
+
+    const accessToken = this.jwtService.sign(payload, {
+      secret: this.configService.get('jwt.accessSecret'),
+      expiresIn: '1h', // reduced from 7d
     });
 
     await this.userPanelRepository.update(panel.id, {
@@ -267,27 +378,28 @@ export class AuthService {
         isRevoked: true,
       });
 
-      const payload = {
-        sub: panel.id,
-        email: panel.email,
-        role: 'user',
-      };
-
-      const accessToken = this.jwtService.sign(payload, {
-        secret: this.configService.get('jwt.accessSecret'),
-        expiresIn: '1h',
-      });
-
       const newRefreshToken = uuidv4();
       const expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + 30);
 
-      await this.refreshTokenRepository.save({
+      const savedRefreshToken = await this.refreshTokenRepository.save({
         userId: panel.id,
         token: newRefreshToken,
         expiresAt,
         ipAddress,
         deviceInfo,
+      });
+
+      const payload = {
+        sub: panel.id,
+        email: panel.email,
+        role: 'user',
+        sid: savedRefreshToken.id,
+      };
+
+      const accessToken = this.jwtService.sign(payload, {
+        secret: this.configService.get('jwt.accessSecret'),
+        expiresIn: '1h',
       });
 
       return {
@@ -320,7 +432,11 @@ export class AuthService {
   }
 
   async changePassword(userId: string, dto: ChangePasswordDto) {
-    const user = await this.userRepository.findOne({ where: { id: userId } });
+    const user = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.password')
+      .where('user.id = :id', { id: userId })
+      .getOne();
 
     if (!user) {
       throw new BadRequestException('Foydalanuvchi topilmadi');
@@ -351,28 +467,31 @@ export class AuthService {
     ipAddress?: string,
     deviceInfo?: string,
   ) {
-    const payload = {
-      sub: user.id,
-      email: user.email,
-      role: user.role,
-    };
-
-    const accessToken = this.jwtService.sign(payload, {
-      secret: this.configService.get('jwt.accessSecret'),
-      expiresIn: this.configService.get('jwt.accessExpiresIn'),
-    });
-
     const refreshToken = uuidv4();
     const refreshExpiresIn = this.configService.get('jwt.refreshExpiresIn');
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 30); // 30 kun
 
-    await this.refreshTokenRepository.save({
+    const savedRefreshToken = await this.refreshTokenRepository.save({
       userId: user.id,
       token: refreshToken,
       expiresAt,
       ipAddress,
       deviceInfo,
+    });
+
+    // Stage 7.3: include the session id so /auth/sessions can flag the
+    // current device (`current: true`).
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      role: user.role,
+      sid: savedRefreshToken.id,
+    };
+
+    const accessToken = this.jwtService.sign(payload, {
+      secret: this.configService.get('jwt.accessSecret'),
+      expiresIn: this.configService.get('jwt.accessExpiresIn'),
     });
 
     return {
@@ -497,7 +616,7 @@ export class AuthService {
   /**
    * Get active sessions for a user
    */
-  async getActiveSessions(userId: string, currentToken?: string) {
+  async getActiveSessions(userId: string, currentSessionId?: string) {
     const tokens = await this.refreshTokenRepository.find({
       where: {
         userId,
@@ -522,7 +641,7 @@ export class AuthService {
         os: parsed.os,
         ip,
         createdAt: token.createdAt,
-        current: currentToken ? token.token === currentToken : false,
+        current: currentSessionId ? token.id === currentSessionId : false,
         deviceInfo: token.deviceInfo || null,
       };
     });
@@ -547,7 +666,7 @@ export class AuthService {
   /**
    * Revoke all sessions except current
    */
-  async revokeAllSessions(userId: string, currentToken?: string) {
+  async revokeAllSessions(userId: string, currentSessionId?: string) {
     const qb = this.refreshTokenRepository
       .createQueryBuilder()
       .update()
@@ -555,8 +674,8 @@ export class AuthService {
       .where('userId = :userId', { userId })
       .andWhere('isRevoked = false');
 
-    if (currentToken) {
-      qb.andWhere('token != :token', { token: currentToken });
+    if (currentSessionId) {
+      qb.andWhere('id != :sessionId', { sessionId: currentSessionId });
     }
 
     await qb.execute();

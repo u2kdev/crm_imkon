@@ -12,6 +12,7 @@ import {
   Min,
   Max,
   MinLength,
+  MaxLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -206,9 +207,14 @@ export class CreateUserPanelDto {
   @IsString()
   login?: string;
 
-  @ApiPropertyOptional({ description: 'Parol (default: telefon)' })
+  @ApiPropertyOptional({
+    description:
+      'Parol (default: tasodifiy bir martalik parol; telefon raqami endi ishlatilmaydi)',
+  })
   @IsOptional()
   @IsString()
+  @MinLength(8)
+  @MaxLength(128)
   password?: string;
 }
 

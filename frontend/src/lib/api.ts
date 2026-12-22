@@ -9,11 +9,15 @@ const api = axios.create({
   },
 });
 
-// Helper: get the right token source depending on whether this tab is an impersonated session
+// BUG-10: unified token storage helpers.
+// Tokens may live in localStorage (remember me) or sessionStorage (rememberMe=false).
+const isImpersonateSession = () =>
+  typeof window !== 'undefined' &&
+  !!sessionStorage.getItem('is_impersonate');
+
 const getAccessToken = () => {
   if (typeof window === 'undefined') return null;
-  const isImpersonate = sessionStorage.getItem('is_impersonate');
-  if (isImpersonate) return sessionStorage.getItem('access_token');
+  if (isImpersonateSession()) return sessionStorage.getItem('access_token');
   return (
     localStorage.getItem('access_token') ||
     sessionStorage.getItem('access_token')
@@ -21,30 +25,35 @@ const getAccessToken = () => {
 };
 const getRefreshToken = () => {
   if (typeof window === 'undefined') return null;
-  const isImpersonate = sessionStorage.getItem('is_impersonate');
-  if (isImpersonate) return sessionStorage.getItem('refresh_token');
-  return localStorage.getItem('refresh_token');
+  if (isImpersonateSession()) return sessionStorage.getItem('refresh_token');
+  return (
+    localStorage.getItem('refresh_token') ||
+    sessionStorage.getItem('refresh_token')
+  );
 };
 const setTokens = (accessToken: string, refreshToken: string) => {
-  const isImpersonate = sessionStorage.getItem('is_impersonate');
-  if (isImpersonate) {
+  if (typeof window === 'undefined') return;
+  if (isImpersonateSession()) {
     sessionStorage.setItem('access_token', accessToken);
     sessionStorage.setItem('refresh_token', refreshToken);
-  } else {
-    localStorage.setItem('access_token', accessToken);
-    localStorage.setItem('refresh_token', refreshToken);
+    return;
   }
+  // Keep writing to whichever storage currently holds the session
+  const useSession =
+    !localStorage.getItem('access_token') &&
+    !localStorage.getItem('refresh_token') &&
+    !!sessionStorage.getItem('access_token');
+  const storage = useSession ? sessionStorage : localStorage;
+  storage.setItem('access_token', accessToken);
+  storage.setItem('refresh_token', refreshToken);
 };
 const clearTokens = () => {
-  const isImpersonate = sessionStorage.getItem('is_impersonate');
-  if (isImpersonate) {
-    sessionStorage.removeItem('access_token');
-    sessionStorage.removeItem('refresh_token');
-    sessionStorage.removeItem('is_impersonate');
-  } else {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-  }
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem('access_token');
+  localStorage.removeItem('refresh_token');
+  sessionStorage.removeItem('access_token');
+  sessionStorage.removeItem('refresh_token');
+  sessionStorage.removeItem('is_impersonate');
 };
 
 // Request interceptor
@@ -66,17 +75,57 @@ let failedQueue: Array<{
   reject: (error: unknown) => void;
 }> = [];
 
+// BUG-10: single shared refresh promise used by both proactive timer and 401
+// interceptor, so they can never race each other.
+let refreshPromise: Promise<string> | null = null;
+
 const processQueue = (error: unknown, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
+  const queue = failedQueue;
+  failedQueue = [];
+  queue.forEach((prom) => {
     if (error) prom.reject(error);
     else prom.resolve(token!);
   });
-  failedQueue = [];
 };
 
 // Proactive token refresh — refresh 1 hour before expiry
 // M6: Store timeout ID to prevent timer leak
 let proactiveRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+
+const refreshAccessToken = (): Promise<string> => {
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) {
+      throw new Error('No refresh token');
+    }
+    const response = await axios.post(`${API_URL}/auth/refresh`, {
+      refreshToken,
+    });
+    const { accessToken, refreshToken: newRefreshToken } = response.data;
+    setTokens(accessToken, newRefreshToken);
+    scheduleProactiveRefresh();
+    return accessToken as string;
+  })().finally(() => {
+    refreshPromise = null;
+  });
+  return refreshPromise;
+};
+
+const redirectToLogin = () => {
+  if (typeof window === 'undefined') return;
+  if (isImpersonateSession()) {
+    window.location.href = '/user-login';
+    return;
+  }
+  try {
+    const authData = JSON.parse(localStorage.getItem('auth-storage') || '{}');
+    const role = authData?.state?.user?.role;
+    window.location.href = role === 'user' ? '/user-login' : '/login';
+  } catch {
+    window.location.href = '/login';
+  }
+};
 
 const scheduleProactiveRefresh = () => {
   // Clear any existing timer
@@ -96,14 +145,7 @@ const scheduleProactiveRefresh = () => {
     if (delay > 0 && delay < 25 * 60 * 60 * 1000) {
       proactiveRefreshTimer = setTimeout(async () => {
         try {
-          const refreshToken = getRefreshToken();
-          if (!refreshToken) return;
-          const response = await axios.post(`${API_URL}/auth/refresh`, {
-            refreshToken,
-          });
-          const { accessToken, refreshToken: newRefreshToken } = response.data;
-          setTokens(accessToken, newRefreshToken);
-          scheduleProactiveRefresh();
+          await refreshAccessToken();
         } catch {
           /* silent — interceptor will handle on next 401 */
         }
@@ -127,7 +169,20 @@ api.interceptors.response.use(
       _retry?: boolean;
     };
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (!originalRequest) return Promise.reject(error);
+
+    const url = originalRequest.url || '';
+    const isAuthEndpoint =
+      url.includes('/auth/login') ||
+      url.includes('/auth/user-panel-login') ||
+      url.includes('/auth/refresh') ||
+      url.includes('/auth/logout');
+
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !isAuthEndpoint
+    ) {
       if (isRefreshing) {
         // Queue this request — wait for ongoing refresh
         return new Promise((resolve, reject) => {
@@ -147,43 +202,20 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const refreshToken = getRefreshToken();
-        if (refreshToken) {
-          const response = await axios.post(`${API_URL}/auth/refresh`, {
-            refreshToken,
-          });
+        const accessToken = await refreshAccessToken();
 
-          const { accessToken, refreshToken: newRefreshToken } = response.data;
-          setTokens(accessToken, newRefreshToken);
-          scheduleProactiveRefresh();
-
-          if (originalRequest.headers) {
-            originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-          }
-
-          processQueue(null, accessToken);
-          return api(originalRequest);
+        if (originalRequest.headers) {
+          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         }
+
+        processQueue(null, accessToken);
+        return api(originalRequest);
       } catch (refreshError) {
+        // BUG-10: always release queued requests, even if refresh token missing
         processQueue(refreshError, null);
         clearTokens();
-        // Impersonated tab → close or redirect to user-login
-        const isImpersonate =
-          typeof window !== 'undefined' &&
-          sessionStorage.getItem('is_impersonate');
-        if (isImpersonate) {
-          window.location.href = '/user-login';
-        } else {
-          try {
-            const authData = JSON.parse(
-              localStorage.getItem('auth-storage') || '{}',
-            );
-            const role = authData?.state?.user?.role;
-            window.location.href = role === 'user' ? '/user-login' : '/login';
-          } catch {
-            window.location.href = '/login';
-          }
-        }
+        redirectToLogin();
+        return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
       }
@@ -205,10 +237,15 @@ export const getFileUrl = (url?: string): string => {
 
 // Auth API
 export const authApi = {
-  login: (data: { email: string; password: string }) =>
+  login: (data: { login: string; password: string }) =>
     api.post('/auth/login', data),
   userPanelLogin: (data: { login: string; password: string }) =>
     api.post('/auth/user-panel-login', data),
+  telegramLogin: (data: { initData: string }) =>
+    api.post('/auth/telegram-login', data),
+  getTelegramLink: () => api.get('/auth/telegram/link'),
+  createTelegramLinkCode: () => api.post('/auth/telegram/link-code'),
+  unlinkTelegram: () => api.delete('/auth/telegram/link'),
   logout: (refreshToken: string) => api.post('/auth/logout', { refreshToken }),
   getProfile: () => api.get('/auth/profile'),
   updateProfile: (data: any) => api.put('/auth/profile', data),
@@ -344,6 +381,7 @@ export const ropApi = {
   getLeadDetails: (id: string) => api.get(`/rop/leads/${id}`),
   assignToOperator: (leadId: string, operatorId: string) =>
     api.put(`/rop/leads/${leadId}/assign-operator`, { operatorId }),
+  autoDistributeLeads: () => api.post('/rop/leads/auto-distribute'),
   updateLeadStatus: (
     leadId: string,
     data: { status: string; comment?: string },
@@ -359,6 +397,7 @@ export const ropApi = {
 
   // Operators
   getOperators: (params?: any) => api.get('/rop/operators', { params }),
+  getSipLines: () => api.get('/rop/sip-lines'),
   getOperator: (id: string) => api.get(`/rop/operators/${id}`),
   getOperatorDetail: (id: string, params?: any) => api.get(`/rop/operators/${id}/detail`, { params }),
   getOperatorLeads: (id: string, params?: any) => api.get(`/rop/operators/${id}/leads`, { params }),
@@ -496,6 +535,8 @@ export const adminApi = {
   getUserPanels: (params?: any) => api.get('/admin/user-panels', { params }),
   getUserPanel: (id: string) => api.get(`/admin/user-panels/${id}`),
   createUserPanel: (data: any) => api.post('/admin/user-panels', data),
+  resetUserPanelPassword: (id: string) =>
+    api.post(`/admin/user-panels/${id}/reset-password`),
   updateUserPanel: (id: string, data: any) =>
     api.put(`/admin/user-panels/${id}`, data),
   deleteUserPanel: (id: string) => api.delete(`/admin/user-panels/${id}`),
@@ -760,7 +801,8 @@ export const userApi = {
     api.post(`/user-panel/questionnaires/${id}/submit`, data),
 
   // Messages
-  getMessages: () => api.get('/user-panel/messages'),
+  getMessages: (params?: { before?: string; limit?: number }) =>
+    api.get('/user-panel/messages', { params }),
   sendMessage: (data: any) => api.post('/user-panel/messages', data),
   markMessageRead: (id: string) => api.patch(`/user-panel/messages/${id}/read`),
   uploadChatFile: (data: FormData) =>

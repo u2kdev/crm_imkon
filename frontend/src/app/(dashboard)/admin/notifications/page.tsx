@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { adminApi } from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import { useToast } from '@/components/ui/Toast';
+import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import {
   Bell,
@@ -112,6 +113,7 @@ function timeAgo(dateStr: string): string {
 
 export default function AdminNotificationsPage() {
   const { success, error: toastError } = useToast();
+  const confirm = useConfirm();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
@@ -189,8 +191,12 @@ export default function AdminNotificationsPage() {
   };
 
   const deleteAll = async () => {
-    if (!confirm("Barcha bildirishnomalarni o'chirishni tasdiqlaysizmi?"))
-      return;
+    const ok = await confirm({
+      title: "Barcha bildirishnomalarni o'chirish",
+      message: "Barcha bildirishnomalarni o'chirishni tasdiqlaysizmi?",
+      confirmText: "O'chirish",
+    });
+    if (!ok) return;
     setActionLoading('delete-all');
     try {
       await adminApi.deleteAllNotifications();

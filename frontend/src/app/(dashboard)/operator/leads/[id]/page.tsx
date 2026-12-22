@@ -1,5 +1,7 @@
 'use client';
+import { formatLocalDateTimeInput } from '@/lib/date';
 
+import toast from 'react-hot-toast';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -230,7 +232,7 @@ export default function OperatorLeadDetailPage() {
       const callsRes = await asteriskApi.getCallsByLead(leadId).catch(() => ({ data: [] }));
       setCallRecords(callsRes.data || []);
     } catch {
-      alert('Izoh saqlashda xatolik yuz berdi');
+      toast.error('Izoh saqlashda xatolik yuz berdi');
     } finally {
       setIsSavingComment(false);
     }
@@ -299,12 +301,12 @@ export default function OperatorLeadDetailPage() {
       }
 
       await operatorApi.editLead(lead.id, data);
-      alert("Lead muvaffaqiyatli yangilandi");
+      toast.success("Lead muvaffaqiyatli yangilandi");
       setShowEditModal(false);
       fetchLead();
     } catch (err: any) {
       const msg = err?.response?.data?.message || "Xatolik yuz berdi";
-      alert(msg);
+      toast.error(msg);
     } finally {
       setIsEditSubmitting(false);
     }
@@ -341,11 +343,11 @@ export default function OperatorLeadDetailPage() {
   const handleStatusUpdate = async () => {
     if (!selectedStatus) return;
     if (selectedStatus === LEAD_STATUSES.SUCCESS_BY_OPERATOR && !checkImage) {
-      alert("Muvaffaqiyatli statusga o'tkazish uchun chek rasmi yuklash shart!");
+      toast.error("Muvaffaqiyatli statusga o'tkazish uchun chek rasmi yuklash shart!");
       return;
     }
     if (selectedStatus === LEAD_STATUSES.REPROCESS && !reprocessDate) {
-      alert("Qayta ishlash uchun sanani ko'rsating!");
+      toast.error("Qayta ishlash uchun sanani ko'rsating!");
       return;
     }
     setIsSubmitting(true);
@@ -372,7 +374,7 @@ export default function OperatorLeadDetailPage() {
       fetchLead();
     } catch (err: any) {
       console.error('Status yangilashda xatolik:', err);
-      alert(err.response?.data?.message || 'Xatolik yuz berdi');
+      toast.error(err.response?.data?.message || 'Xatolik yuz berdi');
     } finally {
       setIsSubmitting(false);
     }
@@ -530,7 +532,7 @@ export default function OperatorLeadDetailPage() {
             value={postCallComment}
             onChange={(e) => setPostCallComment(e.target.value)}
             placeholder="Qo'ng'iroq haqida izoh yozing..."
-            className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all resize-none text-sm"
+            className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition resize-none text-sm"
             rows={3}
             autoFocus
           />
@@ -1004,7 +1006,7 @@ export default function OperatorLeadDetailPage() {
               <button
                 key={option.value}
                 onClick={() => setSelectedStatus(option.value)}
-                className={`p-3 rounded-xl border-2 transition-all text-left ${
+                className={`p-3 rounded-xl border-2 transition text-left ${
                   selectedStatus === option.value
                     ? 'border-blue-500 bg-blue-500/5'
                     : 'border-[var(--border-primary)] hover:border-blue-500/50'
@@ -1028,7 +1030,7 @@ export default function OperatorLeadDetailPage() {
                 type="datetime-local"
                 value={callbackDate}
                 onChange={(e) => setCallbackDate(e.target.value)}
-                className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition"
               />
             </div>
           )}
@@ -1043,8 +1045,8 @@ export default function OperatorLeadDetailPage() {
                 type="datetime-local"
                 value={reprocessDate}
                 onChange={(e) => setReprocessDate(e.target.value)}
-                min={new Date().toISOString().slice(0, 16)}
-                className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                min={formatLocalDateTimeInput(new Date())}
+                className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition"
               />
             </div>
           )}
@@ -1103,7 +1105,7 @@ export default function OperatorLeadDetailPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Qo'shimcha ma'lumot..."
-              className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all resize-none"
+              className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition resize-none"
               rows={3}
             />
           </div>

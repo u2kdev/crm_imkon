@@ -1172,7 +1172,7 @@ export default function LinksPage() {
                             </code>
                             <button
                               onClick={() => copyToClipboard(link)}
-                              className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition-all"
+                              className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
                               title="Nusxa olish"
                               aria-label="Nusxalash"
                             >
@@ -1232,7 +1232,7 @@ export default function LinksPage() {
                             <>
                               <button
                                 onClick={() => copyToClipboard(link)}
-                                className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition-all"
+                                className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
                                 title="Link nusxalash"
                                 aria-label="Nusxalash"
                               >
@@ -1242,7 +1242,7 @@ export default function LinksPage() {
                                 href={`${getBaseUrl()}/apply/${link.code}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-emerald-400 hover:bg-emerald-500/10 transition-all"
+                                className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-emerald-400 hover:bg-emerald-500/10 transition"
                                 title="Linkni ochish"
                               >
                                 <ExternalLink className="h-4 w-4" />
@@ -1252,7 +1252,7 @@ export default function LinksPage() {
                           {hasMultiple && (
                             <button
                               onClick={toggleExpand}
-                              className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition-all"
+                              className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
                               title={isExpanded ? t('rop_links_collapse') : t('rop_links_expand')}
                               aria-label={isExpanded ? t('rop_links_collapse') : t('rop_links_expand')}
                             >
@@ -1263,7 +1263,7 @@ export default function LinksPage() {
                           )}
                           <button
                             onClick={() => setDeleteId(link.id)}
-                            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-red-400 hover:bg-red-500/10 transition-all"
+                            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-red-400 hover:bg-red-500/10 transition"
                             title="O'chirish"
                             aria-label="O'chirish"
                           >
@@ -1295,7 +1295,7 @@ export default function LinksPage() {
                                 </code>
                                 <button
                                   onClick={() => copyToClipboard(pl)}
-                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition-all"
+                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
                                   title="Nusxa olish"
                                   aria-label="Nusxalash"
                                 >
@@ -1340,7 +1340,7 @@ export default function LinksPage() {
                               <div className="flex items-center justify-end gap-1">
                                 <button
                                   onClick={() => copyToClipboard(pl)}
-                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition-all"
+                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
                                   title="Nusxalash"
                                   aria-label="Nusxalash"
                                 >
@@ -1350,14 +1350,14 @@ export default function LinksPage() {
                                   href={`${getBaseUrl()}/apply/${pl.code}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-emerald-400 hover:bg-emerald-500/10 transition-all"
+                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-emerald-400 hover:bg-emerald-500/10 transition"
                                   title="Ochish"
                                 >
                                   <ExternalLink className="h-3.5 w-3.5" />
                                 </a>
                                 <button
                                   onClick={() => setDeleteId(pl.id)}
-                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-red-400 hover:bg-red-500/10 transition-all"
+                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-red-400 hover:bg-red-500/10 transition"
                                   title="O'chirish"
                                   aria-label="O'chirish"
                                 >

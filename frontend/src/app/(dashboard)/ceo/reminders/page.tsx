@@ -111,27 +111,27 @@ const getTimeStatus = (dateStr: string, isCompleted: boolean) => {
   if (isCompleted)
     return {
       label: 'Bajarildi',
-      color: '#10b981',
+      color: '#2FAE6E',
       bgClass: 'bg-emerald-500/10',
     };
   const diff = new Date(dateStr).getTime() - Date.now();
   if (diff < 0)
     return {
       label: "Muddati o'tdi",
-      color: '#ef4444',
+      color: '#E25B55',
       bgClass: 'bg-rose-500/10',
     };
   if (diff < 3600000)
     return {
       label: '1 soatdan kam',
-      color: '#ef4444',
+      color: '#E25B55',
       bgClass: 'bg-rose-500/10',
     };
   if (diff < 86400000)
-    return { label: 'Bugun', color: '#3b82f6', bgClass: 'bg-blue-500/10' };
+    return { label: 'Bugun', color: '#22C4EE', bgClass: 'bg-blue-500/10' };
   return {
     label: 'Rejalashtirilgan',
-    color: '#6366f1',
+    color: '#0D9DC7',
     bgClass: 'bg-indigo-500/10',
   };
 };
@@ -492,35 +492,35 @@ export default function CeoRemindersPage() {
           {
             label: 'Jami',
             value: stats.total,
-            color: '#6366f1',
+            color: '#0D9DC7',
             icon: Bell,
             key: 'all' as const,
           },
           {
             label: 'Kutilmoqda',
             value: stats.pending,
-            color: '#f59e0b',
+            color: '#8FA1B3',
             icon: Timer,
             key: 'pending' as const,
           },
           {
             label: 'Bajarilgan',
             value: stats.completed,
-            color: '#10b981',
+            color: '#2FAE6E',
             icon: CheckCircle2,
             key: 'completed' as const,
           },
           {
             label: "Muddati o'tgan",
             value: stats.overdue,
-            color: '#ef4444',
+            color: '#E25B55',
             icon: AlertTriangle,
             key: 'overdue' as const,
           },
           {
             label: 'Shoshilinch',
             value: stats.urgent,
-            color: '#ef4444',
+            color: '#E25B55',
             icon: Clock,
             key: 'urgent' as const,
           },
@@ -528,7 +528,7 @@ export default function CeoRemindersPage() {
           <button
             key={s.label}
             onClick={() => setFilter(s.key)}
-            className={`crm-card rounded-xl p-3 flex items-center gap-3 text-left transition-all hover:ring-1 ${filter === s.key ? 'ring-1' : ''}`}
+            className={`crm-card rounded-xl p-3 flex items-center gap-3 text-left transition hover:ring-1 ${filter === s.key ? 'ring-1' : ''}`}
             style={{
               borderColor: filter === s.key ? s.color + '60' : undefined,
             }}
@@ -699,7 +699,7 @@ export default function CeoRemindersPage() {
                 return (
                   <div
                     key={reminder.id}
-                    className={`crm-card rounded-xl p-3.5 transition-all ${
+                    className={`crm-card rounded-xl p-3.5 transition ${
                       reminder.isCompleted
                         ? 'opacity-50'
                         : urgent

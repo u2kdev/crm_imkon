@@ -13,8 +13,10 @@
   HttpStatus,
   NotFoundException,
   UnauthorizedException,
+  ForbiddenException,
   Header,
   BadRequestException,
+  Logger,
   OnModuleDestroy,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
@@ -27,7 +29,10 @@ import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { AsteriskService, CONTACT_NOT_REGISTERED } from './asterisk.service';
+import { assertAmiIdentifier, assertAmiText } from './ami-security';
 import { CallRecordService } from './call-record.service';
+import { matchRecordingForCall } from './recording-file.util';
+import { isSipExtensionConflict } from '../core/users/sip-extension';
 import {
   CallType,
   CallStatus,
@@ -48,6 +53,8 @@ import { Public } from '../../common/decorators/public.decorator';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.ADMIN)
 export class AsteriskController implements OnModuleDestroy {
+  private readonly logger = new Logger(AsteriskController.name);
+
   /** Simple rate-limit map: operatorId в†’ last originate timestamp */
   private originateThrottle = new Map<string, number>();
 
@@ -80,7 +87,7 @@ export class AsteriskController implements OnModuleDestroy {
   // ==================== STATUS ====================
 
   @Get('status')
-  @Roles(Role.ADMIN, Role.ROP, Role.OPERATOR)
+  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'Asterisk AMI connection status' })
   getStatus() {
     return this.asteriskService.getConnectionStatus();
@@ -111,8 +118,8 @@ export class AsteriskController implements OnModuleDestroy {
 
   @Post('reconnect')
   @HttpCode(HttpStatus.OK)
-  @Roles(Role.ADMIN, Role.ROP, Role.OPERATOR)
-  @ApiOperation({ summary: 'AMI qayta ulanish' })
+  @Roles(Role.ADMIN)
+  @ApiOperation({ summary: 'AMI qayta ulanish (ADMIN only)' })
   async reconnect() {
     const result = await this.asteriskService.forceReconnect();
     return {
@@ -197,15 +204,17 @@ export class AsteriskController implements OnModuleDestroy {
     @Req() req: Request,
     @Res() res: Response,
   ): Promise<void> {
-    // M2: Only allow requests from Asterisk server or localhost
-    const clientIp =
-      (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
-      req.socket?.remoteAddress ||
-      '';
+    // SEC-21: Only allow requests from Asterisk server (no X-Forwarded-For spoofing)
+    // Use req.socket.remoteAddress directly - cannot be spoofed
+    const clientIp = req.socket?.remoteAddress || '';
     const normalizedIp = clientIp.replace(/^::ffff:/, '');
     const asteriskHost = this.configService.get('ASTERISK_HOST', '127.0.0.1');
     const allowedIps = [asteriskHost, '127.0.0.1', '::1', 'localhost'];
-    if (!allowedIps.includes(normalizedIp)) {
+    
+    // Also require shared secret header from Asterisk
+    const asteriskSecret = req.headers['x-asterisk-secret'];
+    const expectedSecret = this.configService.get('ASTERISK_ROUTE_SECRET');
+    if (!allowedIps.includes(normalizedIp) || asteriskSecret !== expectedSecret) {
       res.status(403).send('');
       return;
     }
@@ -224,13 +233,25 @@ export class AsteriskController implements OnModuleDestroy {
 
     try {
       // 1. Lead ni topish (operatorId bilan, operator relation ham yuklash)
-      const lead = await this.leadRepo
+      // BUG-12: Filter by operator.isActive to avoid routing to inactive users
+      // Deterministic pick: when several leads share the phone, the most
+      // recently updated one wins (ties broken by id).
+      const leads = await this.leadRepo
         .createQueryBuilder('l')
         .leftJoinAndSelect('l.operator', 'op')
-        .where('l.phone LIKE :phone', { phone: `%${last9}` })
+        .where('right(l.phone, 9) = :phone', { phone: last9 })
         .andWhere('l.operatorId IS NOT NULL')
+        .andWhere('op.isActive = :isActive', { isActive: true })
         .orderBy('l.updatedAt', 'DESC')
-        .getOne();
+        .addOrderBy('l.id', 'DESC')
+        .take(2)
+        .getMany();
+      const lead = leads[0];
+      if (leads.length > 1) {
+        this.logger.warn(
+          `route-lookup: multiple leads share phone ${last9}; routing by most recent ${lead?.id}`,
+        );
+      }
 
       if (lead?.operator?.sipExtension) {
         const ext = /^\d+$/.test(lead.operator.sipExtension)
@@ -262,17 +283,35 @@ export class AsteriskController implements OnModuleDestroy {
   @Get('lookup-lead')
   @Roles(Role.ADMIN, Role.ROP, Role.OPERATOR)
   @ApiOperation({ summary: "Telefon raqami bo'yicha lead qidirish" })
-  async lookupLead(@Query('phone') phone: string) {
+  async lookupLead(@Query('phone') phone: string, @CurrentUser() user: IUser) {
     if (!phone) return { found: false };
     const last9 = phone.replace(/[^0-9]/g, '').slice(-9);
     if (last9.length < 9) return { found: false };
 
-    const lead = await this.leadRepo
+    // SEC-21: Operators can only see their own leads
+    const isAdmin = [Role.ADMIN, Role.ROP, Role.CEO].includes(user.role);
+    const query = this.leadRepo
       .createQueryBuilder('l')
       .leftJoinAndSelect('l.country', 'country')
       .leftJoinAndSelect('l.job', 'job')
-      .where('l.phone LIKE :phone', { phone: `%${last9}` })
-      .getOne();
+      .where('right(l.phone, 9) = :phone', { phone: last9 });
+    
+    if (!isAdmin) {
+      query.andWhere('l.operatorId = :operatorId', { operatorId: user.id });
+    }
+
+    // Deterministic pick: most recently updated lead (ties broken by id).
+    const leads = await query
+      .orderBy('l.updatedAt', 'DESC')
+      .addOrderBy('l.id', 'DESC')
+      .take(2)
+      .getMany();
+    const lead = leads[0];
+    if (leads.length > 1) {
+      this.logger.warn(
+        `lookup-lead: multiple leads share phone ${last9}; using most recent ${lead?.id}`,
+      );
+    }
 
     // Also find the latest active incoming call record for this number
     // so the frontend can track it (for comments, completeCall, etc.)
@@ -318,42 +357,62 @@ export class AsteriskController implements OnModuleDestroy {
       extension = `operator${extension}`;
     }
 
-    // sipExtension yo'q bo'lsa — avtomatik tayinlash (operator, rop, admin)
+    // Auto-assign when there is no line yet. The unique index on
+    // users.sip_extension lets only one concurrent request take a line;
+    // the loser hits 23505 and retries with the next free line.
     if (!extension && user?.id) {
-      const userRepo = this.leadRepo.manager.getRepository(User);
-      const holders = await userRepo.find({
-        select: ['id', 'sipExtension', 'isActive', 'deletedAt'],
-        withDeleted: true,
-      });
+      const manager = this.leadRepo.manager;
       const normalize = (ext: string) =>
         /^\d+$/.test(ext) ? `operator${ext}` : ext.replace(/\s+/g, '');
-      // Only active, non-deleted users occupy a line; ex-employees free theirs
-      const usedExtensions = new Set(
-        holders
-          .filter((o) => o.sipExtension && o.isActive && !o.deletedAt)
-          .map((o) => normalize(o.sipExtension)),
-      );
-      // Asterisk'da paroli sozlangan liniyalar orasidan bo'sh birini topish
-      const freeExt =
-        this.asteriskService
-          .getConfiguredExtensions()
-          .find((candidate) => !usedExtensions.has(candidate)) || '';
-      if (freeExt) {
-        // Ex-employees keep no claim on the line, so reactivating them can't duplicate it
-        const staleHolderIds = holders
-          .filter((o) => o.sipExtension && normalize(o.sipExtension) === freeExt)
-          .map((o) => o.id);
-        if (staleHolderIds.length) {
-          await userRepo.update(staleHolderIds, { sipExtension: null as any });
+      const configured = this.asteriskService.getConfiguredExtensions();
+      const MAX_ATTEMPTS = 5;
+      for (let attempt = 1; attempt <= MAX_ATTEMPTS && !extension; attempt++) {
+        try {
+          extension = await manager.transaction(async (em) => {
+            const repo = em.getRepository(User);
+            const holders = await repo.find({
+              select: ['id', 'sipExtension', 'isActive', 'deletedAt'],
+              withDeleted: true,
+            });
+            // Only active, non-deleted users occupy a line; ex-employees free theirs
+            const usedExtensions = new Set(
+              holders
+                .filter((o) => o.sipExtension && o.isActive && !o.deletedAt)
+                .map((o) => normalize(o.sipExtension)),
+            );
+            const freeExt =
+              configured.find((candidate) => !usedExtensions.has(candidate)) ||
+              '';
+            if (!freeExt) return '';
+            // Ex-employees keep no claim on the line, so reactivating them can't duplicate it
+            const staleHolderIds = holders
+              .filter(
+                (o) =>
+                  o.sipExtension &&
+                  normalize(o.sipExtension) === freeExt &&
+                  o.id !== user.id,
+              )
+              .map((o) => o.id);
+            if (staleHolderIds.length) {
+              await repo.update(staleHolderIds, { sipExtension: null as any });
+            }
+            // Store as a number, e.g. "3"
+            const num = freeExt.replace('operator', '');
+            await repo.update(user.id, { sipExtension: num });
+            this.asteriskService.addLog?.(
+              'INFO',
+              `Auto-assigned sipExtension=${num} (${freeExt}) to operator ${user.id}`,
+            );
+            return freeExt;
+          });
+        } catch (err) {
+          if (isSipExtensionConflict(err) && attempt < MAX_ATTEMPTS) continue;
+          if (isSipExtensionConflict(err)) {
+            extension = '';
+            break;
+          }
+          throw err;
         }
-        // DB ga saqlash (raqam sifatida, masalan "3")
-        const num = freeExt.replace('operator', '');
-        await userRepo.update(user.id, { sipExtension: num });
-        extension = freeExt;
-        this.asteriskService.addLog?.(
-          'INFO',
-          `Auto-assigned sipExtension=${num} (${freeExt}) to operator ${user.id}`,
-        );
       }
     }
 
@@ -394,11 +453,27 @@ export class AsteriskController implements OnModuleDestroy {
     @CurrentUser() user: IUser,
   ) {
     // Values below go into raw AMI headers — reject anything that could inject
+    // (must be before SIP extension check to catch injection attempts first)
     if (!/^[A-Za-z0-9_-]{1,32}$/.test(body.from || '')) {
       throw new BadRequestException("Noto'g'ri SIP liniya");
     }
     if (body.contact && !/^[A-Za-z0-9]{4,32}$/.test(body.contact)) {
       throw new BadRequestException("Noto'g'ri SIP kontakt");
+    }
+    assertAmiText('destination', body.to, 64);
+    if (body.trunk) assertAmiIdentifier('trunk', body.trunk);
+    if (body.leadId) {
+      assertAmiIdentifier('leadId', body.leadId, /^[A-Za-z0-9_-]{1,64}$/);
+    }
+
+    // SEC-21: Verify SIP extension matches user's assigned line
+    // Operators can only originate calls from their own SIP extension
+    const isAdmin = [Role.ADMIN, Role.ROP, Role.CEO].includes(user.role);
+    if (!isAdmin) {
+      const userSipExt = user.sipExtension ? (user.sipExtension.startsWith('operator') ? user.sipExtension : `operator${user.sipExtension}`) : null;
+      if (!userSipExt || body.from !== userSipExt) {
+        throw new ForbiddenException('Siz faqat o\'z SIP liniyangizdan qo\'ng\'iroq qilishingiz mumkin');
+      }
     }
 
     // Rate limit: 5 seconds between calls per operator
@@ -523,34 +598,28 @@ export class AsteriskController implements OnModuleDestroy {
 
     // Auto-detect recording path if not provided
     let recordingPath = body.recordingPath;
-    if (!recordingPath) {
-      const call = await this.callRecordService.getCallById(callId);
-      if (call?.leadPhone) {
-        const recordDir = '/var/spool/asterisk/recording';
-        try {
-          await fsp.access(recordDir);
-          const phone = call.leadPhone.replace(/[^0-9]/g, '');
-          const last9 = phone.slice(-9);
-          const callDate = new Date(call.createdAt);
-          const dateStr = callDate.toISOString().slice(0, 10).replace(/-/g, '');
-
-          const allFiles = await fsp.readdir(recordDir);
-          const files = allFiles
-            .filter(
-              (f) =>
-                f.endsWith('.wav') &&
-                f.includes(dateStr) &&
-                last9 &&
-                f.includes(last9),
-            )
-            .sort((a, b) => b.localeCompare(a));
-
-          if (files.length > 0) {
-            recordingPath = files[0];
-          }
-        } catch {
-          // Recording dir not accessible вЂ” skip
+    if (!recordingPath && existingCall?.leadPhone) {
+      const recordDir = '/var/spool/asterisk/recording';
+      try {
+        await fsp.access(recordDir);
+        const allFiles = await fsp.readdir(recordDir);
+        const endedAt = existingCall.endedAt
+          ? new Date(existingCall.endedAt)
+          : new Date();
+        const match = matchRecordingForCall(allFiles, {
+          createdAt: new Date(existingCall.createdAt),
+          endedAt,
+          phone: existingCall.leadPhone,
+        });
+        if (match.file) {
+          recordingPath = match.file;
+        } else if (match.reason === 'ambiguous') {
+          this.logger.warn(
+            `completeCall: ambiguous recording files for call ${callId}; not linking`,
+          );
         }
+      } catch {
+          // Recording dir not accessible вЂ” skip
       }
     }
 
@@ -777,40 +846,33 @@ export class AsteriskController implements OnModuleDestroy {
   }
 
   @Get('recordings/play/:filename')
-  @Public()
+  @Roles(Role.ADMIN, Role.ROP, Role.OPERATOR, Role.CEO)
   @ApiOperation({ summary: "Yozilgan qo'ng'iroqni tinglash" })
   async playRecording(
     @Param('filename') filename: string,
-    @Query('token') queryToken: string,
     @Req() req: Request,
     @Res() res: Response,
+    @CurrentUser() user: IUser,
   ) {
-    // Verify JWT from header or query parameter
-    const headerToken = req.headers.authorization?.replace('Bearer ', '');
-    const token = headerToken || queryToken;
-    if (!token) {
-      throw new UnauthorizedException('Token talab qilinadi');
-    }
-    try {
-      const secret = this.configService.get('jwt.accessSecret');
-      const payload = this.jwtService.verify(token, {
-        secret,
-        algorithms: ['HS256'],
-      });
-      const role = payload.role;
-      if (!['ceo', 'admin', 'rop', 'operator'].includes(role)) {
-        throw new UnauthorizedException("Ruxsat yo'q");
-      }
-    } catch (err) {
-      if (err instanceof UnauthorizedException) throw err;
-      throw new UnauthorizedException('Token yaroqsiz yoki muddati tugagan');
-    }
-
     // Sanitize filename to prevent path traversal
     const safeName = path.basename(filename);
     if (!safeName.endsWith('.wav')) {
       throw new NotFoundException('Fayl topilmadi');
     }
+
+    // Look up the call record to verify ownership
+    const callRecord = await this.callRecordService.findByFilename(safeName);
+    if (!callRecord) {
+      throw new NotFoundException('Yozuv fayli topilmadi');
+    }
+
+    // Check ownership: operator can only play their own recordings
+    const isOwner = callRecord.operatorId === user.id;
+    const isAdmin = [Role.ADMIN, Role.CEO, Role.ROP].includes(user.role);
+    if (!isOwner && !isAdmin) {
+      throw new ForbiddenException("Bu yozuvga ruxsat yo'q");
+    }
+
     const filePath = path.join('/var/spool/asterisk/recording', safeName);
     try {
       const stat = await fsp.stat(filePath);
@@ -821,16 +883,24 @@ export class AsteriskController implements OnModuleDestroy {
         const parts = range.replace(/bytes=/, '').split('-');
         const start = parseInt(parts[0], 10);
         const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
-        const chunkSize = end - start + 1;
+
+        // Validate range
+        if (isNaN(start) || start < 0 || start >= fileSize) {
+          throw new BadRequestException("Noto'g'ri Range header");
+        }
+        const safeEnd = Math.min(end, fileSize - 1);
+        const chunkSize = safeEnd - start + 1;
+
         res.status(206);
         res.set({
           'Content-Type': 'audio/wav',
-          'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+          'Content-Range': `bytes ${start}-${safeEnd}/${fileSize}`,
           'Accept-Ranges': 'bytes',
           'Content-Length': chunkSize.toString(),
-          'Cache-Control': 'public, max-age=86400',
+          'Cache-Control': 'private, no-store',
         });
-        const stream = fs.createReadStream(filePath, { start, end });
+        const stream = fs.createReadStream(filePath, { start, end: safeEnd });
+        stream.on('error', () => res.status(500).send('Stream error'));
         stream.pipe(res);
       } else {
         res.set({
@@ -838,9 +908,10 @@ export class AsteriskController implements OnModuleDestroy {
           'Content-Length': fileSize.toString(),
           'Content-Disposition': `inline; filename="${safeName}"`,
           'Accept-Ranges': 'bytes',
-          'Cache-Control': 'public, max-age=86400',
+          'Cache-Control': 'private, no-store',
         });
         const stream = fs.createReadStream(filePath);
+        stream.on('error', () => res.status(500).send('Stream error'));
         stream.pipe(res);
       }
     } catch {
@@ -890,38 +961,40 @@ export class AsteriskController implements OnModuleDestroy {
     } catch {
       return { url: null };
     }
-    const phone = call.leadPhone?.replace(/[^0-9]/g, '');
-    const callDate = new Date(call.createdAt);
-    const dateStr = callDate.toISOString().slice(0, 10).replace(/-/g, '');
-
     const allFiles = await fsp.readdir(recordDir);
-    const candidates = allFiles.filter(
-      (f) =>
-        f.endsWith('.wav') &&
-        f.includes(dateStr) &&
-        phone &&
-        f.includes(phone.slice(-9)),
-    );
-
-    // Check file sizes and pick the largest recording with actual content
-    let bestFile: string | null = null;
-    let bestSize = 0;
-    for (const f of candidates) {
+    // Keep only non-empty WAVs, then pick the file that belongs to this call's
+    // time window (using local date, never UTC).
+    const usableFiles: string[] = [];
+    for (const f of allFiles) {
+      if (!f.endsWith('.wav')) continue;
       try {
         const stat = await fsp.stat(path.join(recordDir, f));
-        if (stat.size > MIN_WAV_SIZE && stat.size > bestSize) {
-          bestSize = stat.size;
-          bestFile = f;
-        }
+        if (stat.size > MIN_WAV_SIZE) usableFiles.push(f);
       } catch {
         // skip inaccessible files
       }
     }
+    const created = new Date(call.createdAt);
+    const endedAt = call.endedAt
+      ? new Date(call.endedAt)
+      : call.duration
+        ? new Date(created.getTime() + call.duration * 1000)
+        : created;
+    const match = matchRecordingForCall(usableFiles, {
+      createdAt: created,
+      endedAt,
+      phone: call.leadPhone,
+    });
+    if (match.reason === 'ambiguous') {
+      this.logger.warn(
+        `getRecordingForCall: ambiguous recording files for call ${callId}; not linking`,
+      );
+    }
 
-    if (bestFile) {
+    if (match.file) {
       return {
-        url: `/api/v1/asterisk/recordings/play/${encodeURIComponent(bestFile)}`,
-        filename: bestFile,
+        url: `/api/v1/asterisk/recordings/play/${encodeURIComponent(match.file)}`,
+        filename: match.file,
       };
     }
     return { url: null };
@@ -935,10 +1008,23 @@ export class AsteriskController implements OnModuleDestroy {
   @ApiOperation({ summary: 'Operatorni navbatda pauza/DND qilish' })
   async pauseOperator(
     @Body() body: { operator: string; pause: boolean; reason?: string },
+    @CurrentUser() user: IUser,
   ) {
     if (!body.operator) {
       return { success: false, error: 'Operator name required' };
     }
+    assertAmiIdentifier('operator', body.operator, /^[A-Za-z0-9_-]{1,32}$/);
+    if (body.reason) assertAmiText('reason', body.reason, 200);
+
+    // SEC-21: Operators can only pause/unpause their own queue member
+    const isAdmin = [Role.ADMIN, Role.ROP, Role.CEO].includes(user.role);
+    if (!isAdmin) {
+      const userSipExt = user.sipExtension ? (user.sipExtension.startsWith('operator') ? user.sipExtension : `operator${user.sipExtension}`) : null;
+      if (!userSipExt || body.operator !== userSipExt) {
+        throw new ForbiddenException('Siz faqat o\'z queue a\'zolingizni pauza qilishingiz mumkin');
+      }
+    }
+
     return this.asteriskService.pauseOperator(
       body.operator,
       body.pause,
@@ -949,7 +1035,7 @@ export class AsteriskController implements OnModuleDestroy {
   // ==================== CONFIG MANAGEMENT ====================
 
   @Get('diagnostics/trunk')
-  @Roles(Role.ADMIN, Role.ROP, Role.OPERATOR)
+  @Roles(Role.ADMIN)
   @ApiOperation({ summary: 'SIP trunk diagnostikasi' })
   async getTrunkDiagnostics() {
     return this.asteriskService.getTrunkDiagnostics();
@@ -996,10 +1082,10 @@ export class AsteriskController implements OnModuleDestroy {
   }
 
   @Post('config/deploy-default')
-  @Roles(Role.ADMIN, Role.ROP)
+  @Roles(Role.ADMIN)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Default PJSIP + Dialplan konfiguratsiyani deploy qilish',
+    summary: 'Default PJSIP + Dialplan konfiguratsiyani deploy qilish (ADMIN only)',
   })
   async deployDefaultConfig() {
     return this.asteriskService.deployDefaultConfig();

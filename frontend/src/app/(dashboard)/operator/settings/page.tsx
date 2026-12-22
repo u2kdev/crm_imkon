@@ -1,4 +1,5 @@
 'use client';
+import { localMonthStart, localMonthEnd } from '@/lib/date';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -6,6 +7,7 @@ import { useAuthStore, useThemeStore } from '@/store';
 import { useToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui';
 import { authApi, getFileUrl, ropApi, operatorApi } from '@/lib/api';
+import TelegramLinkCard from '@/components/settings/TelegramLinkCard';
 import {
   User,
   Mail,
@@ -38,9 +40,10 @@ import {
   ExternalLink,
   Loader2,
   Calendar,
+  Send,
 } from 'lucide-react';
 
-type TabKey = 'profile' | 'appearance' | 'security' | 'sessions' | 'salary';
+type TabKey = 'profile' | 'appearance' | 'security' | 'sessions' | 'salary' | 'telegram';
 
 const TABS: { key: TabKey; label: string; icon: any; description: string }[] = [
   {
@@ -66,6 +69,12 @@ const TABS: { key: TabKey; label: string; icon: any; description: string }[] = [
     label: 'Sessiyalar',
     icon: Monitor,
     description: 'Faol qurilmalar',
+  },
+  {
+    key: 'telegram',
+    label: 'Telegram',
+    icon: Send,
+    description: 'Mini App ulanishi',
   },
   {
     key: 'salary',
@@ -210,8 +219,8 @@ export default function OperatorSettingsPage() {
     try {
       // lead_history asosida to'g'ri ro'yxatni olish (salary-history bilan bir xil mantiq)
       const now = new Date();
-      const df = dateFrom || new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-      const dt = dateTo || new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
+      const df = dateFrom || localMonthStart(now.getFullYear(), now.getMonth());
+      const dt = dateTo || localMonthEnd(now.getFullYear(), now.getMonth());
 
       const res = await operatorApi.getSuccessLeads({ dateFrom: df, dateTo: dt });
       setSuccessLeadsList(res.data || []);
@@ -483,7 +492,7 @@ export default function OperatorSettingsPage() {
                   <button
                     key={tab.key}
                     onClick={() => setActiveTab(tab.key)}
-                    className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl mb-1 last:mb-0 transition-all text-left ${
+                    className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl mb-1 last:mb-0 transition text-left ${
                       isActive
                         ? 'bg-gradient-to-r from-violet-500/10 to-purple-500/10 text-violet-500 ring-1 ring-violet-500/20'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)]'
@@ -540,7 +549,7 @@ export default function OperatorSettingsPage() {
                           type="text"
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
-                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all"
+                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
                           placeholder="Ismingizni kiriting"
                         />
                       </div>
@@ -555,7 +564,7 @@ export default function OperatorSettingsPage() {
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all"
+                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
                           placeholder="email@example.com"
                         />
                       </div>
@@ -570,7 +579,7 @@ export default function OperatorSettingsPage() {
                           type="tel"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all"
+                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
                           placeholder="+998 90 123 45 67"
                         />
                       </div>
@@ -673,7 +682,7 @@ export default function OperatorSettingsPage() {
                     <div className="grid grid-cols-2 gap-4">
                       <button
                         onClick={() => setTheme('light')}
-                        className={`relative p-5 rounded-2xl border-2 transition-all group ${
+                        className={`relative p-5 rounded-2xl border-2 transition group ${
                           theme === 'light'
                             ? 'border-violet-500 bg-violet-500/5 shadow-lg shadow-violet-500/10'
                             : 'border-[var(--border-primary)] hover:border-violet-500/30 hover:bg-[var(--bg-primary)]'
@@ -696,7 +705,7 @@ export default function OperatorSettingsPage() {
                       </button>
                       <button
                         onClick={() => setTheme('dark')}
-                        className={`relative p-5 rounded-2xl border-2 transition-all group ${
+                        className={`relative p-5 rounded-2xl border-2 transition group ${
                           theme === 'dark'
                             ? 'border-violet-500 bg-violet-500/5 shadow-lg shadow-violet-500/10'
                             : 'border-[var(--border-primary)] hover:border-violet-500/30 hover:bg-[var(--bg-primary)]'
@@ -725,7 +734,7 @@ export default function OperatorSettingsPage() {
                     <label className="block text-sm font-semibold text-[var(--text-primary)] mb-3">
                       Til
                     </label>
-                    <select className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all">
+                    <select className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition">
                       <option value="uz">O&#39;zbek</option>
                       <option value="ru">Русский</option>
                       <option value="en">English</option>
@@ -751,7 +760,7 @@ export default function OperatorSettingsPage() {
                         <button
                           key={opt.value}
                           onClick={() => setAutoLogoutMinutes(opt.value)}
-                          className={`py-2.5 rounded-xl text-xs font-medium transition-all ${
+                          className={`py-2.5 rounded-xl text-xs font-medium transition ${
                             autoLogoutMinutes === opt.value
                               ? 'bg-gradient-to-r from-violet-500 to-purple-500 text-white shadow-lg shadow-violet-500/20'
                               : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border border-[var(--border-primary)] hover:border-violet-500/30'
@@ -795,7 +804,7 @@ export default function OperatorSettingsPage() {
                             type={showCurrentPassword ? 'text' : 'password'}
                             value={currentPassword}
                             onChange={(e) => setCurrentPassword(e.target.value)}
-                            className="w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all"
+                            className="w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
                             placeholder="Joriy parolingiz"
                           />
                           <button
@@ -823,7 +832,7 @@ export default function OperatorSettingsPage() {
                             type={showNewPassword ? 'text' : 'password'}
                             value={newPassword}
                             onChange={(e) => setNewPassword(e.target.value)}
-                            className="w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all"
+                            className="w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
                             placeholder="Yangi parol (kamida 8 ta belgi)"
                           />
                           <button
@@ -866,7 +875,7 @@ export default function OperatorSettingsPage() {
                             type={showConfirmPassword ? 'text' : 'password'}
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
-                            className={`w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition-all ${
+                            className={`w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition ${
                               confirmPassword && confirmPassword !== newPassword
                                 ? 'border-red-500 focus:border-red-500'
                                 : confirmPassword &&
@@ -942,7 +951,7 @@ export default function OperatorSettingsPage() {
                       </div>
                       <button
                         onClick={() => setTwoFactorEnabled(!twoFactorEnabled)}
-                        className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+                        className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
                           twoFactorEnabled
                             ? 'bg-red-500/10 text-red-500 hover:bg-red-500/20 ring-1 ring-red-500/20'
                             : 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-lg shadow-violet-500/20 hover:from-violet-700 hover:to-purple-700'
@@ -957,6 +966,8 @@ export default function OperatorSettingsPage() {
             )}
 
             {/* ───────── SESSIONS TAB ───────── */}
+            {activeTab === 'telegram' && <TelegramLinkCard />}
+
             {activeTab === 'sessions' && (
               <div>
                 <div className="p-6 border-b border-[var(--border-primary)]">
@@ -984,7 +995,7 @@ export default function OperatorSettingsPage() {
                       {sessions.map((session, idx) => (
                         <div
                           key={session.id}
-                          className={`p-4 rounded-xl border transition-all ${
+                          className={`p-4 rounded-xl border transition ${
                             idx === 0
                               ? 'border-violet-500/30 bg-violet-500/5 ring-1 ring-violet-500/10'
                               : 'border-[var(--border-primary)] hover:border-[var(--border-hover)] hover:shadow-md'
@@ -1259,7 +1270,7 @@ export default function OperatorSettingsPage() {
                         setShowSuccessLeads(false);
                         router.push(`/operator/leads/${lead.id}`);
                       }}
-                      className="w-full text-left p-4 rounded-xl border border-[var(--border-color)] hover:bg-[var(--bg-secondary)] transition-all group cursor-pointer"
+                      className="w-full text-left p-4 rounded-xl border border-[var(--border-color)] hover:bg-[var(--bg-secondary)] transition group cursor-pointer"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex-1 min-w-0">

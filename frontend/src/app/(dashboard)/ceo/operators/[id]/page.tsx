@@ -1,5 +1,6 @@
 'use client';
 
+import toast from 'react-hot-toast';
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ceoApi, getFileUrl } from '@/lib/api';
@@ -296,7 +297,7 @@ export default function CeoOperatorDetailPage() {
       setTaskDesc('');
       fetchOperator();
     } catch {
-      alert('Vazifa yuborishda xatolik');
+      toast.error('Vazifa yuborishda xatolik');
     } finally {
       setTaskSubmitting(false);
     }
@@ -315,7 +316,7 @@ export default function CeoOperatorDetailPage() {
       setNotifMsg('');
       fetchOperator();
     } catch {
-      alert('Xabar yuborishda xatolik');
+      toast.error('Xabar yuborishda xatolik');
     } finally {
       setNotifSubmitting(false);
     }
@@ -373,7 +374,7 @@ export default function CeoOperatorDetailPage() {
             <div className="flex items-center gap-4">
               <button
                 onClick={() => router.back()}
-                className="w-10 h-10 rounded-xl border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:border-blue-500/30 transition-all"
+                className="w-10 h-10 rounded-xl border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:border-blue-500/30 transition"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
@@ -435,19 +436,19 @@ export default function CeoOperatorDetailPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowTaskModal(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/25 transition-all"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/25 transition"
               >
                 <ClipboardList className="w-3.5 h-3.5" /> Vazifa berish
               </button>
               <button
                 onClick={() => setShowNotifModal(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg shadow-amber-500/25 transition-all"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg shadow-amber-500/25 transition"
               >
                 <Bell className="w-3.5 h-3.5" /> Xabar
               </button>
               <button
                 onClick={fetchOperator}
-                className="w-9 h-9 rounded-xl border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition-all"
+                className="w-9 h-9 rounded-xl border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
               </button>
@@ -567,7 +568,7 @@ export default function CeoOperatorDetailPage() {
             style={{ background: 'var(--bg-surface)' }}
           >
             <div
-              className={`h-full rounded-full transition-all ${getKpiBg(operator.kpi)}`}
+              className={`h-full rounded-full transition-[width] ${getKpiBg(operator.kpi)}`}
               style={{ width: `${Math.min(operator.kpi, 100)}%` }}
             />
           </div>
@@ -715,7 +716,7 @@ export default function CeoOperatorDetailPage() {
           <button
             key={t.key}
             onClick={() => setActiveTab(t.key)}
-            className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all ${activeTab === t.key ? t.activeColor : 'text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'}`}
+            className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold transition ${activeTab === t.key ? t.activeColor : 'text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'}`}
           >
             <t.icon className="h-3.5 w-3.5" /> {t.label}
           </button>
@@ -733,7 +734,7 @@ export default function CeoOperatorDetailPage() {
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 onClick={() => setShowLeadsFilters(!showLeadsFilters)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all border ${showLeadsFilters || leadsStatusFilter || leadsCountryFilter ? 'border-blue-500/30 bg-blue-500/10 text-blue-400' : 'border-[var(--border-primary)] text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]'}`}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition border ${showLeadsFilters || leadsStatusFilter || leadsCountryFilter ? 'border-blue-500/30 bg-blue-500/10 text-blue-400' : 'border-[var(--border-primary)] text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]'}`}
               >
                 <Filter className="w-3.5 h-3.5" />
                 Filterlar
@@ -924,7 +925,7 @@ export default function CeoOperatorDetailPage() {
                       return (
                         <tr
                           key={lead.id}
-                          className="hover:bg-[var(--bg-surface)] transition-all cursor-pointer group"
+                          className="hover:bg-[var(--bg-surface)] transition cursor-pointer group"
                           onClick={() => router.push(`/ceo/leads/${lead.id}`)}
                         >
                           <td className="px-4 py-3">
@@ -1129,7 +1130,7 @@ export default function CeoOperatorDetailPage() {
                     {filteredCalls.map((c: any) => (
                       <div
                         key={c.id}
-                        className="flex items-center justify-between px-5 py-3.5 hover:bg-[var(--bg-surface)] transition-all"
+                        className="flex items-center justify-between px-5 py-3.5 hover:bg-[var(--bg-surface)] transition"
                       >
                         <div className="flex items-center gap-3">
                           <div className="relative flex-shrink-0">
@@ -1271,7 +1272,7 @@ export default function CeoOperatorDetailPage() {
               {(operator.tasks || []).map((task: any) => (
                 <div
                   key={task.id}
-                  className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-primary)] hover:border-blue-500/20 transition-all group"
+                  className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-primary)] hover:border-blue-500/20 transition group"
                   style={{ background: 'var(--bg-surface)' }}
                 >
                   <div className="flex items-center gap-3">
@@ -1441,7 +1442,7 @@ export default function CeoOperatorDetailPage() {
                 <button
                   onClick={handleSendTask}
                   disabled={taskSubmitting || !taskTitle.trim()}
-                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/20 disabled:opacity-50 transition-all"
+                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/20 disabled:opacity-50 transition"
                 >
                   {taskSubmitting ? 'Yuborilmoqda...' : 'Vazifa yuborish'}
                 </button>
@@ -1526,7 +1527,7 @@ export default function CeoOperatorDetailPage() {
                 <button
                   onClick={handleSendNotif}
                   disabled={notifSubmitting || !notifTitle.trim()}
-                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg shadow-amber-500/20 disabled:opacity-50 transition-all"
+                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg shadow-amber-500/20 disabled:opacity-50 transition"
                 >
                   {notifSubmitting ? 'Yuborilmoqda...' : 'Yuborish'}
                 </button>

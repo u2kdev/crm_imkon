@@ -142,7 +142,10 @@ function formatDuration(seconds: number): string {
 function withAuthToken(url: string | null): string {
   if (!url) return '';
   const token =
-    typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
+    typeof window !== 'undefined'
+      ? localStorage.getItem('access_token') ||
+        sessionStorage.getItem('access_token')
+      : null;
   if (!token) return url;
   const separator = url.includes('?') ? '&' : '?';
   return `${url}${separator}token=${encodeURIComponent(token)}`;
@@ -256,7 +259,7 @@ function CalendarPopup({
             {d ? (
               <button
                 onClick={() => pick(d)}
-                className={`w-8 h-8 rounded-lg text-sm font-medium transition-all ${
+                className={`w-8 h-8 rounded-lg text-sm font-medium transition ${
                   isSelected(d)
                     ? 'bg-brand text-white shadow-sm'
                     : isToday(d)
@@ -579,7 +582,7 @@ export default function OperatorDetailPage() {
           </div>
           <div className="w-full h-3 bg-border rounded-full overflow-hidden mb-4">
             <div
-              className={`h-full rounded-full transition-all ${getKpiBgColor(operator.kpi)}`}
+              className={`h-full rounded-full transition-[width] ${getKpiBgColor(operator.kpi)}`}
               style={{ width: `${Math.min(operator.kpi, 100)}%` }}
             />
           </div>

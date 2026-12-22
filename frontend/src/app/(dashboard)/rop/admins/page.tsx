@@ -1,4 +1,5 @@
 ﻿'use client';
+import toast from 'react-hot-toast';
 
 import { useEffect, useState, useCallback } from 'react';
 import {
@@ -77,7 +78,7 @@ export default function RopAdminsPage() {
       fetchAdmins();
     } catch (err: any) {
       console.error('Yaratishda xatolik:', err);
-      alert(err.response?.data?.message || 'Xatolik yuz berdi');
+      toast.error(err.response?.data?.message || 'Xatolik yuz berdi');
     } finally {
       setIsSubmitting(false);
     }
@@ -97,7 +98,7 @@ export default function RopAdminsPage() {
       fetchAdmins();
     } catch (err: any) {
       console.error('Tahrirlashda xatolik:', err);
-      alert(err.response?.data?.message || 'Xatolik yuz berdi');
+      toast.error(err.response?.data?.message || 'Xatolik yuz berdi');
     } finally {
       setIsSubmitting(false);
     }
@@ -112,7 +113,7 @@ export default function RopAdminsPage() {
       fetchAdmins();
     } catch (err: any) {
       console.error("O'chirishda xatolik:", err);
-      alert(err.response?.data?.message || 'Xatolik yuz berdi');
+      toast.error(err.response?.data?.message || 'Xatolik yuz berdi');
     }
   };
 

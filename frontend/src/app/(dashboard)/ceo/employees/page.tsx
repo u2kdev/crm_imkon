@@ -32,6 +32,7 @@ import {
   Loader2,
   Headphones,
 } from 'lucide-react';
+import { CHART_RAMP, ACCENT, ECON_POSITIVE, ECON_NEGATIVE } from '@/components/dashboard/palette';
 
 interface Employee {
   id: string;
@@ -65,24 +66,24 @@ const roleLabels: Record<string, string> = {
 };
 
 const roleColors: Record<string, string> = {
-  ceo: 'bg-gradient-to-r from-red-500 to-rose-600',
-  rop: 'bg-gradient-to-r from-blue-500 to-sky-600',
-  admin: 'bg-gradient-to-r from-emerald-500 to-green-600',
-  operator: 'bg-gradient-to-r from-amber-500 to-orange-600',
+  ceo: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
+  rop: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
+  admin: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
+  operator: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
 };
 
 const roleIconColors: Record<string, string> = {
-  ceo: 'text-red-400',
-  rop: 'text-blue-400',
-  admin: 'text-emerald-400',
-  operator: 'text-amber-400',
+  ceo: 'text-[var(--accent-primary)]',
+  rop: 'text-[var(--accent-primary)]',
+  admin: 'text-[var(--accent-primary)]',
+  operator: 'text-[var(--accent-primary)]',
 };
 
 const roleBgColors: Record<string, string> = {
-  ceo: 'bg-red-500/10',
-  rop: 'bg-blue-500/10',
-  admin: 'bg-emerald-500/10',
-  operator: 'bg-amber-500/10',
+  ceo: 'bg-[var(--accent-muted)]',
+  rop: 'bg-[var(--accent-muted)]',
+  admin: 'bg-[var(--accent-muted)]',
+  operator: 'bg-[var(--accent-muted)]',
 };
 
 const roleFilters = [
@@ -123,11 +124,11 @@ function UserAvatar({
     );
   }
 
-  const roleIconMap: Record<string, { icon: any; gradient: string }> = {
-    operator: { icon: Headphones, gradient: 'from-amber-500 to-orange-600' },
-    admin: { icon: Shield, gradient: 'from-emerald-500 to-green-600' },
-    rop: { icon: Crown, gradient: 'from-blue-500 to-sky-600' },
-    ceo: { icon: Crown, gradient: 'from-red-500 to-rose-600' },
+  const roleIconMap: Record<string, { icon: any; className: string }> = {
+    operator: { icon: Headphones, className: 'bg-[var(--accent-primary)]' },
+    admin: { icon: Shield, className: 'bg-[var(--accent-primary)]' },
+    rop: { icon: Crown, className: 'bg-[var(--accent-primary)]' },
+    ceo: { icon: Crown, className: 'bg-[var(--accent-primary)]' },
   };
   const ri = role ? roleIconMap[role] : null;
 
@@ -135,7 +136,7 @@ function UserAvatar({
     const RoleIcon = ri.icon;
     return (
       <div
-        className={`rounded-full flex-shrink-0 flex items-center justify-center bg-gradient-to-br ${ri.gradient} text-white shadow-sm ${className}`}
+        className={`rounded-full flex-shrink-0 flex items-center justify-center ${ri.className} text-white shadow-sm ${className}`}
         style={{ width: size, height: size }}
       >
         <RoleIcon style={{ width: size * 0.45, height: size * 0.45 }} />
@@ -412,6 +413,9 @@ export default function CeoEmployeesPage() {
   );
   const activeCount = employees.filter((e) => e.isActive).length;
   const inactiveCount = employees.filter((e) => !e.isActive).length;
+  const missingPhoneCount = employees.filter(
+    (e) => e.isActive && !(e.phone || '').trim(),
+  ).length;
   const onlineCount = employees.filter((e) => e.isOnline).length;
   const totalSalary = employees.reduce(
     (sum, e) => sum + (parseFloat(String(e.salary || 0)) || 0),
@@ -429,12 +433,12 @@ export default function CeoEmployeesPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-blue-500/[0.04] to-sky-500/[0.02]" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-sky-500/[0.03] to-blue-500/[0.01]" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-[var(--accent-muted)] opacity-40" />
+        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-[var(--accent-muted)] opacity-30" />
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-sky-600 flex items-center justify-center shadow-lg shadow-blue-500/20 ring-2 ring-blue-500/10">
+              <div className="w-11 h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center shadow-lg">
                 <Users className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -453,7 +457,7 @@ export default function CeoEmployeesPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={fetchEmployees}
-                className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition-all"
+                className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition"
                 aria-label="Yangilash"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
@@ -481,12 +485,12 @@ export default function CeoEmployeesPage() {
             boxShadow: 'var(--shadow-sm)',
           }}
         >
-          <div className="absolute -right-2 -top-2 w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-sky-600 opacity-[0.06]" />
+          <div className="absolute -right-2 -top-2 w-12 h-12 rounded-full bg-[var(--accent-muted)] opacity-[0.06]" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wide">
               Jami xodimlar
             </span>
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-sky-600 flex items-center justify-center shadow-sm">
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center shadow-sm">
               <Users className="h-3.5 w-3.5 text-white" />
             </div>
           </div>
@@ -504,16 +508,16 @@ export default function CeoEmployeesPage() {
             boxShadow: 'var(--shadow-sm)',
           }}
         >
-          <div className="absolute -right-2 -top-2 w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-green-600 opacity-[0.06]" />
+          <div className="absolute -right-2 -top-2 w-12 h-12 rounded-full bg-[var(--econ-positive-soft)] opacity-[0.06]" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wide">
               Faol
             </span>
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center shadow-sm">
+            <div className="w-8 h-8 rounded-lg bg-[var(--econ-positive)] flex items-center justify-center shadow-sm">
               <UserCheck className="h-3.5 w-3.5 text-white" />
             </div>
           </div>
-          <p className="text-2xl font-black text-emerald-400 leading-none">
+          <p className="text-2xl font-black text-[var(--econ-positive)] leading-none">
             {activeCount}
           </p>
           <p className="text-[10px] text-[var(--text-dim)] mt-1">
@@ -527,12 +531,12 @@ export default function CeoEmployeesPage() {
             boxShadow: 'var(--shadow-sm)',
           }}
         >
-          <div className="absolute -right-2 -top-2 w-12 h-12 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 opacity-[0.06]" />
+          <div className="absolute -right-2 -top-2 w-12 h-12 rounded-full bg-[var(--accent-muted)] opacity-[0.06]" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wide">
               Umumiy maosh
             </span>
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-sm">
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center shadow-sm">
               <DollarSign className="h-3.5 w-3.5 text-white" />
             </div>
           </div>
@@ -554,12 +558,12 @@ export default function CeoEmployeesPage() {
             boxShadow: 'var(--shadow-sm)',
           }}
         >
-          <div className="absolute -right-2 -top-2 w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-violet-600 opacity-[0.06]" />
+          <div className="absolute -right-2 -top-2 w-12 h-12 rounded-full bg-[var(--accent-muted)] opacity-[0.06]" />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wide">
               Operatorlar
             </span>
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-sm">
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center shadow-sm">
               <Briefcase className="h-3.5 w-3.5 text-white" />
             </div>
           </div>
@@ -571,12 +575,27 @@ export default function CeoEmployeesPage() {
           </p>
         </div>
       </div>
+      {missingPhoneCount > 0 && (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5"
+        >
+          <Phone className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500" />
+          <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+            <span className="font-semibold text-[var(--text-primary)]">
+              {missingPhoneCount} ta xodimda telefon raqami yo&apos;q.
+            </span>{' '}
+            Telefon kiritilmagan xodimlar faqat email orqali kira oladi. Tahrirlash
+            orqali raqamni kiriting.
+          </p>
+        </div>
+      )}
       <div className="flex flex-wrap gap-2">
         {Object.entries(roleStats).map(([role, count]) => (
           <button
             key={role}
             onClick={() => setRoleFilter(roleFilter === role ? '' : role)}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border transition-all text-xs font-medium ${
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border transition text-xs font-medium ${
               roleFilter === role
                 ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
                 : 'border-[var(--border-primary)] hover:bg-[var(--bg-surface)] text-[var(--text-muted)]'
@@ -607,13 +626,13 @@ export default function CeoEmployeesPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Ism yoki email bo'yicha qidirish..."
-            className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] transition-all"
+            className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] transition"
           />
         </div>
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] transition-all"
+          className="px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] transition"
         >
           {roleFilters.map((f) => (
             <option key={f.value} value={f.value}>
@@ -646,31 +665,31 @@ export default function CeoEmployeesPage() {
           }}
         >
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full min-w-[920px]">
               <thead>
                 <tr className="border-b border-[var(--border-primary)] bg-[var(--bg-surface)]">
-                  <th className="px-5 py-3 text-left text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                     Xodim
                   </th>
-                  <th className="px-5 py-3 text-left text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                     Kontakt
                   </th>
-                  <th className="px-5 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                     Rol
                   </th>
-                  <th className="px-5 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                     Maosh
                   </th>
-                  <th className="px-5 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                     Online
                   </th>
-                  <th className="px-5 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                     Lidlar
                   </th>
-                  <th className="px-5 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                     Tizimda
                   </th>
-                  <th className="px-5 py-3 text-right text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+                  <th className="px-4 py-3 text-right text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                     Amallar
                   </th>
                 </tr>
@@ -681,7 +700,7 @@ export default function CeoEmployeesPage() {
                     key={emp.id}
                     className="hover:bg-[var(--bg-surface)]/50 transition-colors group"
                   >
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
                         <UserAvatar
                           src={emp.avatar}
@@ -695,7 +714,7 @@ export default function CeoEmployeesPage() {
                               {getEmployeeName(emp)}
                             </p>
                             {emp.role === 'ceo' && (
-                              <Crown className="h-3 w-3 text-yellow-500" />
+                              <Crown className="h-3 w-3 text-[var(--text-secondary)]" />
                             )}
                           </div>
                           {emp.supervisor && (
@@ -708,7 +727,7 @@ export default function CeoEmployeesPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-3.5">
                       <div className="space-y-1">
                         <p className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
                           <Mail className="h-3 w-3 text-[var(--text-dim)]" />
@@ -720,26 +739,26 @@ export default function CeoEmployeesPage() {
                         </p>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-center">
+                    <td className="px-4 py-3.5 text-center">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white ${roleColors[emp.role] || 'bg-gray-500'}`}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap ${roleColors[emp.role] || 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'}`}
                       >
                         {emp.role === 'ceo' && <Crown className="h-3 w-3" />}
                         {roleLabels[emp.role] || emp.role}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-center">
+                    <td className="px-4 py-3.5 text-center">
                       <span className="text-sm font-semibold text-[var(--text-primary)]">
                         {formatSalary(emp.salary)}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-center">
+                    <td className="px-4 py-3.5 text-center">
                       <div className="flex flex-col items-center gap-0.5">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${emp.isOnline ? 'bg-green-500/15 text-green-400' : 'bg-gray-500/15 text-gray-400'}`}
+                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${emp.isOnline ? 'bg-[var(--econ-positive-soft)] text-[var(--econ-positive)]' : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'}`}
                         >
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${emp.isOnline ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}
+                            className={`w-1.5 h-1.5 rounded-full ${emp.isOnline ? 'bg-[var(--econ-positive)] animate-pulse' : 'bg-[var(--text-muted)]'}`}
                           />
                           {emp.isOnline ? 'Onlayn' : 'Oflayn'}
                         </span>
@@ -761,21 +780,21 @@ export default function CeoEmployeesPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-center">
+                    <td className="px-4 py-3.5 text-center">
                       <div className="flex flex-col items-center gap-0.5">
                         <span className="text-sm font-bold text-[var(--text-primary)]">
                           {emp.totalLeads || 0}
                         </span>
                         {(emp.totalLeads || 0) > 0 && (
                           <span
-                            className={`text-[10px] font-medium ${(emp.kpi || 0) >= 35 ? 'text-green-400' : (emp.kpi || 0) >= 25 ? 'text-amber-400' : 'text-red-400'}`}
+                            className={`text-[10px] font-medium ${(emp.kpi || 0) >= 35 ? 'text-[var(--econ-positive)]' : (emp.kpi || 0) >= 25 ? 'text-[var(--text-muted)]' : 'text-[var(--econ-negative)]'}`}
                           >
                             {emp.kpi || 0}% KPI
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-center">
+                    <td className="px-4 py-3.5 text-center whitespace-nowrap">
                       <div>
                         <span className="text-xs font-medium text-[var(--text-primary)]">
                           {emp.daysInSystem ||
@@ -790,34 +809,37 @@ export default function CeoEmployeesPage() {
                         </p>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center justify-end gap-1">
+                    <td className="px-4 py-3.5">
+                      <div className="flex items-center justify-end gap-0.5">
                         <button
                           onClick={() =>
                             router.push(`/ceo/employees/${emp.id}`)
                           }
-                          className="p-2 rounded-lg text-[var(--text-dim)] hover:text-cyan-400 hover:bg-cyan-500/10 transition-all opacity-60 group-hover:opacity-100"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-muted)] hover:text-[var(--accent-primary)]"
                           title="Ko'rish"
+                          aria-label={`${getEmployeeName(emp)} profilini ko'rish`}
                         >
-                          <Eye className="h-3.5 w-3.5" />
+                          <Eye className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => openReminderModal(emp)}
-                          className="p-2 rounded-lg text-[var(--text-dim)] hover:text-amber-400 hover:bg-amber-500/10 transition-all opacity-60 group-hover:opacity-100"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                           title="Eslatma qo'shish"
+                          aria-label={`${getEmployeeName(emp)} uchun eslatma qo'shish`}
                         >
-                          <BellRing className="h-3.5 w-3.5" />
+                          <BellRing className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => handleEdit(emp)}
-                          className="p-2 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition-all opacity-60 group-hover:opacity-100"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                           title="Tahrirlash"
+                          aria-label={`${getEmployeeName(emp)} ma'lumotlarini tahrirlash`}
                         >
-                          <Edit2 className="h-3.5 w-3.5" />
+                          <Edit2 className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => handleToggleActive(emp)}
-                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-all opacity-60 group-hover:opacity-100 ${emp.isActive ? 'text-red-400 hover:bg-red-500/10' : 'text-emerald-400 hover:bg-emerald-500/10'}`}
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${emp.isActive ? 'text-[var(--econ-negative)] hover:bg-[var(--econ-negative-soft)]' : 'text-[var(--econ-positive)] hover:bg-[var(--econ-positive-soft)]'}`}
                         >
                           {emp.isActive ? "O'chirish" : 'Faollashtirish'}
                         </button>
@@ -843,8 +865,8 @@ export default function CeoEmployeesPage() {
           {/* Personal Info Section */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500/20 to-purple-500/20 flex items-center justify-center">
-                <User className="w-3.5 h-3.5 text-violet-500" />
+              <div className="w-7 h-7 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center">
+                <User className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
               </div>
               <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 Shaxsiy ma&apos;lumotlar
@@ -853,7 +875,7 @@ export default function CeoEmployeesPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                  Ism <span className="text-red-400">*</span>
+                  Ism <span className="text-[var(--econ-negative)]">*</span>
                 </label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
@@ -864,13 +886,13 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, firstName: e.target.value })
                     }
                     placeholder="Alisher"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all placeholder:text-[var(--text-dim)]"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
                   />
                 </div>
               </div>
               <div>
                 <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                  Familiya <span className="text-red-400">*</span>
+                  Familiya <span className="text-[var(--econ-negative)]">*</span>
                 </label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
@@ -881,7 +903,7 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, lastName: e.target.value })
                     }
                     placeholder="Karimov"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all placeholder:text-[var(--text-dim)]"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
                   />
                 </div>
               </div>
@@ -901,7 +923,7 @@ export default function CeoEmployeesPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                  Elektron pochta <span className="text-red-400">*</span>
+                  Elektron pochta <span className="text-[var(--econ-negative)]">*</span>
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
@@ -912,7 +934,7 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, email: e.target.value })
                     }
                     placeholder="email@example.com"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all placeholder:text-[var(--text-dim)]"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
                   />
                 </div>
               </div>
@@ -924,7 +946,7 @@ export default function CeoEmployeesPage() {
                       (bo&apos;sh = o&apos;zgarmaydi)
                     </span>
                   ) : (
-                    <span className="text-red-400">*</span>
+                    <span className="text-[var(--econ-negative)]">*</span>
                   )}
                 </label>
                 <div className="relative">
@@ -936,7 +958,7 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, password: e.target.value })
                     }
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all placeholder:text-[var(--text-dim)]"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
                   />
                 </div>
               </div>
@@ -953,9 +975,12 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, phone: e.target.value })
                     }
                     placeholder="+998 90 123 45 67"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all placeholder:text-[var(--text-dim)]"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
                   />
                 </div>
+                <p className="mt-1 text-[10px] text-[var(--text-dim)]">
+                  Telefon orqali tizimga kirish uchun ishlatiladi
+                </p>
               </div>
               <div>
                 <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
@@ -970,7 +995,7 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, sipExtension: e.target.value })
                     }
                     placeholder="masalan: operator1"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all placeholder:text-[var(--text-dim)]"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
                   />
                 </div>
               </div>
@@ -980,8 +1005,8 @@ export default function CeoEmployeesPage() {
           {/* Role & Salary Section */}
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500/20 to-green-500/20 flex items-center justify-center">
-                <Briefcase className="w-3.5 h-3.5 text-emerald-500" />
+              <div className="w-7 h-7 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center">
+                <Briefcase className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
               </div>
               <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                 Rol va maosh
@@ -990,7 +1015,7 @@ export default function CeoEmployeesPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                  Rol <span className="text-red-400">*</span>
+                  Rol <span className="text-[var(--econ-negative)]">*</span>
                 </label>
                 <div className="relative">
                   <Crown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
@@ -999,7 +1024,7 @@ export default function CeoEmployeesPage() {
                     onChange={(e) =>
                       setFormData({ ...formData, role: e.target.value })
                     }
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all appearance-none"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition appearance-none"
                   >
                     <option value="operator">Operator</option>
                     <option value="admin">Admin</option>
@@ -1022,7 +1047,7 @@ export default function CeoEmployeesPage() {
                           supervisorId: e.target.value,
                         })
                       }
-                      className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all appearance-none"
+                      className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition appearance-none"
                     >
                       <option value="">Tanlanmagan</option>
                       {rops.map((r) => (
@@ -1047,7 +1072,7 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, salary: e.target.value })
                     }
                     placeholder="5 000 000"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all placeholder:text-[var(--text-dim)]"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
                   />
                 </div>
               </div>
@@ -1064,7 +1089,7 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, bonusPerLead: e.target.value })
                     }
                     placeholder="50 000"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all placeholder:text-[var(--text-dim)]"
+                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
                   />
                 </div>
               </div>
@@ -1075,7 +1100,7 @@ export default function CeoEmployeesPage() {
             <div className="flex items-center justify-between p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-primary)]">
               <div className="flex items-center gap-3">
                 <div
-                  className={`w-2.5 h-2.5 rounded-full ${formData.isActive ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]'}`}
+                  className={`w-2.5 h-2.5 rounded-full ${formData.isActive ? 'bg-[var(--econ-positive)]' : 'bg-[var(--econ-negative)]'}`}
                 />
                 <span className="text-sm font-semibold text-[var(--text-primary)]">
                   {formData.isActive ? 'Faol' : 'Nofaol'}
@@ -1086,14 +1111,14 @@ export default function CeoEmployeesPage() {
                 onClick={() =>
                   setFormData({ ...formData, isActive: !formData.isActive })
                 }
-                className={`relative w-12 h-6 rounded-full transition-all duration-300 ${
+                className={`relative w-12 h-6 rounded-full transition-colors duration-300 ${
                   formData.isActive
-                    ? 'bg-gradient-to-r from-green-500 to-emerald-500 shadow-lg shadow-green-500/20'
+                    ? 'bg-[var(--econ-positive)] shadow-lg'
                     : 'bg-slate-400'
                 }`}
               >
                 <div
-                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-md transition-all duration-300 ${
+                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-md transition-[left] duration-300 ${
                     formData.isActive ? 'left-[26px]' : 'left-0.5'
                   }`}
                 />
@@ -1113,7 +1138,7 @@ export default function CeoEmployeesPage() {
               Bekor qilish
             </Button>
             <Button
-              className="flex-1 bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-lg shadow-violet-500/20"
+              className="flex-1 bg-[var(--accent-solid)] hover:brightness-110 text-white shadow-lg"
               onClick={handleSubmit}
               disabled={
                 isSubmitting ||
@@ -1140,8 +1165,8 @@ export default function CeoEmployeesPage() {
         <div className="space-y-4">
           {reminderTarget && (
             <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
-              <div className="w-8 h-8 rounded-full bg-amber-500/10 flex items-center justify-center">
-                <BellRing className="h-4 w-4 text-amber-400" />
+              <div className="w-8 h-8 rounded-full bg-[var(--bg-surface)] flex items-center justify-center">
+                <BellRing className="h-4 w-4 text-[var(--text-secondary)]" />
               </div>
               <div>
                 <p className="text-sm font-medium text-[var(--text-primary)]">
@@ -1213,7 +1238,7 @@ export default function CeoEmployeesPage() {
               Bekor qilish
             </Button>
             <Button
-              className="flex-1 bg-amber-500 hover:bg-amber-600 text-white"
+              className="flex-1 bg-[var(--accent-solid)] hover:brightness-110 text-white"
               onClick={handleCreateReminder}
               disabled={
                 reminderSubmitting ||

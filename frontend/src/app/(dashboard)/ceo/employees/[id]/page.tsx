@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -17,28 +17,28 @@ import {
   PieChart, Pie, Cell, AreaChart, Area,
 } from 'recharts';
 
-/* ── Config ── */
+/* в”Ђв”Ђ Config в”Ђв”Ђ */
 const ROLE_CONFIG: Record<string, { label: string; accent: string; icon: any; desc: string }> = {
-  ceo:      { label: 'CEO',      accent: '#ef4444', icon: Crown,      desc: 'Bosh direktor' },
-  rop:      { label: 'ROP',      accent: '#3b82f6', icon: Shield,     desc: "Savdo bo'limi rahbari" },
-  admin:    { label: 'Admin',    accent: '#10b981', icon: Settings,   desc: 'Hujjatlar boshqaruvi' },
-  operator: { label: 'Operator', accent: '#f59e0b', icon: Headphones, desc: 'Mijozlar bilan ishlash' },
+  ceo:      { label: 'CEO',      accent: '#E25B55', icon: Crown,      desc: 'Bosh direktor' },
+  rop:      { label: 'ROP',      accent: '#22C4EE', icon: Shield,     desc: "Savdo bo'limi rahbari" },
+  admin:    { label: 'Admin',    accent: '#2FAE6E', icon: Settings,   desc: 'Hujjatlar boshqaruvi' },
+  operator: { label: 'Operator', accent: '#8FA1B3', icon: Headphones, desc: 'Mijozlar bilan ishlash' },
 };
 
 const STATUS_MAP: Record<string, { label: string; color: string }> = {
-  new:                   { label: 'Yangi',              color: '#3b82f6' },
-  assigned_to_operator:  { label: 'Operatorga',         color: '#8b5cf6' },
-  no_answer:             { label: "Javob yo'q",         color: '#f59e0b' },
-  reprocess:             { label: 'Qayta ishlash',      color: '#f97316' },
+  new:                   { label: 'Yangi',              color: '#22C4EE' },
+  assigned_to_operator:  { label: 'Operatorga',         color: '#7094B8' },
+  no_answer:             { label: "Javob yo'q",         color: '#8FA1B3' },
+  reprocess:             { label: 'Qayta ishlash',      color: '#7094B8' },
   blocked:               { label: 'Bloklangan',         color: '#6b7280' },
-  success_by_operator:   { label: 'Operator tasdiqladi', color: '#06b6d4' },
-  assigned_to_admin:     { label: 'Adminga',            color: '#6366f1' },
-  assigned_to_rop:       { label: 'ROPga',              color: '#a855f7' },
-  in_progress:           { label: 'Jarayonda',          color: '#a855f7' },
-  waiting_documents:     { label: 'Hujjat kutilmoqda',  color: '#eab308' },
-  reject_by_admin:       { label: 'Admin rad etdi',     color: '#ef4444' },
-  successfully:          { label: 'Muvaffaqiyatli',     color: '#22c55e' },
-  cancelled:             { label: 'Bekor qilingan',     color: '#94a3b8' },
+  success_by_operator:   { label: 'Operator tasdiqladi', color: '#55D4F6' },
+  assigned_to_admin:     { label: 'Adminga',            color: '#0D9DC7' },
+  assigned_to_rop:       { label: 'ROPga',              color: '#0A7C9F' },
+  in_progress:           { label: 'Jarayonda',          color: '#0A7C9F' },
+  waiting_documents:     { label: 'Hujjat kutilmoqda',  color: '#8FA1B3' },
+  reject_by_admin:       { label: 'Admin rad etdi',     color: '#E25B55' },
+  successfully:          { label: 'Muvaffaqiyatli',     color: '#2FAE6E' },
+  cancelled:             { label: 'Bekor qilingan',     color: '#98A2AB' },
 };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -53,7 +53,7 @@ const tipStyle = {
   boxShadow: '0 4px 20px rgba(0,0,0,0.15)', padding: '8px 12px',
 };
 
-/* ── Avatar ── */
+/* в”Ђв”Ђ Avatar в”Ђв”Ђ */
 function Avatar({ src, name, size = 40, className = '' }: { src?: string | null; name: string; size?: number; className?: string }) {
   const [err, setErr] = useState(false);
   const url = src ? getFileUrl(src) : null;
@@ -73,7 +73,7 @@ function Avatar({ src, name, size = 40, className = '' }: { src?: string | null;
   );
 }
 
-/* ── Stat ── */
+/* в”Ђв”Ђ Stat в”Ђв”Ђ */
 function Stat({ label, value, sub, accent }: { label: string; value: string | number; sub?: string; accent?: string }) {
   return (
     <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)]">
@@ -84,7 +84,7 @@ function Stat({ label, value, sub, accent }: { label: string; value: string | nu
   );
 }
 
-/* ── Section ── */
+/* в”Ђв”Ђ Section в”Ђв”Ђ */
 function Section({ title, children, className = '' }: { title?: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={`rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] ${className}`}>
@@ -94,9 +94,9 @@ function Section({ title, children, className = '' }: { title?: string; children
   );
 }
 
-/* ══════════════════════════════════════
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
    MAIN PAGE
-   ══════════════════════════════════════ */
+   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 export default function EmployeeDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -132,7 +132,7 @@ export default function EmployeeDetailPage() {
     finally { setSending(false); }
   };
 
-  /* ── Loading ── */
+  /* в”Ђв”Ђ Loading в”Ђв”Ђ */
   if (loading) return (
     <div className="space-y-4 animate-fade-in">
       <div className="flex items-center gap-3">
@@ -150,7 +150,7 @@ export default function EmployeeDetailPage() {
     </div>
   );
 
-  /* ── Not found ── */
+  /* в”Ђв”Ђ Not found в”Ђв”Ђ */
   if (!data) return (
     <div className="flex flex-col items-center justify-center py-24 gap-3 animate-fade-in">
       <div className="w-16 h-16 rounded-full bg-[var(--bg-card)] border border-[var(--border-primary)] flex items-center justify-center">
@@ -185,7 +185,7 @@ export default function EmployeeDetailPage() {
       const d = act.details;
       if (d.message) return d.message;
       if (d.leadName) return `${ACTION_LABELS[act.action] || act.action}: ${d.leadName}`;
-      if (d.oldStatus && d.newStatus) return `Status: ${STATUS_MAP[d.oldStatus]?.label || d.oldStatus} → ${STATUS_MAP[d.newStatus]?.label || d.newStatus}`;
+      if (d.oldStatus && d.newStatus) return `Status: ${STATUS_MAP[d.oldStatus]?.label || d.oldStatus} в†’ ${STATUS_MAP[d.newStatus]?.label || d.newStatus}`;
       if (d.targetName) return `${ACTION_LABELS[act.action] || act.action}: ${d.targetName}`;
     }
     if (typeof act.details === 'string' && act.details) return act.details;
@@ -194,7 +194,7 @@ export default function EmployeeDetailPage() {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* ── Header ── */}
+      {/* в”Ђв”Ђ Header в”Ђв”Ђ */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <button onClick={() => router.back()}
@@ -209,7 +209,7 @@ export default function EmployeeDetailPage() {
         </button>
       </div>
 
-      {/* ── Profile Card ── */}
+      {/* в”Ђв”Ђ Profile Card в”Ђв”Ђ */}
       <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] overflow-hidden">
         <div className="h-16 sm:h-20 relative" style={{ background: `linear-gradient(135deg, ${rc.accent}22, ${rc.accent}08)` }}>
           <div className="absolute top-3 right-3">
@@ -257,18 +257,18 @@ export default function EmployeeDetailPage() {
         </div>
       </div>
 
-      {/* ── Stats Grid ── */}
+      {/* в”Ђв”Ђ Stats Grid в”Ђв”Ђ */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <Stat label="Jami" value={stats?.totalLeads || 0} />
-        <Stat label="Oylik" value={stats?.monthlyLeads || 0} accent="#3b82f6" />
-        <Stat label="Muvaffaqiyatli" value={stats?.successfulLeads || 0} accent="#22c55e" />
-        <Stat label="Rad etilgan" value={stats?.rejectedLeads || 0} accent="#ef4444" />
-        <Stat label="Jarayonda" value={stats?.inProgressLeads || 0} accent="#f59e0b" />
-        <Stat label="Konversiya" value={`${conv}%`} accent={conv >= 50 ? '#22c55e' : conv >= 25 ? '#f59e0b' : '#ef4444'}
+        <Stat label="Oylik" value={stats?.monthlyLeads || 0} accent="#22C4EE" />
+        <Stat label="Muvaffaqiyatli" value={stats?.successfulLeads || 0} accent="#2FAE6E" />
+        <Stat label="Rad etilgan" value={stats?.rejectedLeads || 0} accent="#E25B55" />
+        <Stat label="Jarayonda" value={stats?.inProgressLeads || 0} accent="#8FA1B3" />
+        <Stat label="Konversiya" value={`${conv}%`} accent={conv >= 50 ? '#2FAE6E' : conv >= 25 ? '#8FA1B3' : '#E25B55'}
           sub={conv >= 50 ? 'Yaxshi' : conv >= 25 ? "O'rtacha" : 'Past'} />
       </div>
 
-      {/* ── ROP: Team ── */}
+      {/* в”Ђв”Ђ ROP: Team в”Ђв”Ђ */}
       {role === 'rop' && employee.subordinates?.length > 0 && (
         <Section title={`Jamoa — ${employee.subordinates.length} ta operator`}>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-1">
@@ -289,14 +289,14 @@ export default function EmployeeDetailPage() {
         </Section>
       )}
 
-      {/* ── Admin: Workflow ── */}
+      {/* в”Ђв”Ђ Admin: Workflow в”Ђв”Ђ */}
       {role === 'admin' && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {[
-            { key: 'waiting_documents', label: 'Hujjat kutilmoqda', color: '#eab308' },
-            { key: 'in_progress', label: 'Jarayonda', color: '#6366f1' },
-            { key: 'successfully', label: 'Muvaffaqiyatli', color: '#22c55e' },
-            { key: 'reject_by_admin', label: 'Rad etilgan', color: '#ef4444' },
+            { key: 'waiting_documents', label: 'Hujjat kutilmoqda', color: '#8FA1B3' },
+            { key: 'in_progress', label: 'Jarayonda', color: '#0D9DC7' },
+            { key: 'successfully', label: 'Muvaffaqiyatli', color: '#2FAE6E' },
+            { key: 'reject_by_admin', label: 'Rad etilgan', color: '#E25B55' },
           ].map(item => (
             <div key={item.key} className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] text-center">
               <p className="text-2xl font-bold" style={{ color: item.color }}>
@@ -308,7 +308,7 @@ export default function EmployeeDetailPage() {
         </div>
       )}
 
-      {/* ── Charts Row ── */}
+      {/* в”Ђв”Ђ Charts Row в”Ђв”Ђ */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-3">
         {/* Area Chart */}
         <Section title="Oylik dinamika" className="lg:col-span-3">
@@ -317,20 +317,20 @@ export default function EmployeeDetailPage() {
               <AreaChart data={areaData}>
                 <defs>
                   <linearGradient id="gTotal" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#22C4EE" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="#22C4EE" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="gSuccess" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#22c55e" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#2FAE6E" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="#2FAE6E" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border-primary)" opacity={0.3} vertical={false} />
                 <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'var(--text-dim)' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 10, fill: 'var(--text-dim)' }} axisLine={false} tickLine={false} allowDecimals={false} width={28} />
                 <Tooltip contentStyle={tipStyle} />
-                <Area type="monotone" dataKey="total" name="Jami" stroke="#3b82f6" fill="url(#gTotal)" strokeWidth={2} dot={false} />
-                <Area type="monotone" dataKey="success" name="Muvaffaqiyatli" stroke="#22c55e" fill="url(#gSuccess)" strokeWidth={2} dot={false} />
+                <Area type="monotone" dataKey="total" name="Jami" stroke="#22C4EE" fill="url(#gTotal)" strokeWidth={2} dot={false} />
+                <Area type="monotone" dataKey="success" name="Muvaffaqiyatli" stroke="#2FAE6E" fill="url(#gSuccess)" strokeWidth={2} dot={false} />
               </AreaChart>
             </ResponsiveContainer>
           ) : (
@@ -377,7 +377,7 @@ export default function EmployeeDetailPage() {
         </Section>
       </div>
 
-      {/* ── Bottom Row: Leads + Activity + Message ── */}
+      {/* в”Ђв”Ђ Bottom Row: Leads + Activity + Message в”Ђв”Ђ */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
 
         {/* Recent Leads */}

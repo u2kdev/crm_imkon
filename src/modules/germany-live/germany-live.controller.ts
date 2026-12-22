@@ -7,18 +7,28 @@ import {
   Body,
   Param,
   Query,
+  Req,
+  UseGuards,
   UseInterceptors,
   UploadedFile,
   BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
-import { v4 as uuid } from 'uuid';
+import { memoryStorage } from 'multer';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { GermanyLiveService } from './germany-live.service';
 import { TelegramBotService } from '../telegram-bot/telegram-bot.service';
 import { Public } from '../../common/decorators/public.decorator';
+import {
+  TelegramAdminGuard,
+  TelegramAuthenticatedRequest,
+} from '../telegram-bot/telegram-init-data.guard';
+import {
+  SAFE_UPLOAD_PROFILES,
+  SafeUploadInterceptor,
+} from '../../common/interceptors/safe-upload.interceptor';
+import { resolveUploadedMedia } from './uploaded-media.util';
 import {
   CreateGlVacancyDto,
   UpdateGlVacancyDto,
@@ -56,22 +66,17 @@ export class GermanyLiveController {
 
   @Public()
   @Post('apply')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @UseInterceptors(
     FileInterceptor('cv', {
-      storage: diskStorage({
-        destination: './uploads/cv',
-        filename: (req, file, cb) => {
-          const name = uuid() + extname(file.originalname);
-          cb(null, name);
-        },
-      }),
-      limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
-      fileFilter: (req, file, cb) => {
-        const allowed = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png'];
-        const ext = extname(file.originalname).toLowerCase();
-        if (allowed.includes(ext)) cb(null, true);
-        else cb(new BadRequestException('Faqat PDF, DOC, DOCX, JPG, PNG'), false);
-      },
+      storage: memoryStorage(),
+      limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+    }),
+    new SafeUploadInterceptor({
+      destination: './uploads/cv',
+      allowedTypes: SAFE_UPLOAD_PROFILES.documents,
+      maxSize: 10 * 1024 * 1024,
+      prefix: 'cv',
     }),
   )
   @ApiOperation({ summary: 'Submit GL application with CV' })
@@ -87,14 +92,14 @@ export class GermanyLiveController {
   // ADMIN - Vacancy CRUD
   // ==============================
 
-  @Public() // TODO: protect with admin guard using tgId check
+  @UseGuards(TelegramAdminGuard)
   @Get('admin/dashboard')
   @ApiOperation({ summary: 'GL Admin dashboard' })
   async getDashboard() {
     return this.glService.getDashboard();
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Get('admin/vacancies')
   @ApiOperation({ summary: 'List all GL vacancies (admin)' })
   async getVacancies(
@@ -107,17 +112,20 @@ export class GermanyLiveController {
     );
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Post('admin/vacancies')
   @ApiOperation({ summary: 'Create GL vacancy' })
   async createVacancy(
     @Body() dto: CreateGlVacancyDto,
-    @Query('tgId') tgId?: string,
+    @Req() request: TelegramAuthenticatedRequest,
   ) {
-    return this.glService.createVacancy(dto, tgId);
+    return this.glService.createVacancy(
+      dto,
+      String(request.telegramAuth.telegramId),
+    );
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Put('admin/vacancies/:id')
   @ApiOperation({ summary: 'Update GL vacancy' })
   async updateVacancy(
@@ -127,7 +135,7 @@ export class GermanyLiveController {
     return this.glService.updateVacancy(id, dto);
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Delete('admin/vacancies/:id')
   @ApiOperation({ summary: 'Delete GL vacancy' })
   async deleteVacancy(@Param('id') id: string) {
@@ -138,7 +146,7 @@ export class GermanyLiveController {
   // ADMIN - Applications / CVs
   // ==============================
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Get('admin/applications')
   @ApiOperation({ summary: 'List GL applications/CVs' })
   async getApplications(
@@ -153,14 +161,14 @@ export class GermanyLiveController {
     );
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Get('admin/applications/:id')
   @ApiOperation({ summary: 'Get GL application detail' })
   async getApplicationById(@Param('id') id: string) {
     return this.glService.getApplicationById(id);
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Put('admin/applications/:id/status')
   @ApiOperation({ summary: 'Update GL application status' })
   async updateApplicationStatus(
@@ -174,7 +182,7 @@ export class GermanyLiveController {
   // ADMIN - Bot Users
   // ==============================
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Get('admin/users')
   @ApiOperation({ summary: 'List bot users' })
   async getUsers(
@@ -189,7 +197,7 @@ export class GermanyLiveController {
     );
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Get('admin/users-with-photos')
   @ApiOperation({ summary: 'List bot users with profile photos' })
   async getUsersWithPhotos(
@@ -204,7 +212,7 @@ export class GermanyLiveController {
     );
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Get('admin/users/:telegramId/photo')
   @ApiOperation({ summary: 'Get user profile photo URL' })
   async getUserPhoto(@Param('telegramId') telegramId: string) {
@@ -212,34 +220,52 @@ export class GermanyLiveController {
     return { photoUrl: url };
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Post('admin/users/send-message')
   @ApiOperation({ summary: 'Send text message to user via bot' })
   async sendMessage(@Body() dto: SendMessageDto) {
     return this.botService.sendMessageToUser(dto.telegramId, dto.text);
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Post('admin/users/send-media')
   @ApiOperation({ summary: 'Send photo/video to user via bot' })
   async sendMedia(@Body() dto: SendMediaDto) {
+    const mediaPath = await resolveUploadedMedia(dto.mediaUrl, dto.type);
     if (dto.type === 'photo') {
-      return this.botService.sendPhotoToUser(dto.telegramId, dto.mediaUrl, dto.caption);
-    } else {
-      return this.botService.sendVideoToUser(dto.telegramId, dto.mediaUrl, dto.caption);
+      return this.botService.sendPhotoToUser(
+        dto.telegramId,
+        mediaPath,
+        dto.caption,
+      );
     }
+    return this.botService.sendVideoToUser(
+      dto.telegramId,
+      mediaPath,
+      dto.caption,
+    );
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Post('admin/users/broadcast')
   @ApiOperation({ summary: 'Broadcast message to all users' })
   async broadcast(@Body() dto: BroadcastDto) {
-    const photoUrl = dto.mediaType === 'photo' ? dto.mediaUrl : undefined;
-    const videoUrl = dto.mediaType === 'video' ? dto.mediaUrl : undefined;
-    return this.botService.sendBroadcast(dto.text, photoUrl, videoUrl, dto.caption);
+    let mediaPath: string | undefined;
+    if (dto.mediaType) {
+      if (!dto.mediaUrl) {
+        throw new BadRequestException('Media fayl tanlanmagan');
+      }
+      mediaPath = await resolveUploadedMedia(dto.mediaUrl, dto.mediaType);
+    }
+    return this.botService.sendBroadcast(
+      dto.text,
+      dto.mediaType === 'photo' ? mediaPath : undefined,
+      dto.mediaType === 'video' ? mediaPath : undefined,
+      dto.caption,
+    );
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Put('admin/users/:id/admin')
   @ApiOperation({ summary: 'Set user admin status' })
   async setUserAdmin(
@@ -249,19 +275,20 @@ export class GermanyLiveController {
     return this.botService.setUserAdmin(id, isAdmin);
   }
 
-  @Public()
+  @UseGuards(TelegramAdminGuard)
   @Post('admin/upload-media')
   @ApiOperation({ summary: 'Upload photo/video file for messaging' })
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: './uploads/chat',
-        filename: (_req, file, cb) => {
-          const ext = extname(file.originalname) || '.jpg';
-          cb(null, `${uuid()}${ext}`);
-        },
-      }),
-      limits: { fileSize: 50 * 1024 * 1024 }, // 50MB
+      storage: memoryStorage(),
+      limits: { fileSize: 20 * 1024 * 1024, files: 1 },
+    }),
+    new SafeUploadInterceptor({
+      destination: './uploads/chat',
+      allowedTypes: SAFE_UPLOAD_PROFILES.media,
+      maxSize: 20 * 1024 * 1024,
+      required: true,
+      prefix: 'media',
     }),
   )
   async uploadMedia(@UploadedFile() file: Express.Multer.File) {

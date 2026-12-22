@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'next/navigation';
@@ -155,10 +155,10 @@ function FlagImage({
   if (failed) {
     return (
       <div
-        className={`bg-[#EEF2FF] flex items-center justify-center rounded ${className}`}
+        className={`bg-[#EFFBFF] flex items-center justify-center rounded ${className}`}
       >
         <svg
-          className="w-4 h-4 text-[#1E4B9E]/40"
+          className="w-4 h-4 text-[#0A7C9F]/40"
           fill="none"
           stroke="currentColor"
           strokeWidth={1.5}
@@ -186,7 +186,7 @@ const stepLabels = [
 
 function PageHeader({ step, vacancy }: { step: number; vacancy?: any }) {
   return (
-    <div className="bg-white border-b border-[#E5E7EB] sticky top-0 z-10">
+    <div className="bg-white border-b border-[#E7EBEE] sticky top-0 z-10">
       <div className="max-w-md mx-auto px-4 pt-5 pb-3">
         {/* Logo — /apply bilan bir xil */}
         <div className="flex justify-center mb-4">
@@ -196,13 +196,13 @@ function PageHeader({ step, vacancy }: { step: number; vacancy?: any }) {
         {/* Davlat nomi + bayroq — logo ostida, markazda */}
         {vacancy?.country && (
           <div className="flex justify-center mb-4">
-            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#EEF2FF] to-[#F0F4FF] px-4 py-2 rounded-full border border-[#1E4B9E]/10 shadow-sm">
+            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#EFFBFF] to-[#F2FBFE] px-4 py-2 rounded-full border border-[#0A7C9F]/10 shadow-sm">
               <FlagImage
                 src={getFlagUrl(vacancy.country, vacancy.countryCode)}
                 alt={vacancy.country}
                 className="w-6 h-4 rounded-sm object-cover shadow-sm"
               />
-              <span className="text-sm font-semibold text-[#1E4B9E]">
+              <span className="text-sm font-semibold text-[#0A7C9F]">
                 {vacancy.country}
               </span>
             </div>
@@ -215,10 +215,10 @@ function PageHeader({ step, vacancy }: { step: number; vacancy?: any }) {
             <div key={s.num} className="flex items-center flex-1">
               <div className="flex flex-col items-center flex-1">
                 <div
-                  className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 ${
+                  className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition duration-300 ${
                     step >= s.num
-                      ? 'bg-[#1E4B9E] text-white shadow-md shadow-[#1E4B9E]/30'
-                      : 'bg-[#F3F4F6] text-[#9CA3AF]'
+                      ? 'bg-[#0A7C9F] text-white shadow-md shadow-[#0A7C9F]/30'
+                      : 'bg-[#F3F5F6] text-[#98A2AB]'
                   }`}
                 >
                   {step > s.num ? (
@@ -240,14 +240,14 @@ function PageHeader({ step, vacancy }: { step: number; vacancy?: any }) {
                   )}
                 </div>
                 <span
-                  className={`text-[10px] mt-1.5 font-medium transition-colors ${step >= s.num ? 'text-[#1E4B9E]' : 'text-[#9CA3AF]'}`}
+                  className={`text-[10px] mt-1.5 font-medium transition-colors ${step >= s.num ? 'text-[#0A7C9F]' : 'text-[#98A2AB]'}`}
                 >
                   {s.label}
                 </span>
               </div>
               {i < stepLabels.length - 1 && (
                 <div
-                  className={`h-0.5 flex-1 mx-2 rounded-full transition-colors duration-500 ${step > s.num ? 'bg-[#1E4B9E]' : 'bg-[#E5E7EB]'}`}
+                  className={`h-0.5 flex-1 mx-2 rounded-full transition-colors duration-500 ${step > s.num ? 'bg-[#0A7C9F]' : 'bg-[#E7EBEE]'}`}
                 />
               )}
             </div>
@@ -524,16 +524,16 @@ export default function VacancyApplyPage() {
 
   if (pageLoading) {
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFC] flex flex-col items-center justify-center">
+      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFB] flex flex-col items-center justify-center">
         <img
           src="/logo.svg"
           alt="Logo"
           className="h-14 w-auto opacity-90 mb-6"
         />
         <div className="flex items-center gap-1.5">
-          <div className="w-2 h-2 bg-[#1E4B9E] rounded-full animate-bounce [animation-delay:0ms]" />
-          <div className="w-2 h-2 bg-[#1E4B9E] rounded-full animate-bounce [animation-delay:150ms]" />
-          <div className="w-2 h-2 bg-[#1E4B9E] rounded-full animate-bounce [animation-delay:300ms]" />
+          <div className="w-2 h-2 bg-[#0A7C9F] rounded-full animate-bounce [animation-delay:0ms]" />
+          <div className="w-2 h-2 bg-[#0A7C9F] rounded-full animate-bounce [animation-delay:150ms]" />
+          <div className="w-2 h-2 bg-[#0A7C9F] rounded-full animate-bounce [animation-delay:300ms]" />
         </div>
       </div>
     );
@@ -541,7 +541,7 @@ export default function VacancyApplyPage() {
 
   if (pageError) {
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFC] flex flex-col items-center justify-center px-6">
+      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFB] flex flex-col items-center justify-center px-6">
         <img
           src="/logo.svg"
           alt="Logo"
@@ -563,14 +563,14 @@ export default function VacancyApplyPage() {
               />
             </svg>
           </div>
-          <h2 className="text-xl font-bold text-[#1F2937] mb-2">{pageError}</h2>
-          <p className="text-[#9CA3AF] text-sm mb-8 leading-relaxed">
+          <h2 className="text-xl font-bold text-[#0C1014] mb-2">{pageError}</h2>
+          <p className="text-[#98A2AB] text-sm mb-8 leading-relaxed">
             Havola noto&apos;g&apos;ri yoki muddati o&apos;tgan bo&apos;lishi
             mumkin.
           </p>
           <Link
             href="/apply"
-            className="inline-block w-full py-4 bg-gradient-to-r from-[#1E4B9E] to-[#2563EB] text-white font-semibold rounded-xl text-center hover:shadow-lg hover:shadow-[#1E4B9E]/25 transition-all active:scale-[0.98]"
+            className="inline-block w-full py-4 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-xl text-center hover:shadow-lg hover:shadow-[#0A7C9F]/25 transition active:scale-[0.98]"
           >
             Asosiy formaga o&apos;tish
           </Link>
@@ -581,22 +581,22 @@ export default function VacancyApplyPage() {
 
   if (platformMismatch) {
     const platformIcons: Record<string, string> = {
-      Telegram: '✈️',
-      Instagram: '📸',
-      Facebook: '📘',
-      WhatsApp: '💬',
+      Telegram: 'вњ€пёЏ',
+      Instagram: 'рџ“ё',
+      Facebook: 'рџ“',
+      WhatsApp: 'рџ’¬',
     };
     const platformColors: Record<string, string> = {
-      Telegram: '#0088cc',
-      Instagram: '#E4405F',
-      Facebook: '#1877F2',
-      WhatsApp: '#25D366',
+      Telegram: '#5A80A0',
+      Instagram: '#0A7C9F',
+      Facebook: '#0D9DC7',
+      WhatsApp: '#0A7C9F',
     };
-    const icon = platformIcons[platformMismatch] || '🔗';
-    const color = platformColors[platformMismatch] || '#6B7280';
+    const icon = platformIcons[platformMismatch] || 'рџ”—';
+    const color = platformColors[platformMismatch] || '#6B7681';
 
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFC] flex flex-col items-center justify-center px-6">
+      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFB] flex flex-col items-center justify-center px-6">
         <img
           src="/logo.svg"
           alt="Logo"
@@ -609,10 +609,10 @@ export default function VacancyApplyPage() {
           >
             {icon}
           </div>
-          <h2 className="text-xl font-bold text-[#1F2937] mb-3">
+          <h2 className="text-xl font-bold text-[#0C1014] mb-3">
             Bu link faqat {platformMismatch} uchun
           </h2>
-          <p className="text-[#6B7280] text-sm mb-6 leading-relaxed">
+          <p className="text-[#6B7681] text-sm mb-6 leading-relaxed">
             Ushbu havola faqat{' '}
             <strong style={{ color }}>{platformMismatch}</strong> ilovasi orqali
             ochilishi kerak. Iltimos, havolani {platformMismatch} ilovasida
@@ -626,9 +626,9 @@ export default function VacancyApplyPage() {
             }}
           >
             <p className="font-semibold mb-2" style={{ color }}>
-              📋 Qanday ochish kerak:
+              рџ“‹ Qanday ochish kerak:
             </p>
-            <ol className="list-decimal list-inside space-y-1.5 text-[#4B5563]">
+            <ol className="list-decimal list-inside space-y-1.5 text-[#46525E]">
               <li>{platformMismatch} ilovasini oching</li>
               <li>Ushbu havolani {platformMismatch} da yuboring yoki oching</li>
               <li>Ariza formasi ochiladi</li>
@@ -636,7 +636,7 @@ export default function VacancyApplyPage() {
           </div>
           <Link
             href="/apply"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#1E4B9E] hover:text-[#1E4B9E]/80 transition"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#0A7C9F] hover:text-[#0A7C9F]/80 transition"
           >
             <svg
               className="w-4 h-4"
@@ -662,7 +662,7 @@ export default function VacancyApplyPage() {
 
   if (submitted) {
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFC] flex flex-col">
+      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFB] flex flex-col">
         <div className="pt-8 pb-4 px-6">
           <div className="flex justify-center">
             <img
@@ -676,12 +676,12 @@ export default function VacancyApplyPage() {
           <div className="max-w-sm w-full text-center animate-fade-in">
             <div className="relative mb-8">
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-32 h-32 rounded-full border-4 border-[#1E4B9E]/10 animate-success-ring" />
+                <div className="w-32 h-32 rounded-full border-4 border-[#0A7C9F]/10 animate-success-ring" />
               </div>
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-28 h-28 rounded-full border-2 border-[#1E4B9E]/20" />
+                <div className="w-28 h-28 rounded-full border-2 border-[#0A7C9F]/20" />
               </div>
-              <div className="relative w-24 h-24 mx-auto bg-gradient-to-br from-[#1E4B9E] via-[#2563EB] to-[#1E4B9E] rounded-full flex items-center justify-center shadow-2xl shadow-[#1E4B9E]/40">
+              <div className="relative w-24 h-24 mx-auto bg-gradient-to-br from-[#0A7C9F] via-[#0D9DC7] to-[#0A7C9F] rounded-full flex items-center justify-center shadow-2xl shadow-[#0A7C9F]/40">
                 <svg
                   className="w-11 h-11 text-white drop-shadow-sm"
                   fill="none"
@@ -698,44 +698,44 @@ export default function VacancyApplyPage() {
                 </svg>
               </div>
             </div>
-            <h2 className="text-2xl font-bold text-[#1F2937] mb-2">
+            <h2 className="text-2xl font-bold text-[#0C1014] mb-2">
               Arizangiz qabul qilindi!
             </h2>
-            <p className="text-[#6B7280] text-base leading-relaxed mb-10">
+            <p className="text-[#6B7681] text-base leading-relaxed mb-10">
               Tez orada mutaxassisimiz siz bilan bog&apos;lanadi va barcha
               savollaringizga javob beradi.
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="w-full py-4 bg-gradient-to-r from-[#1E4B9E] to-[#2563EB] text-white font-semibold rounded-2xl hover:shadow-xl hover:shadow-[#1E4B9E]/30 transition-shadow active:scale-[0.98]"
+              className="w-full py-4 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-2xl hover:shadow-xl hover:shadow-[#0A7C9F]/30 transition-shadow active:scale-[0.98]"
             >
               Yangi ariza yuborish
             </button>
           </div>
         </main>
-        <p className="text-center text-[10px] text-[#D1D5DB] pb-4">
+        <p className="text-center text-[10px] text-[#C8D0D7] pb-4">
           Imkon Xususiy Bandlik Agentligi &copy; {new Date().getFullYear()}
         </p>
-        <div className="h-1.5 bg-gradient-to-r from-[#1E4B9E] via-[#2563EB] to-[#1E4B9E]" />
+        <div className="h-1.5 bg-gradient-to-r from-[#0A7C9F] via-[#0D9DC7] to-[#0A7C9F]" />
       </div>
     );
   }
 
   if (step === 1) {
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFC] flex flex-col">
+      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFB] flex flex-col">
         <PageHeader step={1} vacancy={vacancy} />
         <main className="flex-1 px-4 pb-8 overflow-y-auto">
           <div className="max-w-md mx-auto animate-fade-in">
             {isGlobal ? (
-              <div className="mt-4 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E5E7EB]/50 p-5">
+              <div className="mt-4 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E7EBEE]/50 p-5">
                 <form className="space-y-4">
                   {/* Ism */}
                   <div>
-                    <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                    <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#1E4B9E]"
+                          className="w-4 h-4 text-[#0A7C9F]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -753,8 +753,8 @@ export default function VacancyApplyPage() {
                       className={`w-full px-4 py-2.5 bg-[#F9FAFB] rounded-xl border ${
                         globalForm.formState.errors.firstName
                           ? 'border-red-300 bg-red-50/50'
-                          : 'border-[#E5E7EB]'
-                      } focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] transition-[border-color,box-shadow]`}
+                          : 'border-[#E7EBEE]'
+                      } focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
                     />
                     {globalForm.formState.errors.firstName && (
                       <p className="text-red-500 text-xs mt-1">
@@ -765,10 +765,10 @@ export default function VacancyApplyPage() {
 
                   {/* Familiya */}
                   <div>
-                    <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                    <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#1E4B9E]"
+                          className="w-4 h-4 text-[#0A7C9F]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -786,8 +786,8 @@ export default function VacancyApplyPage() {
                       className={`w-full px-4 py-2.5 bg-[#F9FAFB] rounded-xl border ${
                         globalForm.formState.errors.lastName
                           ? 'border-red-300 bg-red-50/50'
-                          : 'border-[#E5E7EB]'
-                      } focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] transition-[border-color,box-shadow]`}
+                          : 'border-[#E7EBEE]'
+                      } focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
                     />
                     {globalForm.formState.errors.lastName && (
                       <p className="text-red-500 text-xs mt-1">
@@ -798,10 +798,10 @@ export default function VacancyApplyPage() {
 
                   {/* Tug'ilgan sana */}
                   <div>
-                    <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                    <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#1E4B9E]"
+                          className="w-4 h-4 text-[#0A7C9F]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -827,14 +827,14 @@ export default function VacancyApplyPage() {
                         className={`w-full px-4 py-2.5 pr-14 bg-[#F9FAFB] rounded-xl border ${
                           globalForm.formState.errors.birthDate
                             ? 'border-red-300 bg-red-50/50'
-                            : 'border-[#E5E7EB]'
-                        } focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] transition-[border-color,box-shadow]`}
+                            : 'border-[#E7EBEE]'
+                        } focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
                       />
                       <button
                         type="button"
                         onClick={() => setShowCalendar(true)}
                         aria-label="Kalendardan tanlash"
-                        className="absolute right-2 w-10 h-10 bg-gradient-to-br from-[#1E4B9E] to-[#163d82] rounded-xl flex items-center justify-center hover:shadow-md transition-shadow"
+                        className="absolute right-2 w-10 h-10 bg-gradient-to-br from-[#0A7C9F] to-[#09627E] rounded-xl flex items-center justify-center hover:shadow-md transition-shadow"
                       >
                         <svg
                           className="w-5 h-5 text-white"
@@ -856,10 +856,10 @@ export default function VacancyApplyPage() {
 
                   {/* Telefon */}
                   <div>
-                    <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                    <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#1E4B9E]"
+                          className="w-4 h-4 text-[#0A7C9F]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -874,15 +874,15 @@ export default function VacancyApplyPage() {
                       className={`flex items-center px-4 py-2.5 bg-[#F9FAFB] rounded-xl border ${
                         globalForm.formState.errors.phone
                           ? 'border-red-300 bg-red-50/50'
-                          : 'border-[#E5E7EB]'
-                      } focus-within:border-[#1E4B9E] focus-within:ring-2 focus-within:ring-[#1E4B9E]/10 transition-[border-color,box-shadow] overflow-hidden`}
+                          : 'border-[#E7EBEE]'
+                      } focus-within:border-[#0A7C9F] focus-within:ring-2 focus-within:ring-[#0A7C9F]/10 transition-[border-color,box-shadow] overflow-hidden`}
                     >
                       <img
                         src="/proxy/flags/w40/uz.png"
                         alt="UZ"
                         className="w-6 h-4 rounded object-cover mr-2 flex-shrink-0"
                       />
-                      <span className="text-[#1F2937] font-medium mr-2 flex-shrink-0 text-sm">
+                      <span className="text-[#0C1014] font-medium mr-2 flex-shrink-0 text-sm">
                         +998
                       </span>
                       <input
@@ -901,7 +901,7 @@ export default function VacancyApplyPage() {
                           )
                         }
                         maxLength={12}
-                        className="flex-1 min-w-0 bg-transparent outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] tracking-wide"
+                        className="flex-1 min-w-0 bg-transparent outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] tracking-wide"
                       />
                     </div>
                     {globalForm.formState.errors.phone && (
@@ -913,14 +913,14 @@ export default function VacancyApplyPage() {
                 </form>
               </div>
             ) : (
-              <div className="mt-4 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E5E7EB]/50 p-5">
+              <div className="mt-4 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E7EBEE]/50 p-5">
                 <form className="space-y-4">
                   {/* Ism */}
                   <div>
-                    <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                    <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#1E4B9E]"
+                          className="w-4 h-4 text-[#0A7C9F]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -938,8 +938,8 @@ export default function VacancyApplyPage() {
                       className={`w-full px-4 py-2.5 bg-[#F9FAFB] rounded-xl border ${
                         form.formState.errors.firstName
                           ? 'border-red-300 bg-red-50/50'
-                          : 'border-[#E5E7EB]'
-                      } focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] transition-[border-color,box-shadow]`}
+                          : 'border-[#E7EBEE]'
+                      } focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
                     />
                     {form.formState.errors.firstName && (
                       <p className="text-red-500 text-xs mt-1">
@@ -950,10 +950,10 @@ export default function VacancyApplyPage() {
 
                   {/* Familiya */}
                   <div>
-                    <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                    <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#1E4B9E]"
+                          className="w-4 h-4 text-[#0A7C9F]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -971,8 +971,8 @@ export default function VacancyApplyPage() {
                       className={`w-full px-4 py-2.5 bg-[#F9FAFB] rounded-xl border ${
                         form.formState.errors.lastName
                           ? 'border-red-300 bg-red-50/50'
-                          : 'border-[#E5E7EB]'
-                      } focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] transition-[border-color,box-shadow]`}
+                          : 'border-[#E7EBEE]'
+                      } focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
                     />
                     {form.formState.errors.lastName && (
                       <p className="text-red-500 text-xs mt-1">
@@ -983,10 +983,10 @@ export default function VacancyApplyPage() {
 
                   {/* Tug'ilgan sana */}
                   <div>
-                    <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                    <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#1E4B9E]"
+                          className="w-4 h-4 text-[#0A7C9F]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -1012,14 +1012,14 @@ export default function VacancyApplyPage() {
                         className={`w-full px-4 py-2.5 pr-14 bg-[#F9FAFB] rounded-xl border ${
                           form.formState.errors.birthDate
                             ? 'border-red-300 bg-red-50/50'
-                            : 'border-[#E5E7EB]'
-                        } focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] transition-[border-color,box-shadow]`}
+                            : 'border-[#E7EBEE]'
+                        } focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
                       />
                       <button
                         type="button"
                         onClick={() => setShowCalendar(true)}
                         aria-label="Kalendardan tanlash"
-                        className="absolute right-2 w-10 h-10 bg-gradient-to-br from-[#1E4B9E] to-[#163d82] rounded-xl flex items-center justify-center hover:shadow-md transition-shadow"
+                        className="absolute right-2 w-10 h-10 bg-gradient-to-br from-[#0A7C9F] to-[#09627E] rounded-xl flex items-center justify-center hover:shadow-md transition-shadow"
                       >
                         <svg
                           className="w-5 h-5 text-white"
@@ -1041,10 +1041,10 @@ export default function VacancyApplyPage() {
 
                   {/* Telefon */}
                   <div>
-                    <label className="block text-sm font-medium text-[#374151] mb-1.5">
+                    <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#1E4B9E]"
+                          className="w-4 h-4 text-[#0A7C9F]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -1059,15 +1059,15 @@ export default function VacancyApplyPage() {
                       className={`flex items-center px-4 py-2.5 bg-[#F9FAFB] rounded-xl border ${
                         form.formState.errors.phone
                           ? 'border-red-300 bg-red-50/50'
-                          : 'border-[#E5E7EB]'
-                      } focus-within:border-[#1E4B9E] focus-within:ring-2 focus-within:ring-[#1E4B9E]/10 transition-[border-color,box-shadow] overflow-hidden`}
+                          : 'border-[#E7EBEE]'
+                      } focus-within:border-[#0A7C9F] focus-within:ring-2 focus-within:ring-[#0A7C9F]/10 transition-[border-color,box-shadow] overflow-hidden`}
                     >
                       <img
                         src="/proxy/flags/w40/uz.png"
                         alt="UZ"
                         className="w-6 h-4 rounded object-cover mr-2 flex-shrink-0"
                       />
-                      <span className="text-[#1F2937] font-medium mr-2 flex-shrink-0 text-sm">
+                      <span className="text-[#0C1014] font-medium mr-2 flex-shrink-0 text-sm">
                         +998
                       </span>
                       <input
@@ -1084,7 +1084,7 @@ export default function VacancyApplyPage() {
                           )
                         }
                         maxLength={12}
-                        className="flex-1 min-w-0 bg-transparent outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] tracking-wide"
+                        className="flex-1 min-w-0 bg-transparent outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] tracking-wide"
                       />
                     </div>
                     {form.formState.errors.phone && (
@@ -1098,15 +1098,15 @@ export default function VacancyApplyPage() {
             )}
 
             {/* Terms */}
-            <label className="mt-3 flex items-start gap-3 p-3.5 bg-white rounded-2xl shadow-sm border border-[#E5E7EB]/50 cursor-pointer group">
+            <label className="mt-3 flex items-start gap-3 p-3.5 bg-white rounded-2xl shadow-sm border border-[#E7EBEE]/50 cursor-pointer group">
               <input
                 type="checkbox"
                 {...(isGlobal
                   ? globalForm.register('agreeTerms')
                   : form.register('agreeTerms'))}
-                className="mt-0.5 w-5 h-5 rounded-md border-[#D1D5DB] text-[#1E4B9E] focus:ring-[#1E4B9E] focus:ring-offset-0 cursor-pointer accent-[#1E4B9E]"
+                className="mt-0.5 w-5 h-5 rounded-md border-[#C8D0D7] text-[#0A7C9F] focus:ring-[#0A7C9F] focus:ring-offset-0 cursor-pointer accent-[#0A7C9F]"
               />
-              <span className="text-sm text-[#6B7280] group-hover:text-[#374151] transition-colors leading-relaxed">
+              <span className="text-sm text-[#6B7681] group-hover:text-[#3F4A54] transition-colors leading-relaxed">
                 Men shaxsiy ma&apos;lumotlarimni qayta ishlashga rozilik
                 bildiraman
               </span>
@@ -1126,7 +1126,7 @@ export default function VacancyApplyPage() {
             <button
               type="button"
               onClick={isGlobal ? goToStep2Global : goToStep2}
-              className="mt-4 w-full py-3.5 bg-gradient-to-r from-[#1E4B9E] to-[#2563EB] text-white font-semibold rounded-2xl hover:shadow-lg hover:shadow-[#1E4B9E]/25 transition-all active:scale-[0.98] flex items-center justify-center gap-2 text-[15px]"
+              className="mt-4 w-full py-3.5 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-2xl hover:shadow-lg hover:shadow-[#0A7C9F]/25 transition active:scale-[0.98] flex items-center justify-center gap-2 text-[15px]"
             >
               Davom etish
               <svg
@@ -1147,10 +1147,10 @@ export default function VacancyApplyPage() {
         </main>
 
         {/* Footer */}
-        <p className="text-center text-[10px] text-[#D1D5DB] pb-4">
+        <p className="text-center text-[10px] text-[#C8D0D7] pb-4">
           Imkon Xususiy Bandlik Agentligi &copy; {new Date().getFullYear()}
         </p>
-        <div className="h-1.5 bg-gradient-to-r from-[#1E4B9E] via-[#2563EB] to-[#1E4B9E]" />
+        <div className="h-1.5 bg-gradient-to-r from-[#0A7C9F] via-[#0D9DC7] to-[#0A7C9F]" />
 
         {/* Calendar Modal */}
         {showCalendar && (
@@ -1181,7 +1181,7 @@ export default function VacancyApplyPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFC] flex flex-col">
+    <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFB] flex flex-col">
       <PageHeader step={2} vacancy={vacancy} />
       <main className="flex-1 px-4 pb-8 overflow-y-auto">
         <form
@@ -1197,11 +1197,11 @@ export default function VacancyApplyPage() {
         >
           {/* Ish turi tanlash - faqat Global link uchun */}
           {isGlobal && (
-            <div className="mt-5 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E5E7EB]/50 p-6">
+            <div className="mt-5 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E7EBEE]/50 p-6">
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 bg-[#EFF4FF] rounded-lg flex items-center justify-center">
+                <div className="w-8 h-8 bg-[#F2FBFE] rounded-lg flex items-center justify-center">
                   <svg
-                    className="w-4 h-4 text-[#1E4B9E]"
+                    className="w-4 h-4 text-[#0A7C9F]"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={2}
@@ -1214,7 +1214,7 @@ export default function VacancyApplyPage() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-sm font-semibold text-[#374151]">
+                <h3 className="text-sm font-semibold text-[#3F4A54]">
                   Kasbni tanlang
                 </h3>
               </div>
@@ -1223,10 +1223,10 @@ export default function VacancyApplyPage() {
                   availableJobs.map((job) => (
                     <label
                       key={job.id}
-                      className={`flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
+                      className={`flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
                         selectedJobId === job.id
-                          ? 'border-[#1E4B9E] bg-[#EFF4FF]'
-                          : 'border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#1E4B9E]/40'
+                          ? 'border-[#0A7C9F] bg-[#F2FBFE]'
+                          : 'border-[#E7EBEE] bg-[#F9FAFB] hover:border-[#0A7C9F]/40'
                       }`}
                     >
                       <input
@@ -1239,18 +1239,18 @@ export default function VacancyApplyPage() {
                           setSelectedJobTypeIds([]);
                           setAdminAnswers({});
                         }}
-                        className="accent-[#1E4B9E] w-4 h-4 flex-shrink-0"
+                        className="accent-[#0A7C9F] w-4 h-4 flex-shrink-0"
                       />
                       <span
-                        className={`text-sm font-medium ${selectedJobId === job.id ? 'text-[#1E4B9E]' : 'text-[#374151]'}`}
+                        className={`text-sm font-medium ${selectedJobId === job.id ? 'text-[#0A7C9F]' : 'text-[#3F4A54]'}`}
                       >
                         {job.title}
                       </span>
                     </label>
                   ))
                 ) : (
-                  <div className="p-3.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] text-center">
-                    <p className="text-sm text-[#6B7280]">
+                  <div className="p-3.5 rounded-xl border border-[#E7EBEE] bg-[#F9FAFB] text-center">
+                    <p className="text-sm text-[#6B7681]">
                       Hozircha ish turlari mavjud emas
                     </p>
                   </div>
@@ -1264,12 +1264,12 @@ export default function VacancyApplyPage() {
 
           {/* Ish turlari (JobType) — checkboxes */}
           {jobTypes.length > 0 && (
-            <div className="mt-5 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E5E7EB]/50 p-6">
+            <div className="mt-5 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E7EBEE]/50 p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 bg-[#EFF4FF] rounded-lg flex items-center justify-center">
+                  <div className="w-8 h-8 bg-[#F2FBFE] rounded-lg flex items-center justify-center">
                     <svg
-                      className="w-4 h-4 text-[#1E4B9E]"
+                      className="w-4 h-4 text-[#0A7C9F]"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth={2}
@@ -1287,11 +1287,11 @@ export default function VacancyApplyPage() {
                       />
                     </svg>
                   </div>
-                  <h3 className="text-sm font-semibold text-[#374151]">
+                  <h3 className="text-sm font-semibold text-[#3F4A54]">
                     Kasb yo&apos;nalishini tanlang
                   </h3>
                 </div>
-                <span className="text-[10px] text-[#9CA3AF] bg-[#F3F4F6] px-2 py-0.5 rounded-full">
+                <span className="text-[10px] text-[#98A2AB] bg-[#F3F5F6] px-2 py-0.5 rounded-full">
                   max 2 ta
                 </span>
               </div>
@@ -1303,12 +1303,12 @@ export default function VacancyApplyPage() {
                   return (
                     <label
                       key={jt.id}
-                      className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all duration-200 ${
+                      className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition duration-200 ${
                         isChecked
-                          ? 'border-[#1E4B9E] bg-[#EFF4FF]'
+                          ? 'border-[#0A7C9F] bg-[#F2FBFE]'
                           : isDisabled
-                            ? 'border-[#E5E7EB] bg-[#F9FAFB] opacity-50 cursor-not-allowed'
-                            : 'border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#1E4B9E]/40'
+                            ? 'border-[#E7EBEE] bg-[#F9FAFB] opacity-50 cursor-not-allowed'
+                            : 'border-[#E7EBEE] bg-[#F9FAFB] hover:border-[#0A7C9F]/40'
                       }`}
                     >
                       <input
@@ -1324,11 +1324,11 @@ export default function VacancyApplyPage() {
                             setSelectedJobTypeIds((prev) => [...prev, jt.id]);
                           }
                         }}
-                        className="accent-[#1E4B9E] w-4 h-4 flex-shrink-0 rounded"
+                        className="accent-[#0A7C9F] w-4 h-4 flex-shrink-0 rounded"
                       />
                       <span
                         className={`text-sm font-medium ${
-                          isChecked ? 'text-[#1E4B9E]' : 'text-[#374151]'
+                          isChecked ? 'text-[#0A7C9F]' : 'text-[#3F4A54]'
                         }`}
                       >
                         {jt.title}
@@ -1338,7 +1338,7 @@ export default function VacancyApplyPage() {
                 })}
               </div>
               {selectedJobTypeIds.length > 0 && (
-                <p className="text-[10px] text-[#9CA3AF] mt-2">
+                <p className="text-[10px] text-[#98A2AB] mt-2">
                   {selectedJobTypeIds.length}/2 tanlandi
                 </p>
               )}
@@ -1347,11 +1347,11 @@ export default function VacancyApplyPage() {
 
           {/* Admin sorovnomalari (Questionnaire - kasbga bog'langan) */}
           {adminQuestionnaires.length > 0 && (
-            <div className="mt-5 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E5E7EB]/50 p-6">
+            <div className="mt-5 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E7EBEE]/50 p-6">
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 bg-[#ECFDF5] rounded-lg flex items-center justify-center">
+                <div className="w-8 h-8 bg-[#EFFBFF] rounded-lg flex items-center justify-center">
                   <svg
-                    className="w-4 h-4 text-[#059669]"
+                    className="w-4 h-4 text-[#0A7C9F]"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={2}
@@ -1364,14 +1364,14 @@ export default function VacancyApplyPage() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-sm font-semibold text-[#374151]">
+                <h3 className="text-sm font-semibold text-[#3F4A54]">
                   Qo&apos;shimcha savollar
                 </h3>
               </div>
               <div className="space-y-4">
                 {adminQuestionnaires.map((q: any) => (
                   <div key={q.id}>
-                    <label className="block text-sm font-medium text-[#374151] mb-2">
+                    <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                       {q.question}{' '}
                       {q.isRequired && <span className="text-red-400">*</span>}
                     </label>
@@ -1386,7 +1386,7 @@ export default function VacancyApplyPage() {
                           }))
                         }
                         placeholder={q.question}
-                        className="w-full py-3 px-4 border border-[#E5E7EB] bg-[#F9FAFB] rounded-xl text-base text-[#1F2937] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#1E4B9E]/10 focus:border-[#1E4B9E] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
                       />
                     )}
 
@@ -1402,7 +1402,7 @@ export default function VacancyApplyPage() {
                           }))
                         }
                         placeholder={q.question}
-                        className="w-full py-3 px-4 border border-[#E5E7EB] bg-[#F9FAFB] rounded-xl text-base text-[#1F2937] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#1E4B9E]/10 focus:border-[#1E4B9E] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
                       />
                     )}
 
@@ -1415,7 +1415,7 @@ export default function VacancyApplyPage() {
                             [q.id]: e.target.value,
                           }))
                         }
-                        className="w-full py-3 px-4 border border-[#E5E7EB] bg-[#F9FAFB] rounded-xl text-base text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#1E4B9E]/10 focus:border-[#1E4B9E] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
                       >
                         <option value="">Tanlang...</option>
                         {(q.options || []).map((o: string) => (
@@ -1435,10 +1435,10 @@ export default function VacancyApplyPage() {
                           return (
                             <label
                               key={o}
-                              className={`flex items-center gap-3 py-2.5 px-3.5 rounded-xl border cursor-pointer transition-all ${
+                              className={`flex items-center gap-3 py-2.5 px-3.5 rounded-xl border cursor-pointer transition ${
                                 isChecked
-                                  ? 'border-[#1E4B9E] bg-[#EEF2FF]'
-                                  : 'border-[#E5E7EB] bg-[#F9FAFB] hover:bg-[#F3F4F6]'
+                                  ? 'border-[#0A7C9F] bg-[#EFFBFF]'
+                                  : 'border-[#E7EBEE] bg-[#F9FAFB] hover:bg-[#F3F5F6]'
                               }`}
                             >
                               <input
@@ -1453,10 +1453,10 @@ export default function VacancyApplyPage() {
                                       : cur.filter((x: string) => x !== o),
                                   }));
                                 }}
-                                className="w-4 h-4 rounded border-[#D1D5DB] text-[#1E4B9E] focus:ring-[#1E4B9E] accent-[#1E4B9E]"
+                                className="w-4 h-4 rounded border-[#C8D0D7] text-[#0A7C9F] focus:ring-[#0A7C9F] accent-[#0A7C9F]"
                               />
                               <span
-                                className={`text-sm ${isChecked ? 'text-[#1E4B9E] font-medium' : 'text-[#374151]'}`}
+                                className={`text-sm ${isChecked ? 'text-[#0A7C9F] font-medium' : 'text-[#3F4A54]'}`}
                               >
                                 {o}
                               </span>
@@ -1476,7 +1476,7 @@ export default function VacancyApplyPage() {
                             [q.id]: e.target.value,
                           }))
                         }
-                        className="w-full py-3 px-4 border border-[#E5E7EB] bg-[#F9FAFB] rounded-xl text-base text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#1E4B9E]/10 focus:border-[#1E4B9E] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
                       />
                     )}
 
@@ -1497,7 +1497,7 @@ export default function VacancyApplyPage() {
                         }
                         placeholder={q.question}
                         rows={3}
-                        className="w-full py-3 px-4 border border-[#E5E7EB] bg-[#F9FAFB] rounded-xl text-base text-[#1F2937] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#1E4B9E]/10 focus:border-[#1E4B9E] transition-[border-color,box-shadow] resize-none"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow] resize-none"
                       />
                     )}
                   </div>
@@ -1507,12 +1507,12 @@ export default function VacancyApplyPage() {
           )}
 
           {/* Criminal Record */}
-          <div className="mt-5 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E5E7EB]/50 p-6">
+          <div className="mt-5 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E7EBEE]/50 p-6">
             <div className="mb-5">
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 bg-[#FEF3C7] rounded-lg flex items-center justify-center">
+                <div className="w-8 h-8 bg-[#EEF1F4] rounded-lg flex items-center justify-center">
                   <svg
-                    className="w-4 h-4 text-[#D97706]"
+                    className="w-4 h-4 text-[#6B7681]"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={2}
@@ -1525,16 +1525,16 @@ export default function VacancyApplyPage() {
                     />
                   </svg>
                 </div>
-                <h3 className="text-sm font-semibold text-[#374151]">
+                <h3 className="text-sm font-semibold text-[#3F4A54]">
                   Sudlanganmisiz?
                 </h3>
               </div>
               <div className="flex gap-3">
                 <label
-                  className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl border-2 cursor-pointer transition-all font-semibold text-sm ${
+                  className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl border-2 cursor-pointer transition font-semibold text-sm ${
                     criminalRecord === 'yoq'
-                      ? 'border-[#1E4B9E] bg-[#EEF2FF] text-[#1E4B9E] shadow-sm'
-                      : 'border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280] hover:border-[#1E4B9E]/30'
+                      ? 'border-[#0A7C9F] bg-[#EFFBFF] text-[#0A7C9F] shadow-sm'
+                      : 'border-[#E7EBEE] bg-[#F9FAFB] text-[#6B7681] hover:border-[#0A7C9F]/30'
                   }`}
                 >
                   <input
@@ -1563,10 +1563,10 @@ export default function VacancyApplyPage() {
                   Yo&apos;q
                 </label>
                 <label
-                  className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl border-2 cursor-pointer transition-all font-semibold text-sm ${
+                  className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl border-2 cursor-pointer transition font-semibold text-sm ${
                     criminalRecord === 'ha'
                       ? 'border-red-400 bg-red-50 text-red-600 shadow-sm'
-                      : 'border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280] hover:border-red-300'
+                      : 'border-[#E7EBEE] bg-[#F9FAFB] text-[#6B7681] hover:border-red-300'
                   }`}
                 >
                   <input
@@ -1584,10 +1584,10 @@ export default function VacancyApplyPage() {
 
             {/* Dynamic Questions */}
             {questions.length > 0 && (
-              <div className="space-y-5 pt-5 border-t border-[#F3F4F6]">
+              <div className="space-y-5 pt-5 border-t border-[#F3F5F6]">
                 {questions.map((q: any) => (
                   <div key={q.id}>
-                    <label className="block text-sm font-medium text-[#374151] mb-2">
+                    <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                       {q.question}{' '}
                       {q.isRequired && <span className="text-red-400">*</span>}
                     </label>
@@ -1602,7 +1602,7 @@ export default function VacancyApplyPage() {
                           }))
                         }
                         placeholder={q.question}
-                        className="w-full py-3 px-4 border border-[#E5E7EB] bg-[#F9FAFB] rounded-xl text-base text-[#1F2937] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#1E4B9E]/10 focus:border-[#1E4B9E] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
                       />
                     )}
 
@@ -1618,7 +1618,7 @@ export default function VacancyApplyPage() {
                           }))
                         }
                         placeholder={q.question}
-                        className="w-full py-3 px-4 border border-[#E5E7EB] bg-[#F9FAFB] rounded-xl text-base text-[#1F2937] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#1E4B9E]/10 focus:border-[#1E4B9E] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
                       />
                     )}
 
@@ -1631,7 +1631,7 @@ export default function VacancyApplyPage() {
                             [q.id]: e.target.value,
                           }))
                         }
-                        className="w-full py-3 px-4 border border-[#E5E7EB] bg-[#F9FAFB] rounded-xl text-base text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#1E4B9E]/10 focus:border-[#1E4B9E] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
                       >
                         <option value="">Tanlang...</option>
                         {(q.options || []).map((o: string) => (
@@ -1649,10 +1649,10 @@ export default function VacancyApplyPage() {
                           return (
                             <label
                               key={o}
-                              className={`flex items-center gap-3 py-2.5 px-3.5 rounded-xl border cursor-pointer transition-all ${
+                              className={`flex items-center gap-3 py-2.5 px-3.5 rounded-xl border cursor-pointer transition ${
                                 isChecked
-                                  ? 'border-[#1E4B9E] bg-[#EEF2FF]'
-                                  : 'border-[#E5E7EB] bg-[#F9FAFB] hover:bg-[#F3F4F6]'
+                                  ? 'border-[#0A7C9F] bg-[#EFFBFF]'
+                                  : 'border-[#E7EBEE] bg-[#F9FAFB] hover:bg-[#F3F5F6]'
                               }`}
                             >
                               <input
@@ -1667,10 +1667,10 @@ export default function VacancyApplyPage() {
                                       : cur.filter((x: string) => x !== o),
                                   }));
                                 }}
-                                className="w-4 h-4 rounded border-[#D1D5DB] text-[#1E4B9E] focus:ring-[#1E4B9E] accent-[#1E4B9E]"
+                                className="w-4 h-4 rounded border-[#C8D0D7] text-[#0A7C9F] focus:ring-[#0A7C9F] accent-[#0A7C9F]"
                               />
                               <span
-                                className={`text-sm ${isChecked ? 'text-[#1E4B9E] font-medium' : 'text-[#374151]'}`}
+                                className={`text-sm ${isChecked ? 'text-[#0A7C9F] font-medium' : 'text-[#3F4A54]'}`}
                               >
                                 {o}
                               </span>
@@ -1690,7 +1690,7 @@ export default function VacancyApplyPage() {
                             [q.id]: e.target.value,
                           }))
                         }
-                        className="w-full py-3 px-4 border border-[#E5E7EB] bg-[#F9FAFB] rounded-xl text-base text-[#1F2937] focus:outline-none focus:ring-2 focus:ring-[#1E4B9E]/10 focus:border-[#1E4B9E] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
                       />
                     )}
 
@@ -1703,7 +1703,7 @@ export default function VacancyApplyPage() {
                             [q.id]: e.target.files?.[0]?.name || '',
                           }))
                         }
-                        className="w-full py-3 px-4 border border-[#E5E7EB] bg-[#F9FAFB] rounded-xl text-sm text-[#1F2937] file:mr-3 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:bg-[#1E4B9E]/10 file:text-[#1E4B9E] file:font-medium file:text-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1E4B9E]/10"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-sm text-[#0C1014] file:mr-3 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:bg-[#0A7C9F]/10 file:text-[#0A7C9F] file:font-medium file:text-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10"
                       />
                     )}
 
@@ -1725,7 +1725,7 @@ export default function VacancyApplyPage() {
                         }
                         placeholder={q.question}
                         rows={3}
-                        className="w-full py-3 px-4 border border-[#E5E7EB] bg-[#F9FAFB] rounded-xl text-base text-[#1F2937] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#1E4B9E]/10 focus:border-[#1E4B9E] transition-[border-color,box-shadow] resize-none"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow] resize-none"
                       />
                     )}
                   </div>
@@ -1759,7 +1759,7 @@ export default function VacancyApplyPage() {
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="flex-1 py-4 bg-white text-[#374151] font-semibold rounded-xl border border-[#E5E7EB] hover:bg-[#F9FAFB] transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+              className="flex-1 py-4 bg-white text-[#3F4A54] font-semibold rounded-xl border border-[#E7EBEE] hover:bg-[#F9FAFB] transition active:scale-[0.98] flex items-center justify-center gap-2"
             >
               <svg
                 className="w-5 h-5"
@@ -1779,7 +1779,7 @@ export default function VacancyApplyPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex-[2] py-4 bg-gradient-to-r from-[#1E4B9E] to-[#2563EB] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#1E4B9E]/25 transition-all active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2 text-[15px]"
+              className="flex-[2] py-4 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#0A7C9F]/25 transition active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2 text-[15px]"
             >
               {loading ? (
                 <>
@@ -1810,10 +1810,10 @@ export default function VacancyApplyPage() {
       </main>
 
       {/* Footer */}
-      <p className="text-center text-[10px] text-[#D1D5DB] pb-4">
+      <p className="text-center text-[10px] text-[#C8D0D7] pb-4">
         Imkon Xususiy Bandlik Agentligi &copy; {new Date().getFullYear()}
       </p>
-      <div className="h-1.5 bg-gradient-to-r from-[#1E4B9E] via-[#2563EB] to-[#1E4B9E]" />
+      <div className="h-1.5 bg-gradient-to-r from-[#0A7C9F] via-[#0D9DC7] to-[#0A7C9F]" />
 
       {/* Modals */}
       {showRejection && (

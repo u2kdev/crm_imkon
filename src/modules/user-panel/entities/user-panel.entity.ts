@@ -12,10 +12,11 @@ import {
 } from 'typeorm';
 import { Lead } from '../../core/leads/entities';
 import { User } from '../../core/users/entities';
+import { Exclude } from 'class-transformer';
 
 /**
  * User Panel - Lead yakunlanganda yaratiladi
- * Login: ism, Parol: telefon raqami
+ * Login: ism, Parol: tasodifiy bir martalik parol (admin tomonidan bir marta ko'rsatiladi)
  */
 @Entity('user_panels')
 @Index(['login'], { unique: true })
@@ -34,7 +35,8 @@ export class UserPanel {
   @Column({ unique: true })
   login: string; // Odatda ism
 
-  @Column({ name: 'password_hash' })
+  @Column({ name: 'password_hash', select: false })
+  @Exclude()
   passwordHash: string;
 
   // Mijoz ma'lumotlari (Lead dan olinadi)

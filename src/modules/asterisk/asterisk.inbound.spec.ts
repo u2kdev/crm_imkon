@@ -21,9 +21,15 @@ function inboundService(online: string[] = ['sarvinoz']) {
       ) ?? null
     );
   });
+  const find = jest.fn(async ({ where }: any) => {
+    const raw = where.id;
+    const ids: string[] =
+      raw?._value ?? raw?.value ?? (Array.isArray(raw) ? raw : [raw]);
+    return Object.values(USERS).filter((u) => ids.includes(u.id));
+  });
   const addToQueue = jest.fn().mockResolvedValue(undefined);
   Object.assign(service, {
-    leadRepo: { manager: { getRepository: () => ({ findOne }) } },
+    leadRepo: { manager: { getRepository: () => ({ findOne, find }) } },
     notificationGateway: {
       getOnlineOperators: () =>
         online.map((userId) => ({ userId, role: 'operator', socketIds: ['s'] })),
@@ -87,6 +93,12 @@ describe('generated Asterisk config', () => {
     SIP_OPERATOR1_PASS: 'a',
     SIP_OPERATOR7_PASS: 'b',
     SIP_OPERATOR11_PASS: 'c',
+    SIP_TRUNK_HOST: '127.0.0.1',
+    SIP_TRUNK_USERNAME: 'test-trunk',
+    SIP_TRUNK_PASSWORD: 'test-password',
+    SIP_LOCAL_IP: '127.0.0.1',
+    SIP_LOCAL_NET: '255.255.255.0',
+    SIP_EXTERNAL_IP: '127.0.0.1',
   };
   const service = Object.create(AsteriskService.prototype) as any;
   Object.assign(service, {

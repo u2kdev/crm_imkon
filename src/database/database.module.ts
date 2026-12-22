@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { DatabaseIndexesService } from './database-indexes.service';
+import { DatabaseSchemaService } from './database-schema.service';
 
 // Core Entities
 import { User } from '../modules/core/users/entities';
@@ -50,9 +52,11 @@ import {
 
 // Telegram Bot
 import { TelegramBotUser } from '../modules/telegram-bot/entities/telegram-bot-user.entity';
+import { TelegramLinkCode } from '../modules/telegram-bot/entities/telegram-link-code.entity';
 
 // Germany Live
 import { GlVacancy, GlApplication } from '../modules/germany-live/entities';
+import { SalaryRateHistory } from '../modules/payroll/entities';
 
 const entities = [
   // Core
@@ -90,9 +94,12 @@ const entities = [
   CallRecord,
   // Telegram Bot
   TelegramBotUser,
+  TelegramLinkCode,
   // Germany Live
   GlVacancy,
   GlApplication,
+  // Payroll
+  SalaryRateHistory,
 ];
 
 @Module({
@@ -113,6 +120,7 @@ const entities = [
       }),
     }),
   ],
+  providers: [DatabaseIndexesService, DatabaseSchemaService],
   exports: [TypeOrmModule],
 })
 export class DatabaseModule {}

@@ -11,6 +11,9 @@ import {
   Min,
   Max,
   MinLength,
+  ArrayMinSize,
+  ArrayMaxSize,
+  IsObject,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -81,15 +84,16 @@ export class RopLeadFilterDto {
  * statusdagi leadlar o'chiriladi.
  */
 export class DeleteRejectedLeadsDto {
-  @ApiPropertyOptional({
+  @ApiProperty({
     type: [String],
     description:
-      "O'chiriladigan lead ID lari. Bo'sh bo'lsa — barcha rad etilgan leadlar o'chiriladi.",
+      "O'chiriladigan lead ID lari. Majburiy maydon — kamida 1 ta ID kiritilishi shart. Maksimal 50 ta.",
   })
-  @IsOptional()
   @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(50)
   @IsUUID('4', { each: true })
-  leadIds?: string[];
+  leadIds!: string[];
 }
 
 /**
@@ -134,6 +138,12 @@ export class UpdateLeadStatusDto {
   @IsOptional()
   @IsString()
   comment?: string;
+
+  // BUG-06: Required when status is ASSIGNED_TO_ADMIN
+  @ApiPropertyOptional({ description: 'Admin ID to assign when status is ASSIGNED_TO_ADMIN' })
+  @IsOptional()
+  @IsUUID()
+  assignToAdmin?: string;
 }
 
 /**
@@ -451,6 +461,13 @@ export class CreateOperatorDto {
   @IsOptional()
   @IsString()
   phone?: string;
+
+  @ApiPropertyOptional({
+    description: "SIP liniya (masalan: 3 yoki operator3). Bo'sh bo'lsa avtomatik tanlanadi",
+  })
+  @IsOptional()
+  @IsString()
+  sipExtension?: string;
 }
 
 /**
@@ -471,6 +488,13 @@ export class UpdateOperatorDto {
   @IsOptional()
   @IsString()
   phone?: string;
+
+  @ApiPropertyOptional({
+    description: "SIP liniya (masalan: 3 yoki operator3). Bo'sh bo'lsa liniya olib tashlanadi",
+  })
+  @IsOptional()
+  @IsString()
+  sipExtension?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -594,6 +618,70 @@ export class AssignCategoryDto {
 // ==================== KPI SETTINGS ====================
 
 export class UpdateKpiSettingsDto {
+  @ApiPropertyOptional({ description: "Kunlik minimal leadlar soni" })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  minLeadsPerDay?: number;
+
+  @ApiPropertyOptional({ description: 'Hedef konversiya foizi (%)' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  targetConversionRate?: number;
+
+  @ApiPropertyOptional({ description: 'Bonus chegarasi (%)' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  bonusThreshold?: number;
+
+  @ApiPropertyOptional({ description: 'Jarima chegarasi (%)' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  penaltyThreshold?: number;
+
+  @ApiPropertyOptional({ description: 'Avtomatik taqsimot' })
+  @IsOptional()
+  @IsBoolean()
+  autoDistribution?: boolean;
+
+  @ApiPropertyOptional({ description: 'Yuqori KPI - ko\'proq lead' })
+  @IsOptional()
+  @IsBoolean()
+  highKpiMoreLeads?: boolean;
+
+  @ApiPropertyOptional({ description: 'Global qoidalari (massiv)' })
+  @IsOptional()
+  @IsArray()
+  globalRules?: any[];
+
+  @ApiPropertyOptional({ description: 'Operator maoshlari (obyekt)' })
+  @IsOptional()
+  @IsObject()
+  operatorSalaries?: Record<string, any>;
+
+  @ApiPropertyOptional({ description: 'Bonus har lead uchun' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  bonusPerLead?: number;
+
+  @ApiPropertyOptional({ description: 'Tarix (bonus o\'zgarishlari)' })
+  @IsOptional()
+  @IsArray()
+  history?: Array<{ bonusPerLead: number; changedAt: string }>;
+
+  // Legacy fields for backward compatibility
   @ApiPropertyOptional({ description: "Kunlik qo'ng'iroqlar soni (target)" })
   @IsOptional()
   @Type(() => Number)

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { ceoApi, getFileUrl } from '@/lib/api';
@@ -325,7 +325,7 @@ export default function CEOKPIPage() {
             </div>
             <button
               onClick={fetchKPI}
-              className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition-all"
+              className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition"
               aria-label="Yangilash"
             >
               <RefreshCw className="h-3.5 w-3.5" />
@@ -395,38 +395,38 @@ export default function CEOKPIPage() {
         ))}
       </div>
       <div
-        className="inline-flex p-1 rounded-xl border border-[var(--border-primary)]"
+        className="inline-flex max-w-full flex-wrap p-1 rounded-xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-surface)' }}
       >
         <button
           onClick={() => setView('operators')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+          className={`flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
             view === 'operators'
               ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/25'
               : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
           }`}
         >
-          <Users className="h-4 w-4" /> Operatorlar ({operators.length})
+          <Users className="hidden sm:block h-4 w-4" /> Operatorlar ({operators.length})
         </button>
         <button
           onClick={() => setView('rops')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+          className={`flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
             view === 'rops'
               ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/25'
               : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
           }`}
         >
-          <BarChart3 className="h-4 w-4" /> ROPlar ({rops.length})
+          <BarChart3 className="hidden sm:block h-4 w-4" /> ROPlar ({rops.length})
         </button>
         <button
           onClick={() => setView('admins')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+          className={`flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
             view === 'admins'
               ? 'bg-orange-600 text-white shadow-lg shadow-orange-500/25'
               : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
           }`}
         >
-          <Shield className="h-4 w-4" /> Adminlar ({admins.length})
+          <Shield className="hidden sm:block h-4 w-4" /> Adminlar ({admins.length})
         </button>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-3">
@@ -485,7 +485,7 @@ export default function CEOKPIPage() {
                 return (
                   <div
                     key={person.id}
-                    className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition-all ${
+                    className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition ${
                       idx === 0
                         ? 'border-yellow-500/20 bg-yellow-500/[0.03]'
                         : 'border-[var(--border-primary)] hover:bg-[var(--bg-surface)]/50'
@@ -570,12 +570,12 @@ export default function CEOKPIPage() {
                 />
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 10, fill: '#5f7ea0' }}
+                  tick={{ fontSize: 10, fill: '#7094B8' }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 10, fill: '#5f7ea0' }}
+                  tick={{ fontSize: 10, fill: '#7094B8' }}
                   axisLine={false}
                   tickLine={false}
                   width={30}
@@ -584,20 +584,20 @@ export default function CEOKPIPage() {
                 <Tooltip contentStyle={tooltipStyleFlat} />
                 <Bar
                   dataKey="kpi"
-                  fill="#3b82f6"
+                  fill="#22C4EE"
                   radius={[6, 6, 0, 0]}
                   name="KPI %"
                 />
                 <Bar
                   dataKey="konversiya"
-                  fill="#10b981"
+                  fill="#2FAE6E"
                   radius={[6, 6, 0, 0]}
                   name="Konversiya %"
                 />
                 <Legend
                   wrapperStyle={{
                     fontSize: '11px',
-                    color: '#8ba3c7',
+                    color: '#7094B8',
                     paddingTop: '8px',
                   }}
                 />
@@ -776,7 +776,7 @@ export default function CEOKPIPage() {
                           </span>
                           {isOpOrAdmin && (
                             <span className="text-[10px] text-[var(--text-dim)]">
-                              {op.successLeads} lid × {formatMoney(op.bonusPerLead || 0)}
+                              {op.successLeads} lid Г— {formatMoney(op.bonusPerLead || 0)}
                             </span>
                           )}
                         </div>
@@ -843,7 +843,7 @@ export default function CEOKPIPage() {
                                 <span className="text-[10px] text-[var(--text-dim)] ml-0.5">so'm</span>
                               </span>
                               <span className="text-[10px] text-[var(--text-dim)]">
-                                {op.monthSuccess} lid × {op.bonusPerLead ? formatMoney(op.bonusPerLead) : '0'}
+                                {op.monthSuccess} lid Г— {op.bonusPerLead ? formatMoney(op.bonusPerLead) : '0'}
                               </span>
                             </div>
                           </td>

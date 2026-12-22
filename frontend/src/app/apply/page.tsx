@@ -231,10 +231,10 @@ function FlagImage({
   if (failed) {
     return (
       <div
-        className={`bg-[#EEF2FF] flex items-center justify-center ${className}`}
+        className={`bg-[#EFFBFF] flex items-center justify-center ${className}`}
       >
         <svg
-          className="w-5 h-5 text-[#1E4B9E]/40"
+          className="w-5 h-5 text-[#0A7C9F]/40"
           fill="none"
           stroke="currentColor"
           strokeWidth={1.5}
@@ -261,7 +261,7 @@ const stepLabels = [
 ];
 function PageHeader({ step }: { step: number }) {
   return (
-    <div className="bg-white border-b border-[#E5E7EB] sticky top-0 z-10">
+    <div className="bg-white border-b border-[#E7EBEE] sticky top-0 z-10">
       <div className="max-w-md mx-auto px-4 pt-6 pb-4">
         <div className="flex justify-center mb-5">
           <img src="/logo.svg" alt="Logo" className="h-12 w-auto opacity-90" />
@@ -273,8 +273,8 @@ function PageHeader({ step }: { step: number }) {
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
                     step >= s.num
-                      ? 'bg-[#1E4B9E] text-white shadow-md shadow-[#1E4B9E]/30'
-                      : 'bg-[#F3F4F6] text-[#9CA3AF]'
+                      ? 'bg-[#0A7C9F] text-white shadow-md shadow-[#0A7C9F]/30'
+                      : 'bg-[#F3F5F6] text-[#98A2AB]'
                   }`}
                 >
                   {step > s.num ? (
@@ -296,14 +296,14 @@ function PageHeader({ step }: { step: number }) {
                   )}
                 </div>
                 <span
-                  className={`text-[10px] mt-1.5 font-medium ${step >= s.num ? 'text-[#1E4B9E]' : 'text-[#9CA3AF]'}`}
+                  className={`text-[10px] mt-1.5 font-medium ${step >= s.num ? 'text-[#0A7C9F]' : 'text-[#98A2AB]'}`}
                 >
                   {s.label}
                 </span>
               </div>
               {i < stepLabels.length - 1 && (
                 <div
-                  className={`h-0.5 flex-1 mx-2 rounded-full transition-colors ${step > s.num ? 'bg-[#1E4B9E]' : 'bg-[#E5E7EB]'}`}
+                  className={`h-0.5 flex-1 mx-2 rounded-full transition-colors ${step > s.num ? 'bg-[#0A7C9F]' : 'bg-[#E7EBEE]'}`}
                 />
               )}
             </div>
@@ -566,19 +566,19 @@ export default function GlobalApplyPage() {
   );
   if (pageLoading) {
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-b from-white via-[#F0F4FF] to-[#E8F0FE] flex flex-col items-center justify-center">
+      <div className="min-h-[100dvh] bg-gradient-to-b from-white via-[#F2FBFE] to-[#EFFBFF] flex flex-col items-center justify-center">
         <img
           src="/logo.svg"
           alt="Logo"
           className="h-14 w-auto opacity-90 mb-6"
         />
-        <div className="w-6 h-6 border-2 border-[#1E4B9E] border-t-transparent rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-[#0A7C9F] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
   if (pageError) {
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-b from-white via-[#F0F4FF] to-[#E8F0FE] flex flex-col items-center justify-center px-6">
+      <div className="min-h-[100dvh] bg-gradient-to-b from-white via-[#F2FBFE] to-[#EFFBFF] flex flex-col items-center justify-center px-6">
         <img
           src="/logo.svg"
           alt="Logo"
@@ -600,15 +600,15 @@ export default function GlobalApplyPage() {
               />
             </svg>
           </div>
-          <h2 className="text-lg font-semibold text-[#1F2937] mb-1">
+          <h2 className="text-lg font-semibold text-[#0C1014] mb-1">
             {pageError}
           </h2>
-          <p className="text-[#6B7280] text-sm mb-6">
+          <p className="text-[#6B7681] text-sm mb-6">
             Internet aloqangizni tekshiring va qayta urinib ko&apos;ring.
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="w-full py-4 bg-[#1E4B9E] text-white font-semibold rounded-xl hover:bg-[#163d82] transition-colors"
+            className="w-full py-4 bg-[#0A7C9F] text-white font-semibold rounded-xl hover:bg-[#09627E] transition-colors"
           >
             Qayta urinish
           </button>
@@ -618,7 +618,7 @@ export default function GlobalApplyPage() {
   }
   if (submitted) {
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-b from-white via-[#F0F4FF] to-[#E8F0FE] flex flex-col">
+      <div className="min-h-[100dvh] bg-gradient-to-b from-white via-[#F2FBFE] to-[#EFFBFF] flex flex-col">
         <div className="pt-8 pb-4 px-6">
           <div className="max-w-md mx-auto flex flex-col items-center">
             <img
@@ -632,12 +632,12 @@ export default function GlobalApplyPage() {
           <div className="max-w-sm w-full text-center animate-fade-in">
             <div className="relative mb-8">
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-32 h-32 rounded-full border-4 border-[#1E4B9E]/10 animate-success-ring" />
+                <div className="w-32 h-32 rounded-full border-4 border-[#0A7C9F]/10 animate-success-ring" />
               </div>
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-28 h-28 rounded-full border-2 border-[#1E4B9E]/20" />
+                <div className="w-28 h-28 rounded-full border-2 border-[#0A7C9F]/20" />
               </div>
-              <div className="relative w-24 h-24 mx-auto bg-gradient-to-br from-[#1E4B9E] via-[#2563EB] to-[#1E4B9E] rounded-full flex items-center justify-center shadow-2xl shadow-[#1E4B9E]/40">
+              <div className="relative w-24 h-24 mx-auto bg-gradient-to-br from-[#0A7C9F] via-[#0D9DC7] to-[#0A7C9F] rounded-full flex items-center justify-center shadow-2xl shadow-[#0A7C9F]/40">
                 <svg
                   className="w-11 h-11 text-white drop-shadow-sm"
                   fill="none"
@@ -654,44 +654,44 @@ export default function GlobalApplyPage() {
                 </svg>
               </div>
             </div>
-            <h2 className="text-2xl font-bold text-[#1F2937] mb-2">
+            <h2 className="text-2xl font-bold text-[#0C1014] mb-2">
               Arizangiz qabul qilindi!
             </h2>
-            <p className="text-[#6B7280] text-base leading-relaxed mb-10">
+            <p className="text-[#6B7681] text-base leading-relaxed mb-10">
               Tez orada mutaxassisimiz siz bilan bog&apos;lanadi va barcha
               savollaringizga javob beradi.
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="w-full py-4 bg-gradient-to-r from-[#1E4B9E] to-[#2563EB] text-white font-semibold rounded-2xl hover:shadow-xl hover:shadow-[#1E4B9E]/30 transition-shadow active:scale-[0.98]"
+              className="w-full py-4 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-2xl hover:shadow-xl hover:shadow-[#0A7C9F]/30 transition-shadow active:scale-[0.98]"
             >
               Yangi ariza yuborish
             </button>
           </div>
         </main>
-        <p className="text-center text-[10px] text-[#D1D5DB] pb-4">
+        <p className="text-center text-[10px] text-[#C8D0D7] pb-4">
           Imkon Xususiy Bandlik Agentligi &copy; {new Date().getFullYear()}
         </p>
-        <div className="h-1.5 bg-gradient-to-r from-[#1E4B9E] via-[#2563EB] to-[#1E4B9E]" />
+        <div className="h-1.5 bg-gradient-to-r from-[#0A7C9F] via-[#0D9DC7] to-[#0A7C9F]" />
       </div>
     );
   }
   if (step === 1) {
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFC] flex flex-col">
+      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFB] flex flex-col">
         <PageHeader step={1} />
         <main className="flex-1 px-4 pb-8 overflow-y-auto">
           <div className="max-w-md mx-auto animate-fade-in">
-            <div className="mt-5 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E5E7EB]/50 p-6 hover:shadow-xl transition-shadow">
+            <div className="mt-5 bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E7EBEE]/50 p-6 hover:shadow-xl transition-shadow">
               <form
                 onSubmit={form1.handleSubmit(onStep1)}
                 className="space-y-5"
               >
                 <div>
-                  <label className="block text-sm font-medium text-[#374151] mb-2">
+                  <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                     <span className="flex items-center gap-2">
                       <svg
-                        className="w-4 h-4 text-[#1E4B9E]"
+                        className="w-4 h-4 text-[#0A7C9F]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -706,7 +706,7 @@ export default function GlobalApplyPage() {
                     {...form1.register('firstName')}
                     placeholder="Ismingizni kiriting"
                     autoComplete="given-name"
-                    className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB] focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] transition-[border-color,box-shadow]"
+                    className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]"
                   />
                   {form1.formState.errors.firstName && (
                     <p className="text-red-500 text-xs mt-1">
@@ -715,10 +715,10 @@ export default function GlobalApplyPage() {
                   )}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#374151] mb-2">
+                  <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                     <span className="flex items-center gap-2">
                       <svg
-                        className="w-4 h-4 text-[#1E4B9E]"
+                        className="w-4 h-4 text-[#0A7C9F]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -733,7 +733,7 @@ export default function GlobalApplyPage() {
                     {...form1.register('lastName')}
                     placeholder="Familiyangizni kiriting"
                     autoComplete="family-name"
-                    className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB] focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] transition-[border-color,box-shadow]"
+                    className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]"
                   />
                   {form1.formState.errors.lastName && (
                     <p className="text-red-500 text-xs mt-1">
@@ -742,10 +742,10 @@ export default function GlobalApplyPage() {
                   )}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#374151] mb-2">
+                  <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                     <span className="flex items-center gap-2">
                       <svg
-                        className="w-4 h-4 text-[#1E4B9E]"
+                        className="w-4 h-4 text-[#0A7C9F]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -769,13 +769,13 @@ export default function GlobalApplyPage() {
                       placeholder="KK.OO.YYYY"
                       inputMode="numeric"
                       maxLength={10}
-                      className="w-full px-4 py-3 pr-14 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB] focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] transition-[border-color,box-shadow]"
+                      className="w-full px-4 py-3 pr-14 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowDateCalendar(true)}
                       aria-label="Kalendardan tanlash"
-                      className="absolute right-2 w-10 h-10 bg-gradient-to-br from-[#1E4B9E] to-[#163d82] rounded-xl flex items-center justify-center hover:shadow-md transition-shadow"
+                      className="absolute right-2 w-10 h-10 bg-gradient-to-br from-[#0A7C9F] to-[#09627E] rounded-xl flex items-center justify-center hover:shadow-md transition-shadow"
                     >
                       <svg
                         className="w-5 h-5 text-white"
@@ -795,10 +795,10 @@ export default function GlobalApplyPage() {
                   )}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#374151] mb-2">
+                  <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                     <span className="flex items-center gap-2">
                       <svg
-                        className="w-4 h-4 text-[#1E4B9E]"
+                        className="w-4 h-4 text-[#0A7C9F]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -809,13 +809,13 @@ export default function GlobalApplyPage() {
                       Telefon raqam
                     </span>
                   </label>
-                  <div className="flex items-center px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB] focus-within:border-[#1E4B9E] focus-within:ring-2 focus-within:ring-[#1E4B9E]/10 transition-[border-color,box-shadow] overflow-hidden">
+                  <div className="flex items-center px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus-within:border-[#0A7C9F] focus-within:ring-2 focus-within:ring-[#0A7C9F]/10 transition-[border-color,box-shadow] overflow-hidden">
                     <img
                       src="/proxy/flags/w40/uz.png"
                       alt="UZ"
                       className="w-6 h-4 rounded object-cover mr-2 flex-shrink-0"
                     />
-                    <span className="text-[#1F2937] font-medium mr-2 flex-shrink-0 text-sm">
+                    <span className="text-[#0C1014] font-medium mr-2 flex-shrink-0 text-sm">
                       +998
                     </span>
                     <input
@@ -832,7 +832,7 @@ export default function GlobalApplyPage() {
                         )
                       }
                       maxLength={12}
-                      className="flex-1 min-w-0 bg-transparent outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] tracking-wide"
+                      className="flex-1 min-w-0 bg-transparent outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] tracking-wide"
                     />
                   </div>
                   {form1.formState.errors.phone && (
@@ -842,10 +842,10 @@ export default function GlobalApplyPage() {
                   )}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-[#374151] mb-2">
+                  <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                     <span className="flex items-center gap-2">
                       <svg
-                        className="w-4 h-4 text-[#1E4B9E]"
+                        className="w-4 h-4 text-[#0A7C9F]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -859,7 +859,7 @@ export default function GlobalApplyPage() {
                   <button
                     type="button"
                     onClick={() => setShowCountryModal(true)}
-                    className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB] hover:border-[#1E4B9E] focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none transition-[border-color,box-shadow] flex items-center justify-between cursor-pointer"
+                    className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] hover:border-[#0A7C9F] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none transition-[border-color,box-shadow] flex items-center justify-between cursor-pointer"
                   >
                     <div className="flex items-center gap-3">
                       {selectedCountryData ? (
@@ -873,15 +873,15 @@ export default function GlobalApplyPage() {
                             alt={selectedCountryData.name}
                             className="w-10 h-7 rounded-lg object-cover shadow-sm border border-black/10"
                           />
-                          <span className="text-[#1F2937] font-medium">
+                          <span className="text-[#0C1014] font-medium">
                             {selectedCountryData.name}
                           </span>
                         </>
                       ) : (
                         <>
-                          <div className="w-10 h-7 bg-gradient-to-br from-[#E5E7EB] to-[#D1D5DB] rounded-lg flex items-center justify-center">
+                          <div className="w-10 h-7 bg-gradient-to-br from-[#E7EBEE] to-[#C8D0D7] rounded-lg flex items-center justify-center">
                             <svg
-                              className="w-5 h-5 text-[#9CA3AF]"
+                              className="w-5 h-5 text-[#98A2AB]"
                               fill="none"
                               stroke="currentColor"
                               strokeWidth={2}
@@ -890,14 +890,14 @@ export default function GlobalApplyPage() {
                               <path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                           </div>
-                          <span className="text-[#9CA3AF]">
+                          <span className="text-[#98A2AB]">
                             Davlatni tanlang
                           </span>
                         </>
                       )}
                     </div>
                     <svg
-                      className="w-5 h-5 text-[#9CA3AF]"
+                      className="w-5 h-5 text-[#98A2AB]"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth={2}
@@ -918,7 +918,7 @@ export default function GlobalApplyPage() {
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-4 bg-gradient-to-r from-[#1E4B9E] to-[#2563EB] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#1E4B9E]/25 active:scale-[0.98] transition-all mt-6 flex items-center justify-center gap-2"
+                  className="w-full py-4 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#0A7C9F]/25 active:scale-[0.98] transition mt-6 flex items-center justify-center gap-2"
                 >
                   Davom etish
                   <svg
@@ -949,9 +949,9 @@ export default function GlobalApplyPage() {
               }}
             />
             <div className="relative w-full max-w-md mx-4 mb-0 sm:mb-0 bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[85vh] flex flex-col animate-slide-up">
-              <div className="p-5 border-b border-[#E5E7EB]">
+              <div className="p-5 border-b border-[#E7EBEE]">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-bold text-[#1F2937]">
+                  <h3 className="text-lg font-bold text-[#0C1014]">
                     Davlat tanlang
                   </h3>
                   <button
@@ -960,10 +960,10 @@ export default function GlobalApplyPage() {
                       setCountrySearch('');
                     }}
                     aria-label="Yopish"
-                    className="w-8 h-8 flex items-center justify-center rounded-full bg-[#F3F4F6] hover:bg-[#E5E7EB] transition-colors"
+                    className="w-8 h-8 flex items-center justify-center rounded-full bg-[#F3F5F6] hover:bg-[#E7EBEE] transition-colors"
                   >
                     <svg
-                      className="w-5 h-5 text-[#6B7280]"
+                      className="w-5 h-5 text-[#6B7681]"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth={2}
@@ -979,7 +979,7 @@ export default function GlobalApplyPage() {
                 </div>
                 <div className="relative">
                   <svg
-                    className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9CA3AF]"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#98A2AB]"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={2}
@@ -996,7 +996,7 @@ export default function GlobalApplyPage() {
                     placeholder="Davlat nomini qidiring..."
                     value={countrySearch}
                     onChange={(e) => setCountrySearch(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB] focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF]"
+                    className="w-full pl-12 pr-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB]"
                   />
                 </div>
               </div>
@@ -1009,8 +1009,8 @@ export default function GlobalApplyPage() {
                         onClick={() => handleCountrySelect(country)}
                         className={`w-full flex items-center gap-4 p-3 rounded-xl transition-colors ${
                           String(country.id) === form1.watch('countryId')
-                            ? 'bg-[#1E4B9E]/10 border-2 border-[#1E4B9E]'
-                            : 'hover:bg-[#F3F4F6] border-2 border-transparent'
+                            ? 'bg-[#0A7C9F]/10 border-2 border-[#0A7C9F]'
+                            : 'hover:bg-[#F3F5F6] border-2 border-transparent'
                         }`}
                       >
                         <FlagImage
@@ -1023,12 +1023,12 @@ export default function GlobalApplyPage() {
                           className="w-12 h-8 rounded-lg object-cover shadow-sm border border-black/10"
                         />
                         <div className="flex-1 text-left">
-                          <p className="font-semibold text-[#1F2937]">
+                          <p className="font-semibold text-[#0C1014]">
                             {country.name}
                           </p>
                         </div>
                         {String(country.id) === form1.watch('countryId') && (
-                          <div className="w-6 h-6 bg-[#1E4B9E] rounded-full flex items-center justify-center">
+                          <div className="w-6 h-6 bg-[#0A7C9F] rounded-full flex items-center justify-center">
                             <svg
                               className="w-4 h-4 text-white"
                               fill="none"
@@ -1049,9 +1049,9 @@ export default function GlobalApplyPage() {
                   </div>
                 ) : (
                   <div className="py-12 text-center">
-                    <div className="w-16 h-16 mx-auto mb-4 bg-[#F3F4F6] rounded-full flex items-center justify-center">
+                    <div className="w-16 h-16 mx-auto mb-4 bg-[#F3F5F6] rounded-full flex items-center justify-center">
                       <svg
-                        className="w-8 h-8 text-[#9CA3AF]"
+                        className="w-8 h-8 text-[#98A2AB]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -1060,7 +1060,7 @@ export default function GlobalApplyPage() {
                         <path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </div>
-                    <p className="text-[#6B7280]">Davlat topilmadi</p>
+                    <p className="text-[#6B7681]">Davlat topilmadi</p>
                   </div>
                 )}
               </div>
@@ -1080,15 +1080,15 @@ export default function GlobalApplyPage() {
   if (step === 2) {
     const currentJobId = form2.watch('jobId');
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFC] flex flex-col">
+      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFB] flex flex-col">
         <PageHeader step={2} />
         <main className="flex-1 px-4 pb-8 overflow-y-auto">
           <div className="max-w-md mx-auto animate-fade-in">
             {selectedCountryId && (
               <div className="flex items-center justify-center gap-2 mt-6 mb-5">
-                <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-white rounded-full border border-[#E5E7EB] shadow-sm">
+                <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-white rounded-full border border-[#E7EBEE] shadow-sm">
                   <svg
-                    className="w-4 h-4 text-[#1E4B9E]"
+                    className="w-4 h-4 text-[#0A7C9F]"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={2}
@@ -1097,7 +1097,7 @@ export default function GlobalApplyPage() {
                     <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
-                  <span className="text-sm font-semibold text-[#1F2937]">
+                  <span className="text-sm font-semibold text-[#0C1014]">
                     {countries.find((c) => String(c.id) === selectedCountryId)
                       ?.name || 'Tanlangan davlat'}
                   </span>
@@ -1107,16 +1107,16 @@ export default function GlobalApplyPage() {
 
             {jobsLoading ? (
               <div className="mb-5">
-                <div className="h-5 w-32 bg-[#E5E7EB] rounded-lg animate-pulse mb-4" />
+                <div className="h-5 w-32 bg-[#E7EBEE] rounded-lg animate-pulse mb-4" />
                 <div className="grid grid-cols-2 gap-3">
                   {[1, 2, 3, 4].map((i) => (
                     <div
                       key={i}
-                      className="bg-white rounded-2xl border border-[#E5E7EB] p-5"
+                      className="bg-white rounded-2xl border border-[#E7EBEE] p-5"
                     >
-                      <div className="w-14 h-14 rounded-2xl bg-[#E5E7EB] animate-pulse mb-4" />
-                      <div className="h-4 w-full bg-[#E5E7EB] rounded-lg animate-pulse mb-2" />
-                      <div className="h-3 w-2/3 bg-[#E5E7EB] rounded-lg animate-pulse" />
+                      <div className="w-14 h-14 rounded-2xl bg-[#E7EBEE] animate-pulse mb-4" />
+                      <div className="h-4 w-full bg-[#E7EBEE] rounded-lg animate-pulse mb-2" />
+                      <div className="h-3 w-2/3 bg-[#E7EBEE] rounded-lg animate-pulse" />
                     </div>
                   ))}
                 </div>
@@ -1124,10 +1124,10 @@ export default function GlobalApplyPage() {
             ) : jobs.length > 0 ? (
               <div className="mb-5">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-base font-bold text-[#1F2937]">
+                  <h3 className="text-base font-bold text-[#0C1014]">
                     Kasbni tanlang
                   </h3>
-                  <span className="text-xs text-[#9CA3AF] bg-[#F3F4F6] px-2.5 py-1 rounded-full">
+                  <span className="text-xs text-[#98A2AB] bg-[#F3F5F6] px-2.5 py-1 rounded-full">
                     {jobs.length} ta ish
                   </span>
                 </div>
@@ -1139,14 +1139,14 @@ export default function GlobalApplyPage() {
                         key={job.id}
                         type="button"
                         onClick={() => handleJobClick(job)}
-                        className={`group relative text-left rounded-2xl border-2 transition-all duration-200 active:scale-[0.97] ${
+                        className={`group relative text-left rounded-2xl border-2 transition duration-200 active:scale-[0.97] ${
                           isSelected
-                            ? 'border-[#1E4B9E] bg-gradient-to-br from-[#EEF2FF] to-[#E0E7FF] shadow-lg shadow-[#1E4B9E]/15 ring-1 ring-[#1E4B9E]/20'
-                            : 'border-[#E5E7EB] bg-white hover:border-[#1E4B9E]/40 hover:shadow-md'
+                            ? 'border-[#0A7C9F] bg-gradient-to-br from-[#EFFBFF] to-[#D6F5FD] shadow-lg shadow-[#0A7C9F]/15 ring-1 ring-[#0A7C9F]/20'
+                            : 'border-[#E7EBEE] bg-white hover:border-[#0A7C9F]/40 hover:shadow-md'
                         }`}
                       >
                         {isSelected && (
-                          <div className="absolute -top-1.5 -right-1.5 w-6 h-6 bg-[#1E4B9E] rounded-full flex items-center justify-center shadow-md z-10">
+                          <div className="absolute -top-1.5 -right-1.5 w-6 h-6 bg-[#0A7C9F] rounded-full flex items-center justify-center shadow-md z-10">
                             <svg
                               className="w-3.5 h-3.5 text-white"
                               fill="none"
@@ -1166,21 +1166,21 @@ export default function GlobalApplyPage() {
                           <div
                             className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3.5 transition-colors ${
                               isSelected
-                                ? 'bg-[#1E4B9E] text-white shadow-lg shadow-[#1E4B9E]/30'
-                                : 'bg-gradient-to-br from-[#EEF2FF] to-[#E0E7FF] text-[#1E4B9E] group-hover:from-[#E0E7FF] group-hover:to-[#D6DEFF]'
+                                ? 'bg-[#0A7C9F] text-white shadow-lg shadow-[#0A7C9F]/30'
+                                : 'bg-gradient-to-br from-[#EFFBFF] to-[#D6F5FD] text-[#0A7C9F] group-hover:from-[#D6F5FD] group-hover:to-[#D6F5FD]'
                             }`}
                           >
                             {getJobIcon(job.title)}
                           </div>
                           <h4
                             className={`font-bold text-sm leading-tight mb-1.5 line-clamp-2 transition-colors ${
-                              isSelected ? 'text-[#1E4B9E]' : 'text-[#1F2937]'
+                              isSelected ? 'text-[#0A7C9F]' : 'text-[#0C1014]'
                             }`}
                           >
                             {job.title}
                           </h4>
                           {job.description && (
-                            <p className="text-[11px] text-[#9CA3AF] line-clamp-2 leading-relaxed">
+                            <p className="text-[11px] text-[#98A2AB] line-clamp-2 leading-relaxed">
                               {job.description}
                             </p>
                           )}
@@ -1192,8 +1192,8 @@ export default function GlobalApplyPage() {
                               }}
                               className={`mt-3 inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer transition-colors ${
                                 isSelected
-                                  ? 'text-[#1E4B9E]'
-                                  : 'text-[#9CA3AF] group-hover:text-[#1E4B9E]'
+                                  ? 'text-[#0A7C9F]'
+                                  : 'text-[#98A2AB] group-hover:text-[#0A7C9F]'
                               }`}
                             >
                               <svg
@@ -1219,10 +1219,10 @@ export default function GlobalApplyPage() {
                 </div>
               </div>
             ) : (
-              <div className="bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E5E7EB]/50 p-8 text-center mb-5">
-                <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-[#F3F4F6] to-[#E5E7EB] rounded-full flex items-center justify-center">
+              <div className="bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E7EBEE]/50 p-8 text-center mb-5">
+                <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-br from-[#F3F5F6] to-[#E7EBEE] rounded-full flex items-center justify-center">
                   <svg
-                    className="w-8 h-8 text-[#9CA3AF]"
+                    className="w-8 h-8 text-[#98A2AB]"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={1.5}
@@ -1235,10 +1235,10 @@ export default function GlobalApplyPage() {
                     />
                   </svg>
                 </div>
-                <p className="text-[#6B7280] font-medium">
+                <p className="text-[#6B7681] font-medium">
                   Bu davlatda hozircha ish mavjud emas
                 </p>
-                <p className="text-xs text-[#9CA3AF] mt-1">
+                <p className="text-xs text-[#98A2AB] mt-1">
                   Boshqa davlatni tanlab ko&apos;ring
                 </p>
               </div>
@@ -1253,12 +1253,12 @@ export default function GlobalApplyPage() {
                 const jobTypesList = currentJob?.jobTypes || [];
                 if (jobTypesList.length === 0) return null;
                 return (
-                  <div className="mb-5 bg-white rounded-2xl border border-[#E5E7EB] p-4">
+                  <div className="mb-5 bg-white rounded-2xl border border-[#E7EBEE] p-4">
                     <div className="flex items-center justify-between mb-3">
-                      <h4 className="text-sm font-bold text-[#1F2937]">
+                      <h4 className="text-sm font-bold text-[#0C1014]">
                         Kasb yo&apos;nalishini tanlang
                       </h4>
-                      <span className="text-[10px] text-[#9CA3AF] bg-[#F3F4F6] px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] text-[#98A2AB] bg-[#F3F5F6] px-2 py-0.5 rounded-full">
                         max 2 ta
                       </span>
                     </div>
@@ -1270,12 +1270,12 @@ export default function GlobalApplyPage() {
                         return (
                           <label
                             key={jt.id}
-                            className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all duration-200 ${
+                            className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition duration-200 ${
                               isChecked
-                                ? 'border-[#1E4B9E] bg-[#EFF4FF]'
+                                ? 'border-[#0A7C9F] bg-[#F2FBFE]'
                                 : isDisabled
-                                  ? 'border-[#E5E7EB] bg-[#F9FAFB] opacity-50 cursor-not-allowed'
-                                  : 'border-[#E5E7EB] bg-[#F9FAFB] hover:border-[#1E4B9E]/40'
+                                  ? 'border-[#E7EBEE] bg-[#F9FAFB] opacity-50 cursor-not-allowed'
+                                  : 'border-[#E7EBEE] bg-[#F9FAFB] hover:border-[#0A7C9F]/40'
                             }`}
                           >
                             <input
@@ -1294,11 +1294,11 @@ export default function GlobalApplyPage() {
                                   ]);
                                 }
                               }}
-                              className="accent-[#1E4B9E] w-4 h-4 flex-shrink-0 rounded"
+                              className="accent-[#0A7C9F] w-4 h-4 flex-shrink-0 rounded"
                             />
                             <span
                               className={`text-sm font-medium ${
-                                isChecked ? 'text-[#1E4B9E]' : 'text-[#374151]'
+                                isChecked ? 'text-[#0A7C9F]' : 'text-[#3F4A54]'
                               }`}
                             >
                               {jt.title}
@@ -1308,7 +1308,7 @@ export default function GlobalApplyPage() {
                       })}
                     </div>
                     {selectedJobTypeIds.length > 0 && (
-                      <p className="text-[10px] text-[#9CA3AF] mt-2">
+                      <p className="text-[10px] text-[#98A2AB] mt-2">
                         {selectedJobTypeIds.length}/2 tanlandi
                       </p>
                     )}
@@ -1317,9 +1317,9 @@ export default function GlobalApplyPage() {
               })()}
 
             {currentJobId && (
-              <div className="bg-white rounded-xl px-4 py-3 mb-5 border border-[#E5E7EB]">
+              <div className="bg-white rounded-xl px-4 py-3 mb-5 border border-[#E7EBEE]">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-[#EEF2FF] rounded-lg flex items-center justify-center text-[#1E4B9E] flex-shrink-0">
+                  <div className="w-8 h-8 bg-[#EFFBFF] rounded-lg flex items-center justify-center text-[#0A7C9F] flex-shrink-0">
                     <svg
                       className="w-4 h-4"
                       fill="none"
@@ -1335,10 +1335,10 @@ export default function GlobalApplyPage() {
                     </svg>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[11px] text-[#9CA3AF] font-medium">
+                    <p className="text-[11px] text-[#98A2AB] font-medium">
                       Tanlangan ish
                     </p>
-                    <p className="font-semibold text-sm text-[#1F2937] truncate">
+                    <p className="font-semibold text-sm text-[#0C1014] truncate">
                       {jobs.find((j) => String(j.id) === currentJobId)?.title}
                     </p>
                   </div>
@@ -1350,7 +1350,7 @@ export default function GlobalApplyPage() {
                       );
                       if (job) handleJobClick(job);
                     }}
-                    className="text-[11px] text-[#1E4B9E] font-medium hover:underline flex-shrink-0"
+                    className="text-[11px] text-[#0A7C9F] font-medium hover:underline flex-shrink-0"
                   >
                     O&apos;zgartirish
                   </button>
@@ -1361,7 +1361,7 @@ export default function GlobalApplyPage() {
             <div className="flex gap-3">
               <button
                 onClick={() => setStep(1)}
-                className="flex-1 py-4 bg-white text-[#374151] font-semibold rounded-xl border border-[#E5E7EB] hover:bg-[#F9FAFB] transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                className="flex-1 py-4 bg-white text-[#3F4A54] font-semibold rounded-xl border border-[#E7EBEE] hover:bg-[#F9FAFB] transition active:scale-[0.98] flex items-center justify-center gap-2"
               >
                 <svg
                   className="w-5 h-5"
@@ -1381,7 +1381,7 @@ export default function GlobalApplyPage() {
               <button
                 onClick={form2.handleSubmit(onStep2)}
                 disabled={!currentJobId}
-                className={`flex-1 py-4 font-semibold rounded-xl transition-all active:scale-[0.98] flex items-center justify-center gap-2 ${currentJobId ? 'bg-gradient-to-r from-[#1E4B9E] to-[#2563EB] text-white hover:shadow-lg hover:shadow-[#1E4B9E]/25' : 'bg-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'}`}
+                className={`flex-1 py-4 font-semibold rounded-xl transition active:scale-[0.98] flex items-center justify-center gap-2 ${currentJobId ? 'bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white hover:shadow-lg hover:shadow-[#0A7C9F]/25' : 'bg-[#E7EBEE] text-[#98A2AB] cursor-not-allowed'}`}
               >
                 Davom etish
                 <svg
@@ -1409,19 +1409,19 @@ export default function GlobalApplyPage() {
             />
             <div className="relative bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[80vh] overflow-hidden animate-slide-up shadow-2xl">
               <div className="flex justify-center pt-3 pb-1 sm:hidden">
-                <div className="w-10 h-1 bg-[#E5E7EB] rounded-full" />
+                <div className="w-10 h-1 bg-[#E7EBEE] rounded-full" />
               </div>
               <div className="px-6 pt-4 pb-5">
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 bg-[#F0F4FF] rounded-xl flex items-center justify-center text-[#1E4B9E]">
+                    <div className="w-11 h-11 bg-[#F2FBFE] rounded-xl flex items-center justify-center text-[#0A7C9F]">
                       {getJobIcon(selectedJob.title)}
                     </div>
                     <div>
-                      <h3 className="font-bold text-lg text-[#1F2937] leading-tight">
+                      <h3 className="font-bold text-lg text-[#0C1014] leading-tight">
                         {selectedJob.title}
                       </h3>
-                      <p className="text-xs text-[#9CA3AF] mt-0.5">
+                      <p className="text-xs text-[#98A2AB] mt-0.5">
                         {countries.find(
                           (c) => String(c.id) === selectedCountryId,
                         )?.name || ''}
@@ -1431,10 +1431,10 @@ export default function GlobalApplyPage() {
                   <button
                     onClick={() => setShowJobModal(false)}
                     aria-label="Yopish"
-                    className="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center hover:bg-[#E5E7EB] transition-colors flex-shrink-0"
+                    className="w-8 h-8 rounded-full bg-[#F3F5F6] flex items-center justify-center hover:bg-[#E7EBEE] transition-colors flex-shrink-0"
                   >
                     <svg
-                      className="w-4 h-4 text-[#9CA3AF]"
+                      className="w-4 h-4 text-[#98A2AB]"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth={2}
@@ -1448,15 +1448,15 @@ export default function GlobalApplyPage() {
                     </svg>
                   </button>
                 </div>
-                <div className="h-px bg-[#F3F4F6]" />
+                <div className="h-px bg-[#F3F5F6]" />
               </div>
               <div className="px-6 pb-4 overflow-y-auto max-h-[45vh]">
                 {/* Salary */}
                 {(selectedJob.salaryFrom || selectedJob.salaryTo) && (
-                  <div className="mb-4 p-3 bg-[#F0FDF4] rounded-xl border border-[#BBF7D0]">
+                  <div className="mb-4 p-3 bg-[#EFFBFF] rounded-xl border border-[#A3E8FB]">
                     <div className="flex items-center gap-2 mb-1">
                       <svg
-                        className="w-4 h-4 text-[#16A34A]"
+                        className="w-4 h-4 text-[#0A7C9F]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -1468,11 +1468,11 @@ export default function GlobalApplyPage() {
                           d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                         />
                       </svg>
-                      <span className="text-xs font-semibold text-[#16A34A]">
+                      <span className="text-xs font-semibold text-[#0A7C9F]">
                         Maosh
                       </span>
                     </div>
-                    <p className="text-sm font-bold text-[#15803D]">
+                    <p className="text-sm font-bold text-[#0A7C9F]">
                       {selectedJob.salaryFrom && selectedJob.salaryTo
                         ? `${Number(selectedJob.salaryFrom).toLocaleString()} – ${Number(selectedJob.salaryTo).toLocaleString()} ${selectedJob.currency || 'USD'}`
                         : selectedJob.salaryFrom
@@ -1485,10 +1485,10 @@ export default function GlobalApplyPage() {
                 {/* Description */}
                 {selectedJob.description ? (
                   <div className="mb-4">
-                    <p className="text-xs font-semibold text-[#6B7280] mb-1.5">
+                    <p className="text-xs font-semibold text-[#6B7681] mb-1.5">
                       Tavsif
                     </p>
-                    <p className="text-[13px] text-[#6B7280] leading-relaxed whitespace-pre-line">
+                    <p className="text-[13px] text-[#6B7681] leading-relaxed whitespace-pre-line">
                       {selectedJob.description}
                     </p>
                   </div>
@@ -1497,10 +1497,10 @@ export default function GlobalApplyPage() {
                 {/* Requirements */}
                 {selectedJob.requirements ? (
                   <div className="mb-4">
-                    <p className="text-xs font-semibold text-[#6B7280] mb-1.5">
+                    <p className="text-xs font-semibold text-[#6B7681] mb-1.5">
                       Talablar
                     </p>
-                    <p className="text-[13px] text-[#6B7280] leading-relaxed whitespace-pre-line">
+                    <p className="text-[13px] text-[#6B7681] leading-relaxed whitespace-pre-line">
                       {selectedJob.requirements}
                     </p>
                   </div>
@@ -1513,7 +1513,7 @@ export default function GlobalApplyPage() {
                     <div className="text-center py-6">
                       <div className="w-12 h-12 mx-auto mb-3 bg-[#F9FAFB] rounded-full flex items-center justify-center">
                         <svg
-                          className="w-6 h-6 text-[#D1D5DB]"
+                          className="w-6 h-6 text-[#C8D0D7]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={1.5}
@@ -1526,7 +1526,7 @@ export default function GlobalApplyPage() {
                           />
                         </svg>
                       </div>
-                      <p className="text-sm text-[#9CA3AF]">
+                      <p className="text-sm text-[#98A2AB]">
                         Tavsif hali qo&apos;shilmagan
                       </p>
                     </div>
@@ -1535,7 +1535,7 @@ export default function GlobalApplyPage() {
               <div className="px-6 pb-6 pt-3">
                 <button
                   onClick={handleSelectJob}
-                  className="w-full py-3.5 bg-[#1E4B9E] text-white font-semibold rounded-xl hover:bg-[#17408A] transition-colors active:scale-[0.98] flex items-center justify-center gap-2 text-[15px]"
+                  className="w-full py-3.5 bg-[#0A7C9F] text-white font-semibold rounded-xl hover:bg-[#09627E] transition-colors active:scale-[0.98] flex items-center justify-center gap-2 text-[15px]"
                 >
                   Ushbu ishni tanlash
                 </button>
@@ -1548,14 +1548,14 @@ export default function GlobalApplyPage() {
   }
   if (step === 3) {
     return (
-      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFC] flex flex-col">
+      <div className="min-h-[100dvh] bg-gradient-to-b from-white to-[#F8FAFB] flex flex-col">
         <PageHeader step={3} />
         <main className="flex-1 px-4 pb-8 overflow-y-auto">
           <div className="max-w-md mx-auto animate-fade-in">
             <div className="mt-6 mb-5">
-              <div className="bg-white rounded-xl px-4 py-3 border border-[#E5E7EB]">
+              <div className="bg-white rounded-xl px-4 py-3 border border-[#E7EBEE]">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-[#EEF2FF] rounded-lg flex items-center justify-center text-[#1E4B9E] flex-shrink-0">
+                  <div className="w-8 h-8 bg-[#EFFBFF] rounded-lg flex items-center justify-center text-[#0A7C9F] flex-shrink-0">
                     <svg
                       className="w-4 h-4"
                       fill="none"
@@ -1571,10 +1571,10 @@ export default function GlobalApplyPage() {
                     </svg>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[11px] text-[#9CA3AF] font-medium">
+                    <p className="text-[11px] text-[#98A2AB] font-medium">
                       Tanlangan ish
                     </p>
-                    <p className="font-semibold text-sm text-[#1F2937] truncate">
+                    <p className="font-semibold text-sm text-[#0C1014] truncate">
                       {jobs.find((j) => String(j.id) === formData.jobId)
                         ?.title || 'Tanlangan ish'}
                     </p>
@@ -1583,21 +1583,21 @@ export default function GlobalApplyPage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E5E7EB]/50 p-6 hover:shadow-xl transition-shadow">
+            <div className="bg-white rounded-2xl shadow-lg shadow-black/5 border border-[#E7EBEE]/50 p-6 hover:shadow-xl transition-shadow">
               <form
                 onSubmit={form3.handleSubmit(onStep3)}
                 className="space-y-5"
               >
-                <div className="p-4 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB]">
-                  <label className="block text-sm font-medium text-[#374151] mb-3">
+                <div className="p-4 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE]">
+                  <label className="block text-sm font-medium text-[#3F4A54] mb-3">
                     Sudlanganmisiz? <span className="text-red-500">*</span>
                   </label>
                   <div className="flex gap-3">
                     <label
                       className={`flex-1 flex items-center justify-center py-3 rounded-xl border-2 cursor-pointer transition-colors font-medium ${
                         form3.watch('criminalRecord') === 'yoq'
-                          ? 'border-[#1E4B9E] bg-[#EEF2FF] text-[#1E4B9E]'
-                          : 'border-[#E5E7EB] bg-white text-[#374151] hover:border-[#1E4B9E]/40'
+                          ? 'border-[#0A7C9F] bg-[#EFFBFF] text-[#0A7C9F]'
+                          : 'border-[#E7EBEE] bg-white text-[#3F4A54] hover:border-[#0A7C9F]/40'
                       }`}
                     >
                       <input
@@ -1611,8 +1611,8 @@ export default function GlobalApplyPage() {
                     <label
                       className={`flex-1 flex items-center justify-center py-3 rounded-xl border-2 cursor-pointer transition-colors font-medium ${
                         form3.watch('criminalRecord') === 'ha'
-                          ? 'border-[#1E4B9E] bg-[#EEF2FF] text-[#1E4B9E]'
-                          : 'border-[#E5E7EB] bg-white text-[#374151] hover:border-[#1E4B9E]/40'
+                          ? 'border-[#0A7C9F] bg-[#EFFBFF] text-[#0A7C9F]'
+                          : 'border-[#E7EBEE] bg-white text-[#3F4A54] hover:border-[#0A7C9F]/40'
                       }`}
                     >
                       <input
@@ -1634,17 +1634,17 @@ export default function GlobalApplyPage() {
                   <div className="space-y-4">
                     {[1, 2, 3].map((i) => (
                       <div key={i} className="space-y-2">
-                        <div className="h-4 w-3/4 bg-[#E5E7EB] rounded animate-pulse" />
-                        <div className="h-12 w-full bg-[#E5E7EB] rounded-xl animate-pulse" />
+                        <div className="h-4 w-3/4 bg-[#E7EBEE] rounded animate-pulse" />
+                        <div className="h-12 w-full bg-[#E7EBEE] rounded-xl animate-pulse" />
                       </div>
                     ))}
                   </div>
                 ) : questionnaires.length > 0 ? (
                   questionnaires.map((q, index) => (
                     <div key={q.id} className="space-y-2">
-                      <label className="block text-sm font-medium text-[#374151]">
+                      <label className="block text-sm font-medium text-[#3F4A54]">
                         <span className="flex items-start gap-2">
-                          <span className="w-5 h-5 bg-[#EEF2FF] rounded text-[#1E4B9E] flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+                          <span className="w-5 h-5 bg-[#EFFBFF] rounded text-[#0A7C9F] flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
                             {index + 1}
                           </span>
                           <span>
@@ -1661,7 +1661,7 @@ export default function GlobalApplyPage() {
                           type={q.fieldType === 'number' ? 'number' : 'text'}
                           {...form3.register(`answers.${q.id}`)}
                           placeholder="Javobingizni kiriting..."
-                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB] focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] transition-[border-color,box-shadow]"
+                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]"
                         />
                       )}
 
@@ -1669,7 +1669,7 @@ export default function GlobalApplyPage() {
                         <div className="relative">
                           <select
                             {...form3.register(`answers.${q.id}`)}
-                            className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB] focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] transition-[border-color,box-shadow] appearance-none cursor-pointer"
+                            className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] transition-[border-color,box-shadow] appearance-none cursor-pointer"
                           >
                             <option value="">Tanlang...</option>
                             {(q.options || []).map((opt: string, i: number) => (
@@ -1680,7 +1680,7 @@ export default function GlobalApplyPage() {
                           </select>
                           <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
                             <svg
-                              className="w-5 h-5 text-[#9CA3AF]"
+                              className="w-5 h-5 text-[#98A2AB]"
                               fill="none"
                               stroke="currentColor"
                               strokeWidth={2}
@@ -1710,8 +1710,8 @@ export default function GlobalApplyPage() {
                                 key={i}
                                 className={`flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-colors ${
                                   isChecked
-                                    ? 'bg-[#EEF2FF] border-[#1E4B9E] shadow-sm'
-                                    : 'bg-[#F9FAFB] border-[#E5E7EB] hover:border-[#1E4B9E]/50'
+                                    ? 'bg-[#EFFBFF] border-[#0A7C9F] shadow-sm'
+                                    : 'bg-[#F9FAFB] border-[#E7EBEE] hover:border-[#0A7C9F]/50'
                                 }`}
                               >
                                 <input
@@ -1735,9 +1735,9 @@ export default function GlobalApplyPage() {
                                         a.filter((v: string) => v !== opt),
                                       );
                                   }}
-                                  className="w-5 h-5 text-[#1E4B9E] border-[#D1D5DB] rounded focus:ring-[#1E4B9E]"
+                                  className="w-5 h-5 text-[#0A7C9F] border-[#C8D0D7] rounded focus:ring-[#0A7C9F]"
                                 />
-                                <span className="text-[#374151] text-sm">
+                                <span className="text-[#3F4A54] text-sm">
                                   {opt}
                                 </span>
                               </label>
@@ -1747,7 +1747,7 @@ export default function GlobalApplyPage() {
                             const val = form3.watch(`answers.${q.id}`);
                             const count = Array.isArray(val) ? val.length : 0;
                             return count > 0 ? (
-                              <p className="text-xs text-[#1E4B9E] font-medium pl-1">
+                              <p className="text-xs text-[#0A7C9F] font-medium pl-1">
                                 {count} ta tanlangan
                               </p>
                             ) : null;
@@ -1759,7 +1759,7 @@ export default function GlobalApplyPage() {
                         <input
                           type="date"
                           {...form3.register(`answers.${q.id}`)}
-                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB] focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] transition-[border-color,box-shadow]"
+                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] transition-[border-color,box-shadow]"
                         />
                       )}
 
@@ -1771,7 +1771,7 @@ export default function GlobalApplyPage() {
                             if (file)
                               form3.setValue(`answers.${q.id}`, file.name);
                           }}
-                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB] focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] transition-[border-color,box-shadow] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#1E4B9E] file:text-white file:font-medium file:cursor-pointer"
+                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] transition-[border-color,box-shadow] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#0A7C9F] file:text-white file:font-medium file:cursor-pointer"
                         />
                       )}
 
@@ -1788,7 +1788,7 @@ export default function GlobalApplyPage() {
                           {...form3.register(`answers.${q.id}`)}
                           placeholder="Javobingizni kiriting..."
                           rows={3}
-                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB] focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] transition-[border-color,box-shadow] resize-none"
+                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow] resize-none"
                         />
                       )}
                     </div>
@@ -1796,9 +1796,9 @@ export default function GlobalApplyPage() {
                 ) : (
                   <div className="space-y-4">
                     <div className="text-center py-4">
-                      <div className="w-14 h-14 mx-auto mb-3 bg-[#EEF2FF] rounded-full flex items-center justify-center">
+                      <div className="w-14 h-14 mx-auto mb-3 bg-[#EFFBFF] rounded-full flex items-center justify-center">
                         <svg
-                          className="w-7 h-7 text-[#1E4B9E]"
+                          className="w-7 h-7 text-[#0A7C9F]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={1.5}
@@ -1811,15 +1811,15 @@ export default function GlobalApplyPage() {
                           />
                         </svg>
                       </div>
-                      <p className="text-[#6B7280] text-sm">
+                      <p className="text-[#6B7681] text-sm">
                         Bu ish uchun maxsus savollar yo&apos;q
                       </p>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-[#374151] mb-2">
+                      <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                         <span className="flex items-center gap-2">
                           <svg
-                            className="w-4 h-4 text-[#1E4B9E]"
+                            className="w-4 h-4 text-[#0A7C9F]"
                             fill="none"
                             stroke="currentColor"
                             strokeWidth={2}
@@ -1838,27 +1838,27 @@ export default function GlobalApplyPage() {
                         {...form3.register('answers.additionalInfo')}
                         placeholder="O'zingiz haqingizda qo'shimcha ma'lumot yozing..."
                         rows={4}
-                        className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E5E7EB] focus:border-[#1E4B9E] focus:ring-2 focus:ring-[#1E4B9E]/10 outline-none text-base text-[#1F2937] placeholder:text-[#9CA3AF] transition-[border-color,box-shadow] resize-none"
+                        className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow] resize-none"
                       />
                     </div>
                   </div>
                 )}
-                <div className="pt-4 border-t border-[#E5E7EB]">
+                <div className="pt-4 border-t border-[#E7EBEE]">
                   <label className="flex items-start gap-3 cursor-pointer">
                     <div className="pt-0.5">
                       <input
                         type="checkbox"
                         {...form3.register('agreeTerms')}
-                        className="w-5 h-5 text-[#1E4B9E] border-[#D1D5DB] rounded focus:ring-[#1E4B9E]"
+                        className="w-5 h-5 text-[#0A7C9F] border-[#C8D0D7] rounded focus:ring-[#0A7C9F]"
                       />
                     </div>
-                    <span className="text-sm text-[#6B7280]">
+                    <span className="text-sm text-[#6B7681]">
                       Men{' '}
-                      <a href="#" className="text-[#1E4B9E] underline">
+                      <a href="#" className="text-[#0A7C9F] underline">
                         foydalanish shartlari
                       </a>{' '}
                       va{' '}
-                      <a href="#" className="text-[#1E4B9E] underline">
+                      <a href="#" className="text-[#0A7C9F] underline">
                         maxfiylik siyosati
                       </a>{' '}
                       bilan tanishdim va roziman
@@ -1880,7 +1880,7 @@ export default function GlobalApplyPage() {
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="flex-1 py-4 bg-white text-[#374151] font-semibold rounded-xl border border-[#E5E7EB] hover:bg-[#F9FAFB] transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+                    className="flex-1 py-4 bg-white text-[#3F4A54] font-semibold rounded-xl border border-[#E7EBEE] hover:bg-[#F9FAFB] transition active:scale-[0.98] flex items-center justify-center gap-2"
                   >
                     <svg
                       className="w-5 h-5"
@@ -1900,7 +1900,7 @@ export default function GlobalApplyPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 py-4 bg-gradient-to-r from-[#1E4B9E] to-[#2563EB] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#1E4B9E]/25 transition-all active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex-1 py-4 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#0A7C9F]/25 transition active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {loading ? (
                       <>

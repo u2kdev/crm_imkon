@@ -59,34 +59,27 @@ const icons: Record<ToastType, typeof CheckCircle2> = {
   info: Info,
 };
 
-const colors: Record<ToastType, { icon: string; bg: string; border: string }> =
-  {
-    success: {
-      icon: 'text-emerald-400',
-      bg: 'bg-emerald-500/10',
-      border: 'border-emerald-500/20',
-    },
-    error: {
-      icon: 'text-rose-400',
-      bg: 'bg-rose-500/10',
-      border: 'border-rose-500/20',
-    },
-    warning: {
-      icon: 'text-amber-400',
-      bg: 'bg-amber-500/10',
-      border: 'border-amber-500/20',
-    },
-    info: {
-      icon: 'text-blue-400',
-      bg: 'bg-blue-500/10',
-      border: 'border-blue-500/20',
-    },
-  };
-
-const defaultColor = {
-  icon: 'text-blue-400',
-  bg: 'bg-blue-500/10',
-  border: 'border-blue-500/20',
+const colors: Record<ToastType, { icon: string; bg: string; border: string }> = {
+  success: {
+    icon: 'text-[var(--success)]',
+    bg: 'bg-[var(--success)]/10',
+    border: 'border-[var(--success)]/20',
+  },
+  error: {
+    icon: 'text-[var(--error)]',
+    bg: 'bg-[var(--error)]/10',
+    border: 'border-[var(--error)]/20',
+  },
+  warning: {
+    icon: 'text-[var(--warning)]',
+    bg: 'bg-[var(--warning)]/10',
+    border: 'border-[var(--warning)]/20',
+  },
+  info: {
+    icon: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-primary)]/10',
+    border: 'border-[var(--accent-primary)]/20',
+  },
 };
 
 function ToastItem({
@@ -98,7 +91,7 @@ function ToastItem({
 }) {
   const [isExiting, setIsExiting] = useState(false);
   const Icon = icons[toast.type] || Info;
-  const color = colors[toast.type] || defaultColor;
+  const color = colors[toast.type] || colors.info;
 
   useEffect(() => {
     const duration = toast.duration || 4000;
@@ -111,21 +104,15 @@ function ToastItem({
 
   return (
     <div
-      className={`flex items-start gap-3 px-4 py-3 rounded-xl border backdrop-blur-xl shadow-lg transition-all duration-300 ${
-        isExiting ? 'opacity-0 translate-x-4' : 'opacity-100 translate-x-0'
-      } ${color?.border || defaultColor.border}`}
+      className={`flex items-start gap-3 px-4 py-3 rounded-xl border backdrop-blur-xl shadow-lg transition-[opacity,transform] duration-300 animate-slide-in-right ${isExiting ? 'opacity-0 translate-x-4' : 'opacity-100 translate-x-0'} ${color.border}`}
       style={{
         background: 'var(--bg-card)',
-        borderColor: undefined,
         maxWidth: '380px',
-        animation: 'toast-enter 0.3s ease-out',
       }}
       role="alert"
     >
-      <div
-        className={`w-8 h-8 rounded-lg ${color?.bg || defaultColor.bg} flex items-center justify-center flex-shrink-0 mt-0.5`}
-      >
-        <Icon className={`w-4 h-4 ${color?.icon || defaultColor.icon}`} />
+      <div className={`w-8 h-8 rounded-lg ${color.bg} flex items-center justify-center flex-shrink-0 mt-0.5`}>
+        <Icon className={`w-4 h-4 ${color.icon}`} />
       </div>
       <div className="flex-1 min-w-0">
         <p
@@ -185,7 +172,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none">
+      <div
+        className="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"
+        role="region"
+        aria-label="Bildirishnomalar"
+        aria-live="polite"
+        aria-atomic="false"
+      >
         {toasts.map((t) => (
           <div key={t.id} className="pointer-events-auto">
             <ToastItem toast={t} onDismiss={dismiss} />

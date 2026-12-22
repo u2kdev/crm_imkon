@@ -55,31 +55,26 @@ const Modal = ({
           <DialogPanel
             transition
             className={cn(
-              'w-full transform overflow-x-hidden rounded-2xl p-4 sm:p-6 text-left align-middle shadow-2xl shadow-black/40 transition-all duration-300 data-[closed]:opacity-0 data-[closed]:scale-95',
-              'border',
-              'bg-[var(--bg-modal)] border-[var(--border-primary)]',
+              'w-full transform overflow-x-hidden rounded-2xl p-4 sm:p-6 text-left align-middle transition duration-300 data-[closed]:opacity-0 data-[closed]:scale-95',
+              'dialog-content',
               sizes[size],
               maxWidth,
               className,
             )}
           >
             {(title || showCloseButton) && (
-              <div className="flex items-start justify-between mb-4">
+              <div className="dialog-header">
                 <div>
                   {title && (
                     <DialogTitle
                       as="h3"
-                      className="text-lg font-semibold"
-                      style={{ color: 'var(--text-primary)' }}
+                      className="dialog-title"
                     >
                       {title}
                     </DialogTitle>
                   )}
                   {description && (
-                    <Description
-                      className="mt-1 text-sm"
-                      style={{ color: 'var(--text-muted)' }}
-                    >
+                    <Description className="dialog-description">
                       {description}
                     </Description>
                   )}
@@ -88,7 +83,7 @@ const Modal = ({
                   <button
                     onClick={onClose}
                     aria-label="Yopish"
-                    className="text-text-muted hover:text-text-primary transition-colors"
+                    className="dialog-close"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -128,8 +123,8 @@ const ConfirmModal = ({
 }: ConfirmModalProps) => {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
-      <p className="text-text-muted mb-6">{message}</p>
-      <div className="flex gap-3 justify-end">
+      <p className="text-[var(--text-muted)] mb-6">{message}</p>
+      <div className="dialog-footer">
         <Button variant="ghost" onClick={onClose} disabled={isLoading}>
           {cancelText}
         </Button>
@@ -138,8 +133,8 @@ const ConfirmModal = ({
             variant === 'danger'
               ? 'danger'
               : variant === 'warning'
-                ? 'secondary'
-                : 'primary'
+              ? 'secondary'
+              : 'primary'
           }
           onClick={onConfirm}
           isLoading={isLoading}

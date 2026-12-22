@@ -1,4 +1,5 @@
 ﻿'use client';
+import toast from 'react-hot-toast';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
@@ -15,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '@/store';
 import { userApi, getFileUrl } from '@/lib/api';
-import { io, Socket } from 'socket.io-client';
+import { useSocket } from '@/contexts/SocketContext';
 
 interface Message {
   id: string;
@@ -60,6 +61,7 @@ function groupMessagesByDate(messages: Message[]) {
 
 export const FloatingChat = () => {
   const { user } = useAuthStore();
+  const { socket, isConnected } = useSocket();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
@@ -75,7 +77,6 @@ export const FloatingChat = () => {
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const socketRef = useRef<Socket | null>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isOpenRef = useRef(false);
 
@@ -98,26 +99,12 @@ export const FloatingChat = () => {
     }
   };
 
-  // WebSocket
+  // WebSocket (uses shared SocketContext)
   useEffect(() => {
     if (user?.role !== 'user') return;
-    const token =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('access_token')
-        : null;
-    if (!token) return;
+    if (!socket || !isConnected) return;
 
-    const wsUrl =
-      typeof window !== 'undefined'
-        ? window.location.origin.replace(/:\d+$/, ':3000')
-        : 'http://localhost:3000';
-
-    const socket = io(wsUrl, {
-      auth: { token },
-      transports: ['polling', 'websocket'],
-    });
-
-    socket.on('new-message', (message: Message) => {
+    const handleNewMessage = (message: Message) => {
       if (message.senderType === 'admin') {
         setMessages((prev) => {
           if (prev.some((m) => m.id === message.id)) return prev;
@@ -144,13 +131,13 @@ export const FloatingChat = () => {
           }
         });
       }
-    });
+    };
 
-    socket.on('user-typing', (data: { userId: string; isTyping: boolean }) => {
+    const handleUserTyping = (data: { userId: string; isTyping: boolean }) => {
       setIsTyping(data.isTyping);
-    });
+    };
 
-    socket.on('message-read', (data: { messageId: string }) => {
+    const handleMessageRead = (data: { messageId: string }) => {
       setMessages((prev) =>
         prev.map((m) =>
           m.id === data.messageId
@@ -158,21 +145,30 @@ export const FloatingChat = () => {
             : m,
         ),
       );
-    });
-
-    socketRef.current = socket;
-    return () => {
-      socket.disconnect();
-      socketRef.current = null;
     };
-  }, []);
+
+    socket.on('new-message', handleNewMessage);
+    socket.on('user-typing', handleUserTyping);
+    socket.on('message-read', handleMessageRead);
+
+    return () => {
+      socket.off('new-message', handleNewMessage);
+      socket.off('user-typing', handleUserTyping);
+      socket.off('message-read', handleMessageRead);
+    };
+  }, [socket, isConnected, user?.role]);
 
   // Fetch messages
   const fetchMessages = useCallback(async () => {
     if (user?.role !== 'user') return;
     try {
-      const res = await userApi.getMessages();
-      const data = Array.isArray(res.data) ? res.data : [];
+      const res = await userApi.getMessages({ limit: 50 });
+      const payload = res.data;
+      const data = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.data)
+          ? payload.data
+          : [];
       setMessages(data);
       const adminMsg = data.find(
         (m: Message) => m.senderType === 'admin' && m.senderId,
@@ -219,8 +215,8 @@ export const FloatingChat = () => {
       );
       unreadMsgs.forEach((m) => {
         userApi.markMessageRead(m.id).catch(() => {});
-        if (m.senderId && socketRef.current) {
-          socketRef.current.emit('message-read', {
+        if (m.senderId && socket) {
+          socket.emit('message-read', {
             messageId: m.id,
             targetUserId: m.senderId,
           });
@@ -247,7 +243,7 @@ export const FloatingChat = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      alert('Fayl hajmi 10MB dan oshmasligi kerak');
+      toast.error('Fayl hajmi 10MB dan oshmasligi kerak');
       return;
     }
     setAttachFile(file);
@@ -309,14 +305,14 @@ export const FloatingChat = () => {
     textarea.style.height = 'auto';
     textarea.style.height = Math.min(textarea.scrollHeight, 100) + 'px';
 
-    if (socketRef.current && adminId) {
-      socketRef.current.emit('typing', {
+    if (socket && adminId) {
+      socket.emit('typing', {
         targetUserId: adminId,
         isTyping: true,
       });
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       typingTimeoutRef.current = setTimeout(() => {
-        socketRef.current?.emit('typing', {
+        socket?.emit('typing', {
           targetUserId: adminId,
           isTyping: false,
         });
@@ -334,15 +330,15 @@ export const FloatingChat = () => {
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-label={isOpen ? 'Chatni yopish' : 'Chat ochish'}
-        className={`fixed bottom-5 right-5 z-50 w-14 h-14 rounded-2xl shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 ${
+        className={`fixed bottom-5 right-5 z-50 w-14 h-14 rounded-2xl shadow-xl flex items-center justify-center transition duration-300 hover:scale-105 active:scale-95 ${
           isOpen
             ? 'bg-red-500 hover:bg-red-600 rotate-0'
             : 'bg-blue-500 hover:bg-blue-600'
         }`}
         style={{
           boxShadow: isOpen
-            ? '0 8px 32px rgba(239,68,68,0.4)'
-            : '0 8px 32px rgba(59,130,246,0.4)',
+            ? '0 8px 32px rgba(226,91,85,0.4)'
+            : '0 8px 32px rgba(34,196,238,0.4)',
         }}
       >
         {isOpen ? (
@@ -371,7 +367,7 @@ export const FloatingChat = () => {
             <div
               className="px-4 py-3 flex items-center gap-3"
               style={{
-                background: 'linear-gradient(135deg, #3b82f6, #2563eb)',
+                background: 'linear-gradient(135deg, #22C4EE, #0D9DC7)',
               }}
             >
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
@@ -411,7 +407,7 @@ export const FloatingChat = () => {
             style={{
               background: 'var(--bg-surface)',
               backgroundImage:
-                'radial-gradient(circle at 20% 50%, rgba(59,130,246,0.03) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(16,185,129,0.03) 0%, transparent 50%)',
+                'radial-gradient(circle at 20% 50%, rgba(34,196,238,0.03) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(47,174,110,0.03) 0%, transparent 50%)',
             }}
           >
             {isLoading ? (
@@ -473,7 +469,7 @@ export const FloatingChat = () => {
                               isUser
                                 ? {
                                     background:
-                                      'linear-gradient(135deg, #3b82f6, #2563eb)',
+                                      'linear-gradient(135deg, #22C4EE, #0D9DC7)',
                                   }
                                 : {
                                     background: 'var(--bg-card)',
@@ -676,7 +672,7 @@ export const FloatingChat = () => {
                   (!newMessage.trim() && !attachFile)
                 }
                 aria-label="Xabar yuborish"
-                className="w-8 h-8 rounded-lg bg-blue-500 hover:bg-blue-600 disabled:opacity-40 disabled:hover:bg-blue-500 flex items-center justify-center transition-all flex-shrink-0 active:scale-95"
+                className="w-8 h-8 rounded-lg bg-blue-500 hover:bg-blue-600 disabled:opacity-40 disabled:hover:bg-blue-500 flex items-center justify-center transition flex-shrink-0 active:scale-95"
               >
                 {isSending || isUploading ? (
                   <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

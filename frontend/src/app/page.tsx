@@ -3,31 +3,25 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store';
+import { getRoleHomePath } from '@/lib/role-routes';
 
+/**
+ * The only redirect for the root route ("/").
+ * Authenticated users go straight to their role dashboard, guests to /login.
+ */
 export default function Home() {
   const router = useRouter();
   const { isAuthenticated, isLoading, user, checkAuth } = useAuthStore();
-
-  const roleRoutes: Record<string, string> = {
-    ceo: '/ceo',
-    rop: '/rop',
-    admin: '/admin',
-    operator: '/operator',
-    user: '/user',
-  };
 
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
 
   useEffect(() => {
-    if (!isLoading) {
-      if (isAuthenticated && user?.role) {
-        router.push(roleRoutes[user.role] || '/login');
-      } else {
-        router.push('/login');
-      }
-    }
+    if (isLoading) return;
+    const target =
+      isAuthenticated && user?.role ? getRoleHomePath(user.role, '/login') : '/login';
+    router.replace(target);
   }, [isLoading, isAuthenticated, user, router]);
 
   return (
@@ -39,4 +33,3 @@ export default function Home() {
     </div>
   );
 }
- 

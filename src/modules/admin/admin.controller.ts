@@ -21,8 +21,12 @@ import {
   ApiConsumes,
 } from '@nestjs/swagger';
 import { FileInterceptor, FileFieldsInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
+import { diskStorage, memoryStorage } from 'multer';
 import { extname } from 'path';
+import {
+  SAFE_UPLOAD_PROFILES,
+  SafeUploadInterceptor,
+} from '../../common/interceptors/safe-upload.interceptor';
 import { AdminService } from './admin.service';
 import {
   AdminLeadFilterDto,
@@ -197,16 +201,16 @@ export class AdminController {
         { name: 'paymentReturnReceipt', maxCount: 1 },
       ],
       {
-        storage: diskStorage({
-          destination: './uploads/status-images',
-          filename: (req, file, cb) => {
-            const uniqueSuffix =
-              Date.now() + '-' + Math.round(Math.random() * 1e9);
-            cb(null, `${uniqueSuffix}${extname(file.originalname)}`);
-          },
-        }),
+        storage: memoryStorage(),
+        limits: { fileSize: 10 * 1024 * 1024, files: 2 },
       },
     ),
+    new SafeUploadInterceptor({
+      destination: './uploads/status-images',
+      allowedTypes: SAFE_UPLOAD_PROFILES.images,
+      maxSize: 10 * 1024 * 1024,
+      prefix: 'status',
+    }),
   )
   updateLeadStatus(
     @Param('leadId') leadId: string,
@@ -252,14 +256,17 @@ export class AdminController {
 
   @Get('user-panels')
   @ApiOperation({ summary: "User Panellar ro'yxati" })
-  getUserPanels() {
-    return this.adminService.getUserPanels();
+  getUserPanels(@CurrentUser('id') adminId: string) {
+    return this.adminService.getUserPanels(adminId);
   }
 
   @Get('user-panels/:userPanelId')
   @ApiOperation({ summary: 'User Panel details' })
-  getUserPanelDetails(@Param('userPanelId') userPanelId: string) {
-    return this.adminService.getUserPanelDetails(userPanelId);
+  getUserPanelDetails(
+    @CurrentUser('id') adminId: string,
+    @Param('userPanelId') userPanelId: string,
+  ) {
+    return this.adminService.getUserPanelDetails(adminId, userPanelId);
   }
 
   @Put('user-panels/:userPanelId')
@@ -267,14 +274,27 @@ export class AdminController {
   updateUserPanel(
     @Param('userPanelId') userPanelId: string,
     @Body() dto: UpdateUserPanelDto,
+    @CurrentUser('id') adminId: string,
   ) {
-    return this.adminService.updateUserPanel(userPanelId, dto);
+    return this.adminService.updateUserPanel(adminId, userPanelId, dto);
+  }
+
+  @Post('user-panels/:userPanelId/reset-password')
+  @ApiOperation({ summary: 'User Panel parolini tasodifiy parolga almashtirish' })
+  resetUserPanelPassword(
+    @Param('userPanelId') userPanelId: string,
+    @CurrentUser('id') adminId: string,
+  ) {
+    return this.adminService.resetUserPanelPassword(adminId, userPanelId);
   }
 
   @Delete('user-panels/:userPanelId')
   @ApiOperation({ summary: "User Panel o'chirish" })
-  deleteUserPanel(@Param('userPanelId') userPanelId: string) {
-    return this.adminService.deleteUserPanel(userPanelId);
+  deleteUserPanel(
+    @CurrentUser('id') adminId: string,
+    @Param('userPanelId') userPanelId: string,
+  ) {
+    return this.adminService.deleteUserPanel(adminId, userPanelId);
   }
 
   @Get('rops')
@@ -495,8 +515,11 @@ export class AdminController {
 
   @Get('leads/:leadId/documents')
   @ApiOperation({ summary: 'Lead uchun admin yuklagan hujjatlar' })
-  getLeadDocuments(@Param('leadId') leadId: string) {
-    return this.adminService.getLeadDocuments(leadId);
+  getLeadDocuments(
+    @Param('leadId') leadId: string,
+    @CurrentUser('id') adminId: string,
+  ) {
+    return this.adminService.getLeadDocuments(adminId, leadId);
   }
 
   @Post('leads/:leadId/documents')
@@ -537,8 +560,11 @@ export class AdminController {
 
   @Get('leads/:leadId/templates')
   @ApiOperation({ summary: 'Lead uchun namuna hujjatlar' })
-  getLeadTemplates(@Param('leadId') leadId: string) {
-    return this.adminService.getLeadTemplates(leadId);
+  getLeadTemplates(
+    @Param('leadId') leadId: string,
+    @CurrentUser('id') adminId: string,
+  ) {
+    return this.adminService.getLeadTemplates(adminId, leadId);
   }
 
   @Post('leads/:leadId/templates')
@@ -572,8 +598,9 @@ export class AdminController {
   deleteLeadTemplate(
     @Param('leadId') leadId: string,
     @Param('templateId') templateId: string,
+    @CurrentUser('id') adminId: string,
   ) {
-    return this.adminService.deleteLeadTemplate(leadId, templateId);
+    return this.adminService.deleteLeadTemplate(adminId, leadId, templateId);
   }
 
   @Put('user-documents/:docId/status')
@@ -581,8 +608,9 @@ export class AdminController {
   updateUserDocumentStatus(
     @Param('docId') docId: string,
     @Body() dto: { status: string; rejectionReason?: string },
+    @CurrentUser('id') adminId: string,
   ) {
-    return this.adminService.updateUserDocumentStatus(docId, dto);
+    return this.adminService.updateUserDocumentStatus(adminId, docId, dto);
   }
 
   @Post('tasks')
@@ -627,27 +655,32 @@ export class AdminController {
     return this.adminService.createKanbanStage(dto, adminId);
   }
 
+  @Put('kanban-stages/reorder')
+  @ApiOperation({ summary: 'Kanban ustunlar tartibini yangilash' })
+  reorderKanbanStages(
+    @Body() dto: { stages: { id: string; position: number }[] },
+    @CurrentUser('id') adminId: string,
+  ) {
+    return this.adminService.reorderKanbanStages(dto.stages, adminId);
+  }
+
   @Put('kanban-stages/:stageId')
   @ApiOperation({ summary: 'Kanban ustunni yangilash' })
   updateKanbanStage(
     @Param('stageId') stageId: string,
     @Body() dto: UpdateKanbanStageDto,
+    @CurrentUser('id') adminId: string,
   ) {
-    return this.adminService.updateKanbanStage(stageId, dto);
+    return this.adminService.updateKanbanStage(stageId, dto, adminId);
   }
 
   @Delete('kanban-stages/:stageId')
   @ApiOperation({ summary: "Kanban ustunni o'chirish" })
-  deleteKanbanStage(@Param('stageId') stageId: string) {
-    return this.adminService.deleteKanbanStage(stageId);
-  }
-
-  @Put('kanban-stages/reorder')
-  @ApiOperation({ summary: 'Kanban ustunlar tartibini yangilash' })
-  reorderKanbanStages(
-    @Body() dto: { stages: { id: string; position: number }[] },
+  deleteKanbanStage(
+    @Param('stageId') stageId: string,
+    @CurrentUser('id') adminId: string,
   ) {
-    return this.adminService.reorderKanbanStages(dto.stages);
+    return this.adminService.deleteKanbanStage(stageId, adminId);
   }
 
   @Put('leads/:leadId/stage')

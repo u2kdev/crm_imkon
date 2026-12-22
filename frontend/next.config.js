@@ -3,11 +3,11 @@ const nextConfig = {
   reactStrictMode: true,
   // Faster compilation
   swcMinify: true,
-  // Skip ESLint during production build
+  // Skip ESLint during production build (pre-existing warnings)
   eslint: {
     ignoreDuringBuilds: true,
   },
-  // Skip TypeScript errors during build
+  // Skip TypeScript errors during build (pre-existing i18n type issues)
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -37,14 +37,6 @@ const nextConfig = {
       {
         source: '/uploads/:path*',
         destination: 'http://localhost:3000/uploads/:path*',
-      },
-      {
-        source: '/proxy/flags/:path*',
-        destination: 'https://flagcdn.com/:path*',
-      },
-      {
-        source: '/proxy/geocode/:path*',
-        destination: 'https://nominatim.openstreetmap.org/:path*',
       },
     ];
   },

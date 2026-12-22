@@ -31,6 +31,8 @@ import { User } from '../../users/entities';
 @Entity('reminders')
 @Index(['userId', 'reminderDate'])
 @Index(['userId', 'isCompleted'])
+// BUG-15: scheduler polls pending reminders by date every 30s
+@Index(['isCompleted', 'reminderDate'])
 export class Reminder {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -75,6 +77,8 @@ export class Reminder {
 @Entity('notifications')
 @Index(['userId', 'isRead'])
 @Index(['userId', 'createdAt'])
+// BUG-15: reminder dedupe looks up notifications by category + entity_id
+@Index(['category', 'entityId'])
 export class Notification {
   @PrimaryGeneratedColumn('uuid')
   id: string;

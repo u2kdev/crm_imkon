@@ -24,7 +24,6 @@ import {
   UpdateProfileDto,
   SendUserMessageDto,
   ChangePasswordDto,
-  SubmitQuestionnaireDto,
 } from './dto';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -121,8 +120,15 @@ export class UserPanelController {
   }
 
   @Get('messages')
-  async getMessages(@Request() req) {
-    return this.userPanelService.getMessages(req.user.id);
+  async getMessages(
+    @Request() req,
+    @Query('before') before?: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.userPanelService.getMessages(req.user.id, {
+      before: before?.trim() || undefined,
+      limit: limit !== undefined && limit !== '' ? Number(limit) : undefined,
+    });
   }
 
   @Post('messages')
@@ -231,24 +237,5 @@ export class UserPanelController {
   @Get('payments/summary')
   async getPaymentSummary(@Request() req) {
     return this.userPanelService.getPaymentSummary(req.user.id);
-  }
-
-  @Get('questionnaires')
-  async getQuestionnaires(@Request() req) {
-    return this.userPanelService.getQuestionnaires(req.user.id);
-  }
-
-  @Get('questionnaires/:id')
-  async getQuestionnaireDetails(@Request() req, @Param('id') id: string) {
-    return this.userPanelService.getQuestionnaireDetails(req.user.id, id);
-  }
-
-  @Post('questionnaires/:id/submit')
-  async submitQuestionnaire(
-    @Request() req,
-    @Param('id') id: string,
-    @Body() data: SubmitQuestionnaireDto,
-  ) {
-    return this.userPanelService.submitQuestionnaire(req.user.id, id, data);
   }
 }

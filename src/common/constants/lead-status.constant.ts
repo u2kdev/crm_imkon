@@ -204,6 +204,29 @@ export const ROLE_ALLOWED_STATUSES = {
   ],
 };
 
+// BUG-08: Unified success statuses for KPI calculations
+// Operator success: lead has passed operator stage (SUCCESS_BY_OPERATOR or further)
+export const OPERATOR_SUCCESS_STATUSES = [
+  LeadStatus.SUCCESS_BY_OPERATOR,
+  LeadStatus.ASSIGNED_TO_ADMIN,
+  LeadStatus.IN_PROGRESS,
+  LeadStatus.WAITING_DOCUMENTS,
+  LeadStatus.CONTRACT_GIVEN,
+  LeadStatus.DEPOSIT_PAID,
+  LeadStatus.SUBMITTED_MIGRATION,
+  LeadStatus.PERMIT_RECEIVED,
+  LeadStatus.VISA_SUBMITTED,
+  LeadStatus.VISA_READY,
+  LeadStatus.DEPARTED,
+  LeadStatus.SUCCESSFULLY,
+] as const;
+
+// Final success: lead has completed the entire process
+export const FINAL_SUCCESS_STATUSES = [
+  LeadStatus.SUCCESSFULLY,
+  LeadStatus.DEPARTED,
+] as const;
+
 export const STATUS_COLORS: Record<LeadStatus, string> = {
   [LeadStatus.NEW]: 'blue',
   [LeadStatus.ASSIGNED_TO_OPERATOR]: 'cyan',

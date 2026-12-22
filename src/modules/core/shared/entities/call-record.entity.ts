@@ -41,6 +41,8 @@ export enum CallbackStatus {
 @Index(['status'])
 @Index(['type'])
 @Index(['leadPhone', 'status', 'createdAt'])
+// BUG-15: cleanupStuckRecords polls by status + created_at
+@Index(['status', 'createdAt'])
 export class CallRecord {
   @PrimaryGeneratedColumn('uuid')
   id: string;

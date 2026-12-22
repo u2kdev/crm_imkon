@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import { MONTH_NAMES, WEEKDAYS } from '../_lib/formatters';
@@ -81,15 +81,15 @@ export default function MiniCalendar({
     >
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
       <div className="relative z-10 w-full max-w-[340px] mx-4 mb-4 sm:mb-0 bg-white rounded-2xl shadow-2xl overflow-hidden animate-slide-up">
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5E7EB]">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[#E7EBEE]">
           <button
             type="button"
             onClick={prevMonth}
             aria-label="Oldingi oy"
-            className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#F3F4F6] active:bg-[#E5E7EB] transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#F3F5F6] active:bg-[#E7EBEE] transition-colors"
           >
             <svg
-              className="w-4 h-4 text-[#374151]"
+              className="w-4 h-4 text-[#3F4A54]"
               fill="none"
               stroke="currentColor"
               strokeWidth={2}
@@ -105,7 +105,7 @@ export default function MiniCalendar({
           <button
             type="button"
             onClick={() => setShowYearPicker(!showYearPicker)}
-            className="text-sm font-semibold text-[#1F2937] hover:text-[#1E4B9E] transition-colors px-2 py-1 rounded-lg hover:bg-[#F0F4FF]"
+            className="text-sm font-semibold text-[#0C1014] hover:text-[#0A7C9F] transition-colors px-2 py-1 rounded-lg hover:bg-[#F2FBFE]"
           >
             {MONTH_NAMES[viewMonth - 1]} {viewYear}
           </button>
@@ -113,10 +113,10 @@ export default function MiniCalendar({
             type="button"
             onClick={nextMonth}
             aria-label="Keyingi oy"
-            className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#F3F4F6] active:bg-[#E5E7EB] transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-lg hover:bg-[#F3F5F6] active:bg-[#E7EBEE] transition-colors"
           >
             <svg
-              className="w-4 h-4 text-[#374151]"
+              className="w-4 h-4 text-[#3F4A54]"
               fill="none"
               stroke="currentColor"
               strokeWidth={2}
@@ -146,8 +146,8 @@ export default function MiniCalendar({
                 }}
                 className={`py-2.5 rounded-lg text-xs font-medium transition-colors ${
                   y === viewYear
-                    ? 'bg-[#1E4B9E] text-white shadow-sm'
-                    : 'text-[#374151] hover:bg-[#F0F4FF] active:bg-[#DBEAFE]'
+                    ? 'bg-[#0A7C9F] text-white shadow-sm'
+                    : 'text-[#3F4A54] hover:bg-[#F2FBFE] active:bg-[#D6F5FD]'
                 }`}
               >
                 {y}
@@ -160,7 +160,7 @@ export default function MiniCalendar({
               {WEEKDAYS.map((wd) => (
                 <div
                   key={wd}
-                  className="text-center text-[10px] font-semibold text-[#9CA3AF] uppercase py-1"
+                  className="text-center text-[10px] font-semibold text-[#98A2AB] uppercase py-1"
                 >
                   {wd}
                 </div>
@@ -178,8 +178,8 @@ export default function MiniCalendar({
                     onClick={() => onSelect(day, viewMonth, viewYear)}
                     className={`h-10 w-10 mx-auto rounded-lg text-xs font-medium transition-colors ${
                       isSelected(day)
-                        ? 'bg-[#1E4B9E] text-white shadow-sm'
-                        : 'text-[#374151] hover:bg-[#F0F4FF] active:bg-[#DBEAFE]'
+                        ? 'bg-[#0A7C9F] text-white shadow-sm'
+                        : 'text-[#3F4A54] hover:bg-[#F2FBFE] active:bg-[#D6F5FD]'
                     }`}
                   >
                     {day}
@@ -194,7 +194,7 @@ export default function MiniCalendar({
           <button
             type="button"
             onClick={onClose}
-            className="w-full py-2.5 text-xs font-medium text-[#6B7280] hover:text-[#1F2937] bg-[#F9FAFB] hover:bg-[#F3F4F6] rounded-xl transition-colors border border-[#E5E7EB]"
+            className="w-full py-2.5 text-xs font-medium text-[#6B7681] hover:text-[#0C1014] bg-[#F9FAFB] hover:bg-[#F3F5F6] rounded-xl transition-colors border border-[#E7EBEE]"
           >
             Yopish
           </button>

@@ -84,29 +84,29 @@ const STATUS_LABELS: Record<
   string,
   { label: string; color: string; bg: string }
 > = {
-  new: { label: 'Yangi', color: '#6366f1', bg: '#6366f115' },
+  new: { label: 'Yangi', color: '#0D9DC7', bg: '#0D9DC715' },
   assigned_to_operator: {
     label: 'Operatorga',
-    color: '#3b82f6',
-    bg: '#3b82f615',
+    color: '#22C4EE',
+    bg: '#22C4EE15',
   },
-  no_answer: { label: "Javob yo'q", color: '#f59e0b', bg: '#f59e0b15' },
-  reprocess: { label: 'Qayta ishlash', color: '#8b5cf6', bg: '#8b5cf615' },
-  blocked: { label: 'Bloklangan', color: '#ef4444', bg: '#ef444415' },
+  no_answer: { label: "Javob yo'q", color: '#8FA1B3', bg: '#8FA1B315' },
+  reprocess: { label: 'Qayta ishlash', color: '#7094B8', bg: '#7094B815' },
+  blocked: { label: 'Bloklangan', color: '#E25B55', bg: '#E25B5515' },
   success_by_operator: {
     label: 'Operator muvaffaq',
-    color: '#10b981',
-    bg: '#10b98115',
+    color: '#2FAE6E',
+    bg: '#2FAE6E15',
   },
-  assigned_to_admin: { label: 'Adminga', color: '#0ea5e9', bg: '#0ea5e915' },
-  in_progress: { label: 'Jarayonda', color: '#f97316', bg: '#f9731615' },
+  assigned_to_admin: { label: 'Adminga', color: '#22C4EE', bg: '#22C4EE15' },
+  in_progress: { label: 'Jarayonda', color: '#7094B8', bg: '#7094B815' },
   waiting_documents: {
     label: 'Hujjat kutilmoqda',
-    color: '#eab308',
-    bg: '#eab30815',
+    color: '#8FA1B3',
+    bg: '#8FA1B315',
   },
-  reject_by_admin: { label: 'Rad etilgan', color: '#dc2626', bg: '#dc262615' },
-  successfully: { label: 'Muvaffaqiyatli', color: '#059669', bg: '#05966915' },
+  reject_by_admin: { label: 'Rad etilgan', color: '#E25B55', bg: '#E25B5515' },
+  successfully: { label: 'Muvaffaqiyatli', color: '#2FAE6E', bg: '#2FAE6E15' },
 };
 
 function formatDate(d: string) {
@@ -152,12 +152,12 @@ function MiniBarChart({
               style={{ height: '120px' }}
             >
               <div
-                className="w-full max-w-[32px] rounded-t-md bg-[var(--accent)]/15 relative overflow-hidden transition-all duration-500"
+                className="w-full max-w-[32px] rounded-t-md bg-[var(--accent)]/15 relative overflow-hidden transition-[height] duration-500"
                 style={{ height: `${Math.max((d.total / maxVal) * 100, 4)}%` }}
               >
                 {/* Success portion */}
                 <div
-                  className="absolute bottom-0 left-0 right-0 bg-[var(--accent)] rounded-t-md transition-all duration-500"
+                  className="absolute bottom-0 left-0 right-0 bg-[var(--accent)] rounded-t-md transition-[height] duration-500"
                   style={{
                     height:
                       d.total > 0 ? `${(d.success / d.total) * 100}%` : '0%',
@@ -214,7 +214,7 @@ function StatusGrid({ data }: { data: { status: string; count: number }[] }) {
               </div>
               <div className="h-1.5 rounded-full bg-[var(--bg-surface)] overflow-hidden">
                 <div
-                  className="h-full rounded-full transition-all duration-700"
+                  className="h-full rounded-full transition-[width] duration-700"
                   style={{ width: `${pct}%`, backgroundColor: info.color }}
                 />
               </div>
@@ -456,7 +456,7 @@ export default function RopDetailPage() {
             {statCards.map((card, i) => (
               <div
                 key={i}
-                className="crm-card rounded-xl p-4 hover:!border-[var(--accent)]/15 transition-all"
+                className="crm-card rounded-xl p-4 hover:!border-[var(--accent)]/15 transition"
               >
                 <div className="flex items-center gap-2.5 mb-2">
                   <div
@@ -635,7 +635,7 @@ export default function RopDetailPage() {
                   .map((op, i) => (
                     <div
                       key={op.id}
-                      className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-primary)]/50 hover:border-[var(--accent)]/20 transition-all"
+                      className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-primary)]/50 hover:border-[var(--accent)]/20 transition"
                     >
                       <div className="flex items-center gap-3 mb-3">
                         <div className="relative">
@@ -719,7 +719,7 @@ export default function RopDetailPage() {
                 .map((op) => (
                   <div
                     key={op.id}
-                    className="crm-card rounded-xl p-4 hover:!border-[var(--accent)]/15 transition-all"
+                    className="crm-card rounded-xl p-4 hover:!border-[var(--accent)]/15 transition"
                   >
                     <div className="flex items-start gap-3">
                       {/* Avatar */}

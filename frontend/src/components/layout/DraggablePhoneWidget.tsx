@@ -343,7 +343,7 @@ export function DraggablePhoneWidget() {
       >
         <div
           style={{ width: BTN_SIZE, height: BTN_SIZE }}
-          className={`rounded-xl shadow-2xl flex items-center justify-center relative transition-all duration-300 active:scale-90 ${
+          className={`rounded-xl shadow-2xl flex items-center justify-center relative transition duration-300 active:scale-90 ${
             hasIncoming
               ? 'bg-blue-500 animate-bounce shadow-blue-500/40'
               : hasActiveCall
@@ -379,7 +379,7 @@ export function DraggablePhoneWidget() {
             <div
               className="flex items-center justify-between px-4 py-3"
               style={{
-                background: 'linear-gradient(135deg, #059669, #0d9488)',
+                background: 'linear-gradient(135deg, #2FAE6E, #0D9DC7)',
               }}
             >
               <div className="flex items-center gap-2">
@@ -414,7 +414,7 @@ export function DraggablePhoneWidget() {
             <div
               className="flex flex-shrink-0"
               style={{
-                background: '#131f2e',
+                background: '#0F1317',
                 borderBottom: '1px solid rgba(255,255,255,0.06)',
               }}
             >
@@ -431,7 +431,7 @@ export function DraggablePhoneWidget() {
                     activeTab === tab
                       ? {
                           background: 'rgba(255,255,255,0.08)',
-                          borderBottom: '2px solid #10b981',
+                          borderBottom: '2px solid #2FAE6E',
                         }
                       : {}
                   }
@@ -448,7 +448,7 @@ export function DraggablePhoneWidget() {
             {activeTab === 'dialer' && (
               <div
                 className="flex flex-col flex-1 overflow-hidden"
-                style={{ background: '#0d1b2a' }}
+                style={{ background: '#0B0E11' }}
               >
                 <div className="px-5 pt-4 pb-3 flex items-center justify-center gap-2 min-h-[60px] flex-shrink-0">
                   <input
@@ -497,8 +497,8 @@ export function DraggablePhoneWidget() {
                         e.stopPropagation();
                         handleDialPress(d);
                       }}
-                      className="rounded-xl flex items-center justify-center transition-all active:scale-95 select-none hover:brightness-125"
-                      style={{ background: '#1a2d3f' }}
+                      className="rounded-xl flex items-center justify-center transition active:scale-95 select-none hover:brightness-125"
+                      style={{ background: '#14191E' }}
                     >
                       <span className="text-white text-2xl font-medium leading-none">
                         {d}
@@ -513,8 +513,8 @@ export function DraggablePhoneWidget() {
                       e.stopPropagation();
                       setDialNumber((p) => p.slice(0, -1));
                     }}
-                    className="w-12 h-12 rounded-full flex items-center justify-center transition-all active:scale-95 hover:brightness-125"
-                    style={{ background: '#1a2d3f' }}
+                    className="w-12 h-12 rounded-full flex items-center justify-center transition active:scale-95 hover:brightness-125"
+                    style={{ background: '#14191E' }}
                     aria-label="O'chirish"
                   >
                     <Delete className="w-5 h-5 text-gray-400" />
@@ -526,9 +526,9 @@ export function DraggablePhoneWidget() {
                       handleCall();
                     }}
                     disabled={!dialNumber.trim()}
-                    className="flex-1 h-12 rounded-full text-white font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex-1 h-12 rounded-full text-white font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{
-                      background: 'linear-gradient(135deg, #059669, #0d9488)',
+                      background: 'linear-gradient(135deg, #2FAE6E, #0D9DC7)',
                     }}
                   >
                     <Phone className="w-5 h-5" />
@@ -537,7 +537,7 @@ export function DraggablePhoneWidget() {
                   <button
                     onMouseDown={(e) => e.stopPropagation()}
                     className="w-12 h-12 rounded-full flex items-center justify-center opacity-30 cursor-not-allowed"
-                    style={{ background: '#1a2d3f' }}
+                    style={{ background: '#14191E' }}
                     disabled
                     aria-label="Qo'ng'iroqni tugatish"
                   >
@@ -555,13 +555,13 @@ export function DraggablePhoneWidget() {
             {activeTab === 'history' && (
               <div
                 className="flex flex-col flex-1 overflow-hidden"
-                style={{ background: '#0d1b2a' }}
+                style={{ background: '#0B0E11' }}
               >
                 <div className="px-3 pt-3 pb-2 flex-shrink-0">
                   <div
                     className="flex items-center gap-2 rounded-xl px-3 py-2"
                     style={{
-                      background: '#1a2d3f',
+                      background: '#14191E',
                       border: 'none',
                       outline: 'none',
                     }}
@@ -596,7 +596,7 @@ export function DraggablePhoneWidget() {
                   className="flex-1 overflow-y-auto px-2"
                   style={{
                     scrollbarWidth: 'thin',
-                    scrollbarColor: '#1a2d3f transparent',
+                    scrollbarColor: '#14191E transparent',
                   }}
                 >
                   {filteredHistory.length === 0 ? (
@@ -665,7 +665,7 @@ export function DraggablePhoneWidget() {
           <div
             className="pointer-events-auto w-full max-w-sm rounded-2xl overflow-hidden shadow-2xl"
             style={{
-              background: '#111827',
+              background: '#0C1014',
               boxShadow: '0 -4px 40px rgba(0,0,0,0.5)',
             }}
           >
@@ -674,7 +674,7 @@ export function DraggablePhoneWidget() {
                 <div
                   key={inc.callId}
                   className="p-5 text-center"
-                  style={{ background: '#1f2937' }}
+                  style={{ background: '#0C1014' }}
                 >
                   <div className="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-3 animate-pulse">
                     <PhoneIncoming className="w-8 h-8 text-blue-400" />
@@ -686,14 +686,14 @@ export function DraggablePhoneWidget() {
                   <div className="flex gap-4 justify-center">
                     <button
                       onClick={() => rejectIncoming(inc.callId)}
-                      className="w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center shadow-lg shadow-red-500/30 transition-all active:scale-95"
+                      className="w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center shadow-lg shadow-red-500/30 transition active:scale-95"
                       aria-label="Rad etish"
                     >
                       <PhoneOff className="w-6 h-6 text-white" />
                     </button>
                     <button
                       onClick={() => answerIncoming(inc.callId)}
-                      className="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/30 transition-all active:scale-95"
+                      className="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/30 transition active:scale-95"
                       aria-label="Javob berish"
                     >
                       <Phone className="w-6 h-6 text-white" />
@@ -704,7 +704,7 @@ export function DraggablePhoneWidget() {
             {hasActiveCall && !hasIncoming && (
               <div
                 className="p-5 text-center"
-                style={{ background: '#1f2937' }}
+                style={{ background: '#0C1014' }}
               >
                 <div className="relative w-16 h-16 mx-auto mb-3">
                   <div className="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
@@ -737,7 +737,7 @@ export function DraggablePhoneWidget() {
                 <div className="flex items-center justify-center gap-3">
                   <button
                     onClick={toggleMute}
-                    className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${isMuted ? 'bg-red-500 shadow-red-500/30' : 'bg-gray-700 hover:bg-gray-600'} shadow-lg`}
+                    className={`w-12 h-12 rounded-full flex items-center justify-center transition ${isMuted ? 'bg-red-500 shadow-red-500/30' : 'bg-gray-700 hover:bg-gray-600'} shadow-lg`}
                     aria-label={isMuted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
                   >
                     {isMuted ? (
@@ -748,15 +748,15 @@ export function DraggablePhoneWidget() {
                   </button>
                   <button
                     onClick={hangup}
-                    className="w-13 h-13 rounded-full flex items-center justify-center transition-all active:scale-95 shadow-lg shadow-red-500/30"
-                    style={{ width: 52, height: 52, background: '#ef4444' }}
+                    className="w-13 h-13 rounded-full flex items-center justify-center transition active:scale-95 shadow-lg shadow-red-500/30"
+                    style={{ width: 52, height: 52, background: '#E25B55' }}
                     aria-label="Qo'ng'iroqni tugatish"
                   >
                     <PhoneOff className="w-5 h-5 text-white" />
                   </button>
                   <button
                     onClick={isHeld ? unholdCall : holdCall}
-                    className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${isHeld ? 'bg-amber-500 shadow-amber-500/30' : 'bg-gray-700 hover:bg-gray-600'} shadow-lg`}
+                    className={`w-12 h-12 rounded-full flex items-center justify-center transition ${isHeld ? 'bg-amber-500 shadow-amber-500/30' : 'bg-gray-700 hover:bg-gray-600'} shadow-lg`}
                     aria-label={isHeld ? 'Davom ettirish' : "Kutishga qo'yish"}
                   >
                     {isHeld ? (

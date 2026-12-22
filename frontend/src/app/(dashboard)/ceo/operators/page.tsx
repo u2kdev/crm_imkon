@@ -1,4 +1,5 @@
-'use client';
+﻿'use client';
+import toast from 'react-hot-toast';
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -20,6 +21,9 @@ import {
   PhoneCall,
   Timer,
 } from 'lucide-react';
+import { CHART_RAMP, ACCENT, ECON_POSITIVE, ECON_NEGATIVE } from '@/components/dashboard/palette';
+import { PageHeader } from '@/components/dashboard/PageHeader';
+import { KpiTile } from '@/components/dashboard/KpiTile';
 
 interface Operator {
   id: string;
@@ -178,7 +182,7 @@ export default function CeoOperatorsPage() {
       setShowTaskModal(false);
       fetchOperators();
     } catch {
-      alert('Vazifa yuborishda xatolik yuz berdi');
+      toast.error('Vazifa yuborishda xatolik yuz berdi');
     } finally {
       setIsTaskSubmitting(false);
     }
@@ -196,7 +200,7 @@ export default function CeoOperatorsPage() {
       setShowNotifModal(false);
       fetchOperators();
     } catch {
-      alert('Xabar yuborishda xatolik yuz berdi');
+      toast.error('Xabar yuborishda xatolik yuz berdi');
     } finally {
       setIsNotifSubmitting(false);
     }
@@ -205,97 +209,27 @@ export default function CeoOperatorsPage() {
   return (
     <div className="space-y-4 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
-            <Headphones className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1
-              className="text-lg font-bold"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              Operatorlar
-            </h1>
-            <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              Barcha operatorlar va ularning ko&apos;rsatkichlari
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={fetchOperators}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-xl border border-[var(--border-primary)] transition-all hover:bg-[var(--bg-hover)]"
-          style={{
-            background: 'var(--bg-surface)',
-            color: 'var(--text-secondary)',
-          }}
-        >
-          <RefreshCw className="w-3.5 h-3.5" /> Yangilash
-        </button>
-      </div>
+      <PageHeader
+        title="Operatorlar"
+        subtitle="Barcha operatorlar va ularning ko'rsatkichlari"
+        icon={Headphones}
+        actions={
+          <button
+            onClick={fetchOperators}
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Yangilash
+          </button>
+        }
+      />
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
-        {[
-          {
-            icon: <Users className="w-4 h-4 text-blue-500" />,
-            label: 'Jami',
-            value: totalOps,
-            bg: 'bg-blue-500/10',
-          },
-          {
-            icon: <Wifi className="w-4 h-4 text-green-500" />,
-            label: 'Onlayn',
-            value: onlineOps,
-            bg: 'bg-green-500/10',
-          },
-          {
-            icon: <TrendingUp className="w-4 h-4 text-amber-500" />,
-            label: "O'rtacha KPI",
-            value: `${avgKpi}%`,
-            bg: 'bg-amber-500/10',
-          },
-          {
-            icon: <Target className="w-4 h-4 text-violet-500" />,
-            label: 'Jami lidlar',
-            value: totalLeads,
-            bg: 'bg-violet-500/10',
-          },
-          {
-            icon: <PhoneCall className="w-4 h-4 text-cyan-500" />,
-            label: "Bugungi qo'ng'iroqlar",
-            value: todayCallsTotal,
-            bg: 'bg-cyan-500/10',
-          },
-        ].map((s, i) => (
-          <div
-            key={i}
-            className="rounded-xl border border-[var(--border-primary)] p-3.5 transition-all hover:shadow-md"
-            style={{ background: 'var(--bg-card)' }}
-          >
-            <div className="flex items-center gap-2.5">
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center ${s.bg}`}
-              >
-                {s.icon}
-              </div>
-              <div>
-                <p
-                  className="text-lg font-bold"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {s.value}
-                </p>
-                <p
-                  className="text-[10px]"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  {s.label}
-                </p>
-              </div>
-            </div>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <KpiTile label="Jami operatorlar" value={totalOps} icon={Users} tone="accent" hint="Ro'yxatdagi barcha operatorlar" />
+        <KpiTile label="Onlayn" value={onlineOps} icon={Wifi} tone="positive" hint={`${Math.max(totalOps - onlineOps, 0)} oflayn`} />
+        <KpiTile label="O'rtacha KPI" value={`${avgKpi}%`} icon={TrendingUp} tone="accent" hint="Umumiy samaradorlik" />
+        <KpiTile label="Jami lidlar" value={totalLeads} icon={Target} tone="neutral" hint="Biriktirilgan lidlar" />
+        <KpiTile label="Bugungi qo'ng'iroqlar" value={todayCallsTotal} icon={PhoneCall} tone="neutral" hint="Bugun amalga oshirilgan" />
       </div>
 
       {/* Search & Filter */}
@@ -325,7 +259,7 @@ export default function CeoOperatorsPage() {
             <button
               key={f}
               onClick={() => setFilterOnline(f)}
-              className={`px-3 py-2 text-xs font-medium rounded-lg transition-all ${filterOnline === f ? 'bg-[var(--accent)]/15 text-[var(--accent)]' : 'text-[var(--text-dim)] hover:bg-[var(--bg-surface)]'}`}
+              className={`px-3 py-2 text-xs font-medium rounded-lg transition ${filterOnline === f ? 'bg-[var(--accent)]/15 text-[var(--accent)]' : 'text-[var(--text-dim)] hover:bg-[var(--bg-surface)]'}`}
             >
               {f === 'all' ? 'Barchasi' : f === 'online' ? 'Onlayn' : 'Oflayn'}
             </button>
@@ -356,7 +290,7 @@ export default function CeoOperatorsPage() {
           {filteredOperators.map((op) => (
             <div
               key={op.id}
-              className="rounded-xl border border-[var(--border-primary)] p-4 transition-all hover:shadow-lg hover:border-[var(--accent)]/20 cursor-pointer group"
+              className="rounded-xl border border-[var(--border-primary)] p-4 transition hover:shadow-lg hover:border-[var(--accent)]/20 cursor-pointer group"
               style={{ background: 'var(--bg-card)' }}
               onClick={() => router.push(`/ceo/operators/${op.id}`)}
             >
@@ -378,12 +312,12 @@ export default function CeoOperatorsPage() {
                       />
                     ) : null}
                     <div
-                      className={`w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md ${op.avatar ? 'hidden' : ''}`}
+                      className={`w-10 h-10 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center shadow-md ${op.avatar ? 'hidden' : ''}`}
                     >
                       <Headphones className="w-5 h-5 text-white" />
                     </div>
                     <div
-                      className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-[var(--bg-card)] ${op.isOnline ? 'bg-green-500' : 'bg-gray-400'}`}
+                      className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-[var(--bg-card)] ${op.isOnline ? 'bg-[var(--econ-positive)]' : 'bg-[var(--text-muted)]'}`}
                     />
                   </div>
                   <div>
@@ -395,7 +329,7 @@ export default function CeoOperatorsPage() {
                     </h3>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       <span
-                        className={`text-[10px] font-medium ${op.isOnline ? 'text-green-500' : 'text-gray-400'}`}
+                        className={`text-[10px] font-medium ${op.isOnline ? 'text-[var(--econ-positive)]' : 'text-[var(--text-muted)]'}`}
                       >
                         {op.isOnline ? 'Onlayn' : 'Oflayn'}
                       </span>
@@ -413,7 +347,7 @@ export default function CeoOperatorsPage() {
                     </div>
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-blue-400 transition-colors" />
+                <ChevronRight className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-primary)] transition-colors" />
               </div>
 
               {/* Today stats */}
@@ -422,7 +356,7 @@ export default function CeoOperatorsPage() {
                   className="flex items-center gap-2 p-2 rounded-lg"
                   style={{ background: 'var(--bg-surface)' }}
                 >
-                  <PhoneCall className="w-3.5 h-3.5 text-cyan-500" />
+                  <PhoneCall className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                   <div>
                     <p
                       className="text-xs font-bold"
@@ -442,7 +376,7 @@ export default function CeoOperatorsPage() {
                   className="flex items-center gap-2 p-2 rounded-lg"
                   style={{ background: 'var(--bg-surface)' }}
                 >
-                  <Timer className="w-3.5 h-3.5 text-amber-500" />
+                  <Timer className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                   <div>
                     <p
                       className="text-xs font-bold"
@@ -470,7 +404,7 @@ export default function CeoOperatorsPage() {
                     Konversiya
                   </span>
                   <span
-                    className={`text-xs font-bold ${(op.kpi || 0) >= 35 ? 'text-green-500' : (op.kpi || 0) >= 25 ? 'text-amber-500' : 'text-red-500'}`}
+                    className={`text-xs font-bold ${(op.kpi || 0) >= 35 ? 'text-[var(--econ-positive)]' : (op.kpi || 0) >= 25 ? 'text-[var(--text-muted)]' : 'text-[var(--econ-negative)]'}`}
                   >
                     {op.kpi || 0}%
                   </span>
@@ -480,7 +414,7 @@ export default function CeoOperatorsPage() {
                   style={{ background: 'var(--bg-surface)' }}
                 >
                   <div
-                    className={`h-full rounded-full transition-all ${(op.kpi || 0) >= 35 ? 'bg-green-500' : (op.kpi || 0) >= 25 ? 'bg-amber-500' : 'bg-red-500'}`}
+                    className={`h-full rounded-full transition-[width] ${(op.kpi || 0) >= 35 ? 'bg-[var(--econ-positive)]' : (op.kpi || 0) >= 25 ? 'bg-[var(--text-muted)]' : 'bg-[var(--econ-negative)]'}`}
                     style={{ width: `${Math.min(op.kpi || 0, 100)}%` }}
                   />
                 </div>
@@ -514,19 +448,19 @@ export default function CeoOperatorsPage() {
               >
                 <button
                   onClick={() => openTaskModal(op)}
-                  className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-medium bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 transition-all"
+                  className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-medium bg-[var(--accent-muted)] text-[var(--accent-primary)] hover:brightness-125 transition"
                 >
                   <ClipboardList className="w-3 h-3" /> Task
                 </button>
                 <button
                   onClick={() => openNotifModal(op)}
-                  className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-medium bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 transition-all"
+                  className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-medium bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition"
                 >
                   <Bell className="w-3 h-3" /> Xabar
                 </button>
                 <button
                   onClick={() => router.push(`/ceo/operators/${op.id}`)}
-                  className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-medium bg-violet-500/10 text-violet-500 hover:bg-violet-500/20 transition-all"
+                  className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-medium bg-[var(--accent-muted)] text-[var(--accent-primary)] hover:brightness-125 transition"
                 >
                   <Eye className="w-3 h-3" /> Batafsil
                 </button>
@@ -558,7 +492,7 @@ export default function CeoOperatorsPage() {
               className="text-base font-bold mb-4 flex items-center gap-2"
               style={{ color: 'var(--text-primary)' }}
             >
-              <ClipboardList className="w-5 h-5 text-blue-500" /> Vazifa berish
+              <ClipboardList className="w-5 h-5 text-[var(--accent-primary)]" /> Vazifa berish
               — {taskOperator?.fullName}
             </h3>
             <div className="space-y-4">
@@ -695,7 +629,7 @@ export default function CeoOperatorsPage() {
               className="text-base font-bold mb-4 flex items-center gap-2"
               style={{ color: 'var(--text-primary)' }}
             >
-              <Bell className="w-5 h-5 text-amber-500" /> Bildirishnoma —{' '}
+              <Bell className="w-5 h-5 text-[var(--text-secondary)]" /> Bildirishnoma —{' '}
               {notifOperator?.fullName}
             </h3>
             <div className="space-y-4">
@@ -713,7 +647,7 @@ export default function CeoOperatorsPage() {
                     setNotifForm({ ...notifForm, title: e.target.value })
                   }
                   placeholder="Masalan: Muhim xabar"
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-[var(--border-primary)] focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-[var(--border-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30"
                   style={{
                     background: 'var(--bg-surface)',
                     color: 'var(--text-primary)',
@@ -734,7 +668,7 @@ export default function CeoOperatorsPage() {
                   }
                   rows={3}
                   placeholder="Xabar matnini yozing..."
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-[var(--border-primary)] resize-none focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-[var(--border-primary)] resize-none focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30"
                   style={{
                     background: 'var(--bg-surface)',
                     color: 'var(--text-primary)',
@@ -780,7 +714,7 @@ export default function CeoOperatorsPage() {
                 <button
                   onClick={handleSendNotification}
                   disabled={isNotifSubmitting || !notifForm.title.trim()}
-                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-[var(--accent-solid)] hover:brightness-110 text-white disabled:opacity-50"
                 >
                   {isNotifSubmitting ? 'Yuborilmoqda...' : 'Yuborish'}
                 </button>

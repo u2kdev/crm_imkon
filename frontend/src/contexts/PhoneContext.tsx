@@ -11,7 +11,15 @@ import React, {
 } from 'react';
 import { asteriskApi } from '@/lib/api';
 import { useAuthStore } from '@/store';
-import { getSharedAudioContext, ensureAudioReady } from '@/lib/shared-audio';
+import {
+  getSharedAudioContext,
+  ensureAudioReady,
+} from '@/lib/shared-audio';
+import {
+  startIncomingRingtone,
+  startRingbackTone,
+  createSilentAudioStream,
+} from '@/lib/phone-audio';
 import { io, Socket } from 'socket.io-client';
 import {
   showBrowserNotification,
@@ -158,6 +166,13 @@ interface PhoneContextValue {
   holdCall: () => void;
   unholdCall: () => void;
   reconnect: () => Promise<void>;
+
+  // Speaker (mobile)
+  speakerOn: boolean;
+  setSpeaker: (enabled: boolean) => void;
+
+  // Mobile mic preflight
+  requestMicAccess: () => Promise<{ granted: boolean; error?: string }>;
 }
 
 const PhoneContext = createContext<PhoneContextValue | null>(null);
@@ -212,6 +227,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
   const [callError, setCallError] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [isHeld, setIsHeld] = useState(false);
+  const [speakerOn, setSpeakerOn] = useState(false);
 
   // Incoming calls — array for multiple simultaneous calls
   const [incomingCalls, setIncomingCalls] = useState<IncomingCallInfo[]>([]);
@@ -267,6 +283,15 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
   const callNumberRef = useRef<string>('');
   const callRecordIdRef = useRef<string | null>(null);
   const callStartTimeRef = useRef<number>(0);
+  // BUG-09: always-fresh registration flag (avoids stale closures in callbacks)
+  const isRegisteredRef = useRef(false);
+  // BUG-09: synchronous source of truth for incoming calls (React 18 batches
+  // state updaters, so side effects must not rely on values assigned inside them)
+  const incomingCallsRef = useRef<IncomingCallInfo[]>([]);
+  // BUG-09: every ad-hoc timeout is tracked and cleared on unmount
+  const timeoutsRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+  const reRegTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const silentStreamCleanupRef = useRef<(() => void) | null>(null);
   const configRef = useRef<{
     wsUrl: string;
     extension: string;
@@ -274,6 +299,40 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
     domain: string;
     iceServers: RTCIceServer[];
   } | null>(null);
+
+  const setRegisteredState = useCallback((value: boolean) => {
+    isRegisteredRef.current = value;
+    setIsRegistered(value);
+  }, []);
+
+  const updateIncomingCalls = useCallback(
+    (updater: (prev: IncomingCallInfo[]) => IncomingCallInfo[]) => {
+      const next = updater(incomingCallsRef.current);
+      incomingCallsRef.current = next;
+      setIncomingCalls(next);
+    },
+    [],
+  );
+
+  const scheduleTimeout = useCallback((fn: () => void, ms: number) => {
+    const id = setTimeout(() => {
+      timeoutsRef.current.delete(id);
+      fn();
+    }, ms);
+    timeoutsRef.current.add(id);
+    return id;
+  }, []);
+
+  const cleanupSilentStream = useCallback(() => {
+    if (silentStreamCleanupRef.current) {
+      try {
+        silentStreamCleanupRef.current();
+      } catch {
+        /* */
+      }
+      silentStreamCleanupRef.current = null;
+    }
+  }, []);
 
   // Faqat operator va rop SIP orqali qo'ng'iroq qabul qiladi
   const allowedRoles = ['operator', 'rop'];
@@ -298,7 +357,9 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
   // Listen for outgoing-call-answered event from backend via Socket.IO
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const token = localStorage.getItem('access_token');
+    const token =
+      localStorage.getItem('access_token') ||
+      sessionStorage.getItem('access_token');
     if (!token) return;
 
     const wsUrl = window.location.origin.replace(/:\d+$/, ':3000');
@@ -331,6 +392,11 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
 
   // Attach remote audio
   const attachRemoteAudio = useCallback((pc: RTCPeerConnection) => {
+    // BUG-09: never overwrite JsSIP's handlers; use addEventListener and guard
+    // against attaching twice to the same peer connection.
+    if ((pc as any).__crmRemoteAudioAttached) return;
+    (pc as any).__crmRemoteAudioAttached = true;
+
     const tryPlayAudio = (source: MediaStream) => {
       if (!audioRef.current) return;
       audioRef.current.srcObject = source;
@@ -347,12 +413,12 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       }
     };
 
-    pc.ontrack = (event: RTCTrackEvent) => {
+    pc.addEventListener('track', (event: RTCTrackEvent) => {
       if (event.streams?.[0]) tryPlayAudio(event.streams[0]);
       else tryPlayAudio(new MediaStream([event.track]));
-    };
+    });
 
-    pc.oniceconnectionstatechange = () => {
+    pc.addEventListener('iceconnectionstatechange', () => {
       if (
         pc.iceConnectionState === 'connected' ||
         pc.iceConnectionState === 'completed'
@@ -364,7 +430,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
           tryPlayAudio(new MediaStream([recv.track]));
         }
       }
-    };
+    });
 
     const existing = pc
       .getReceivers()
@@ -388,7 +454,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       const config = res.data;
       if (config?.enabled === false) {
         setIsConnecting(false);
-        setIsRegistered(false);
+        setRegisteredState(false);
         setConnectionError(null);
         isInitializingRef.current = false;
         return;
@@ -422,12 +488,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
 
       const JsSIPModule = await import('jssip');
       const JsSIP = (JsSIPModule as any).default || JsSIPModule;
-      // Enable JsSIP debug logging
-      try {
-        JsSIP.debug.enable('JsSIP:*');
-      } catch {
-        /* */
-      }
+      // BUG-09: JsSIP.debug is intentionally not enabled in production
 
       if (uaRef.current) {
         try {
@@ -472,7 +533,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
           !sessionRef.current &&
           !incomingSessionRef.current
         ) {
-          setTimeout(() => initPhone(), 0);
+          scheduleTimeout(() => initPhone(), 0);
         }
         hasConnectedOnce = true;
 
@@ -494,7 +555,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
 
       ua.on('disconnected', () => {
         setIsConnected(false);
-        setIsRegistered(false);
+        setRegisteredState(false);
         asteriskApi
           .getWebRTCStatus()
           .then((r) => {
@@ -505,7 +566,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
           );
         // Auto-reconnect: JsSIP o'zi reconnect qiladi, lekin agar 8s ichida
         // ulanmasa, to'liq qayta ishga tushirish
-        setTimeout(() => {
+        scheduleTimeout(() => {
           const currentUa = uaRef.current;
           if (currentUa && !currentUa.isConnected?.()) {
             retryCountRef.current = 0;
@@ -516,12 +577,12 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       });
 
       ua.on('registered', () => {
-        setIsRegistered(true);
+        setRegisteredState(true);
         setConnectionError(null);
       });
 
       ua.on('unregistered', () => {
-        setIsRegistered(false);
+        setRegisteredState(false);
         // Another device may have taken over — keep trying to re-register
         // so when that device logs out, we automatically recover
         const reRegister = () => {
@@ -538,19 +599,25 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
           }
         };
         // Try re-register every 5s (Asterisk remove_existing=yes will handle conflicts)
+        if (reRegTimerRef.current) clearInterval(reRegTimerRef.current);
         const reRegTimer = setInterval(() => {
           if (!uaRef.current || uaRef.current.isRegistered?.()) {
             clearInterval(reRegTimer);
+            if (reRegTimerRef.current === reRegTimer) reRegTimerRef.current = null;
             return;
           }
           reRegister();
         }, 5000);
+        reRegTimerRef.current = reRegTimer;
         // Stop after 5 minutes to avoid infinite loop
-        setTimeout(() => clearInterval(reRegTimer), 5 * 60 * 1000);
+        scheduleTimeout(() => {
+          clearInterval(reRegTimer);
+          if (reRegTimerRef.current === reRegTimer) reRegTimerRef.current = null;
+        }, 5 * 60 * 1000);
       });
 
       ua.on('registrationFailed', (data: any) => {
-        setIsRegistered(false);
+        setRegisteredState(false);
         const cause = data?.cause || 'Unknown';
         setConnectionError(`Registratsiya xatoligi: ${cause}`);
         // Auto-retry registration after delay (exponential backoff)
@@ -600,12 +667,15 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
               const pc = pcData.peerconnection as RTCPeerConnection;
               attachRemoteAudio(pc);
 
-              // Debug ICE for troubleshooting
+              // Debug ICE for troubleshooting (addEventListener — never overwrite
+              // attachRemoteAudio's iceconnectionstatechange handler)
               if (pc) {
-                pc.oniceconnectionstatechange = () =>
-                  console.log('[AMI] ICE state:', pc.iceConnectionState);
-                pc.onconnectionstatechange = () =>
-                  console.log('[AMI] Connection:', pc.connectionState);
+                pc.addEventListener('iceconnectionstatechange', () =>
+                  console.log('[AMI] ICE state:', pc.iceConnectionState),
+                );
+                pc.addEventListener('connectionstatechange', () =>
+                  console.log('[AMI] Connection:', pc.connectionState),
+                );
                 pc.addEventListener(
                   'icecandidate',
                   (ev: RTCPeerConnectionIceEvent) => {
@@ -637,8 +707,9 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
             session.on('icecandidate', (evt: any) => {
               if (!iceGatherTimer && evt.ready) {
                 iceReadyFn = evt.ready;
-                iceGatherTimer = setTimeout(() => {
-                  if (iceReadyFn) {
+                iceGatherTimer = scheduleTimeout(() => {
+                  iceGatherTimer = null;
+                  if (iceReadyFn && sessionRef.current === session) {
                     console.warn(
                       '[PhoneContext] AMI: ICE gathering timeout 2s — forcing 200 OK send',
                     );
@@ -670,7 +741,10 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
               }
             });
 
+            let callFinished = false;
+
             session.on('failed', (e: any) => {
+              callFinished = true;
               console.error(
                 '[PhoneContext] AMI: call failed:',
                 e?.cause || e?.message || 'unknown',
@@ -679,17 +753,19 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
               setCallError(`Qo'ng'iroq xatoligi: ${e?.cause || 'Unknown'}`);
               sessionRef.current = null;
               callRecordIdRef.current = null;
+              cleanupSilentStream();
               if (durationTimerRef.current) {
                 clearInterval(durationTimerRef.current);
                 durationTimerRef.current = null;
               }
-              setTimeout(() => {
+              scheduleTimeout(() => {
                 setCallState('idle');
                 setCallError(null);
               }, 3000);
             });
 
             session.on('ended', (data: any) => {
+              callFinished = true;
               console.log('[PhoneContext] AMI: call ended');
               setCallState('ended');
               if (durationTimerRef.current) {
@@ -697,6 +773,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
                 durationTimerRef.current = null;
               }
               if (audioRef.current) audioRef.current.srcObject = null;
+              cleanupSilentStream();
               const rid = callRecordIdRef.current;
               const dur = callStartTimeRef.current
                 ? Math.round((Date.now() - callStartTimeRef.current) / 1000)
@@ -720,7 +797,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
               sessionRef.current = null;
               callRecordIdRef.current = null;
               callStartTimeRef.current = 0;
-              setTimeout(() => {
+              scheduleTimeout(() => {
                 setCallState('idle');
                 setCallNumber('');
                 setCallLeadId(null);
@@ -739,27 +816,18 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
               { urls: 'stun:stun1.l.google.com:19302' },
             ];
 
-            // Create a silent audio track as last-resort fallback
+            // Create a silent audio track as last-resort fallback.
+            // BUG-09: use tracked helper so oscillator/AudioContext is cleaned up.
             const createSilentStream = (): MediaStream | null => {
-              try {
-                const ctx = new (
-                  window.AudioContext || (window as any).webkitAudioContext
-                )();
-                const dest = ctx.createMediaStreamDestination();
-                // Create a tiny oscillator to keep the track alive
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                gain.gain.value = 0; // silent
-                osc.connect(gain);
-                gain.connect(dest);
-                osc.start();
+              const { stream, cleanup } = createSilentAudioStream();
+              if (stream) {
+                cleanupSilentStream();
+                silentStreamCleanupRef.current = cleanup;
                 console.log(
                   '[PhoneContext] AMI: created silent audio fallback',
                 );
-                return dest.stream;
-              } catch {
-                return null;
               }
+              return stream;
             };
 
             const doAnswer = (stream: MediaStream | null) => {
@@ -797,7 +865,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
                 console.error('[PhoneContext] AMI auto-answer failed:', err);
                 setCallState('error');
                 setCallError('Auto-answer xatoligi');
-                setTimeout(() => {
+                scheduleTimeout(() => {
                   setCallState('idle');
                   setCallError(null);
                 }, 3000);
@@ -811,8 +879,8 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
               '[PhoneContext] AMI: acquiring microphone (3s timeout)...',
             );
             let answered = false;
-            const micTimeout = setTimeout(() => {
-              if (!answered) {
+            const micTimeout = scheduleTimeout(() => {
+              if (!answered && !callFinished) {
                 answered = true;
                 console.warn(
                   '[PhoneContext] AMI: getUserMedia timed out after 3s — answering with silent fallback',
@@ -831,9 +899,14 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
                 video: false,
               })
               .then((stream) => {
+                clearTimeout(micTimeout);
+                timeoutsRef.current.delete(micTimeout);
+                if (callFinished) {
+                  stream.getTracks().forEach((t) => t.stop());
+                  return;
+                }
                 if (!answered) {
                   answered = true;
-                  clearTimeout(micTimeout);
                   console.log(
                     '[PhoneContext] AMI: microphone acquired, answering...',
                   );
@@ -844,9 +917,10 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
                 }
               })
               .catch((err) => {
-                if (!answered) {
+                clearTimeout(micTimeout);
+                timeoutsRef.current.delete(micTimeout);
+                if (!answered && !callFinished) {
                   answered = true;
-                  clearTimeout(micTimeout);
                   console.warn(
                     '[PhoneContext] AMI: getUserMedia failed:',
                     err.name,
@@ -913,179 +987,38 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
 
           // When this call ends/fails/cancels — remove it from incomingCalls array
           const removeThisCall = () => {
-            setIncomingCalls((prev) => {
-              const call = prev.find((c) => c.callId === callId);
-              if (call) {
-                if (call.ringCleanup) call.ringCleanup();
-                if (call.rejectTimer) clearTimeout(call.rejectTimer);
-              }
-              const remaining = prev.filter((c) => c.callId !== callId);
-              // If no more incoming calls and not in active call, set state to idle
-              if (remaining.length === 0) {
-                setCallState((cs) => (cs === 'incoming' ? 'idle' : cs));
-                setIsDialerOpen((open) => open);
-              }
-              return remaining;
-            });
+            const call = incomingCallsRef.current.find(
+              (c) => c.callId === callId,
+            );
+            if (call) {
+              if (call.ringCleanup) call.ringCleanup();
+              if (call.rejectTimer) clearTimeout(call.rejectTimer);
+            }
+            if (incomingSessionRef.current === session) {
+              incomingSessionRef.current = null;
+            }
+            const remaining = incomingCallsRef.current.filter(
+              (c) => c.callId !== callId,
+            );
+            updateIncomingCalls(() => remaining);
+            // If no more incoming calls and not in active call, set state to idle
+            if (remaining.length === 0) {
+              setCallState((cs) => (cs === 'incoming' ? 'idle' : cs));
+            }
           };
 
           session.on('ended', removeThisCall);
           session.on('failed', removeThisCall);
 
-          // Start ringtone (only if first incoming call — avoid overlapping ringtones)
-          let ringCleanup: (() => void) | undefined;
-          setIncomingCalls((prev) => {
-            if (prev.length === 0) {
-              // First incoming — start ringtone
-              try {
-                if (typeof window !== 'undefined') {
-                  const ctx = getSharedAudioContext();
-                  if (ctx) {
-                    const masterGain = ctx.createGain();
-                    masterGain.gain.value = 0.5;
-                    masterGain.connect(ctx.destination);
-
-                    const phrase1 = [
-                      { freq: 587.33, dur: 0.11 },
-                      { freq: 739.99, dur: 0.11 },
-                      { freq: 880.0, dur: 0.11 },
-                      { freq: 1174.66, dur: 0.22 },
-                    ];
-                    const phrase2 = [
-                      { freq: 1046.5, dur: 0.11 },
-                      { freq: 880.0, dur: 0.11 },
-                      { freq: 783.99, dur: 0.11 },
-                      { freq: 659.25, dur: 0.28 },
-                    ];
-                    const gap = 0.04;
-                    const phraseGap = 0.12;
-                    const cyclePause = 1.6;
-                    const p1Dur = phrase1.reduce((s, n) => s + n.dur + gap, 0);
-                    const p2Dur = phrase2.reduce((s, n) => s + n.dur + gap, 0);
-                    const cycleLen = p1Dur + phraseGap + p2Dur + cyclePause;
-                    let stopped = false;
-
-                    const playNote = (
-                      freq: number,
-                      dur: number,
-                      startTime: number,
-                      accent: boolean,
-                    ) => {
-                      const osc = ctx.createOscillator();
-                      osc.type = accent ? 'triangle' : 'sine';
-                      osc.frequency.value = freq;
-                      const g = ctx.createGain();
-                      g.gain.setValueAtTime(0, startTime);
-                      g.gain.linearRampToValueAtTime(
-                        accent ? 0.75 : 0.6,
-                        startTime + 0.025,
-                      );
-                      g.gain.exponentialRampToValueAtTime(
-                        0.01,
-                        startTime + dur,
-                      );
-                      osc.connect(g);
-                      g.connect(masterGain);
-                      osc.start(startTime);
-                      osc.stop(startTime + dur + 0.05);
-                      const osc2 = ctx.createOscillator();
-                      osc2.type = 'sine';
-                      osc2.frequency.value = freq * 2;
-                      const g2 = ctx.createGain();
-                      g2.gain.setValueAtTime(0, startTime);
-                      g2.gain.linearRampToValueAtTime(
-                        accent ? 0.2 : 0.12,
-                        startTime + 0.025,
-                      );
-                      g2.gain.exponentialRampToValueAtTime(
-                        0.01,
-                        startTime + dur * 0.6,
-                      );
-                      osc2.connect(g2);
-                      g2.connect(masterGain);
-                      osc2.start(startTime);
-                      osc2.stop(startTime + dur + 0.05);
-                      if (accent) {
-                        const osc3 = ctx.createOscillator();
-                        osc3.type = 'sine';
-                        osc3.frequency.value = freq * 1.5;
-                        const g3 = ctx.createGain();
-                        g3.gain.setValueAtTime(0, startTime);
-                        g3.gain.linearRampToValueAtTime(0.1, startTime + 0.03);
-                        g3.gain.exponentialRampToValueAtTime(
-                          0.01,
-                          startTime + dur * 0.8,
-                        );
-                        osc3.connect(g3);
-                        g3.connect(masterGain);
-                        osc3.start(startTime);
-                        osc3.stop(startTime + dur + 0.05);
-                      }
-                    };
-
-                    const playRing = () => {
-                      if (stopped) return;
-                      let t = ctx.currentTime;
-                      phrase1.forEach((note, i) => {
-                        playNote(
-                          note.freq,
-                          note.dur,
-                          t,
-                          i === phrase1.length - 1,
-                        );
-                        t += note.dur + gap;
-                      });
-                      t += phraseGap - gap;
-                      phrase2.forEach((note, i) => {
-                        playNote(
-                          note.freq,
-                          note.dur,
-                          t,
-                          i === phrase2.length - 1,
-                        );
-                        t += note.dur + gap;
-                      });
-                    };
-
-                    playRing();
-                    const chimeInterval = setInterval(
-                      playRing,
-                      cycleLen * 1000,
-                    );
-
-                    ringCleanup = () => {
-                      stopped = true;
-                      clearInterval(chimeInterval);
-                      try {
-                        masterGain.disconnect();
-                      } catch {
-                        /* */
-                      }
-                    };
-                  }
-                }
-              } catch {
-                try {
-                  const fallbackAudio = new Audio(
-                    'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ==',
-                  );
-                  fallbackAudio.loop = true;
-                  fallbackAudio.volume = 0.5;
-                  fallbackAudio.play().catch(() => {});
-                  ringCleanup = () => {
-                    fallbackAudio.pause();
-                    fallbackAudio.currentTime = 0;
-                  };
-                } catch {
-                  /* */
-                }
-              }
-            }
-            return prev; // don't modify yet — will add below
-          });
+          // Start ringtone only for the first incoming call — side effect
+          // happens outside the state updater (BUG-09 React 18 batching).
+          const ringCleanup =
+            incomingCallsRef.current.length === 0
+              ? startIncomingRingtone()
+              : undefined;
 
           // Auto-reject timer: 60 seconds (longer since ringall sends to all)
-          const rejectTimer = setTimeout(() => {
+          const rejectTimer = scheduleTimeout(() => {
             try {
               session.terminate();
             } catch {
@@ -1104,7 +1037,8 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
           };
 
           // Add to incoming calls array
-          setIncomingCalls((prev) => [...prev, newCall]);
+          incomingSessionRef.current = session;
+          updateIncomingCalls((prev) => [...prev, newCall]);
           setCallState('incoming');
           setIsDialerOpen(true);
 
@@ -1119,7 +1053,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
             .lookupLead(remoteNumber)
             .then((res) => {
               if (res.data?.found) {
-                setIncomingCalls((prev) =>
+                updateIncomingCalls((prev) =>
                   prev.map((c) =>
                     c.callId === callId
                       ? {
@@ -1144,7 +1078,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
                 );
               } else if (res.data?.activeCallRecordId) {
                 // Even if lead not found, use the existing AMI call record ID
-                setIncomingCalls((prev) =>
+                updateIncomingCalls((prev) =>
                   prev.map((c) =>
                     c.callId === callId
                       ? {
@@ -1182,7 +1116,14 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
     } finally {
       isInitializingRef.current = false;
     }
-  }, [shouldConnect, user?.fullName, attachRemoteAudio]);
+  }, [
+    shouldConnect,
+    user?.fullName,
+    attachRemoteAudio,
+    scheduleTimeout,
+    setRegisteredState,
+    cleanupSilentStream,
+  ]);
 
   // Setup session handlers
   const setupSession = useCallback(
@@ -1210,53 +1151,26 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       session.on('peerconnection', (data: any) => {
         const pc = data?.peerconnection;
         if (pc) {
-          pc.oniceconnectionstatechange = () =>
-            console.log('[SIP] ICE state:', pc.iceConnectionState);
-          pc.onicegatheringstatechange = () =>
-            console.log('[SIP] ICE gathering:', pc.iceGatheringState);
-          pc.onconnectionstatechange = () =>
-            console.log('[SIP] Connection:', pc.connectionState);
+          // BUG-09: addEventListener so attachRemoteAudio's handlers stay intact
+          pc.addEventListener('iceconnectionstatechange', () =>
+            console.log('[SIP] ICE state:', pc.iceConnectionState),
+          );
+          pc.addEventListener('icegatheringstatechange', () =>
+            console.log('[SIP] ICE gathering:', pc.iceGatheringState),
+          );
+          pc.addEventListener('connectionstatechange', () =>
+            console.log('[SIP] Connection:', pc.connectionState),
+          );
         }
       });
 
       session.on('progress', () => {
         setCallState('ringing');
+        // BUG-09: only start ring-back once (progress can fire multiple times)
+        if ((session as any).__ringCleanup) return;
         try {
           if (typeof window !== 'undefined' && !audioRef.current?.srcObject) {
-            const ctx = getSharedAudioContext();
-            if (!ctx) throw new Error('no audio yet');
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.frequency.value = 425;
-            gain.gain.value = 0.15;
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            let on = true;
-            // ITU-T standard ring-back: 1s on, 4s off
-            const toggleRing = () => {
-              on = !on;
-              gain.gain.setValueAtTime(on ? 0.15 : 0, ctx.currentTime);
-            };
-            // Start with 1s on, then alternate 4s off / 1s on
-            let ringTimeout: ReturnType<typeof setTimeout>;
-            const scheduleNext = () => {
-              const delay = on ? 1000 : 4000;
-              ringTimeout = setTimeout(() => {
-                toggleRing();
-                scheduleNext();
-              }, delay);
-            };
-            scheduleNext();
-            (session as any).__ringCleanup = () => {
-              clearTimeout(ringTimeout);
-              try {
-                osc.stop();
-                gain.disconnect();
-              } catch {
-                /* */
-              }
-            };
+            (session as any).__ringCleanup = startRingbackTone();
           }
         } catch {
           /* */
@@ -1277,6 +1191,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
           durationTimerRef.current = null;
         }
         if (audioRef.current) audioRef.current.srcObject = null;
+        cleanupSilentStream();
 
         // Auto-complete call record
         const rid = callRecordIdRef.current;
@@ -1306,7 +1221,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
         callRecordIdRef.current = null;
         callStartTimeRef.current = 0;
 
-        setTimeout(() => {
+        scheduleTimeout(() => {
           setCallState('idle');
           setCallNumber('');
           setCallLeadId(null);
@@ -1390,7 +1305,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
         callRecordIdRef.current = null;
         callStartTimeRef.current = 0;
 
-        setTimeout(() => {
+        scheduleTimeout(() => {
           setCallState('idle');
           setCallError(null);
         }, 2000);
@@ -1431,7 +1346,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
         }
       });
     },
-    [attachRemoteAudio],
+    [attachRemoteAudio, scheduleTimeout, cleanupSilentStream],
   );
 
   setupSessionRef.current = setupSession;
@@ -1470,7 +1385,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
           retryTimerRef.current = null;
         }
         // Kichik kechikish — network barqaror bo'lishi uchun
-        setTimeout(() => initPhone(), 2000);
+        scheduleTimeout(() => initPhone(), 2000);
       }
     };
 
@@ -1480,10 +1395,37 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('online', handleOnline);
+      // BUG-09: clear every timer/listener/AudioContext created by the provider
+      timeoutsRef.current.forEach((id) => clearTimeout(id));
+      timeoutsRef.current.clear();
+      if (reRegTimerRef.current) {
+        clearInterval(reRegTimerRef.current);
+        reRegTimerRef.current = null;
+      }
+      if (connectTimeoutRef.current) {
+        clearTimeout(connectTimeoutRef.current);
+        connectTimeoutRef.current = null;
+      }
+      // Clean up all incoming calls (side effects outside setState updater)
+      const pendingCalls = incomingCallsRef.current;
+      for (const call of pendingCalls) {
+        if (call.ringCleanup) call.ringCleanup();
+        if (call.rejectTimer) clearTimeout(call.rejectTimer);
+        try {
+          call.session?.terminate();
+        } catch {
+          /* */
+        }
+      }
+      incomingCallsRef.current = [];
+      incomingSessionRef.current = null;
+      setIncomingCalls([]);
+      cleanupSilentStream();
       if (uaRef.current) {
         if ((uaRef.current as any)._wsKeepalive)
           clearInterval((uaRef.current as any)._wsKeepalive);
         try {
+          uaRef.current.removeAllListeners();
           uaRef.current.stop();
         } catch {
           /* */
@@ -1502,14 +1444,15 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
         clearTimeout(autoDialTimerRef.current);
         autoDialTimerRef.current = null;
       }
-      // Clean up all incoming calls
-      setIncomingCalls((prev) => {
-        for (const call of prev) {
-          if (call.ringCleanup) call.ringCleanup();
-          if (call.rejectTimer) clearTimeout(call.rejectTimer);
-        }
-        return [];
-      });
+      if (incomingRejectTimerRef.current) {
+        clearTimeout(incomingRejectTimerRef.current);
+        incomingRejectTimerRef.current = null;
+      }
+      if (incomingRingCleanupRef.current) {
+        incomingRingCleanupRef.current();
+        incomingRingCleanupRef.current = null;
+      }
+      if (audioRef.current) audioRef.current.srcObject = null;
     };
   }, [shouldConnect]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1551,56 +1494,66 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       // Prime AudioContext on user gesture (clicking Call button)
       ensureAudioReady();
 
-      if (!uaRef.current) {
+      const ua = uaRef.current;
+      if (!ua) {
         setCallError('Telefon ishga tushmagan. Sahifani yangilang.');
         setCallState('error');
-        setTimeout(() => {
+        scheduleTimeout(() => {
           setCallState('idle');
           setCallError(null);
         }, 3000);
         return;
       }
 
-      // If not registered, try to re-register quickly before giving up
-      if (!isRegistered) {
+      // BUG-09: use the ref / live UA check instead of the stale `isRegistered`
+      // closure. Wait for registration inline (no recursive retry).
+      if (!isRegisteredRef.current && !ua.isRegistered?.()) {
         try {
-          uaRef.current.register();
+          ua.register();
         } catch {
           /* */
         }
         // Give it 2 seconds to register
         setCallState('connecting');
         setCallError(null);
-        const waitForReg = new Promise<boolean>((resolve) => {
-          if (uaRef.current?.isRegistered?.()) {
+        const ok = await new Promise<boolean>((resolve) => {
+          if (ua.isRegistered?.()) {
             resolve(true);
             return;
           }
-          const onReg = () => {
-            resolve(true);
-          };
-          uaRef.current?.once?.('registered', onReg);
-          setTimeout(() => {
+          let settled = false;
+          let timer: ReturnType<typeof setTimeout> | null = null;
+          const finish = (value: boolean) => {
+            if (settled) return;
+            settled = true;
+            if (timer) {
+              clearTimeout(timer);
+              timeoutsRef.current.delete(timer);
+            }
             try {
-              uaRef.current?.removeListener?.('registered', onReg);
-            } catch {}
-            resolve(uaRef.current?.isRegistered?.() || false);
-          }, 2000);
+              ua.removeListener?.('registered', onReg);
+            } catch {
+              /* */
+            }
+            resolve(value);
+          };
+          const onReg = () => finish(true);
+          ua.once?.('registered', onReg);
+          timer = scheduleTimeout(
+            () => finish(ua.isRegistered?.() || false),
+            2000,
+          );
         });
-        waitForReg.then((ok) => {
-          if (ok) {
-            // Now registered — retry the call
-            makeCallInternal(number, leadId, leadName, leadMeta);
-          } else {
-            setCallError("SIP server bilan aloqa yo'q. Internet tekshiring.");
-            setCallState('error');
-            setTimeout(() => {
-              setCallState('idle');
-              setCallError(null);
-            }, 3000);
-          }
-        });
-        return;
+        if (!ok) {
+          setCallError("SIP server bilan aloqa yo'q. Internet tekshiring.");
+          setCallState('error');
+          scheduleTimeout(() => {
+            setCallState('idle');
+            setCallError(null);
+          }, 3000);
+          return;
+        }
+        setRegisteredState(true);
       }
 
       if (sessionRef.current) {
@@ -1632,7 +1585,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       if (clean.length < 9) {
         setCallError("Noto'g'ri telefon raqam");
         setCallState('error');
-        setTimeout(() => {
+        scheduleTimeout(() => {
           setCallState('idle');
           setCallError(null);
         }, 3000);
@@ -1646,7 +1599,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
           "Sizga SIP liniya biriktirilmagan. Administratorga murojaat qiling.",
         );
         setCallState('error');
-        setTimeout(() => {
+        scheduleTimeout(() => {
           setCallState('idle');
           setCallError(null);
         }, 3000);
@@ -1687,7 +1640,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
         if (callStateRef.current !== 'connecting') return;
         setCallError(message);
         setCallState('error');
-        setTimeout(() => {
+        scheduleTimeout(() => {
           setCallState('idle');
           setCallError(null);
         }, 3000);
@@ -1708,7 +1661,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
           next();
         };
         ua?.once?.('registered', finish);
-        setTimeout(finish, RE_REGISTER_WAIT_MS);
+        scheduleTimeout(finish, RE_REGISTER_WAIT_MS);
         try {
           ua?.register();
         } catch {
@@ -1771,7 +1724,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       };
       originate(false);
     },
-    [isRegistered, attachRemoteAudio],
+    [scheduleTimeout, setRegisteredState],
   );
 
   const makeCall = useCallback(
@@ -1794,19 +1747,22 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
   );
 
   const hangup = useCallback(() => {
-    // If there are incoming calls, reject them all
-    setIncomingCalls((prev) => {
-      for (const call of prev) {
-        try {
-          call.session?.terminate();
-        } catch {
-          /* */
-        }
-        if (call.ringCleanup) call.ringCleanup();
-        if (call.rejectTimer) clearTimeout(call.rejectTimer);
+    // If there are incoming calls, reject them all.
+    // BUG-09: side effects run outside the state updater (React 18 batching).
+    const pending = incomingCallsRef.current;
+    for (const call of pending) {
+      try {
+        call.session?.terminate();
+      } catch {
+        /* */
       }
-      return [];
-    });
+      if (call.ringCleanup) call.ringCleanup();
+      if (call.rejectTimer) clearTimeout(call.rejectTimer);
+    }
+    if (pending.length > 0) {
+      incomingSessionRef.current = null;
+      updateIncomingCalls(() => []);
+    }
     if (sessionRef.current) {
       try {
         sessionRef.current.terminate();
@@ -1814,7 +1770,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
         /* */
       }
     }
-  }, []);
+  }, [updateIncomingCalls]);
 
   const sendDTMF = useCallback(
     (digit: string) => {
@@ -1845,28 +1801,57 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
     }
   }, [isMuted]);
 
+  // Speaker toggle (best-effort, works where setSinkId is supported)
+  const setSpeaker = useCallback((enabled: boolean) => {
+    setSpeakerOn(enabled);
+    if (audioRef.current && typeof audioRef.current.setSinkId === 'function') {
+      navigator.mediaDevices.enumerateDevices().then((devices) => {
+        const speakers = devices.filter((d) => d.kind === 'audiooutput');
+        if (speakers.length > 1) {
+          // Prefer the non-default speaker for "speakerphone" mode
+          const target = enabled
+            ? speakers.find((d) => !d.deviceId.includes('default') || d.deviceId === 'communications')
+            : speakers.find((d) => d.deviceId.includes('default') || d.deviceId === 'communications');
+          if (target) {
+            audioRef.current?.setSinkId(target.deviceId).catch(() => {
+              // Fallback: ignore if not supported
+            });
+          }
+        }
+      });
+    }
+  }, []);
+
+  // Mobile mic preflight
+  const requestMicAccess = useCallback(async () => {
+    const { requestMicrophoneAccess } = await import('@/lib/phone-permissions');
+    const result = await requestMicrophoneAccess();
+    return { granted: result.state === 'granted', error: result.error?.message };
+  }, []);
+
   // Answer incoming call (by callId, or first one if no callId)
   const answerIncoming = useCallback(
     async (targetCallId?: string) => {
-      // Find the call to answer
-      let callToAnswer: IncomingCallInfo | undefined;
-      setIncomingCalls((prev) => {
-        callToAnswer = targetCallId
-          ? prev.find((c) => c.callId === targetCallId)
-          : prev[0];
-        if (!callToAnswer) return prev;
+      // BUG-09: find the call synchronously via ref — assigning from inside a
+      // setState updater broke under React 18 automatic batching.
+      const prev = incomingCallsRef.current;
+      const info = targetCallId
+        ? prev.find((c) => c.callId === targetCallId)
+        : prev[0];
+      if (!info) return;
 
-        // Stop ringtone for this call
-        if (callToAnswer.ringCleanup) callToAnswer.ringCleanup();
-        if (callToAnswer.rejectTimer) clearTimeout(callToAnswer.rejectTimer);
+      // Stop ringtone / auto-reject timer outside the state updater
+      if (info.ringCleanup) info.ringCleanup();
+      if (info.rejectTimer) clearTimeout(info.rejectTimer);
+      if (incomingSessionRef.current === info.session) {
+        incomingSessionRef.current = null;
+      }
 
-        // Remove the answered call from the list
-        // Also stop ringtone for remaining calls if this was the one playing it
-        return prev.filter((c) => c.callId !== callToAnswer!.callId);
-      });
+      // Remove the answered call from the list
+      updateIncomingCalls((list) =>
+        list.filter((c) => c.callId !== info.callId),
+      );
 
-      if (!callToAnswer) return;
-      const info = callToAnswer;
       const session = info.session;
       if (!session) return;
 
@@ -1874,7 +1859,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       ensureAudioReady();
 
       // Update state from call info BEFORE answering
-      let remoteNumber =
+      const remoteNumber =
         info.number || session.remote_identity?.uri?.user || '';
 
       // If the number looks like an internal extension or "Noma'lum", it's unreliable
@@ -1941,7 +1926,9 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       // 'accepted' fires when Asterisk ACKs but remote party may not have answered yet;
       // 'confirmed' fires when media is truly flowing. Using both caused duplicate
       // audio attach and timer issues on some devices.
+      let callConfirmed = false;
       session.on('confirmed', () => {
+        callConfirmed = true;
         setCallState('active');
         setCallDuration(0);
         callStartTimeRef.current = Date.now();
@@ -1950,6 +1937,14 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
           () => setCallDuration((p) => p + 1),
           1000,
         );
+        // BUG-09: mark the call record as answered only now that the call is
+        // actually confirmed — not immediately after session.answer().
+        const confirmedRid = callRecordIdRef.current;
+        if (confirmedRid) {
+          asteriskApi
+            .completeCall(confirmedRid, { status: 'answered' })
+            .catch(() => {});
+        }
         const pc = session.connection as RTCPeerConnection | undefined;
         if (pc && audioRef.current && !audioRef.current.srcObject) {
           const recv = pc
@@ -1998,7 +1993,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
         sessionRef.current = null;
         callRecordIdRef.current = null;
         callStartTimeRef.current = 0;
-        setTimeout(() => {
+        scheduleTimeout(() => {
           setCallState('idle');
           setCallNumber('');
           setCallLeadId(null);
@@ -2049,7 +2044,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
         sessionRef.current = null;
         callRecordIdRef.current = null;
         callStartTimeRef.current = 0;
-        setTimeout(() => {
+        scheduleTimeout(() => {
           setCallState('idle');
           setCallError(null);
         }, 3000);
@@ -2061,12 +2056,15 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
         console.log('[PhoneContext] Incoming: peerconnection created');
         attachRemoteAudio(pc);
 
-        // Debug ICE for troubleshooting
+        // Debug ICE for troubleshooting — addEventListener so we never
+        // overwrite attachRemoteAudio's iceconnectionstatechange handler.
         if (pc) {
-          pc.oniceconnectionstatechange = () =>
-            console.log('[Incoming] ICE state:', pc.iceConnectionState);
-          pc.onconnectionstatechange = () =>
-            console.log('[Incoming] Connection:', pc.connectionState);
+          pc.addEventListener('iceconnectionstatechange', () =>
+            console.log('[Incoming] ICE state:', pc.iceConnectionState),
+          );
+          pc.addEventListener('connectionstatechange', () =>
+            console.log('[Incoming] Connection:', pc.connectionState),
+          );
           pc.addEventListener(
             'icecandidate',
             (ev: RTCPeerConnectionIceEvent) => {
@@ -2096,7 +2094,8 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       session.on('icecandidate', (evt: any) => {
         if (!iceGatherTimer && evt.ready) {
           iceReadyFn = evt.ready;
-          iceGatherTimer = setTimeout(() => {
+          iceGatherTimer = scheduleTimeout(() => {
+            iceGatherTimer = null;
             if (iceReadyFn) {
               console.warn(
                 '[PhoneContext] Incoming: ICE gathering timeout 2s — forcing 200 OK send',
@@ -2115,18 +2114,36 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       console.log(
         '[PhoneContext] Incoming: acquiring microphone (3s timeout)...',
       );
+      let micSettled = false;
+      let micTimer: ReturnType<typeof setTimeout> | null = null;
       try {
-        answerStream = await Promise.race([
-          navigator.mediaDevices.getUserMedia({
-            audio: {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true,
-            },
-            video: false,
-          }),
-          new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
-        ]);
+        const micPromise = navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+          video: false,
+        });
+        // Stop a late-arriving stream if the timeout already won the race.
+        micPromise
+          .then((stream) => {
+            if (micSettled) stream.getTracks().forEach((t) => t.stop());
+          })
+          .catch(() => {});
+        const timeoutPromise = new Promise<null>((resolve) => {
+          micTimer = scheduleTimeout(() => {
+            micTimer = null;
+            resolve(null);
+          }, 3000);
+        });
+        answerStream = await Promise.race([micPromise, timeoutPromise]);
+        micSettled = true;
+        if (micTimer) {
+          clearTimeout(micTimer);
+          timeoutsRef.current.delete(micTimer);
+          micTimer = null;
+        }
         if (answerStream) {
           console.log('[PhoneContext] Incoming: microphone acquired');
         } else {
@@ -2135,28 +2152,26 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
           );
         }
       } catch (micErr: any) {
+        micSettled = true;
+        if (micTimer) {
+          clearTimeout(micTimer);
+          timeoutsRef.current.delete(micTimer);
+          micTimer = null;
+        }
         console.warn(
           '[PhoneContext] Incoming: getUserMedia failed:',
           micErr?.name,
           '— using silent fallback',
         );
       }
-      // If no mic stream, create silent audio to avoid JsSIP calling getUserMedia again
+      // If no mic stream, create silent audio to avoid JsSIP calling getUserMedia again.
+      // BUG-09: tracked helper — oscillator/AudioContext cleaned up with the call.
       if (!answerStream) {
-        try {
-          const ctx = new (
-            window.AudioContext || (window as any).webkitAudioContext
-          )();
-          const dest = ctx.createMediaStreamDestination();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          gain.gain.value = 0;
-          osc.connect(gain);
-          gain.connect(dest);
-          osc.start();
-          answerStream = dest.stream;
-        } catch {
-          /* */
+        const silent = createSilentAudioStream();
+        if (silent.stream) {
+          cleanupSilentStream();
+          silentStreamCleanupRef.current = silent.cleanup;
+          answerStream = silent.stream;
         }
       }
 
@@ -2188,21 +2203,21 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
         setCallState('error');
         setCallError('Javob berish xatoligi: ' + (err.message || 'Unknown'));
         sessionRef.current = null;
-        setTimeout(() => {
+        cleanupSilentStream();
+        scheduleTimeout(() => {
           setCallState('idle');
           setCallError(null);
         }, 3000);
         return;
       }
 
-      // Use AMI-created call record (single source of truth — no fallback creation)
+      // Use AMI-created call record (single source of truth — no fallback creation).
+      // BUG-09: do NOT mark it answered here — session.answer() only sends 200 OK.
+      // The record is completed in the 'confirmed' handler once the call is live.
       const existingRecordId = (info as any).activeCallRecordId;
       if (existingRecordId) {
         setCallRecordId(existingRecordId);
         callRecordIdRef.current = existingRecordId;
-        asteriskApi
-          .completeCall(existingRecordId, { status: 'answered' })
-          .catch(() => {});
       } else {
         // AMI record not found yet — retry lookup a few times (AMI may be slightly delayed)
         console.warn(
@@ -2212,7 +2227,9 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
         const retryLookup = async () => {
           while (retries > 0) {
             retries--;
-            await new Promise((r) => setTimeout(r, 1000));
+            await new Promise((r) =>
+              scheduleTimeout(() => r(undefined), 1000),
+            );
             try {
               const last9 = remoteNumber.replace(/[^0-9]/g, '').slice(-9);
               const res = await asteriskApi.lookupLead(last9);
@@ -2220,9 +2237,12 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
               if (rid) {
                 setCallRecordId(rid);
                 callRecordIdRef.current = rid;
-                asteriskApi
-                  .completeCall(rid, { status: 'answered' })
-                  .catch(() => {});
+                // Only mark answered if the call was already confirmed
+                if (callConfirmed) {
+                  asteriskApi
+                    .completeCall(rid, { status: 'answered' })
+                    .catch(() => {});
+                }
                 return;
               }
             } catch {
@@ -2236,19 +2256,30 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
         retryLookup();
       }
     },
-    [attachRemoteAudio],
+    [
+      attachRemoteAudio,
+      scheduleTimeout,
+      cleanupSilentStream,
+      updateIncomingCalls,
+    ],
   );
 
   // Reject incoming call (by callId, or first one if no callId)
-  const rejectIncoming = useCallback((targetCallId?: string) => {
-    setIncomingCalls((prev) => {
+  const rejectIncoming = useCallback(
+    (targetCallId?: string) => {
+      // BUG-09: resolve the call from the synchronous ref — React 18 may defer
+      // the state updater, so side effects must not live inside it.
+      const prev = incomingCallsRef.current;
       const callToReject = targetCallId
         ? prev.find((c) => c.callId === targetCallId)
         : prev[0];
-      if (!callToReject) return prev;
+      if (!callToReject) return;
 
       if (callToReject.ringCleanup) callToReject.ringCleanup();
       if (callToReject.rejectTimer) clearTimeout(callToReject.rejectTimer);
+      if (incomingSessionRef.current === callToReject.session) {
+        incomingSessionRef.current = null;
+      }
       try {
         callToReject.session?.terminate();
       } catch {
@@ -2256,14 +2287,15 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       }
 
       const remaining = prev.filter((c) => c.callId !== callToReject.callId);
+      updateIncomingCalls(() => remaining);
       if (remaining.length === 0) {
         setCallState('idle');
         setCallNumber('');
         setIsDialerOpen(false);
       }
-      return remaining;
-    });
-  }, []);
+    },
+    [updateIncomingCalls],
+  );
 
   // Hold / Unhold
   const holdCall = useCallback(() => {
@@ -2310,9 +2342,9 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       uaRef.current = null;
     }
     setIsConnected(false);
-    setIsRegistered(false);
+    setRegisteredState(false);
     await initPhone();
-  }, [initPhone]);
+  }, [initPhone, setRegisteredState]);
 
   // Queue management
   const addToQueue = useCallback((leads: QueuedLead[]) => {
@@ -2386,6 +2418,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       callError,
       isMuted,
       isHeld,
+      speakerOn,
       incomingCalls,
       incomingCall: incomingCalls[0] || null,
       answerIncoming,
@@ -2410,6 +2443,8 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       holdCall,
       unholdCall,
       reconnect,
+      setSpeaker,
+      requestMicAccess,
     }),
     [
       isConnecting,
@@ -2431,6 +2466,7 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       callError,
       isMuted,
       isHeld,
+      speakerOn,
       incomingCalls,
       answerIncoming,
       rejectIncoming,
@@ -2454,6 +2490,8 @@ export function PhoneProvider({ children }: PhoneProviderProps) {
       holdCall,
       unholdCall,
       reconnect,
+      setSpeaker,
+      requestMicAccess,
     ],
   );
 

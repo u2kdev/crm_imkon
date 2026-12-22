@@ -5,6 +5,7 @@ import { useAuthStore, useThemeStore } from '@/store';
 import { useToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui';
 import { getFileUrl, authApi } from '@/lib/api';
+import TelegramLinkCard from '@/components/settings/TelegramLinkCard';
 import {
   User,
   Mail,
@@ -29,20 +30,21 @@ import {
   Bell,
   Monitor,
   AlertTriangle,
+  Send,
 } from 'lucide-react';
 
-type TabKey = 'profile' | 'appearance' | 'security' | 'sessions';
+type TabKey = 'profile' | 'appearance' | 'security' | 'sessions' | 'telegram';
 
 const TABS: { key: TabKey; label: string; icon: any; description: string }[] = [
   {
     key: 'profile',
     label: 'Profil',
     icon: User,
-    description: 'Shaxsiy maКјlumotlar',
+    description: "Shaxsiy ma'lumotlar",
   },
   {
     key: 'appearance',
-    label: 'KoК»rinish',
+    label: "Ko'rinish",
     icon: Palette,
     description: 'Mavzu va til',
   },
@@ -57,6 +59,12 @@ const TABS: { key: TabKey; label: string; icon: any; description: string }[] = [
     label: 'Sessiyalar',
     icon: Monitor,
     description: 'Faol qurilmalar',
+  },
+  {
+    key: 'telegram',
+    label: 'Telegram',
+    icon: Send,
+    description: 'Mini App ulanishi',
   },
 ];
 
@@ -170,14 +178,14 @@ export default function CeoSettingsPage() {
       toast(
         'error',
         'Xatolik',
-        'Parol kamida 8 ta belgidan iborat boК»lishi kerak',
+        "Parol kamida 8 ta belgidan iborat bo'lishi kerak",
       );
       return;
     }
     setIsChangingPassword(true);
     try {
       await authApi.changePassword({ currentPassword, newPassword });
-      toast('success', 'Muvaffaqiyatli', 'Parol oК»zgartirildi');
+      toast('success', 'Muvaffaqiyatli', "Parol o'zgartirildi");
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
@@ -185,7 +193,7 @@ export default function CeoSettingsPage() {
       toast(
         'error',
         'Xatolik',
-        error?.response?.data?.message || error.message || 'Parolni oК»zgartirishda xatolik',
+        error?.response?.data?.message || error.message || "Parolni o'zgartirishda xatolik",
       );
     } finally {
       setIsChangingPassword(false);
@@ -229,7 +237,7 @@ export default function CeoSettingsPage() {
     if (/[^A-Za-z0-9]/.test(newPassword)) score++;
     if (score <= 1) return { level: 1, label: 'Zaif', color: 'bg-red-500' };
     if (score <= 3)
-      return { level: 2, label: 'OК»rtacha', color: 'bg-yellow-500' };
+      return { level: 2, label: "O'rtacha", color: 'bg-yellow-500' };
     return { level: 3, label: 'Kuchli', color: 'bg-green-500' };
   })();
 
@@ -300,7 +308,7 @@ export default function CeoSettingsPage() {
                   <button
                     key={tab.key}
                     onClick={() => setActiveTab(tab.key)}
-                    className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl mb-1 last:mb-0 transition-all text-left ${
+                    className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl mb-1 last:mb-0 transition text-left ${
                       isActive
                         ? 'bg-gradient-to-r from-violet-500/10 to-purple-500/10 text-violet-500 ring-1 ring-violet-500/20'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)]'
@@ -339,7 +347,7 @@ export default function CeoSettingsPage() {
               <div>
                 <div className="p-6 border-b border-[var(--border-primary)]">
                   <h2 className="text-lg font-bold text-[var(--text-primary)]">
-                    Shaxsiy maКјlumotlar
+                    Shaxsiy ma'lumotlar
                   </h2>
                   <p className="text-sm text-[var(--text-secondary)] mt-1">
                     Ism, email va telefon raqamingizni yangilang
@@ -349,7 +357,7 @@ export default function CeoSettingsPage() {
                   <div className="grid gap-5 md:grid-cols-2">
                     <div className="md:col-span-2">
                       <label className="block text-sm font-medium text-[var(--text-secondary)] mb-2">
-                        ToК»liq ism
+                        To'liq ism
                       </label>
                       <div className="relative">
                         <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[var(--text-dim)]" />
@@ -357,7 +365,7 @@ export default function CeoSettingsPage() {
                           type="text"
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
-                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all"
+                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
                           placeholder="Ismingizni kiriting"
                         />
                       </div>
@@ -372,7 +380,7 @@ export default function CeoSettingsPage() {
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all"
+                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
                           placeholder="email@example.com"
                         />
                       </div>
@@ -387,7 +395,7 @@ export default function CeoSettingsPage() {
                           type="tel"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all"
+                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
                           placeholder="+998 90 123 45 67"
                         />
                       </div>
@@ -475,7 +483,7 @@ export default function CeoSettingsPage() {
               <div>
                 <div className="p-6 border-b border-[var(--border-primary)]">
                   <h2 className="text-lg font-bold text-[var(--text-primary)]">
-                    KoК»rinish sozlamalari
+                    Ko'rinish sozlamalari
                   </h2>
                   <p className="text-sm text-[var(--text-secondary)] mt-1">
                     Mavzu, til va avtomatik chiqish vaqtini sozlang
@@ -490,7 +498,7 @@ export default function CeoSettingsPage() {
                     <div className="grid grid-cols-2 gap-4">
                       <button
                         onClick={() => setTheme('light')}
-                        className={`relative p-5 rounded-2xl border-2 transition-all group ${
+                        className={`relative p-5 rounded-2xl border-2 transition group ${
                           theme === 'light'
                             ? 'border-violet-500 bg-violet-500/5 shadow-lg shadow-violet-500/10'
                             : 'border-[var(--border-primary)] hover:border-violet-500/30 hover:bg-[var(--bg-primary)]'
@@ -505,7 +513,7 @@ export default function CeoSettingsPage() {
                           <Sun className="w-6 h-6 text-white" />
                         </div>
                         <p className="text-sm font-bold text-[var(--text-primary)]">
-                          YorugК»
+                          Yorug'
                         </p>
                         <p className="text-xs text-[var(--text-dim)] mt-0.5">
                           Kunduzgi rejim
@@ -513,7 +521,7 @@ export default function CeoSettingsPage() {
                       </button>
                       <button
                         onClick={() => setTheme('dark')}
-                        className={`relative p-5 rounded-2xl border-2 transition-all group ${
+                        className={`relative p-5 rounded-2xl border-2 transition group ${
                           theme === 'dark'
                             ? 'border-violet-500 bg-violet-500/5 shadow-lg shadow-violet-500/10'
                             : 'border-[var(--border-primary)] hover:border-violet-500/30 hover:bg-[var(--bg-primary)]'
@@ -528,7 +536,7 @@ export default function CeoSettingsPage() {
                           <Moon className="w-6 h-6 text-white" />
                         </div>
                         <p className="text-sm font-bold text-[var(--text-primary)]">
-                          QorongК»u
+                          Qorong'u
                         </p>
                         <p className="text-xs text-[var(--text-dim)] mt-0.5">
                           Tungi rejim
@@ -542,9 +550,9 @@ export default function CeoSettingsPage() {
                     <label className="block text-sm font-semibold text-[var(--text-primary)] mb-3">
                       Til
                     </label>
-                    <select className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all">
-                      <option value="uz">OК»zbek</option>
-                      <option value="ru">Р СѓСЃСЃРєРёР№</option>
+                    <select className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition">
+                      <option value="uz">O'zbek</option>
+                      <option value="ru">Русский</option>
                       <option value="en">English</option>
                     </select>
                   </div>
@@ -568,7 +576,7 @@ export default function CeoSettingsPage() {
                         <button
                           key={opt.value}
                           onClick={() => setAutoLogoutMinutes(opt.value)}
-                          className={`py-2.5 rounded-xl text-xs font-medium transition-all ${
+                          className={`py-2.5 rounded-xl text-xs font-medium transition ${
                             autoLogoutMinutes === opt.value
                               ? 'bg-gradient-to-r from-violet-500 to-purple-500 text-white shadow-lg shadow-violet-500/20'
                               : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border border-[var(--border-primary)] hover:border-violet-500/30'
@@ -591,7 +599,7 @@ export default function CeoSettingsPage() {
                     Xavfsizlik
                   </h2>
                   <p className="text-sm text-[var(--text-secondary)] mt-1">
-                    Login va qoК»shimcha xavfsizlik qatlami
+                    Login va qo'shimcha xavfsizlik qatlami
                   </p>
                 </div>
                 <div className="p-6 space-y-6">
@@ -599,7 +607,7 @@ export default function CeoSettingsPage() {
                   <div>
                     <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-4 flex items-center gap-2">
                       <Key className="w-4 h-4 text-violet-500" />
-                      Parolni oК»zgartirish
+                      Parolni o'zgartirish
                     </h3>
                     <div className="space-y-4">
                       <div>
@@ -612,7 +620,7 @@ export default function CeoSettingsPage() {
                             type={showCurrentPassword ? 'text' : 'password'}
                             value={currentPassword}
                             onChange={(e) => setCurrentPassword(e.target.value)}
-                            className="w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all"
+                            className="w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
                             placeholder="Joriy parolingiz"
                           />
                           <button
@@ -640,7 +648,7 @@ export default function CeoSettingsPage() {
                             type={showNewPassword ? 'text' : 'password'}
                             value={newPassword}
                             onChange={(e) => setNewPassword(e.target.value)}
-                            className="w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition-all"
+                            className="w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
                             placeholder="Yangi parol (kamida 8 ta belgi)"
                           />
                           <button
@@ -694,7 +702,7 @@ export default function CeoSettingsPage() {
                             type={showConfirmPassword ? 'text' : 'password'}
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
-                            className={`w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition-all ${
+                            className={`w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition ${
                               confirmPassword && confirmPassword !== newPassword
                                 ? 'border-red-500 focus:border-red-500'
                                 : confirmPassword &&
@@ -738,8 +746,8 @@ export default function CeoSettingsPage() {
                       >
                         <Lock className="w-4 h-4 mr-2" />
                         {isChangingPassword
-                          ? 'OК»zgartirilmoqda...'
-                          : 'Parolni oК»zgartirish'}
+                          ? "O'zgartirilmoqda..."
+                          : "Parolni o'zgartirish"}
                       </Button>
                     </div>
                   </div>
@@ -761,7 +769,7 @@ export default function CeoSettingsPage() {
                         </div>
                         <div>
                           <p className="font-semibold text-sm text-[var(--text-primary)]">
-                            {twoFactorEnabled ? 'Yoqilgan' : 'OК»chirilgan'}
+                            {twoFactorEnabled ? 'Yoqilgan' : "O'chirilgan"}
                           </p>
                           <p className="text-xs text-[var(--text-dim)]">
                             SMS orqali tasdiqlash
@@ -770,13 +778,13 @@ export default function CeoSettingsPage() {
                       </div>
                       <button
                         onClick={() => setTwoFactorEnabled(!twoFactorEnabled)}
-                        className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+                        className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
                           twoFactorEnabled
                             ? 'bg-red-500/10 text-red-500 hover:bg-red-500/20 ring-1 ring-red-500/20'
                             : 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-lg shadow-violet-500/20 hover:from-violet-700 hover:to-purple-700'
                         }`}
                       >
-                        {twoFactorEnabled ? 'OК»chirish' : 'Yoqish'}
+                        {twoFactorEnabled ? "O'chirish" : 'Yoqish'}
                       </button>
                     </div>
                   </div>
@@ -785,6 +793,8 @@ export default function CeoSettingsPage() {
             )}
 
             {/* Sessions Tab */}
+            {activeTab === 'telegram' && <TelegramLinkCard />}
+
             {activeTab === 'sessions' && (
               <div>
                 <div className="p-6 border-b border-[var(--border-primary)]">
@@ -792,7 +802,7 @@ export default function CeoSettingsPage() {
                     Faol sessiyalar
                   </h2>
                   <p className="text-sm text-[var(--text-secondary)] mt-1">
-                    Boshqa qurilmalardagi sessiyalarni koК»ring va boshqaring
+                    Boshqa qurilmalardagi sessiyalarni ko'ring va boshqaring
                   </p>
                 </div>
                 <div className="p-6 space-y-4">
@@ -812,7 +822,7 @@ export default function CeoSettingsPage() {
                       {sessions.map((session, idx) => (
                         <div
                           key={session.id}
-                          className={`p-4 rounded-xl border transition-all ${
+                          className={`p-4 rounded-xl border transition ${
                             idx === 0
                               ? 'border-violet-500/30 bg-violet-500/5 ring-1 ring-violet-500/10'
                               : 'border-[var(--border-primary)] hover:border-[var(--border-hover)] hover:shadow-md'

@@ -1,13 +1,22 @@
-import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class LoginDto {
   @ApiProperty({
-    description: 'Foydalanuvchi email manzili',
+    description: "Email yoki telefon raqam (masalan: admin@crm.uz yoki +998901234567)",
     example: 'admin@crm.uz',
+    minLength: 3,
   })
-  @IsEmail()
-  email: string;
+  @IsString()
+  @MinLength(3)
+  @MaxLength(255)
+  login: string;
 
   @ApiProperty({
     description: 'Foydalanuvchi paroli (kamida 6 belgi)',
@@ -63,6 +72,15 @@ export class ChangePasswordDto {
   @IsString()
   @MinLength(6)
   newPassword: string;
+}
+
+export class TelegramLoginDto {
+  @ApiProperty({
+    description: 'Telegram WebApp initData',
+  })
+  @IsString()
+  @MaxLength(8192)
+  initData: string;
 }
 
 export class UpdateProfileDto {

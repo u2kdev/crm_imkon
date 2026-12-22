@@ -367,7 +367,7 @@ export default function CEOLeadDetailPage() {
           <div className="flex items-center gap-4">
             <button
               onClick={() => router.push('/ceo/leads')}
-              className="w-9 h-9 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition-all"
+              className="w-9 h-9 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -397,7 +397,7 @@ export default function CEOLeadDetailPage() {
             </div>
             <button
               onClick={fetchLead}
-              className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition-all"
+              className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition"
             >
               <RefreshCw className="h-3.5 w-3.5" />
             </button>
@@ -414,7 +414,7 @@ export default function CEOLeadDetailPage() {
           <button
             key={t.key}
             onClick={() => setActiveTab(t.key)}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === t.key ? 'bg-emerald-500/15 text-emerald-400' : 'text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'}`}
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition ${activeTab === t.key ? 'bg-emerald-500/15 text-emerald-400' : 'text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'}`}
           >
             <t.icon className="h-3.5 w-3.5" /> {t.label}
           </button>
@@ -907,7 +907,7 @@ export default function CEOLeadDetailPage() {
                           href={getFileUrl(doc.fileUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-blue-400 transition-all"
+                          className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-blue-400 transition"
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </a>
@@ -915,7 +915,7 @@ export default function CEOLeadDetailPage() {
                       <a
                         href={getFileUrl(doc.fileUrl)}
                         download
-                        className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-emerald-400 transition-all"
+                        className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-emerald-400 transition"
                       >
                         <Download className="h-3.5 w-3.5" />
                       </a>

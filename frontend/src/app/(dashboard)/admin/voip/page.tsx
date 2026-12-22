@@ -392,10 +392,10 @@ export default function VoIPPage() {
             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium"
             style={{
               background: status?.connected
-                ? 'rgba(16,185,129,0.1)'
-                : 'rgba(244,63,94,0.1)',
-              border: `1px solid ${status?.connected ? 'rgba(16,185,129,0.3)' : 'rgba(244,63,94,0.3)'}`,
-              color: status?.connected ? '#10b981' : '#f43f5e',
+                ? 'rgba(47,174,110,0.1)'
+                : 'rgba(226,91,85,0.1)',
+              border: `1px solid ${status?.connected ? 'rgba(47,174,110,0.3)' : 'rgba(226,91,85,0.3)'}`,
+              color: status?.connected ? '#2FAE6E' : '#7094B8',
             }}
           >
             {status?.connected ? (
@@ -427,7 +427,7 @@ export default function VoIPPage() {
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition whitespace-nowrap ${
               activeTab === tab.key
                 ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
                 : 'hover:bg-[var(--bg-hover)]'
@@ -810,8 +810,8 @@ Tashqi telefon tarmog'i (PSTN)`}</pre>
             <div
               className="mt-4 p-4 rounded-xl text-sm flex items-start gap-3"
               style={{
-                background: 'rgba(59,130,246,0.06)',
-                border: '1px solid rgba(59,130,246,0.15)',
+                background: 'rgba(34,196,238,0.06)',
+                border: '1px solid rgba(34,196,238,0.15)',
               }}
             >
               <Shield className="w-5 h-5 text-blue-400 mt-0.5 shrink-0" />
@@ -1156,7 +1156,7 @@ Tashqi telefon tarmog'i (PSTN)`}</pre>
                   <button
                     key={digit}
                     onClick={() => setCallTo(callTo + digit)}
-                    className="py-4 rounded-xl text-xl font-semibold transition-all hover:scale-105 active:scale-95"
+                    className="py-4 rounded-xl text-xl font-semibold transition hover:scale-105 active:scale-95"
                     style={{
                       background: 'var(--bg-surface)',
                       border: '1px solid var(--border-primary)',

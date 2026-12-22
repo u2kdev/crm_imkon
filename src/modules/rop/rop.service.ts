@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  UnauthorizedException,
   Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -37,6 +38,7 @@ import { Country, Job } from '../core/lead-form/entities/lead-form.entity';
 import { Notification, Reminder } from '../core/shared/entities';
 import { CallRecord } from '../core/shared/entities/call-record.entity';
 import { UserPanel, UserDocument, UserMessage } from '../user-panel/entities';
+import { localMonthStart, localMonthEnd } from '../../common/utils/date.util';
 import { Income } from '../ceo/entities';
 import { RefreshToken } from '../auth/entities';
 import {
@@ -47,6 +49,7 @@ import { Role } from '../../common/constants/roles.constant';
 import { CallRecordService } from '../asterisk/call-record.service';
 import { AsteriskService } from '../asterisk/asterisk.service';
 import { NotificationGateway } from '../core/gateway/notification.gateway';
+import { PayrollService } from '../payroll/payroll.service';
 import {
   RopLeadFilterDto,
   DeleteRejectedLeadsDto,
@@ -70,6 +73,25 @@ import {
   UpdateKpiSettingsDto,
   CallFilterDto,
 } from './dto';
+import {
+  DistributionCandidate,
+  pickOperatorForLead,
+} from './lead-distribution.util';
+import {
+  assertSipLineAvailable,
+  isSipExtensionConflict,
+  listSipLines,
+  normalizeSipExtension,
+  pickFreeSipLine,
+} from '../core/users/sip-extension';
+
+const DISTRIBUTION_SUCCESS_STATUSES = [
+  LeadStatus.SUCCESS_BY_OPERATOR,
+  LeadStatus.ASSIGNED_TO_ADMIN,
+  LeadStatus.IN_PROGRESS,
+  LeadStatus.WAITING_DOCUMENTS,
+  LeadStatus.SUCCESSFULLY,
+];
 
 @Injectable()
 export class RopService {
@@ -110,6 +132,7 @@ export class RopService {
     private jwtService: JwtService,
     private configService: ConfigService,
     private dataSource: DataSource,
+    private payrollService: PayrollService,
   ) {}
 
   // ==================== DASHBOARD ====================
@@ -575,42 +598,28 @@ export class RopService {
       LeadStatus.REJECT_BY_ADMIN,
     ];
 
-    let targetLeads: Lead[];
-    if (dto.leadIds && dto.leadIds.length > 0) {
-      targetLeads = await this.leadRepository.find({
-        where: { id: In(dto.leadIds) },
-      });
+    // BUG-06: leadIds is required and non-empty (enforced by DTO).
+    // Never fall back to deleting every rejected lead.
+    const targetLeads = await this.leadRepository.find({
+      where: { id: In(dto.leadIds) },
+    });
 
-      const notFound = dto.leadIds.filter(
-        (id) => !targetLeads.some((l) => l.id === id),
+    const notFound = dto.leadIds.filter(
+      (id) => !targetLeads.some((l) => l.id === id),
+    );
+    if (notFound.length > 0) {
+      throw new NotFoundException(
+        `Ba'zi leadlar topilmadi: ${notFound.join(', ')}`,
       );
-      if (notFound.length > 0) {
-        throw new NotFoundException(
-          `Ba'zi leadlar topilmadi: ${notFound.join(', ')}`,
-        );
-      }
-
-      const invalid = targetLeads.filter(
-        (l) => !REJECTED_STATUSES.includes(l.status),
-      );
-      if (invalid.length > 0) {
-        throw new BadRequestException(
-          "Faqat rad etilgan ustundagi leadlarni (bekor qilingan, bloklangan, admin rad etgan) o'chirish mumkin",
-        );
-      }
-    } else {
-      targetLeads = await this.leadRepository.find({
-        where: { status: In(REJECTED_STATUSES) },
-      });
     }
 
-    if (targetLeads.length === 0) {
-      return {
-        success: true,
-        deletedCount: 0,
-        failedCount: 0,
-        message: "O'chiriladigan rad etilgan lead topilmadi",
-      };
+    const invalid = targetLeads.filter(
+      (l) => !REJECTED_STATUSES.includes(l.status),
+    );
+    if (invalid.length > 0) {
+      throw new BadRequestException(
+        "Faqat rad etilgan ustundagi leadlarni (bekor qilingan, bloklangan, admin rad etgan) o'chirish mumkin",
+      );
     }
 
     let deletedCount = 0;
@@ -618,7 +627,7 @@ export class RopService {
 
     for (const lead of targetLeads) {
       try {
-        await this.hardDeleteLeadWithData(lead.id);
+        await this.hardDeleteLeadWithData(lead.id, REJECTED_STATUSES);
         deletedCount++;
       } catch (err: any) {
         this.logger.error(
@@ -653,7 +662,10 @@ export class RopService {
    * Bitta leadni va unga tegishli BARCHA ma'lumotni bitta tranzaksiyada
    * butunlay o'chiradi. FK bloklarini (incomes, user_panels) oldindan hal qiladi.
    */
-  private async hardDeleteLeadWithData(leadId: string): Promise<void> {
+  private async hardDeleteLeadWithData(
+    leadId: string,
+    requiredStatuses?: LeadStatus[],
+  ): Promise<void> {
     // 1) Tranzaksiyadan oldin diskdagi fayl yo'llarini yig'amiz
     const lead = await this.leadRepository.findOne({
       where: { id: leadId },
@@ -693,6 +705,24 @@ export class RopService {
     await queryRunner.startTransaction();
     const m = queryRunner.manager;
     try {
+      // BUG-06: Re-check lead existence/status inside the transaction under a
+      // row lock to eliminate TOCTOU races (e.g. status changed concurrently).
+      const locked = await m.findOne(Lead, {
+        where: { id: leadId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!locked) {
+        throw new NotFoundException('Lead topilmadi');
+      }
+      if (requiredStatuses && !requiredStatuses.includes(locked.status)) {
+        throw new BadRequestException(
+          "Lead statusi o'zgargan — faqat rad etilgan leadlarni o'chirish mumkin",
+        );
+      }
+
+      // BUG-06: Clean up reminders linked to this lead
+      await m.delete(Reminder, { leadId });
+
       // 2) incomes — FK blokini ochish (moliya yozuvi saqlanadi, faqat lead bog'lanishi uziladi)
       await m.update(Income, { leadId }, { leadId: null as any });
 
@@ -732,7 +762,7 @@ export class RopService {
     }
 
     // 7) Tranzaksiya muvaffaqiyatli — endi yetim qolmasligi uchun lokal fayllarni o'chiramiz
-    await this.deleteLocalFiles(filePaths);
+    await this.deleteLocalFiles(filePaths, leadId);
 
     // 8) Asterisk serveridagi qo'ng'iroq yozuv (.wav) fayllarini ham o'chiramiz.
     //    Backend `ubuntu` userida ishlaydi, recording papkasi esa `asterisk`
@@ -753,16 +783,23 @@ export class RopService {
    * uploads/ ichidagi lokal fayllarni xavfsiz o'chiradi (path traversaldan himoyalangan).
    * Tashqi yoki Asterisk URL'lari e'tiborsiz qoldiriladi.
    */
-  private async deleteLocalFiles(paths: string[]): Promise<void> {
+  private async deleteLocalFiles(
+    paths: string[],
+    leadId?: string,
+  ): Promise<void> {
     if (!paths || paths.length === 0) return;
     const fs = await import('fs/promises');
     const pathMod = await import('path');
     const uploadsRoot = pathMod.resolve(process.cwd(), 'uploads');
+    // SEC-19: faqat ma'lum xavfsiz subpapkalardagi fayllarni o'chiramiz.
+    // Masalan, operator note.audioUrl orqali boshqa leadning hujjatiga
+    // ishora qilib, uni o'chirib yubora olmasligi kerak.
+    const allowedSubdirs = ['checks', 'documents', 'notes', 'audio'];
 
     for (const raw of paths) {
       if (!raw || typeof raw !== 'string') continue;
       try {
-        let rel = raw.trim();
+        let rel = raw.trim().replace(/\\/g, '/');
         const upIdx = rel.indexOf('/uploads/');
         if (upIdx >= 0) {
           rel = rel.substring(upIdx);
@@ -771,10 +808,33 @@ export class RopService {
           continue;
         }
         rel = rel.replace(/^\/+/, '');
+        const parts = rel.split('/');
+        // uploads/<allowedSubdir>/<file> — path traversal va notanish papkalarni rad etamiz
+        if (
+          parts.length < 3 ||
+          parts[0] !== 'uploads' ||
+          !allowedSubdirs.includes(parts[1]) ||
+          parts.some((p) => p === '..' || p === '.')
+        ) {
+          continue;
+        }
         const abs = pathMod.resolve(process.cwd(), rel);
         // Xavfsizlik: faqat uploads/ papkasi ichidagi fayllar
         if (abs !== uploadsRoot && !abs.startsWith(uploadsRoot + pathMod.sep)) {
           continue;
+        }
+        // SEC-19: boshqa lead hali ham shu faylga ishora qilmasligini tekshiramiz
+        if (leadId) {
+          const otherRefs: any[] = await this.leadRepository.manager.query(
+            `SELECT 1 FROM lead_documents ld WHERE ld.file_path = $1 AND ld.lead_id <> $2
+             UNION ALL
+             SELECT 1 FROM leads l WHERE l.check_image_path = $1 AND l.id <> $2
+             UNION ALL
+             SELECT 1 FROM lead_notes n WHERE n.audio_url = $1 AND n.lead_id <> $2
+             LIMIT 1`,
+            [raw, leadId],
+          );
+          if (otherRefs.length > 0) continue;
         }
         await fs.unlink(abs).catch(() => undefined);
       } catch {
@@ -789,6 +849,240 @@ export class RopService {
    * Leadni operatorga tayinlash
    * TZ v2.0: ROP NEW statusdagi leadni operatorga tayinlaydi
    */
+  // ==================== AVTOMATIK TAQSIMLASH ====================
+
+  private isAutoDistributionEnabled(rop: User): boolean {
+    const settings = (rop.kpiSettings || {}) as Record<string, any>;
+    return settings.autoDistribution !== false;
+  }
+
+  private isHighKpiMoreLeadsEnabled(rop: User): boolean {
+    const settings = (rop.kpiSettings || {}) as Record<string, any>;
+    return settings.highKpiMoreLeads !== false;
+  }
+
+  /**
+   * Build load/KPI stats for active operators supervised by the given ROPs.
+   */
+  private async buildDistributionCandidates(
+    rops: User[],
+  ): Promise<DistributionCandidate[]> {
+    if (rops.length === 0) return [];
+
+    const ropById = new Map(rops.map((rop) => [rop.id, rop]));
+    let operators: Array<{ id: string; supervisorId: string | null }> =
+      await this.userRepository.find({
+        where: {
+          role: Role.OPERATOR,
+          isActive: true,
+          supervisorId: In(rops.map((rop) => rop.id)),
+        },
+        select: ['id', 'supervisorId'],
+      });
+
+    // Backward compatibility: operators created before supervisorId was
+    // populated (including seed accounts) have supervisorId = NULL.
+    // Same fallback rule as getMyOperators(): if the ROP has no owned
+    // operators, use active unowned operators for the first enabled ROP.
+    if (operators.length === 0) {
+      const unowned = await this.userRepository.find({
+        where: {
+          role: Role.OPERATOR,
+          isActive: true,
+          supervisorId: IsNull(),
+        },
+        select: ['id', 'supervisorId'],
+      });
+      const fallbackRopId = rops[0].id;
+      operators = unowned.map((op) => ({
+        id: op.id,
+        supervisorId: fallbackRopId,
+      }));
+    }
+    if (operators.length === 0) return [];
+
+    const rows = await this.leadRepository
+      .createQueryBuilder('lead')
+      .select('lead.operatorId', 'operatorId')
+      .addSelect('COUNT(*)', 'total')
+      .addSelect(
+        'SUM(CASE WHEN lead.status IN (:...successStatuses) THEN 1 ELSE 0 END)',
+        'success',
+      )
+      .addSelect(
+        'SUM(CASE WHEN lead.status = :activeStatus THEN 1 ELSE 0 END)',
+        'active',
+      )
+      .addSelect('MAX(lead.assignedToOperatorAt)', 'lastAssignedAt')
+      .where('lead.operatorId IN (:...ids)', {
+        ids: operators.map((op) => op.id),
+      })
+      .setParameters({
+        successStatuses: DISTRIBUTION_SUCCESS_STATUSES,
+        activeStatus: LeadStatus.ASSIGNED_TO_OPERATOR,
+      })
+      .groupBy('lead.operatorId')
+      .getRawMany();
+
+    const statsMap = new Map<string, any>(
+      rows.map((row: any) => [String(row.operatorId), row]),
+    );
+
+    return operators
+      .filter(
+        (op): op is { id: string; supervisorId: string } => !!op.supervisorId,
+      )
+      .map((op) => {
+      const stats: any = statsMap.get(op.id) || {};
+      const total = Number(stats.total) || 0;
+      const success = Number(stats.success) || 0;
+      const lastAssignedAt = stats.lastAssignedAt
+        ? new Date(stats.lastAssignedAt)
+        : null;
+      const supervisor = ropById.get(op.supervisorId);
+      return {
+        operatorId: op.id,
+        ropId: op.supervisorId,
+        activeLeads: Number(stats.active) || 0,
+        totalLeads: total,
+        kpi: total > 0 ? Math.round((success / total) * 100) : 0,
+        lastAssignedAt:
+          lastAssignedAt && !isNaN(lastAssignedAt.getTime())
+            ? lastAssignedAt
+            : null,
+        highKpiMoreLeads: supervisor
+          ? this.isHighKpiMoreLeadsEnabled(supervisor)
+          : true,
+      };
+    });
+  }
+
+  /**
+   * Atomically assigns one NEW unassigned lead to the best operator of the pool.
+   * Returns assigned=false when the lead is not eligible or no operator exists.
+   */
+  private async distributeLeadToPool(
+    lead: Lead,
+    rops: User[],
+  ): Promise<{
+    assigned: boolean;
+    operatorId?: string;
+    reason?: 'no_operators' | 'already_assigned';
+  }> {
+    const candidates = await this.buildDistributionCandidates(rops);
+    const pick = pickOperatorForLead(candidates);
+    if (!pick) return { assigned: false, reason: 'no_operators' };
+
+    const updateResult = await this.leadRepository
+      .createQueryBuilder()
+      .update(Lead)
+      .set({
+        status: LeadStatus.ASSIGNED_TO_OPERATOR,
+        operatorId: pick.operatorId,
+        assignedToOperatorAt: new Date(),
+        currentRole: 'operator',
+      })
+      .where('id = :id', { id: lead.id })
+      .andWhere('operator_id IS NULL')
+      .andWhere('status = :status', { status: LeadStatus.NEW })
+      .execute();
+
+    if (!updateResult.affected) {
+      return { assigned: false, reason: 'already_assigned' };
+    }
+
+    try {
+      await this.historyRepository.save({
+        leadId: lead.id,
+        fromStatus: lead.status,
+        toStatus: LeadStatus.ASSIGNED_TO_OPERATOR,
+        changedById: pick.ropId,
+        comment: 'Avtomatik taqsimlash',
+        metadata: { auto: true, operatorId: pick.operatorId },
+      });
+      await this.notificationRepository.save({
+        userId: pick.operatorId,
+        title: 'Yangi lead tayinlandi',
+        message: `${lead.firstName} ${lead.lastName} - ${lead.phone}`,
+        type: 'notification',
+        category: 'lead',
+        entityId: lead.id,
+      });
+    } catch (error: any) {
+      this.logger.warn(
+        `Auto-distribution side effects failed for lead ${lead.id}: ${error?.message || error}`,
+      );
+    }
+
+    return { assigned: true, operatorId: pick.operatorId };
+  }
+
+  /**
+   * Auto-distribute a freshly created lead. Respects each active ROP's
+   * `kpiSettings.autoDistribution` switch (default: enabled).
+   */
+  async autoDistributeLead(leadId: string): Promise<{
+    assigned: boolean;
+    operatorId?: string;
+    reason?: string;
+  }> {
+    const lead = await this.leadRepository.findOne({ where: { id: leadId } });
+    if (!lead || lead.operatorId || lead.status !== LeadStatus.NEW) {
+      return { assigned: false, reason: 'not_eligible' };
+    }
+
+    const rops = await this.userRepository.find({
+      where: { role: Role.ROP, isActive: true },
+      select: ['id', 'kpiSettings'],
+    });
+    const enabledRops = rops.filter((rop) =>
+      this.isAutoDistributionEnabled(rop),
+    );
+    if (enabledRops.length === 0) {
+      return { assigned: false, reason: 'disabled' };
+    }
+
+    const result = await this.distributeLeadToPool(lead, enabledRops);
+    return result;
+  }
+
+  /**
+   * ROP-triggered auto-distribution of all pending NEW leads to this ROP's
+   * active operators. Requires autoDistribution to be enabled in KPI settings.
+   */
+  async autoDistributePendingLeads(ropId: string) {
+    const rop = await this.userRepository.findOne({
+      where: { id: ropId, role: Role.ROP, isActive: true },
+    });
+    if (!rop) {
+      throw new NotFoundException('ROP topilmadi');
+    }
+    if (!this.isAutoDistributionEnabled(rop)) {
+      throw new BadRequestException(
+        "Avtomatik taqsimlash o'chirilgan. Avval KPI sozlamalarida yoqing",
+      );
+    }
+
+    const pendingLeads = await this.leadRepository.find({
+      where: { status: LeadStatus.NEW, operatorId: IsNull() },
+      order: { createdAt: 'ASC' },
+      take: 100,
+    });
+
+    let assigned = 0;
+    for (const lead of pendingLeads) {
+      const result = await this.distributeLeadToPool(lead, [rop]);
+      if (result.assigned) assigned++;
+    }
+
+    return {
+      success: true,
+      total: pendingLeads.length,
+      assigned,
+      skipped: pendingLeads.length - assigned,
+    };
+  }
+
   async assignToOperator(
     leadId: string,
     dto: AssignToOperatorDto,
@@ -1138,9 +1432,28 @@ export class RopService {
     } else if (toStatus === LeadStatus.ASSIGNED_TO_OPERATOR) {
       lead.currentRole = 'operator';
     } else if (toStatus === LeadStatus.SUCCESS_BY_OPERATOR) {
+      // BUG-06: Validate payment received before marking SUCCESS_BY_OPERATOR
+      if (!lead.paymentReceived) {
+        throw new BadRequestException('To\'lov qabul qilinmaguncha SUCCESS_BY_OPERATOR statusiga o\'tish mumkin emas');
+      }
       lead.currentRole = 'rop';
     } else if (toStatus === LeadStatus.ASSIGNED_TO_ADMIN) {
+      // BUG-06: Require adminId when assigning to admin
+      if (!dto.assignToAdmin) {
+        throw new BadRequestException('ASSIGNED_TO_ADMIN statusi uchun adminId (assignToAdmin) majburiy');
+      }
+      // Verify admin exists
+      const admin = await this.userRepository.findOne({
+        where: { id: dto.assignToAdmin, role: Role.ADMIN, isActive: true },
+      });
+      if (!admin) {
+        throw new NotFoundException('Admin topilmadi');
+      }
       lead.currentRole = 'admin';
+      lead.adminId = dto.assignToAdmin;
+      lead.assignedToAdminAt = new Date();
+      // BUG-03: mark lead as verified for payroll/KPI at the moment ROP assigns it
+      lead.countedForKpi = true;
     }
 
     await this.leadRepository.save(lead);
@@ -1177,6 +1490,10 @@ export class RopService {
           .addSelect(
             `SUM(CASE WHEN lead.status IN ('${LeadStatus.SUCCESS_BY_OPERATOR}', '${LeadStatus.ASSIGNED_TO_ADMIN}', '${LeadStatus.IN_PROGRESS}', '${LeadStatus.WAITING_DOCUMENTS}', '${LeadStatus.SUCCESSFULLY}') THEN 1 ELSE 0 END)`,
             'success',
+          )
+          .addSelect(
+            `SUM(CASE WHEN lead.status = '${LeadStatus.ASSIGNED_TO_OPERATOR}' THEN 1 ELSE 0 END)`,
+            'active',
           )
           .where('lead.operatorId IN (:...ids)', { ids: operatorIds })
           .groupBy('lead.operatorId')
@@ -1284,6 +1601,7 @@ export class RopService {
       const lastCall = lastCallMap.get(op.id);
       const total = parseInt(s?.total || '0');
       const success = parseInt(s?.success || '0');
+      const activeLeads = parseInt(s?.active || '0');
       const isOnline = this.notificationGateway.isUserOnline(op.id);
       const isOnCall = onCallSet.has(op.id);
 
@@ -1303,6 +1621,7 @@ export class RopService {
         sipExtension: op.sipExtension,
         total,
         success,
+        activeLeads,
         kpi: total > 0 ? Math.round((success / total) * 100) : 0,
         todayCalls: parseInt(c?.totalCalls || '0'),
         todayCallDuration: parseInt(c?.totalDuration || '0'),
@@ -1358,7 +1677,21 @@ export class RopService {
     return undefined;
   }
 
-  async getOperatorKpi(operatorId: string, period?: string, customDate?: string) {
+  async getOperatorKpi(
+    operatorId: string,
+    ropId: string,
+    period?: string,
+    customDate?: string,
+  ) {
+    // SEC-16: verify target is an OPERATOR under this ROP
+    const operator = await this.userRepository.findOne({
+      where: { id: operatorId, role: Role.OPERATOR, supervisorId: ropId },
+      select: ['id'],
+    });
+    if (!operator) {
+      throw new NotFoundException('Operator topilmadi');
+    }
+
     const dateFilter = this.buildDateFilter(period, customDate);
     const baseWhere = (status: LeadStatus | LeadStatus[]) => {
       const w: any = { operatorId, status: Array.isArray(status) ? In(status) : status };
@@ -1411,6 +1744,8 @@ export class RopService {
       throw new BadRequestException('Bu email bilan foydalanuvchi mavjud');
     }
 
+    const requestedLine = normalizeSipExtension(dto.sipExtension);
+
     // Agar soft-deleted foydalanuvchi bo'lsa — uni qayta tiklash
     if (existing && existing.deletedAt) {
       const hashedPassword = await bcrypt.hash(dto.password, 12);
@@ -1423,33 +1758,114 @@ export class RopService {
       existing.createdById = ropId;
       existing.isActive = true;
       existing.deletedAt = null as any;
-      const restored = await this.userRepository.save(existing);
+
+      // Keep the old line only when it is still free and configured.
+      let keepLine: string | null = null;
+      if (!requestedLine) {
+        try {
+          const oldLine = normalizeSipExtension(existing.sipExtension);
+          if (oldLine) {
+            try {
+              await assertSipLineAvailable(
+                this.userRepository,
+                oldLine,
+                existing.id,
+              );
+              keepLine = oldLine;
+              existing.sipExtension = oldLine as any;
+            } catch {
+              keepLine = null;
+            }
+          }
+        } catch {
+          keepLine = null;
+        }
+      }
+
+      const restored = await this.saveOperatorWithSipLine(
+        existing,
+        requestedLine,
+        keepLine,
+      );
       return { ...restored, password: undefined };
     }
 
     const hashedPassword = await bcrypt.hash(dto.password, 12);
+    const operator = {
+      email: dto.email,
+      password: hashedPassword,
+      firstName: dto.firstName,
+      lastName: dto.lastName,
+      phone: dto.phone,
+      role: Role.OPERATOR,
+      supervisorId: ropId,
+      createdById: ropId,
+      isActive: true,
+    } as unknown as User;
 
-    try {
-      const operator = await this.userRepository.save({
-        email: dto.email,
-        password: hashedPassword,
-        firstName: dto.firstName,
-        lastName: dto.lastName,
-        phone: dto.phone,
-        role: Role.OPERATOR,
-        supervisorId: ropId,
-        createdById: ropId,
-        isActive: true,
-      });
+    const saved = await this.saveOperatorWithSipLine(operator, requestedLine);
+    return { ...saved, password: undefined };
+  }
 
-      return { ...operator, password: undefined };
-    } catch (error: any) {
-      // Unique constraint xatosi
-      if (error.code === '23505') {
-        throw new BadRequestException('Bu email bilan foydalanuvchi mavjud');
-      }
-      throw error;
+  /**
+   * Assign a SIP line and persist the operator.
+   * The partial unique index on users.sip_extension guarantees that two
+   * concurrent requests can never keep the same line: the loser gets 23505
+   * and retries with the next free line.
+   */
+  private async saveOperatorWithSipLine(
+    operator: User,
+    explicitLine: string | null,
+    keepLine: string | null = null,
+  ): Promise<User> {
+    let line = explicitLine || keepLine;
+    if (explicitLine) {
+      await assertSipLineAvailable(
+        this.userRepository,
+        explicitLine,
+        operator.id,
+      );
     }
+    if (!line) {
+      line = await pickFreeSipLine(this.userRepository);
+      if (!line) {
+        throw new BadRequestException(
+          "Bo'sh SIP liniya topilmadi. Barcha liniyalar band.",
+        );
+      }
+    }
+    operator.sipExtension = line as any;
+
+    const maxAttempts = explicitLine ? 1 : 25;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        return await this.userRepository.save(operator);
+      } catch (error: any) {
+        if (isSipExtensionConflict(error)) {
+          if (explicitLine) {
+            throw new BadRequestException(
+              `operator${explicitLine} liniyasi allaqachon band. Boshqa liniya tanlang.`,
+            );
+          }
+          if (attempt >= maxAttempts) break;
+          const nextLine = await pickFreeSipLine(this.userRepository);
+          if (!nextLine) {
+            throw new BadRequestException(
+              "Bo'sh SIP liniya topilmadi. Barcha liniyalar band.",
+            );
+          }
+          operator.sipExtension = nextLine as any;
+          continue;
+        }
+        if (error?.code === '23505') {
+          throw new BadRequestException('Bu email bilan foydalanuvchi mavjud');
+        }
+        throw error;
+      }
+    }
+    throw new BadRequestException(
+      "Bo'sh SIP liniya topilmadi. Barcha liniyalar band.",
+    );
   }
 
   /**
@@ -1468,10 +1884,55 @@ export class RopService {
       throw new NotFoundException('Operator topilmadi');
     }
 
-    Object.assign(operator, dto);
-    await this.userRepository.save(operator);
+    const wasActive = !!operator.isActive;
+    const { sipExtension, ...rest } = dto as UpdateOperatorDto & {
+      sipExtension?: string | null;
+    };
+    Object.assign(operator, rest);
+
+    let previousLine: string | null = null;
+    try {
+      previousLine = normalizeSipExtension(operator.sipExtension);
+    } catch {
+      previousLine = null;
+    }
+
+    if ('sipExtension' in (dto as Record<string, unknown>)) {
+      const line = normalizeSipExtension(sipExtension);
+      const reactivating = !wasActive && operator.isActive === true;
+      if (line && (line !== previousLine || reactivating)) {
+        await assertSipLineAvailable(this.userRepository, line, operator.id);
+      }
+      operator.sipExtension = line as any;
+    } else if (!wasActive && operator.isActive === true && previousLine) {
+      // Reactivation without touching the line: it may have been given away.
+      await assertSipLineAvailable(
+        this.userRepository,
+        previousLine,
+        operator.id,
+      );
+    }
+
+    try {
+      await this.userRepository.save(operator);
+    } catch (error: any) {
+      if (isSipExtensionConflict(error)) {
+        throw new BadRequestException(
+          'Bu SIP liniya allaqachon band. Boshqa liniya tanlang.',
+        );
+      }
+      if (error?.code === '23505') {
+        throw new BadRequestException('Bu email bilan foydalanuvchi mavjud');
+      }
+      throw error;
+    }
 
     return { ...operator, password: undefined };
+  }
+
+  /** SIP lines with current holders (free/busy for the operator form). */
+  async getSipLines() {
+    return listSipLines(this.userRepository);
   }
 
   /**
@@ -1498,14 +1959,14 @@ export class RopService {
    */
   async getOperatorDetail(operatorId: string, ropId: string, period?: string, customDate?: string) {
     const operator = await this.userRepository.findOne({
-      where: { id: operatorId, role: Role.OPERATOR },
+      where: { id: operatorId, role: Role.OPERATOR, supervisorId: ropId },
     });
 
     if (!operator) {
       throw new NotFoundException('Operator topilmadi');
     }
 
-    const stats = await this.getOperatorKpi(operatorId, period, customDate);
+    const stats = await this.getOperatorKpi(operatorId, ropId, period, customDate);
 
     return {
       id: operator.id,
@@ -1514,6 +1975,7 @@ export class RopService {
       fullName: `${operator.firstName} ${operator.lastName}`.trim(),
       email: operator.email,
       phone: operator.phone,
+      sipExtension: operator.sipExtension || null,
       isActive: operator.isActive,
       createdAt: operator.createdAt,
       ...stats,
@@ -1525,7 +1987,7 @@ export class RopService {
    */
   async getOperatorLeads(operatorId: string, ropId: string, period?: string, customDate?: string) {
     const operator = await this.userRepository.findOne({
-      where: { id: operatorId, role: Role.OPERATOR },
+      where: { id: operatorId, role: Role.OPERATOR, supervisorId: ropId },
     });
 
     if (!operator) {
@@ -2072,6 +2534,14 @@ export class RopService {
 
     await this.userRepository.save(rop);
 
+    // BUG-03: snapshot affected operators' rates so past months don't change
+    await this.payrollService.recordRopRuleChanges({
+      ropId,
+      changedById: ropId,
+      oldSettings,
+      newSettings: rop.kpiSettings,
+    });
+
     return {
       success: true,
       message: 'KPI sozlamalari saqlandi',
@@ -2121,8 +2591,8 @@ export class RopService {
       .createQueryBuilder('n')
       .leftJoinAndSelect('n.user', 'user')
       .where(
-        "(n.category = :cat AND (n.createdById = :ropId OR (n.createdById IS NULL AND n.userId IN (SELECT id FROM users WHERE supervisor_id = CAST(:ropId AS uuid))))) OR (n.category = 'reminder' AND n.userId = :ropId)",
-        { cat: 'rop_message', ropId },
+        "(n.category = :cat AND (n.createdById = :ropIdText OR (n.createdById IS NULL AND n.userId IN (SELECT id FROM users WHERE supervisor_id = CAST(:ropIdUuid AS uuid))))) OR (n.category = 'reminder' AND n.userId = CAST(:ropIdUuid AS uuid))",
+        { cat: 'rop_message', ropIdText: ropId, ropIdUuid: ropId },
       )
       .orderBy('n.createdAt', 'DESC')
       .take(50)
@@ -2519,85 +2989,78 @@ export class RopService {
   }
 
   /**
+   * Exchange impersonation code for access token (SEC-22)
+   * Used for secure cross-role impersonation without JWT in URL
+   */
+  async exchangeImpersonationCode(exchangeCode: string) {
+    const record = await this.refreshTokenRepository.findOne({
+      where: { token: exchangeCode, isRevoked: false },
+    });
+
+    if (!record) {
+      throw new UnauthorizedException('Invalid or expired exchange code');
+    }
+
+    if (new Date() > record.expiresAt) {
+      throw new UnauthorizedException('Exchange code has expired');
+    }
+
+    const panel = await this.userPanelRepository.findOne({
+      where: { id: record.userId, isActive: true },
+    });
+
+    if (!panel) {
+      throw new NotFoundException('User Panel topilmadi');
+    }
+
+    // Revoke the used exchange code
+    await this.refreshTokenRepository.update(record.id, { isRevoked: true });
+
+    // Issue new tokens for the target user panel
+    const payload = {
+      sub: panel.id,
+      email: panel.email,
+      role: 'user',
+    };
+
+    const accessToken = this.jwtService.sign(payload, {
+      secret: this.configService.get('jwt.accessSecret'),
+      expiresIn: '2h',
+    });
+
+    const refreshToken = uuidv4();
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 1);
+    await this.refreshTokenRepository.save({
+      userId: panel.id,
+      token: refreshToken,
+      expiresAt,
+    });
+
+    return {
+      accessToken,
+      refreshToken,
+      expiresIn: '2h',
+      user: {
+        id: panel.id,
+        fullName: panel.fullName,
+        role: 'user',
+      },
+    };
+  }
+
+  /**
    * Operator oylik maosh tarixi — ROP uchun
    */
-  async getOperatorSalaryHistory(operatorId: string) {
+  async getOperatorSalaryHistory(operatorId: string, ropId: string) {
+    // Verify operator belongs to this ROP
     const user = await this.userRepository.findOne({
-      where: { id: operatorId },
-      select: ['id', 'salary', 'kpiSettings'],
+      where: { id: operatorId, role: Role.OPERATOR, supervisorId: ropId },
+      select: ['id'],
     });
     if (!user) throw new NotFoundException('Operator topilmadi');
 
-    const salary = user.salary ? Number(user.salary) : 0;
-    const kpiSettings = (user as any).kpiSettings || {};
-    const currentBonus = kpiSettings.bonusPerLead ? Number(kpiSettings.bonusPerLead) : 0;
-    const history: { bonusPerLead: number; changedAt: string }[] = kpiSettings.history || [];
-
-    const monthNames = [
-      'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun',
-      'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr',
-    ];
-
-    const now = new Date();
-    const sinceDate = new Date(now.getFullYear(), now.getMonth() - 5, 1);
-
-    const rows: { month: string; cnt: string }[] = await this.leadRepository.manager.query(
-      `SELECT TO_CHAR(lh.created_at, 'YYYY-MM') as month,
-              COUNT(DISTINCT lh.lead_id)::text as cnt
-       FROM lead_history lh
-       JOIN leads l ON l.id = lh.lead_id
-       WHERE l.operator_id = $1
-         AND lh.to_status = 'success_by_operator'
-         AND lh.created_at >= $2
-       GROUP BY TO_CHAR(lh.created_at, 'YYYY-MM')`,
-      [operatorId, sinceDate],
-    );
-
-    const countMap = new Map<string, number>();
-    for (const row of rows) {
-      countMap.set(row.month, parseInt(row.cnt || '0', 10));
-    }
-
-    const months: any[] = [];
-
-    for (let i = 0; i < 6; i++) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const year = d.getFullYear();
-      const month = d.getMonth();
-      const lastDay = new Date(year, month + 1, 0, 23, 59, 59, 999);
-      const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
-
-      const sorted = [...history].sort(
-        (a, b) => new Date(a.changedAt).getTime() - new Date(b.changedAt).getTime(),
-      );
-      let bonusForMonth = currentBonus;
-      if (sorted.length > 0) {
-        bonusForMonth = sorted[0].bonusPerLead;
-        for (let h = 0; h < sorted.length; h++) {
-          if (new Date(sorted[h].changedAt) <= lastDay) {
-            bonusForMonth = h < sorted.length - 1
-              ? sorted[h + 1].bonusPerLead
-              : currentBonus;
-          }
-        }
-      }
-
-      const successCount = countMap.get(monthKey) || 0;
-
-      months.push({
-        month: monthKey,
-        label: `${monthNames[month]} ${year}`,
-        dateFrom: new Date(year, month, 1).toISOString().slice(0, 10),
-        dateTo: new Date(year, month + 1, 0).toISOString().slice(0, 10),
-        successCount,
-        bonusPerLead: bonusForMonth,
-        bonus: bonusForMonth * successCount,
-        salary,
-        total: salary + bonusForMonth * successCount,
-        isCurrent: i === 0,
-      });
-    }
-
-    return months;
+    // BUG-03: unified payroll calculation (same as operator & CEO)
+    return this.payrollService.getSalaryHistory(operatorId, 6);
   }
 }

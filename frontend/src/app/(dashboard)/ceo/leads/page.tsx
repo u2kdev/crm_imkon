@@ -1,10 +1,12 @@
-'use client';
+﻿'use client';
+import { formatLocalDate } from '@/lib/date';
 
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { Button } from '@/components/ui';
 import { ceoApi, getFileUrl } from '@/lib/api';
+import { useUrlFilters, readUrlFilters } from '@/lib/use-url-filters';
 import { useToast } from '@/components/ui/Toast';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { Skeleton, TableSkeleton } from '@/components/ui/Skeleton';
@@ -86,49 +88,49 @@ const statusConfig: Record<
 > = {
   new: {
     label: 'Yangi',
-    color: '#3b82f6',
+    color: '#22C4EE',
     dot: 'bg-blue-500',
     bg: 'bg-blue-500/15 text-blue-400',
   },
   assigned_to_operator: {
     label: 'Operatorga tayinlangan',
-    color: '#06b6d4',
+    color: '#55D4F6',
     dot: 'bg-cyan-500',
     bg: 'bg-cyan-500/15 text-cyan-400',
   },
   assigned_to_admin: {
     label: 'Adminga tayinlangan',
-    color: '#0ea5e9',
+    color: '#22C4EE',
     dot: 'bg-sky-500',
     bg: 'bg-sky-500/15 text-sky-400',
   },
   in_progress: {
     label: 'Jarayonda',
-    color: '#f59e0b',
+    color: '#8FA1B3',
     dot: 'bg-amber-500',
     bg: 'bg-amber-500/15 text-amber-400',
   },
   waiting_documents: {
     label: 'Hujjatlar kutilmoqda',
-    color: '#6366f1',
+    color: '#0D9DC7',
     dot: 'bg-indigo-500',
     bg: 'bg-indigo-500/15 text-indigo-400',
   },
   success_by_operator: {
     label: 'Operator tasdiqladi',
-    color: '#14b8a6',
+    color: '#22C4EE',
     dot: 'bg-teal-500',
     bg: 'bg-teal-500/15 text-teal-400',
   },
   successfully: {
     label: 'Muvaffaqiyatli',
-    color: '#22c55e',
+    color: '#2FAE6E',
     dot: 'bg-green-500',
     bg: 'bg-green-500/15 text-green-400',
   },
   reject_by_admin: {
     label: 'Admin rad etdi',
-    color: '#f43f5e',
+    color: '#7094B8',
     dot: 'bg-rose-500',
     bg: 'bg-rose-500/15 text-rose-400',
   },
@@ -140,7 +142,7 @@ const statusConfig: Record<
   },
   reprocess: {
     label: 'Qayta ishlash',
-    color: '#f97316',
+    color: '#7094B8',
     dot: 'bg-orange-500',
     bg: 'bg-orange-500/15 text-orange-400',
   },
@@ -348,11 +350,25 @@ function saveFiltersToStorage(filters: Record<string, string>) {
   } catch {}
 }
 function loadFiltersFromStorage(): Record<string, string> {
+  // Stage 6.5: URL query has priority over the sessionStorage snapshot.
+  const urlFilters = readUrlFilters([
+    'search',
+    'status',
+    'country',
+    'operator',
+    'admin',
+    'startDate',
+    'endDate',
+    'page',
+    'sortField',
+    'sortDir',
+  ] as const);
   try {
     const saved = sessionStorage.getItem(FILTER_STORAGE_KEY);
-    return saved ? JSON.parse(saved) : {};
+    const stored = saved ? JSON.parse(saved) : {};
+    return { ...stored, ...urlFilters };
   } catch {
-    return {};
+    return { ...urlFilters };
   }
 }
 function getDisplayName(lead: Lead) {
@@ -470,6 +486,20 @@ export default function CEOLeadsPage() {
     sortField,
     sortDir,
   ]);
+
+  // Stage 6.5: mirror the active filters into the URL.
+  useUrlFilters({
+    search: searchQuery,
+    status: statusFilter,
+    country: countryFilter,
+    operator: operatorFilter,
+    admin: adminFilter,
+    startDate,
+    endDate,
+    page: page > 1 ? page : '',
+    sortField: sortField !== 'date' ? sortField : '',
+    sortDir: sortDir !== 'desc' ? sortDir : '',
+  });
 
   useEffect(() => {
     if (searchRef.current) clearTimeout(searchRef.current);
@@ -623,7 +653,7 @@ export default function CEOLeadsPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `lidlar-${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = `lidlar-${formatLocalDate(new Date())}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       toast.success(`${allLeads.length} ta lid eksport qilindi`);
@@ -697,7 +727,7 @@ export default function CEOLeadsPage() {
               </Button>
               <button
                 onClick={fetchLeads}
-                className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition-all"
+                className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
@@ -722,7 +752,7 @@ export default function CEOLeadsPage() {
               placeholder="Ism, telefon, email bo'yicha qidirish..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-10 py-2.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500/40 transition-all"
+              className="w-full pl-10 pr-10 py-2.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500/40 transition"
             />
             {searchQuery && (
               <button
@@ -741,7 +771,7 @@ export default function CEOLeadsPage() {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                className="appearance-none pl-3 pr-8 py-2.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition-all"
+                className="appearance-none pl-3 pr-8 py-2.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition"
               >
                 {statusFilters.map((s) => (
                   <option key={s.value} value={s.value}>
@@ -753,7 +783,7 @@ export default function CEOLeadsPage() {
             </div>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border transition-all ${showFilters || activeFiltersCount > 0 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 shadow-sm shadow-emerald-500/10' : 'bg-[var(--bg-surface)] border-[var(--border-primary)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]'}`}
+              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border transition ${showFilters || activeFiltersCount > 0 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 shadow-sm shadow-emerald-500/10' : 'bg-[var(--bg-surface)] border-[var(--border-primary)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]'}`}
             >
               <Filter className="h-4 w-4" />
               <span className="hidden sm:inline">Filtrlar</span>
@@ -800,7 +830,7 @@ export default function CEOLeadsPage() {
                   {
                     label: 'Bugun',
                     getRange: () => {
-                      const d = new Date().toISOString().split('T')[0];
+                      const d = formatLocalDate(new Date());
                       return [d, d];
                     },
                   },
@@ -811,8 +841,8 @@ export default function CEOLeadsPage() {
                       const s = new Date();
                       s.setDate(e.getDate() - 7);
                       return [
-                        s.toISOString().split('T')[0],
-                        e.toISOString().split('T')[0],
+                        formatLocalDate(s),
+                        formatLocalDate(e),
                       ];
                     },
                   },
@@ -823,8 +853,8 @@ export default function CEOLeadsPage() {
                       const s = new Date();
                       s.setDate(e.getDate() - 30);
                       return [
-                        s.toISOString().split('T')[0],
-                        e.toISOString().split('T')[0],
+                        formatLocalDate(s),
+                        formatLocalDate(e),
                       ];
                     },
                   },
@@ -835,8 +865,8 @@ export default function CEOLeadsPage() {
                       const s = new Date();
                       s.setDate(e.getDate() - 90);
                       return [
-                        s.toISOString().split('T')[0],
-                        e.toISOString().split('T')[0],
+                        formatLocalDate(s),
+                        formatLocalDate(e),
                       ];
                     },
                   },
@@ -856,7 +886,7 @@ export default function CEOLeadsPage() {
                         }
                         setPage(1);
                       }}
-                      className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${isActive ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/25' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
+                      className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition ${isActive ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/25' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
                     >
                       {preset.label}
                     </button>
@@ -870,7 +900,7 @@ export default function CEOLeadsPage() {
                       setStartDate(e.target.value);
                       setPage(1);
                     }}
-                    className="px-2.5 py-1.5 text-[11px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                    className="px-2.5 py-1.5 text-[11px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition"
                   />
                   <span className="text-[10px] text-[var(--text-dim)]">—</span>
                   <input
@@ -880,8 +910,8 @@ export default function CEOLeadsPage() {
                       setEndDate(e.target.value);
                       setPage(1);
                     }}
-                    max={new Date().toISOString().split('T')[0]}
-                    className="px-2.5 py-1.5 text-[11px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                    max={formatLocalDate(new Date())}
+                    className="px-2.5 py-1.5 text-[11px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition"
                   />
                 </div>
               </div>
@@ -899,7 +929,7 @@ export default function CEOLeadsPage() {
                     setOperatorFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full appearance-none px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition-all"
+                  className="w-full appearance-none px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition"
                 >
                   <option value="">Barcha operatorlar</option>
                   {operators.map((op) => (
@@ -919,7 +949,7 @@ export default function CEOLeadsPage() {
                     setAdminFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full appearance-none px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition-all"
+                  className="w-full appearance-none px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition"
                 >
                   <option value="">Barcha adminlar</option>
                   {admins.map((a) => (
@@ -939,7 +969,7 @@ export default function CEOLeadsPage() {
                     setCountryFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full appearance-none px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition-all"
+                  className="w-full appearance-none px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition"
                 >
                   <option value="">Barcha davlatlar</option>
                   {countries.map((c) => (
@@ -1253,7 +1283,7 @@ export default function CEOLeadsPage() {
                       <td className="px-4 py-3 text-right">
                         <Link
                           href={`/ceo/leads/${lead.id}`}
-                          className="w-7 h-7 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-emerald-400 hover:border-emerald-500/30 hover:bg-emerald-500/5 transition-all opacity-0 group-hover:opacity-100"
+                          className="w-7 h-7 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-emerald-400 hover:border-emerald-500/30 hover:bg-emerald-500/5 transition opacity-0 group-hover:opacity-100"
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </Link>
@@ -1278,7 +1308,7 @@ export default function CEOLeadsPage() {
               <button
                 onClick={() => setPage(Math.max(1, page - 1))}
                 disabled={page === 1}
-                className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] disabled:opacity-30 disabled:pointer-events-none transition-all"
+                className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] disabled:opacity-30 disabled:pointer-events-none transition"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -1292,7 +1322,7 @@ export default function CEOLeadsPage() {
                   <button
                     key={pn}
                     onClick={() => setPage(pn)}
-                    className={`w-8 h-8 rounded-lg text-xs font-medium transition-all ${page === pn ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25' : 'border border-[var(--border-primary)] text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]'}`}
+                    className={`w-8 h-8 rounded-lg text-xs font-medium transition ${page === pn ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25' : 'border border-[var(--border-primary)] text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]'}`}
                   >
                     {pn}
                   </button>
@@ -1301,7 +1331,7 @@ export default function CEOLeadsPage() {
               <button
                 onClick={() => setPage(Math.min(totalPages, page + 1))}
                 disabled={page === totalPages}
-                className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] disabled:opacity-30 disabled:pointer-events-none transition-all"
+                className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] disabled:opacity-30 disabled:pointer-events-none transition"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>

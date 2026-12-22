@@ -10,7 +10,9 @@ import {
   Query,
   UseGuards,
   Request,
+  Res,
 } from '@nestjs/common';
+import { Response } from 'express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CeoService } from './ceo.service';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -25,6 +27,9 @@ import {
   SetSalaryDto,
   CreateExpenseDto,
   CreateIncomeDto,
+  UpdateExpenseDto,
+  UpdateIncomeDto,
+  UpdateRopKpiSettingsDto,
   AnalyticsFilterDto,
   BroadcastNotificationDto,
   CreateCeoReminderDto,
@@ -135,7 +140,7 @@ export class CeoController {
   }
 
   @Put('expenses/:id')
-  async updateExpense(@Param('id') id: string, @Body() dto: any, @Request() req) {
+  async updateExpense(@Param('id') id: string, @Body() dto: UpdateExpenseDto, @Request() req) {
     return this.ceoService.updateExpense(id, dto, req.user.id);
   }
 
@@ -155,7 +160,7 @@ export class CeoController {
   }
 
   @Put('incomes/:id')
-  async updateIncome(@Param('id') id: string, @Body() dto: any, @Request() req) {
+  async updateIncome(@Param('id') id: string, @Body() dto: UpdateIncomeDto, @Request() req) {
     return this.ceoService.updateIncome(id, dto, req.user.id);
   }
 
@@ -230,9 +235,10 @@ export class CeoController {
   @Put('kpi/settings/:ropId')
   async updateRopKpiSettings(
     @Param('ropId') ropId: string,
-    @Body() data: any,
+    @Body() dto: UpdateRopKpiSettingsDto,
+    @Request() req,
   ) {
-    return this.ceoService.updateRopKpiSettings(ropId, data);
+    return this.ceoService.updateRopKpiSettings(ropId, dto, req.user?.id);
   }
 
   @Get('reports')
@@ -249,8 +255,19 @@ export class CeoController {
   async exportReport(
     @Param('type') type: string,
     @Query() filters: CeoReportFilterDto,
+    @Res() res: Response,
   ) {
-    return this.ceoService.exportReport(type, filters);
+    const { buffer, filename } = await this.ceoService.exportReport(type, filters);
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${filename}"`,
+    );
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.send(buffer);
   }
 
   @Get('organization/tree')

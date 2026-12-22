@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Button, LoadingSpinner, Modal } from '@/components/ui';
+import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { useT } from '@/contexts/LangContext';
 import { ropApi } from '@/lib/api';
 import {
@@ -34,6 +35,7 @@ interface Operator {
 
 export default function NotificationsPage() {
   const t = useT();
+  const confirm = useConfirm();
   const [isLoading, setIsLoading] = useState(true);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [operators, setOperators] = useState<Operator[]>([]);
@@ -90,7 +92,12 @@ export default function NotificationsPage() {
   };
 
   const deleteNotification = async (id: string) => {
-    if (!confirm("O'chirmoqchimisiz?")) return;
+    const ok = await confirm({
+      title: "Bildirishnomani o'chirish",
+      message: "O'chirmoqchimisiz?",
+      confirmText: "O'chirish",
+    });
+    if (!ok) return;
     setNotifications(notifications.filter((n) => n.id !== id));
   };
 

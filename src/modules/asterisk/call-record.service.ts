@@ -104,13 +104,14 @@ export class CallRecordService {
   async findLatestRingingByPhone(last9: string): Promise<CallRecord | null> {
     return this.callRecordRepo
       .createQueryBuilder('cr')
-      .where('cr.leadPhone LIKE :phone', { phone: `%${last9}` })
+      .where('right(cr.leadPhone, 9) = :phone', { phone: last9 })
       .andWhere('cr.type = :type', { type: CallType.INCOMING })
       .andWhere('cr.status = :status', { status: CallStatus.RINGING })
       .andWhere('cr.createdAt > :since', {
         since: new Date(Date.now() - 60000),
       })
       .orderBy('cr.createdAt', 'DESC')
+      .addOrderBy('cr.id', 'DESC')
       .getOne();
   }
 
@@ -139,6 +140,7 @@ export class CallRecordService {
 
   /**
    * Update call record when call status changes (with state machine validation)
+   * BUG-11: Use save() for optimistic locking with @VersionColumn
    */
   async updateCallStatus(
     id: string,
@@ -162,8 +164,8 @@ export class CallRecordService {
     // If no status change, just update extra fields
     if (!status) {
       if (extra && Object.keys(extra).length > 0) {
-        await this.callRecordRepo.update(id, { ...extra });
-        return this.callRecordRepo.findOne({ where: { id } });
+        Object.assign(current, extra);
+        return this.callRecordRepo.save(current);
       }
       return current;
     }
@@ -177,22 +179,12 @@ export class CallRecordService {
       return current;
     }
 
-    try {
-      await this.callRecordRepo.update(id, { status, ...extra });
-    } catch (err: any) {
-      // Optimistic locking conflict — another process updated first
-      if (
-        err.message?.includes('version') ||
-        err.name === 'OptimisticLockVersionMismatchError'
-      ) {
-        this.logger.warn(
-          `Optimistic lock conflict on record ${id}, refetching...`,
-        );
-        return this.callRecordRepo.findOne({ where: { id } });
-      }
-      throw err;
+    // Apply changes and save (BUG-11: save() handles @VersionColumn optimistic locking)
+    current.status = status;
+    if (extra) {
+      Object.assign(current, extra);
     }
-    return this.callRecordRepo.findOne({ where: { id } });
+    return this.callRecordRepo.save(current);
   }
 
   /**
@@ -276,6 +268,22 @@ export class CallRecordService {
   async getCallById(id: string): Promise<CallRecord | null> {
     return this.callRecordRepo.findOne({
       where: { id },
+      relations: ['operator', 'lead'],
+    });
+  }
+
+  /**
+   * Find a call record by recording filename
+   */
+  async findByFilename(filename: string): Promise<CallRecord | null> {
+    // recordingPath stores the filename without extension in some cases
+    // We check both exact match and with .wav extension
+    const baseName = filename.replace('.wav', '');
+    return this.callRecordRepo.findOne({
+      where: [
+        { recordingPath: filename },
+        { recordingPath: baseName },
+      ],
       relations: ['operator', 'lead'],
     });
   }
@@ -412,10 +420,19 @@ export class CallRecordService {
     const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000);
 
     // Fix stuck RINGING records (10 min — generous for queue retries)
+    // BUG-11: Set callbackStatus: PENDING for missed incoming calls
     const ringingResult = await this.callRecordRepo
       .createQueryBuilder()
       .update(CallRecord)
-      .set({ status: CallStatus.NO_ANSWER, endedAt: now })
+      .set({ 
+        status: CallStatus.NO_ANSWER, 
+        endedAt: now,
+        callbackStatus: () => 
+          `CASE 
+            WHEN "callback_status" = 'none' AND "type" = 'incoming' THEN 'pending'
+            ELSE "callback_status"
+          END`,
+      })
       .where('status = :status', { status: CallStatus.RINGING })
       .andWhere('"ended_at" IS NULL')
       .andWhere('"created_at" < :cutoff', { cutoff: tenMinutesAgo })
@@ -545,11 +562,12 @@ export class CallRecordService {
     // Find the most recent incoming call record for this number that has no lead linked yet
     const record = await this.callRecordRepo
       .createQueryBuilder('cr')
-      .where('cr.leadPhone LIKE :phone', { phone: `%${last9}` })
+      .where('right(cr.leadPhone, 9) = :phone', { phone: last9 })
       .andWhere('cr.type = :type', { type: CallType.INCOMING })
       .andWhere('cr.leadId IS NULL')
       .andWhere('cr.createdAt > :since', { since: tenMinutesAgo })
       .orderBy('cr.createdAt', 'DESC')
+      .addOrderBy('cr.id', 'DESC')
       .getOne();
 
     if (!record) {
@@ -574,11 +592,12 @@ export class CallRecordService {
     const record = await this.callRecordRepo
       .createQueryBuilder('cr')
       .leftJoinAndSelect('cr.operator', 'op')
-      .where('cr.leadPhone LIKE :phone', { phone: `%${last9}` })
+      .where('right(cr.leadPhone, 9) = :phone', { phone: last9 })
       .andWhere('cr.status = :status', { status: CallStatus.ANSWERED })
       .andWhere('cr.operatorId IS NOT NULL')
       .andWhere('cr.duration > 0')
       .orderBy('cr.createdAt', 'DESC')
+      .addOrderBy('cr.id', 'DESC')
       .getOne();
 
     if (!record?.operator?.sipExtension) {

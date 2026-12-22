@@ -10,6 +10,7 @@ import {
 } from 'typeorm';
 import { User } from '../../core/users/entities';
 import { Lead } from '../../core/leads/entities';
+import { decimalTransformer } from '../../../common/transformers/decimal.transformer';
 
 /**
  * Xarajatlar (CEO nazorat qiladi)
@@ -26,7 +27,12 @@ export class Expense {
   @Column({ type: 'text', nullable: true })
   description: string;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2 })
+  @Column({
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+    transformer: decimalTransformer,
+  })
   amount: number;
 
   @Column({ default: 'UZS' })
@@ -84,7 +90,12 @@ export class Income {
   @Column({ type: 'text', nullable: true })
   description: string;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2 })
+  @Column({
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+    transformer: decimalTransformer,
+  })
   amount: number;
 
   @Column({ default: 'UZS' })
@@ -154,6 +165,7 @@ export class EmployeePerformance {
     precision: 5,
     scale: 2,
     default: 0,
+    transformer: decimalTransformer,
   })
   conversionRate: number;
 

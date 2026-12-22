@@ -92,31 +92,31 @@ const getTimeStatus = (dateStr: string, isCompleted: boolean) => {
   if (isCompleted)
     return {
       labelKey: 'reminder_done',
-      color: '#10b981',
+      color: '#2FAE6E',
       bgClass: 'bg-emerald-500/10',
     };
   const diff = new Date(dateStr).getTime() - Date.now();
   if (diff < 0)
     return {
       labelKey: 'reminder_expired',
-      color: '#ef4444',
+      color: '#E25B55',
       bgClass: 'bg-rose-500/10',
     };
   if (diff < 3600000)
     return {
       labelKey: 'reminder_less_hour',
-      color: '#f59e0b',
+      color: '#8FA1B3',
       bgClass: 'bg-amber-500/10',
     };
   if (diff < 86400000)
     return {
       labelKey: 'reminder_today_label',
-      color: '#3b82f6',
+      color: '#22C4EE',
       bgClass: 'bg-blue-500/10',
     };
   return {
     labelKey: 'reminder_scheduled',
-    color: '#6366f1',
+    color: '#0D9DC7',
     bgClass: 'bg-indigo-500/10',
   };
 };
@@ -423,35 +423,35 @@ export default function OperatorRemindersPage() {
           {
             label: t('reminder_stat_all'),
             value: stats.total,
-            color: '#6366f1',
+            color: '#0D9DC7',
             icon: Bell,
             filterKey: 'all' as const,
           },
           {
             label: t('reminder_pending'),
             value: stats.pending,
-            color: '#f59e0b',
+            color: '#8FA1B3',
             icon: Timer,
             filterKey: 'pending' as const,
           },
           {
             label: t('reminder_completed'),
             value: stats.completed,
-            color: '#10b981',
+            color: '#2FAE6E',
             icon: CheckCircle2,
             filterKey: 'completed' as const,
           },
           {
             label: t('reminder_overdue'),
             value: stats.overdue,
-            color: '#ef4444',
+            color: '#E25B55',
             icon: AlertTriangle,
             filterKey: 'overdue' as const,
           },
           {
             label: t('reminder_stat_urgent'),
             value: stats.urgent,
-            color: '#dc2626',
+            color: '#E25B55',
             icon: Clock,
             filterKey: 'urgent' as const,
           },
@@ -459,7 +459,7 @@ export default function OperatorRemindersPage() {
           <button
             key={s.label}
             onClick={() => setFilter(s.filterKey)}
-            className={`crm-card rounded-xl p-3 flex items-center gap-3 text-left transition-all hover:ring-1 ${filter === s.filterKey ? 'ring-1' : ''}`}
+            className={`crm-card rounded-xl p-3 flex items-center gap-3 text-left transition hover:ring-1 ${filter === s.filterKey ? 'ring-1' : ''}`}
             style={{
               borderColor: filter === s.filterKey ? s.color + '60' : undefined,
             }}
@@ -630,7 +630,7 @@ export default function OperatorRemindersPage() {
                 return (
                   <div
                     key={reminder.id}
-                    className={`crm-card rounded-xl p-3.5 transition-all ${
+                    className={`crm-card rounded-xl p-3.5 transition ${
                       reminder.isCompleted
                         ? 'opacity-50'
                         : urgent
@@ -656,7 +656,7 @@ export default function OperatorRemindersPage() {
                         ) : isOverdue || urgent ? (
                           <AlertTriangle
                             className="w-4 h-4"
-                            style={{ color: '#ef4444' }}
+                            style={{ color: '#E25B55' }}
                           />
                         ) : (
                           <Clock

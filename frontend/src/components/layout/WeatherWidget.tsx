@@ -1,7 +1,6 @@
 ﻿'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useThemeStore } from '@/store';
 import { FlagIcon } from '@/components/ui/FlagIcon';
 import axios from 'axios';
 
@@ -104,12 +103,12 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
           })}
           <defs>
             <radialGradient id="sunGrad" cx="0.35" cy="0.35" r="0.65">
-              <stop offset="0%" stopColor="#FFE066" />
-              <stop offset="100%" stopColor="#F59E0B" />
+              <stop offset="0%" stopColor="#55D4F6" />
+              <stop offset="100%" stopColor="#8FA1B3" />
             </radialGradient>
             <linearGradient id="sunRayGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#FBBF24" />
-              <stop offset="100%" stopColor="#F59E0B" />
+              <stop offset="0%" stopColor="#8FA1B3" />
+              <stop offset="100%" stopColor="#8FA1B3" />
             </linearGradient>
           </defs>
         </svg>
@@ -118,7 +117,7 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
     case 'cloudy':
       return (
         <svg width={s} height={s} viewBox="0 0 64 64" fill="none">
-          <circle cx="44" cy="20" r="8" fill="#FBBF24" opacity="0.8">
+          <circle cx="44" cy="20" r="8" fill="#8FA1B3" opacity="0.8">
             <animate
               attributeName="opacity"
               values="0.6;0.9;0.6"
@@ -140,8 +139,8 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
           </path>
           <defs>
             <linearGradient id="cloudGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#E2E8F0" />
-              <stop offset="100%" stopColor="#CBD5E1" />
+              <stop offset="0%" stopColor="#E7EBEE" />
+              <stop offset="100%" stopColor="#C8D0D7" />
             </linearGradient>
           </defs>
         </svg>
@@ -188,12 +187,12 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
           ))}
           <defs>
             <linearGradient id="rainCloudGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#94A3B8" />
-              <stop offset="100%" stopColor="#64748B" />
+              <stop offset="0%" stopColor="#98A2AB" />
+              <stop offset="100%" stopColor="#6B7681" />
             </linearGradient>
             <linearGradient id="rainDrop" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#60A5FA" />
-              <stop offset="100%" stopColor="#3B82F6" />
+              <stop offset="0%" stopColor="#55D4F6" />
+              <stop offset="100%" stopColor="#22C4EE" />
             </linearGradient>
           </defs>
         </svg>
@@ -213,7 +212,7 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
               y={52}
               textAnchor="middle"
               fontSize="10"
-              fill="#93C5FD"
+              fill="#22C4EE"
             >
               <animate
                 attributeName="y"
@@ -232,8 +231,8 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
           ))}
           <defs>
             <linearGradient id="snowCloudGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#CBD5E1" />
-              <stop offset="100%" stopColor="#94A3B8" />
+              <stop offset="0%" stopColor="#C8D0D7" />
+              <stop offset="100%" stopColor="#98A2AB" />
             </linearGradient>
           </defs>
         </svg>
@@ -248,8 +247,8 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
           />
           <path
             d="M30 36 L26 46 L32 44 L28 56 L38 42 L32 44 L36 36Z"
-            fill="#FBBF24"
-            stroke="#F59E0B"
+            fill="#8FA1B3"
+            stroke="#8FA1B3"
             strokeWidth="0.5"
           >
             <animate
@@ -261,8 +260,8 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
           </path>
           <defs>
             <linearGradient id="thunderCloudGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#64748B" />
-              <stop offset="100%" stopColor="#475569" />
+              <stop offset="0%" stopColor="#6B7681" />
+              <stop offset="100%" stopColor="#3F4A54" />
             </linearGradient>
           </defs>
         </svg>
@@ -276,7 +275,7 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
             fill="url(#drizzleCloudGrad)"
           />
           {[24, 34].map((x, i) => (
-            <circle key={i} cx={x} cy={46} r="1.5" fill="#93C5FD">
+            <circle key={i} cx={x} cy={46} r="1.5" fill="#22C4EE">
               <animate
                 attributeName="cy"
                 values="44;52;44"
@@ -293,8 +292,8 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
           ))}
           <defs>
             <linearGradient id="drizzleCloudGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#A0AEC0" />
-              <stop offset="100%" stopColor="#718096" />
+              <stop offset="0%" stopColor="#98A2AB" />
+              <stop offset="100%" stopColor="#6B7681" />
             </linearGradient>
           </defs>
         </svg>
@@ -310,7 +309,7 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
               y1={y}
               x2="48"
               y2={y}
-              stroke="#94A3B8"
+              stroke="#98A2AB"
               strokeWidth="3"
               strokeLinecap="round"
               opacity={0.5 + i * 0.15}
@@ -335,14 +334,13 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
     default:
       return (
         <svg width={s} height={s} viewBox="0 0 64 64" fill="none">
-          <circle cx="32" cy="32" r="14" fill="#FBBF24" />
+          <circle cx="32" cy="32" r="14" fill="#8FA1B3" />
         </svg>
       );
   }
 };
 
 const WeatherWidget = () => {
-  const { theme } = useThemeStore();
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [cityName, setCityName] = useState('');
@@ -683,312 +681,123 @@ const WeatherWidget = () => {
   );
 
   const weatherInfo = weather ? getWeatherInfo(weather.weatherCode) : null;
-  const isDark = theme === 'dark';
-
-  if (loading) {
-    return (
-      <div className="flex items-center gap-2">
-        <div
-          className="h-9 w-24 rounded-xl animate-pulse"
-          style={{ background: 'var(--bg-muted)' }}
-        />
-        <div
-          className="h-9 w-28 rounded-xl animate-pulse"
-          style={{ background: 'var(--bg-muted)' }}
-        />
-      </div>
-    );
-  }
-
   const diffNum = usdRate ? parseFloat(usdRate.diff) : 0;
-  const isUp = diffNum > 0;
-  const isDown = diffNum < 0;
-
   const eurDiffNum = eurRate ? parseFloat(eurRate.diff) : 0;
-  const eurIsUp = eurDiffNum > 0;
-  const eurIsDown = eurDiffNum < 0;
-
-  /* Helper: render a compact currency pill */
-  const CurrencyPill = ({
-    label,
-    rate,
-    diff,
-    up,
-    down,
-    icon,
-    color,
-  }: {
-    label: string;
-    rate: string;
-    diff: string;
-    up: boolean;
-    down: boolean;
-    icon: React.ReactNode;
-    color: string;
-  }) => (
-    <div
-      className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl transition-all cursor-default group"
-      style={{
-        background: isDark
-          ? `linear-gradient(135deg, ${color}14, ${color}0F)`
-          : `linear-gradient(135deg, ${color}0F, ${color}0A)`,
-        border: `1px solid ${isDark ? `${color}2E` : `${color}1F`}`,
-      }}
-      title={`Markaziy Bank kursi • O'zgarish: ${up ? '+' : ''}${diff} so'm`}
-    >
-      <div
-        className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
-        style={{
-          background: isDark ? `${color}26` : `${color}1A`,
-        }}
-      >
-        {icon}
-      </div>
-      <div className="flex flex-col">
-        <div className="flex items-baseline gap-1.5">
-          <span
-            className="text-[13px] font-bold leading-tight tabular-nums"
-            style={{
-              color: 'var(--text-primary)',
-              fontFeatureSettings: '"tnum"',
-            }}
-          >
-            {Number(rate).toLocaleString('uz-UZ')}
-          </span>
-          <span
-            className="text-[9px] font-semibold leading-tight"
-            style={{ color: 'var(--text-dim)' }}
-          >
-            so&apos;m
-          </span>
-        </div>
-        <div className="flex items-center gap-1">
-          <span
-            className="text-[9px] font-medium leading-tight"
-            style={{ color: 'var(--text-dim)' }}
-          >
-            {label}
-          </span>
-          <span
-            className="text-[9px] font-bold leading-tight tabular-nums flex items-center gap-0.5"
-            style={{
-              color: up
-                ? 'rgb(34,197,94)'
-                : down
-                  ? 'rgb(239,68,68)'
-                  : 'var(--text-dim)',
-              fontFeatureSettings: '"tnum"',
-            }}
-          >
-            {up ? (
-              <svg width="8" height="8" viewBox="0 0 10 10" fill="currentColor">
-                <path d="M5 1L9 6H1L5 1Z" />
-              </svg>
-            ) : down ? (
-              <svg width="8" height="8" viewBox="0 0 10 10" fill="currentColor">
-                <path d="M5 9L1 4H9L5 9Z" />
-              </svg>
-            ) : null}
-            {up ? '+' : ''}
-            {diff}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-
-  const selectedClock = worldClocks[clockIdx];
+  const selectedClock = worldClocks[clockIdx] ?? worldClocks[0];
+  const rateItems = [
+    usdRate ? { label: 'USD', rate: usdRate.rate, diff: usdRate.diff, num: diffNum } : null,
+    eurRate ? { label: 'EUR', rate: eurRate.rate, diff: eurRate.diff, num: eurDiffNum } : null,
+  ].filter(Boolean) as Array<{ label: string; rate: string; diff: string; num: number }>;
 
   return (
-    <div className="flex items-center gap-2">
-      {/* USD */}
-      {usdRate && (
-        <CurrencyPill
-          label="USD"
-          rate={usdRate.rate}
-          diff={usdRate.diff}
-          up={isUp}
-          down={isDown}
-          color="#10B981"
-          icon={
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ color: '#10B981' }}
-            >
-              <line x1="12" y1="1" x2="12" y2="23" />
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-            </svg>
-          }
-        />
-      )}
-
-      {/* EUR */}
-      {eurRate && (
-        <CurrencyPill
-          label="EUR"
-          rate={eurRate.rate}
-          diff={eurRate.diff}
-          up={eurIsUp}
-          down={eurIsDown}
-          color="#6366F1"
-          icon={
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ color: '#6366F1' }}
-            >
-              <path d="M4 10h12M4 14h12M6 6a8 8 0 0 1 0 12" />
-            </svg>
-          }
-        />
-      )}
-
-      {(usdRate || eurRate) && (
+    <div className="flex items-center gap-1.5">
+      {rateItems.length > 0 && (
         <div
-          className="hidden sm:block w-px h-7"
-          style={{ background: 'var(--border-primary)' }}
-        />
-      )}
-
-      {/* Weather */}
-      {weather && weatherInfo && (
-        <div
-          className="flex items-center gap-2 px-3 py-1.5 rounded-xl transition-all cursor-default group"
-          style={{
-            background: isDark
-              ? 'linear-gradient(135deg, rgba(99,102,241,0.08), rgba(59,130,246,0.06))'
-              : 'linear-gradient(135deg, rgba(99,102,241,0.05), rgba(59,130,246,0.04))',
-            border: `1px solid ${isDark ? 'rgba(99,102,241,0.15)' : 'rgba(99,102,241,0.1)'}`,
-          }}
-          title={`${weatherInfo.label} • Namlik: ${weather.humidity}% • Shamol: ${weather.windSpeed} km/s`}
+          className="hidden h-9 items-center gap-3 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 xl:flex"
+          title="Markaziy Bank kurslari"
         >
-          <div className="flex-shrink-0 transform group-hover:scale-110 transition-transform duration-300">
-            <WeatherIcon type={weatherInfo.type} size={30} />
-          </div>
-          <div className="flex flex-col">
-            <div className="flex items-baseline gap-0.5">
-              <span
-                className="text-[15px] font-bold leading-tight"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                {weather.temperature}°
+          {rateItems.map((r, idx) => (
+            <div key={r.label} className="flex items-center gap-2">
+              {idx > 0 && <span className="h-4 w-px bg-[var(--border-primary)]" />}
+              <span className="text-[9.5px] font-semibold tracking-[0.08em] text-[var(--text-muted)]">
+                {r.label}
+              </span>
+              <span className="text-[12.5px] font-semibold tabular-nums text-[var(--text-primary)]">
+                {Number(r.rate).toLocaleString('uz-UZ')}
               </span>
               <span
-                className="text-[9px] font-medium"
-                style={{ color: 'var(--text-muted)' }}
+                className="flex items-center gap-0.5 text-[10px] font-semibold tabular-nums"
+                style={{
+                  color: r.num > 0
+                    ? 'var(--econ-positive)'
+                    : r.num < 0
+                      ? 'var(--econ-negative)'
+                      : 'var(--text-muted)',
+                }}
               >
-                C
+                {r.num > 0 ? '\u25B2' : r.num < 0 ? '\u25BC' : ''}
+                {r.num > 0 ? '+' : ''}
+                {r.diff}
               </span>
             </div>
-            <span
-              className="text-[9px] leading-tight font-medium"
-              style={{ color: 'var(--text-dim)' }}
-            >
-              {cityName}
-            </span>
-          </div>
+          ))}
         </div>
       )}
 
-      <div
-        className="hidden sm:block w-px h-7"
-        style={{ background: 'var(--border-primary)' }}
-      />
-
-      {/* World Clock — single, clickable to change */}
-      <div className="hidden sm:flex items-center relative">
+      {weather && weatherInfo && (
         <div
-          className="flex items-center gap-1.5 cursor-pointer px-2.5 py-1.5 rounded-xl transition-all hover:bg-[var(--bg-muted)]"
-          onClick={() => setClockDropdownOpen((prev) => !prev)}
-          title={`${selectedClock.label} vaqti — bosib o'zgartiring`}
+          className="hidden h-9 items-center gap-1.5 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 md:flex"
+          title={`${weatherInfo.label} \u00B7 Namlik: ${weather.humidity}% \u00B7 Shamol: ${weather.windSpeed} km/s`}
         >
-          <FlagIcon code={selectedClock.code} size={22} rounded />
-          <div className="flex flex-col">
-            <span
-              className="text-[15px] font-bold tracking-tight tabular-nums leading-tight"
-              style={{
-                color: 'var(--text-primary)',
-                fontFeatureSettings: '"tnum"',
-              }}
-            >
+          <WeatherIcon type={weatherInfo.type} size={22} />
+          <span className="text-[12.5px] font-semibold tabular-nums leading-none text-[var(--text-primary)]">
+            {weather.temperature}&deg;C
+          </span>
+          <span className="hidden text-[10px] font-medium leading-none text-[var(--text-muted)] lg:inline">
+            {cityName}
+          </span>
+        </div>
+      )}
+
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => setClockDropdownOpen((prev) => !prev)}
+          aria-label={`Vaqt: ${selectedClock.label}`}
+          aria-expanded={clockDropdownOpen}
+          className="flex h-9 items-center gap-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] px-2.5 text-left transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--bg-hover)]"
+          title={`${selectedClock.label} vaqti \u2014 bosib o'zgartiring`}
+        >
+          <FlagIcon code={selectedClock.code} size={18} rounded />
+          <span className="flex flex-col leading-none">
+            <span className="text-[12.5px] font-semibold tabular-nums tracking-tight text-[var(--text-primary)]">
               {getTimeInTz(selectedClock.tz)}
             </span>
-            <span
-              className="text-[8px] leading-tight font-medium"
-              style={{ color: 'var(--text-dim)' }}
-            >
-              {selectedClock.label} • {formatDate(currentTime, selectedClock.tz)}
+            <span className="mt-1 hidden text-[9.5px] font-medium leading-none text-[var(--text-muted)] sm:block">
+              {selectedClock.label} &middot; {formatDate(currentTime, selectedClock.tz)}
             </span>
-          </div>
+          </span>
           <svg
             width="10"
             height="10"
             viewBox="0 0 10 10"
-            fill="var(--text-dim)"
-            className={`ml-0.5 transition-transform ${clockDropdownOpen ? 'rotate-180' : ''}`}
+            fill="none"
+            className={`ml-0.5 text-[var(--text-muted)] transition-transform ${clockDropdownOpen ? 'rotate-180' : ''}`}
           >
-            <path d="M2 3.5L5 7L8 3.5" stroke="var(--text-dim)" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M2 3.5L5 7L8 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </div>
+        </button>
 
-        {/* Dropdown */}
         {clockDropdownOpen && (
           <>
             <div
               className="fixed inset-0 z-40"
               onClick={() => setClockDropdownOpen(false)}
             />
-            <div
-              className="absolute right-0 top-full mt-1 z-50 w-56 max-h-80 overflow-y-auto rounded-xl border shadow-xl shadow-black/20"
-              style={{
-                background: 'var(--bg-primary)',
-                borderColor: 'var(--border-primary)',
-              }}
-            >
+            <div className="absolute right-0 top-full z-50 mt-2 max-h-80 w-60 overflow-y-auto rounded-xl border border-[var(--border-primary)] bg-[var(--bg-elevated)] p-1 shadow-[var(--shadow-lg)]">
               {worldClocks.map((c, i) => (
                 <button
                   key={c.code}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors hover:bg-[var(--bg-muted)] ${
-                    i === clockIdx ? 'bg-[var(--bg-muted)]' : ''
+                  type="button"
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[var(--bg-hover)] ${
+                    i === clockIdx ? 'bg-[var(--accent-muted)]' : ''
                   }`}
                   onClick={() => {
                     setClockIdx(i);
                     setClockDropdownOpen(false);
                   }}
                 >
-                  <FlagIcon code={c.code} size={20} rounded />
-                  <div className="flex flex-col flex-1 min-w-0">
-                    <span
-                      className="text-xs font-medium truncate"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
+                  <FlagIcon code={c.code} size={18} rounded />
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[12px] font-medium text-[var(--text-primary)]">
                       {c.label}
                     </span>
-                    <span
-                      className="text-[10px] tabular-nums font-bold"
-                      style={{
-                        color: 'var(--text-secondary)',
-                        fontFeatureSettings: '"tnum"',
-                      }}
-                    >
+                    <span className="text-[10.5px] font-semibold tabular-nums text-[var(--text-muted)]">
                       {getTimeInTz(c.tz)}
                     </span>
                   </div>
                   {i === clockIdx && (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgb(34,197,94)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                   )}
@@ -997,25 +806,6 @@ const WeatherWidget = () => {
             </div>
           </>
         )}
-      </div>
-
-      {/* Main local date below clocks on mobile */}
-      <div className="sm:hidden flex flex-col items-end min-w-[52px]">
-        <span
-          className="text-[15px] font-bold tracking-tight tabular-nums leading-tight"
-          style={{
-            color: 'var(--text-primary)',
-            fontFeatureSettings: '"tnum"',
-          }}
-        >
-          {formatTime(currentTime, selectedClock.tz)}
-        </span>
-        <span
-          className="text-[9px] leading-tight font-medium"
-          style={{ color: 'var(--text-dim)' }}
-        >
-          {formatDate(currentTime, selectedClock.tz)}
-        </span>
       </div>
     </div>
   );

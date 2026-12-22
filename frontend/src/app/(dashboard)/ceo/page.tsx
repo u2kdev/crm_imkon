@@ -1,53 +1,61 @@
-'use client';
+﻿'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ceoApi, getFileUrl } from '@/lib/api';
-
+import {
+  AlertTriangle,
+  ArrowRight,
+  Bell,
+  Briefcase,
+  CheckCircle2,
+  CheckSquare,
+  Clock,
+  ClipboardList,
+  Crown,
+  DollarSign,
+  FileText,
+  Filter,
+  Globe,
+  Headphones,
+  PieChart as PieChartIcon,
+  RefreshCw,
+  Target,
+  TrendingUp,
+  Users,
+  Wallet,
+  Wifi,
+  XOctagon,
+} from 'lucide-react';
+import { CHART_RAMP, ACCENT, ECON_POSITIVE, ECON_NEGATIVE, STEEL } from '@/components/dashboard/palette';
+import { ceoApi } from '@/lib/api';
 import { useAuthStore } from '@/store';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { PageHeader } from '@/components/dashboard/PageHeader';
+import { KpiTile } from '@/components/dashboard/KpiTile';
+import { ChartCard, EmptyState, SegmentTabs } from '@/components/dashboard/ChartCard';
+import { DonutChart } from '@/components/dashboard/DonutChart';
+import { TrendChart } from '@/components/dashboard/TrendChart';
+import { FunnelBars } from '@/components/dashboard/FunnelBars';
+import { BarList } from '@/components/dashboard/BarList';
+import { StatusBadge } from '@/components/dashboard/StatusBadge';
+import { groupStatusCounts } from '@/components/dashboard/status';
 import {
-  Users,
-  TrendingUp,
-  DollarSign,
-  Target,
-  Clock,
-  RefreshCw,
-  ArrowRight,
-  CheckCircle2,
-  Activity,
-  BarChart3,
-  UserCheck,
-  Headphones,
-  Phone,
-  ClipboardList,
-  ArrowUpRight,
-  ArrowDownRight,
-  AlertTriangle,
-  Crown,
-  Wifi,
-  Briefcase,
-  ListChecks,
-  CheckSquare,
-  Shield,
-  UserCircle,
-  ChevronDown,
-  ChevronRight,
-  Calendar,
-} from 'lucide-react';
-import {
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Legend,
-} from 'recharts';
+  formatDateShort,
+  formatMoney,
+  formatNumber,
+  initials,
+  percentOf,
+  timeAgo,
+} from '@/components/dashboard/format';
+import { cn } from '@/lib/utils';
+
+interface LeadRow {
+  id: string;
+  fullName: string;
+  phone: string;
+  status: string;
+  createdAt: string;
+}
 
 interface DashboardData {
   stats: {
@@ -59,27 +67,9 @@ interface DashboardData {
     totalEmployees: number;
     successRate: string | number;
   };
-  recentLeads: Array<{
-    id: string;
-    fullName: string;
-    phone: string;
-    status: string;
-    createdAt: string;
-  }>;
-  ropLeads: Array<{
-    id: string;
-    fullName: string;
-    phone: string;
-    status: string;
-    createdAt: string;
-  }>;
-  adminLeads: Array<{
-    id: string;
-    fullName: string;
-    phone: string;
-    status: string;
-    createdAt: string;
-  }>;
+  recentLeads: LeadRow[];
+  ropLeads: LeadRow[];
+  adminLeads: LeadRow[];
   employees: {
     total: number;
     byRole: Array<{ role: string; count: string }>;
@@ -98,192 +88,176 @@ interface DashboardData {
     monthlyIncome: number;
     monthlyExpense: number;
     monthlyProfit: number;
+    byCurrency?: {
+      yearly?: { income?: Record<string, number>; expense?: Record<string, number> };
+      monthly?: { income?: Record<string, number>; expense?: Record<string, number> };
+    };
   };
 }
 
-const statusConfig: Record<
-  string,
-  { label: string; color: string; dot: string }
-> = {
-  new: { label: 'Yangi', color: 'text-blue-400', dot: 'bg-blue-400' },
-  assigned_to_operator: {
-    label: 'Operatorga',
-    color: 'text-cyan-400',
-    dot: 'bg-cyan-400',
-  },
-  assigned_to_admin: {
-    label: 'Adminga',
-    color: 'text-sky-400',
-    dot: 'bg-sky-400',
-  },
-  in_progress: {
-    label: 'Jarayonda',
-    color: 'text-indigo-400',
-    dot: 'bg-indigo-400',
-  },
-  waiting_documents: {
-    label: 'Hujjat kutilmoqda',
-    color: 'text-amber-400',
-    dot: 'bg-amber-400',
-  },
-  success_by_operator: {
-    label: 'Operator tasdiqladi',
-    color: 'text-teal-400',
-    dot: 'bg-teal-400',
-  },
-  successfully: {
-    label: 'Muvaffaqiyatli',
-    color: 'text-green-400',
-    dot: 'bg-green-400',
-  },
-  contract_given: {
-    label: 'Shartnoma berilgan',
-    color: 'text-emerald-400',
-    dot: 'bg-emerald-400',
-  },
-  deposit_paid: {
-    label: "To'lov qilingan",
-    color: 'text-green-500',
-    dot: 'bg-green-500',
-  },
-  submitted_migration: {
-    label: 'Migratsiya topshirilgan',
-    color: 'text-lime-400',
-    dot: 'bg-lime-400',
-  },
-  permit_received: {
-    label: 'Ruxsatnoma olingan',
-    color: 'text-teal-500',
-    dot: 'bg-teal-500',
-  },
-  visa_submitted: {
-    label: 'Viza topshirilgan',
-    color: 'text-cyan-500',
-    dot: 'bg-cyan-500',
-  },
-  visa_ready: {
-    label: 'Viza tayyor',
-    color: 'text-sky-500',
-    dot: 'bg-sky-500',
-  },
-  departed: {
-    label: 'Jo\'natilgan',
-    color: 'text-emerald-500',
-    dot: 'bg-emerald-500',
-  },
-  reject_by_admin: {
-    label: 'Admin rad etdi',
-    color: 'text-rose-400',
-    dot: 'bg-rose-400',
-  },
-  blocked: { label: 'Bloklangan', color: 'text-red-500', dot: 'bg-red-500' },
-  reprocess: {
-    label: 'Qayta ishlash',
-    color: 'text-orange-400',
-    dot: 'bg-orange-400',
-  },
-  no_answer: {
-    label: "Javob yo'q",
-    color: 'text-gray-400',
-    dot: 'bg-gray-400',
-  },
-  cancelled: {
-    label: 'Bekor qilingan',
-    color: 'text-slate-400',
-    dot: 'bg-slate-400',
-  },
-  assigned_to_rop: {
-    label: 'ROPga',
-    color: 'text-purple-400',
-    dot: 'bg-purple-400',
-  },
-};
+interface AnalyticsData {
+  byStatus: Array<{ status: string; count: string }>;
+  dailyLeads: Array<{ date: string; count: string }>;
+  byCountry: Array<{ country: string; count: string }>;
+  funnel: {
+    total: number;
+    operatorProcessed: number;
+    successful: number;
+    conversionRate: string | number;
+  };
+}
 
-const PIE_COLORS = [
-  '#3b82f6',
-  '#8b5cf6',
-  '#06b6d4',
-  '#0ea5e9',
-  '#6366f1',
-  '#f59e0b',
-  '#14b8a6',
-  '#10b981',
-  '#22c55e',
-  '#ef4444',
-  '#f43f5e',
-  '#dc2626',
-  '#f97316',
-  '#6b7280',
-];
+interface CurrencyEntry {
+  currency: string;
+  total: number;
+}
 
-const tooltipStyle = {
-  borderRadius: '12px',
-  border: '1px solid var(--border-primary)',
-  background: 'var(--bg-card)',
-  fontSize: '12px',
-  color: 'var(--text-primary)',
-  boxShadow: '0 8px 32px rgba(0,0,0,0.2)',
-  padding: '10px 14px',
-};
+interface FinancePeriod {
+  month?: number;
+  quarter?: number;
+  income: CurrencyEntry[];
+  expense: CurrencyEntry[];
+}
 
-const roleLabels: Record<string, string> = {
+interface FinanceBreakdown {
+  year: number;
+  months: FinancePeriod[];
+  quarters: FinancePeriod[];
+  yearly: { income: CurrencyEntry[]; expense: CurrencyEntry[] };
+}
+
+interface OperatorPerf {
+  period: string;
+  startDate: string;
+  endDate: string;
+  operators: Array<{
+    id: string;
+    name: string;
+    answeredCalls: number;
+    totalCalls: number;
+    missedCalls: number;
+    transferredToAdmin: number;
+    successfulLeads: number;
+  }>;
+}
+
+interface CurrencyRow {
+  currency: string;
+  income: number;
+  expense: number;
+  profit: number;
+}
+
+type FinanceSelection = { kind: 'month' | 'quarter' | 'year'; value?: number };
+
+const ROLE_LABELS: Record<string, string> = {
   ceo: 'CEO',
   rop: 'ROP',
   admin: 'Admin',
   operator: 'Operator',
+  user: 'Mijoz',
 };
 
-function formatMoney(n: number): string {
-  const sign = n < 0 ? '-' : '';
-  const abs = Math.abs(n);
-  if (abs >= 1e9) return `${sign}${(abs / 1e9).toFixed(1)}B`;
-  if (abs >= 1e6) return `${sign}${(abs / 1e6).toFixed(1)}M`;
-  if (abs >= 1e3) return `${sign}${(abs / 1e3).toFixed(1)}K`;
-  return `${sign}${abs.toLocaleString('uz-UZ')}`;
+const ROLE_COLORS = CHART_RAMP;
+
+const MONTHS_SHORT = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'];
+const MONTHS_FULL = [
+  'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun',
+  'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr',
+];
+const QUARTERS = ['I chorak', 'II chorak', 'III chorak', 'IV chorak'];
+
+const TASK_STATUS: Record<string, { label: string; color: string }> = {
+  pending: { label: 'Kutilmoqda', color: '#8FA1B3' },
+  in_progress: { label: 'Jarayonda', color: '#22C4EE' },
+  completed: { label: 'Bajarildi', color: '#2FAE6E' },
+  done: { label: 'Bajarildi', color: '#2FAE6E' },
+};
+
+const PRIORITY_COLORS: Record<string, string> = {
+  high: '#E25B55',
+  medium: '#8FA1B3',
+  low: '#22C4EE',
+};
+
+const PERF_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: 'weekly', label: 'Hafta' },
+  { value: 'monthly', label: 'Oy' },
+  { value: 'quarterly', label: 'Chorak' },
+  { value: 'yearly', label: 'Yil' },
+];
+
+const LEAD_TABS: Array<{ value: 'recent' | 'rop' | 'admin'; label: string }> = [
+  { value: 'recent', label: "So'nggi lidlar" },
+  { value: 'rop', label: 'ROP lidlari' },
+  { value: 'admin', label: 'Admin lidlari' },
+];
+
+const QUICK_LINKS: Array<{ label: string; href: string; icon: React.ElementType }> = [
+  { label: 'Lidlar', href: '/ceo/leads', icon: Target },
+  { label: 'Xodimlar', href: '/ceo/employees', icon: Users },
+  { label: 'Operatorlar', href: '/ceo/operators', icon: Headphones },
+  { label: 'Moliya', href: '/ceo/finance', icon: DollarSign },
+  { label: 'KPI', href: '/ceo/kpi', icon: TrendingUp },
+  { label: 'Hisobotlar', href: '/ceo/reports', icon: FileText },
+  { label: 'Vazifalar', href: '/ceo/tasks', icon: ClipboardList },
+  { label: 'Eslatmalar', href: '/ceo/reminders', icon: Bell },
+];
+
+function toCurrencyRows(income: CurrencyEntry[] = [], expense: CurrencyEntry[] = []): CurrencyRow[] {
+  const map = new Map<string, { income: number; expense: number }>();
+  const ensure = (currency: string) => {
+    const key = currency || 'UZS';
+    if (!map.has(key)) map.set(key, { income: 0, expense: 0 });
+    return map.get(key)!;
+  };
+  (income || []).forEach((e) => {
+    ensure(e.currency).income += Number(e.total) || 0;
+  });
+  (expense || []).forEach((e) => {
+    ensure(e.currency).expense += Number(e.total) || 0;
+  });
+  return Array.from(map.entries())
+    .map(([currency, v]) => ({
+      currency,
+      income: v.income,
+      expense: v.expense,
+      profit: v.income - v.expense,
+    }))
+    .sort((a, b) => (a.currency === 'UZS' ? -1 : b.currency === 'UZS' ? 1 : a.currency.localeCompare(b.currency)));
 }
 
-function DashboardSkeleton() {
+function mapToCurrencyRows(
+  incomeMap: Record<string, number> = {},
+  expenseMap: Record<string, number> = {},
+): CurrencyRow[] {
+  const entries = (map: Record<string, number> = {}): CurrencyEntry[] =>
+    Object.entries(map || {}).map(([currency, total]) => ({ currency, total: Number(total) || 0 }));
+  return toCurrencyRows(entries(incomeMap), entries(expenseMap));
+}
+
+function sumCurrency(entries: CurrencyEntry[] | undefined, currency: string): number {
+  return (entries || [])
+    .filter((e) => (e.currency || 'UZS') === currency)
+    .reduce((s, e) => s + (Number(e.total) || 0), 0);
+}
+
+function CeoSkeleton() {
   return (
-    <div className="space-y-4 sm:space-y-5 animate-fade-in">
-      <div
-        className="rounded-2xl border border-[var(--border-primary)] p-4 sm:p-6"
-        style={{ background: 'var(--bg-card)' }}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <Skeleton className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl" />
-            <div>
-              <Skeleton className="h-5 sm:h-6 w-40 sm:w-48 mb-2" />
-              <Skeleton className="h-3 w-52 sm:w-64" />
-            </div>
-          </div>
-          <Skeleton className="h-9 sm:h-10 w-full sm:w-56 rounded-xl" />
-        </div>
-      </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {[1, 2, 3, 4].map((i) => (
-          <div
-            key={i}
-            className="rounded-2xl border border-[var(--border-primary)] p-4 sm:p-5"
-            style={{ background: 'var(--bg-card)' }}
-          >
-            <Skeleton className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl mb-3 sm:mb-4" />
-            <Skeleton className="h-7 sm:h-8 w-20 sm:w-24 mb-2" />
-            <Skeleton className="h-3 w-28 sm:w-36" />
-          </div>
+    <div className="space-y-4">
+      <Skeleton className="h-[96px] rounded-2xl" />
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <Skeleton key={i} className="h-[128px] rounded-2xl" />
         ))}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-        {[1, 2].map((i) => (
-          <div
-            key={i}
-            className="rounded-2xl border border-[var(--border-primary)] p-4 sm:p-6"
-            style={{ background: 'var(--bg-card)' }}
-          >
-            <Skeleton className="h-4 sm:h-5 w-36 sm:w-44 mb-4 sm:mb-5" />
-            <Skeleton className="h-44 sm:h-52 w-full rounded-xl" />
-          </div>
-        ))}
+      <div className="grid gap-4 xl:grid-cols-5">
+        <Skeleton className="h-[320px] rounded-2xl xl:col-span-3" />
+        <Skeleton className="h-[320px] rounded-2xl xl:col-span-2" />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-5">
+        <Skeleton className="h-[420px] rounded-2xl xl:col-span-3" />
+        <Skeleton className="h-[420px] rounded-2xl xl:col-span-2" />
       </div>
     </div>
   );
@@ -292,41 +266,49 @@ function DashboardSkeleton() {
 export default function CeoDashboardPage() {
   const { user } = useAuthStore();
   const [data, setData] = useState<DashboardData | null>(null);
+  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [tasks, setTasks] = useState<any[]>([]);
   const [employeesList, setEmployeesList] = useState<any[]>([]);
-  const [financeBreakdown, setFinanceBreakdown] = useState<any>(null);
-  const [selectedMonth, setSelectedMonth] = useState<number | null>(null);
-  const [selectedQuarter, setSelectedQuarter] = useState<number | null>(null);
-  const [selectedYearly, setSelectedYearly] = useState(false);
-  const [financeView, setFinanceView] = useState<'daromad' | 'xarajat' | null>(null);
-  const [operatorPerf, setOperatorPerf] = useState<any>(null);
-  const [perfPeriod, setPerfPeriod] = useState<string>('monthly');
-  const [showTeamMembers, setShowTeamMembers] = useState(false);
+  const [financeBreakdown, setFinanceBreakdown] = useState<FinanceBreakdown | null>(null);
+  const [finSel, setFinSel] = useState<FinanceSelection>({
+    kind: 'month',
+    value: new Date().getMonth() + 1,
+  });
+  const [operatorPerf, setOperatorPerf] = useState<OperatorPerf | null>(null);
+  const [perfPeriod, setPerfPeriod] = useState('monthly');
+  const [leadTab, setLeadTab] = useState<'recent' | 'rop' | 'admin'>('recent');
 
   const fetchDashboard = useCallback(async (showRefresh = false) => {
     if (showRefresh) setRefreshing(true);
     else setLoading(true);
     try {
-      const [dashRes, tasksRes, empRes, finRes, perfRes] = await Promise.all([
+      const [dashRes, tasksRes, empRes, finRes, perfRes, analyticsRes] = await Promise.all([
         ceoApi.getDashboard(),
-        ceoApi.getTasks({ limit: 5 }).catch(() => ({ data: { data: [] } })),
-        ceoApi.getEmployees({ limit: 5 }).catch(() => ({ data: { data: [] } })),
-        ceoApi.getMonthlyBreakdown().catch(() => ({ data: null })),
-        ceoApi.getOperatorPerformance('monthly').catch(() => ({ data: null })),
+        ceoApi.getTasks({ limit: 5 }).catch(() => null),
+        ceoApi.getEmployees({ limit: 5 }).catch(() => null),
+        ceoApi.getMonthlyBreakdown().catch(() => null),
+        ceoApi.getOperatorPerformance('monthly').catch(() => null),
+        ceoApi.getLeadAnalytics().catch(() => null),
       ]);
       setData(dashRes.data);
-      if (finRes.data) setFinanceBreakdown(finRes.data);
-      if (perfRes.data) setOperatorPerf(perfRes.data);
-      const taskItems = tasksRes?.data?.data || tasksRes?.data || [];
+      if (finRes?.data) setFinanceBreakdown(finRes.data);
+      if (perfRes?.data) setOperatorPerf(perfRes.data);
+      if (analyticsRes?.data) setAnalytics(analyticsRes.data);
+
+      const taskRaw = tasksRes?.data;
+      const taskItems = Array.isArray(taskRaw) ? taskRaw : taskRaw?.data;
       setTasks(Array.isArray(taskItems) ? taskItems.slice(0, 5) : []);
-      const empItems = empRes?.data?.data || empRes?.data || [];
+
+      const empRaw = empRes?.data;
+      const empItems = Array.isArray(empRaw) ? empRaw : empRaw?.data;
       setEmployeesList(Array.isArray(empItems) ? empItems.slice(0, 5) : []);
+
       setLastUpdated(new Date());
     } catch (err) {
-      console.error('Dashboard yuklashda xatolik:', err);
+      console.error('CEO dashboard yuklashda xatolik:', err);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -336,6 +318,7 @@ export default function CeoDashboardPage() {
   useEffect(() => {
     fetchDashboard();
   }, [fetchDashboard]);
+
   useEffect(() => {
     const interval = setInterval(() => fetchDashboard(true), 60000);
     return () => clearInterval(interval);
@@ -347,996 +330,779 @@ export default function CeoDashboardPage() {
       const res = await ceoApi.getOperatorPerformance(period);
       if (res.data) setOperatorPerf(res.data);
     } catch (err) {
-      console.error('Operator performance error:', err);
+      console.error('Operator performance xatolik:', err);
     }
   }, []);
 
-  if (loading) return <DashboardSkeleton />;
-  if (!data)
+  const successRate = Number(String(data?.stats?.successRate ?? 0)) || 0;
+  const userName = user?.fullName?.split(' ')[0] || '';
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Xayrli tong' : hour < 18 ? 'Xayrli kun' : 'Xayrli kech';
+
+  const statusData = useMemo(
+    () => groupStatusCounts(data?.leads?.byStatus),
+    [data?.leads?.byStatus],
+  );
+
+  const teamData = useMemo(() => {
+    const rows = data?.employees?.byRole || [];
+    return rows
+      .map((r, idx) => ({
+        name: ROLE_LABELS[r.role] || r.role,
+        value: Number(r.count) || 0,
+        color: CHART_RAMP[idx % CHART_RAMP.length],
+      }))
+      .filter((r) => r.value > 0);
+  }, [data?.employees?.byRole]);
+
+  const countryItems = useMemo(
+    () =>
+      (analytics?.byCountry || [])
+        .map((c) => ({ label: c.country, value: Number(c.count) || 0 }))
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 6),
+    [analytics?.byCountry],
+  );
+
+  const funnelSteps = useMemo(() => {
+    const f = analytics?.funnel;
+    if (!f) return [];
+    return [
+      {
+        label: 'Jami lidlar',
+        value: Number(f.total) || 0,
+        color: CHART_RAMP[0],
+        hint: 'Tizimga kirgan barcha lidlar',
+      },
+      {
+        label: 'Operator ishlagan',
+        value: Number(f.operatorProcessed) || 0,
+        color: CHART_RAMP[1],
+        hint: 'Qo\u2019ng\u2019iroq qilingan va qayta ishlangan',
+      },
+      {
+        label: 'Muvaffaqiyatli',
+        value: Number(f.successful) || 0,
+        color: ECON_POSITIVE,
+        hint: `Umumiy konversiya: ${Number(f.conversionRate || 0).toFixed(1)}%`,
+      },
+    ];
+  }, [analytics?.funnel]);
+
+  const monthlySummary = useMemo<CurrencyRow[]>(() => {
+    const fin = data?.finance;
+    if (!fin) return [];
+    const bc = fin.byCurrency?.monthly;
+    if (bc && (Object.keys(bc.income || {}).length || Object.keys(bc.expense || {}).length)) {
+      return mapToCurrencyRows(bc.income, bc.expense);
+    }
+    return [
+      {
+        currency: 'UZS',
+        income: fin.monthlyIncome || 0,
+        expense: fin.monthlyExpense || 0,
+        profit: fin.monthlyProfit || 0,
+      },
+    ];
+  }, [data?.finance]);
+
+  const yearlySummary = useMemo<CurrencyRow[]>(() => {
+    const fin = data?.finance;
+    if (!fin) return [];
+    const bc = fin.byCurrency?.yearly;
+    if (bc && (Object.keys(bc.income || {}).length || Object.keys(bc.expense || {}).length)) {
+      return mapToCurrencyRows(bc.income, bc.expense);
+    }
+    return [
+      {
+        currency: 'UZS',
+        income: fin.yearlyIncome || 0,
+        expense: fin.yearlyExpense || 0,
+        profit: fin.yearlyProfit || 0,
+      },
+    ];
+  }, [data?.finance]);
+
+  const primaryCurrency = useMemo(() => {
+    const currencies = new Set<string>();
+    monthlySummary.forEach((r) => currencies.add(r.currency));
+    yearlySummary.forEach((r) => currencies.add(r.currency));
+    financeBreakdown?.yearly?.income?.forEach((e) => currencies.add(e.currency || 'UZS'));
+    if (currencies.has('UZS')) return 'UZS';
+    return Array.from(currencies)[0] || 'UZS';
+  }, [monthlySummary, yearlySummary, financeBreakdown]);
+
+  const monthlyChart = useMemo(() => {
+    if (!financeBreakdown?.months) return [];
+    return financeBreakdown.months.map((m, idx) => {
+      const income = sumCurrency(m.income, primaryCurrency);
+      const expense = sumCurrency(m.expense, primaryCurrency);
+      return {
+        name: MONTHS_SHORT[idx],
+        income,
+        expense,
+        profit: income - expense,
+      };
+    });
+  }, [financeBreakdown, primaryCurrency]);
+
+  const selectedFinance = useMemo<{ title: string; rows: CurrencyRow[] } | null>(() => {
+    if (!financeBreakdown || !finSel) return null;
+    if (finSel.kind === 'month' && finSel.value) {
+      const m = financeBreakdown.months?.[finSel.value - 1];
+      return {
+        title: `${MONTHS_FULL[finSel.value - 1]} ${financeBreakdown.year}`,
+        rows: toCurrencyRows(m?.income, m?.expense),
+      };
+    }
+    if (finSel.kind === 'quarter' && finSel.value) {
+      const q = financeBreakdown.quarters?.[finSel.value - 1];
+      return {
+        title: `${QUARTERS[finSel.value - 1]} ${financeBreakdown.year}`,
+        rows: toCurrencyRows(q?.income, q?.expense),
+      };
+    }
+    return {
+      title: `${financeBreakdown.year} yil yakuni`,
+      rows: toCurrencyRows(financeBreakdown.yearly?.income, financeBreakdown.yearly?.expense),
+    };
+  }, [financeBreakdown, finSel]);
+
+  const leadTabsWithCount = useMemo(
+    () =>
+      LEAD_TABS.map((t) => ({
+        ...t,
+        label: `${t.label} (${data ? (t.value === 'recent' ? data.recentLeads.length : t.value === 'rop' ? data.ropLeads.length : data.adminLeads.length) : 0})`,
+      })),
+    [data],
+  );
+
+  const activeLeads = useMemo(() => {
+    if (!data) return [];
+    if (leadTab === 'rop') return data.ropLeads || [];
+    if (leadTab === 'admin') return data.adminLeads || [];
+    return data.recentLeads || [];
+  }, [data, leadTab]);
+
+  const perfOperators = operatorPerf?.operators || [];
+
+  if (loading) return <CeoSkeleton />;
+
+  if (!data) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 gap-3">
-        <AlertTriangle className="w-10 h-10 text-amber-500" />
-        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-          {"Ma'lumotlar yuklanmadi"}
-        </p>
-        <button
-          onClick={() => fetchDashboard()}
-          className="px-4 py-2 text-sm rounded-lg bg-[var(--accent)] text-white"
-        >
+      <div className="flex flex-col items-center justify-center gap-3 py-20">
+        <AlertTriangle className="h-10 w-10 text-[var(--text-secondary)]" />
+        <p className="text-sm text-[var(--text-muted)]">Ma&apos;lumotlar yuklanmadi</p>
+        <button type="button" onClick={() => fetchDashboard()} className="btn btn-primary text-sm">
           Qayta urinish
         </button>
       </div>
     );
+  }
 
-  const { stats, recentLeads, ropLeads, adminLeads, employees, leads, finance } = data;
-  const successRate = parseFloat(String(stats.successRate)) || 0;
-  const userName = user?.fullName?.split(' ')[0] || '';
-
-  const pieData = (leads.byStatus || [])
-    .map((s) => ({
-      name: statusConfig[s.status]?.label || s.status,
-      value: parseInt(s.count) || 0,
-    }))
-    .filter((d) => d.value > 0);
-
-  const teamData = (employees.byRole || []).map((r) => ({
-    name: roleLabels[r.role] || r.role,
-    value: parseInt(r.count) || 0,
-  }));
-
-  const financeChartData = [
-    {
-      name: 'Daromad',
-      oylik: finance.monthlyIncome,
-      yillik: finance.yearlyIncome,
-    },
-    {
-      name: 'Xarajat',
-      oylik: finance.monthlyExpense,
-      yillik: finance.yearlyExpense,
-    },
-    {
-      name: 'Foyda',
-      oylik: finance.monthlyProfit,
-      yillik: finance.yearlyProfit,
-    },
-  ];
-
-  const now = new Date();
-  const greeting =
-    now.getHours() < 12
-      ? 'Xayrli tong'
-      : now.getHours() < 18
-        ? 'Xayrli kun'
-        : 'Xayrli kech';
+  const { stats, employees, finance, leads } = data;
 
   return (
-    <div className="space-y-3 sm:space-y-5 animate-fade-in">
-      {/* Header Card */}
-      <div
-        className="rounded-2xl border border-[var(--border-primary)] overflow-hidden"
-        style={{ background: 'var(--bg-card)' }}
-      >
-        <div className="relative p-4 sm:p-6 pb-4 sm:pb-5">
-          <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 via-orange-500/5 to-rose-500/5" />
-          <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/25 flex-shrink-0">
-                <Crown className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
-              </div>
-              <div className="min-w-0">
-                <p
-                  className="text-xs font-medium mb-0.5"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  {greeting}
-                  {userName ? `, ${userName}` : ''}
-                </p>
-                <h1
-                  className="text-lg sm:text-xl font-bold tracking-tight"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  CEO Boshqaruv Paneli
-                </h1>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <p
-                    className="text-[10px] sm:text-xs"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    Kompaniya faoliyatining real-vaqtdagi monitoringi
+    <div className="space-y-4 animate-fade-in sm:space-y-5">
+      <PageHeader
+        eyebrow="CEO boshqaruv paneli"
+        title={`${greeting}${userName ? `, ${userName}` : ''}`}
+        subtitle="Kompaniya faoliyatining real-vaqt monitoringi"
+        icon={Crown}
+        actions={
+          <>
+            {lastUpdated && (
+              <span className="hidden items-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--text-muted)] sm:inline-flex">
+                <Wifi className="h-3 w-3 text-[var(--econ-positive)]" />
+                {lastUpdated.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => fetchDashboard(true)}
+              disabled={refreshing}
+              className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] p-2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+              aria-label="Yangilash"
+              title="Yangilash"
+            >
+              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
+            </button>
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
+        <KpiTile
+          label="Jami lidlar"
+          value={formatNumber(leads.total)}
+          icon={Users}
+          tone="neutral"
+          hint={`+${stats.newLeads} bu oy qo'shilgan`}
+          href="/ceo/leads"
+        />
+        <KpiTile
+          label="Muvaffaqiyatli"
+          value={formatNumber(stats.completed)}
+          icon={CheckCircle2}
+          tone="positive"
+          progress={successRate}
+          hint={`Konversiya: ${successRate.toFixed(1)}%`}
+        />
+        <KpiTile
+          label="Jarayonda"
+          value={formatNumber(stats.inProgress)}
+          icon={Clock}
+          tone="neutral"
+          hint="Faol ishlanayotgan lidlar"
+        />
+        <KpiTile
+          label="Rad etilgan"
+          value={formatNumber(stats.rejected)}
+          icon={XOctagon}
+          tone="negative"
+          hint="Rad etilgan yoki bloklangan"
+        />
+        <KpiTile
+          label="Xodimlar"
+          value={formatNumber(stats.totalEmployees)}
+          icon={Users}
+          tone="neutral"
+          hint={`${employees.byRole?.length ?? 0} xil lavozim`}
+          href="/ceo/employees"
+        />
+        <KpiTile
+          label="Oylik foyda"
+          value={formatMoney(finance.monthlyProfit)}
+          icon={Wallet}
+          tone={finance.monthlyProfit >= 0 ? 'positive' : 'negative'}
+          hint={`Daromad: ${formatMoney(finance.monthlyIncome)}`}
+          href="/ceo/finance"
+        />
+      </div>
+
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <ChartCard
+          title="Lidlar statusi"
+          subtitle={`${formatNumber(leads.total)} ta lid · bosqichlar bo'yicha`}
+          icon={PieChartIcon}
+          className="xl:col-span-3"
+        >
+          <DonutChart
+            data={statusData}
+            centerLabel="Jami lid"
+            centerValue={formatNumber(leads.total)}
+            height={240}
+            emptyText="Lidlar ma'lumoti yo'q"
+          />
+        </ChartCard>
+
+        <ChartCard
+          title="Konversiya funneli"
+          subtitle="Lidlarning bosqichlar bo'yicha o'tishi"
+          icon={Filter}
+          className="xl:col-span-2"
+        >
+          {funnelSteps.length > 0 ? (
+            <div className="space-y-5">
+              <FunnelBars steps={funnelSteps} />
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
+                  <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
+                    Konversiya
                   </p>
-                  {lastUpdated && (
-                    <span
-                      className="hidden sm:flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full"
-                      style={{
-                        color: 'var(--text-dim)',
-                        background: 'var(--bg-surface)',
-                      }}
-                    >
-                      <Wifi className="w-2.5 h-2.5 text-emerald-500" />
-                      {lastUpdated.toLocaleTimeString('uz-UZ', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
-                  )}
+                  <p className="mt-0.5 text-lg font-bold text-[var(--econ-positive)] tabular-nums">
+                    {Number(analytics?.funnel?.conversionRate || 0).toFixed(1)}%
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
+                  <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
+                    Operator qamrovi
+                  </p>
+                  <p className="mt-0.5 text-lg font-bold text-[var(--accent-primary)] tabular-nums">
+                    {percentOf(analytics?.funnel?.operatorProcessed ?? 0, analytics?.funnel?.total ?? 0).toFixed(0)}%
+                  </p>
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2 sm:gap-2.5">
-              <button
-                onClick={() => fetchDashboard(true)}
-                disabled={refreshing}
-                className="p-2 sm:p-2.5 rounded-xl border border-[var(--border-primary)] transition-all hover:bg-[var(--bg-hover)] hover:shadow-sm flex-shrink-0"
-                style={{
-                  background: 'var(--bg-surface)',
-                  color: 'var(--text-muted)',
-                }}
-                title="Yangilash"
-              >
-                <RefreshCw
-                  className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`}
-                />
-              </button>
-            </div>
-          </div>
-        </div>
+          ) : (
+            <EmptyState icon={Filter} title="Funnel ma'lumotlari yo'q" compact />
+          )}
+        </ChartCard>
       </div>
 
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-        {/* Lead Status Distribution */}
-        <div
-          className="rounded-2xl border border-[var(--border-primary)] p-4 sm:p-6"
-          style={{ background: 'var(--bg-card)' }}
-        >
-          <div className="flex items-center justify-between mb-4 sm:mb-5">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
-                <Target className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-blue-500" />
-              </div>
-              <div>
-                <h3
-                  className="text-xs sm:text-sm font-bold"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  Lidlar holati
-                </h3>
-                <p
-                  className="text-[9px] sm:text-[10px] mt-0.5"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  {"Status bo'yicha taqsimot"}
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/ceo/leads"
-              className="text-[10px] sm:text-xs font-semibold flex items-center gap-1 hover:underline px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg hover:bg-[var(--bg-hover)] transition-all"
-              style={{ color: 'var(--accent)' }}
-            >
-              Barchasi <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-          {pieData.length > 0 ? (
-            <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
-              <div className="w-36 h-36 sm:w-44 sm:h-44 flex-shrink-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={pieData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={32}
-                      outerRadius={58}
-                      paddingAngle={3}
-                      dataKey="value"
-                      stroke="none"
-                    >
-                      {pieData.map((_, idx) => (
-                        <Cell
-                          key={idx}
-                          fill={PIE_COLORS[idx % PIE_COLORS.length]}
-                        />
-                      ))}
-                    </Pie>
-                    <Tooltip contentStyle={tooltipStyle} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="w-full sm:flex-1 grid grid-cols-2 sm:grid-cols-1 gap-1 sm:space-y-1 sm:overflow-y-auto sm:max-h-44 sm:pr-1">
-                {pieData.map((d, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between text-[10px] sm:text-xs hover:bg-[var(--bg-hover)] px-2 py-1 rounded-lg transition-all"
-                  >
-                    <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                      <div
-                        className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full flex-shrink-0"
-                        style={{
-                          backgroundColor: PIE_COLORS[idx % PIE_COLORS.length],
-                        }}
-                      />
-                      <span
-                        className="truncate font-medium"
-                        style={{ color: 'var(--text-secondary)' }}
-                      >
-                        {d.name}
-                      </span>
-                    </div>
-                    <span
-                      className="font-bold tabular-nums ml-1"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {d.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div
-              className="h-44 flex items-center justify-center text-xs sm:text-sm"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              {"Ma'lumot yo'q"}
-            </div>
-          )}
-        </div>
-
-        {/* Finance Overview */}
-        <div
-          className="rounded-2xl border border-[var(--border-primary)] p-4 sm:p-6"
-          style={{ background: 'var(--bg-card)' }}
-        >
-          <div className="flex items-center justify-between mb-4 sm:mb-5">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-                <DollarSign className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-emerald-500" />
-              </div>
-              <div>
-                <h3
-                  className="text-xs sm:text-sm font-bold"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {"Moliyaviy ko'rsatkichlar"}
-                </h3>
-                <p
-                  className="text-[9px] sm:text-[10px] mt-0.5"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  Oylik va yillik taqqoslash
-                </p>
-              </div>
-            </div>
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <ChartCard
+          title="Moliya"
+          subtitle={`${financeBreakdown?.year ?? new Date().getFullYear()} yil · ${primaryCurrency}`}
+          icon={Wallet}
+          className="xl:col-span-3"
+          actions={
             <Link
               href="/ceo/finance"
-              className="text-[10px] sm:text-xs font-semibold flex items-center gap-1 hover:underline px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg hover:bg-[var(--bg-hover)] transition-all"
-              style={{ color: 'var(--accent)' }}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
             >
-              Batafsil <ArrowRight className="w-3 h-3" />
+              Batafsil <ArrowRight className="h-3 w-3" />
             </Link>
+          }
+        >
+          <div className="grid gap-2 sm:grid-cols-3">
+            {[
+              { label: 'Oylik daromad', rows: monthlySummary, pick: 'income' as const, color: ACCENT },
+              { label: 'Oylik xarajat', rows: monthlySummary, pick: 'expense' as const, color: ECON_NEGATIVE },
+              { label: 'Oylik foyda', rows: monthlySummary, pick: 'profit' as const, color: ECON_POSITIVE },
+            ].map((card) => {
+              const primaryRow =
+                card.rows.find((r) => r.currency === 'UZS') || card.rows[0];
+              return (
+                <div key={card.label} className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
+                  <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
+                    {card.label}
+                  </p>
+                  <p
+                    className="mt-1 truncate text-base font-bold tabular-nums"
+                    style={{ color: card.color }}
+                  >
+                    {primaryRow ? formatMoney(primaryRow[card.pick]) : '0'}
+                  </p>
+                  {primaryRow && (
+                    <p className="text-[10px] text-[var(--text-dim)]">{primaryRow.currency}</p>
+                  )}
+                </div>
+              );
+            })}
           </div>
-          <div className="h-44 sm:h-52">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={financeChartData} barGap={6}>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="var(--border-primary)"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="name"
-                  tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{ fontSize: 9, fill: 'var(--text-muted)' }}
-                  axisLine={false}
-                  tickLine={false}
-                  tickFormatter={(v) => formatMoney(v)}
-                  width={50}
-                />
-                <Tooltip
-                  contentStyle={tooltipStyle}
-                  formatter={(v: number) => formatMoney(v)}
-                />
-                <Bar
-                  dataKey="oylik"
-                  name="Oylik"
-                  fill="#10b981"
-                  radius={[8, 8, 0, 0]}
-                  maxBarSize={36}
-                />
-                <Bar
-                  dataKey="yillik"
-                  name="Yillik"
-                  fill="#3b82f6"
-                  radius={[8, 8, 0, 0]}
-                  maxBarSize={36}
-                />
-                <Legend
-                  iconType="circle"
-                  iconSize={8}
-                  wrapperStyle={{ fontSize: 10, paddingTop: 8 }}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--text-muted)]">
+            <span className="font-semibold text-[var(--text-secondary)]">Yillik:</span>
+            {yearlySummary.length > 0 ? (
+              yearlySummary.map((r) => (
+                <span key={r.currency} className="inline-flex items-center gap-1 tabular-nums">
+                  <span className="text-[var(--econ-positive)]">{formatMoney(r.income)}</span>
+                  <span className="text-[var(--text-dim)]">daromad</span>
+                  <span className="text-[var(--text-dim)]">·</span>
+                  <span className="text-[var(--econ-negative)]">{formatMoney(r.expense)}</span>
+                  <span className="text-[var(--text-dim)]">xarajat</span>
+                  <span className="rounded bg-[var(--bg-surface)] px-1 text-[10px]">{r.currency}</span>
+                </span>
+              ))
+            ) : (
+              <span>0</span>
+            )}
           </div>
+
+          <div className="mt-4 border-t border-[var(--border-primary)] pt-4">
+            <div className="mb-2 flex items-center justify-between">
+              <h3 className="text-xs font-semibold text-[var(--text-primary)]">
+                Oylar kesimida ({primaryCurrency})
+              </h3>
+              <span className="text-[10px] text-[var(--text-muted)]">daromad / xarajat / foyda</span>
+            </div>
+            <TrendChart
+              data={monthlyChart}
+              xKey="name"
+              height={190}
+              yFormatter={(v) => formatMoney(v)}
+              emptyText="Moliyaviy yozuvlar yo'q"
+              series={[
+                { key: 'income', label: 'Daromad', color: ACCENT, type: 'area' },
+                { key: 'expense', label: 'Xarajat', color: ECON_NEGATIVE, type: 'bar' },
+                { key: 'profit', label: 'Foyda', color: ECON_POSITIVE, type: 'line' },
+              ]}
+            />
+          </div>
+
+          <div className="mt-4 border-t border-[var(--border-primary)] pt-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h3 className="text-xs font-semibold text-[var(--text-primary)]">
+                Davr tafsiloti
+              </h3>
+              {selectedFinance && (
+                <span className="text-[11px] font-semibold text-[var(--accent-primary)]">
+                  {selectedFinance.title}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1">
+              {MONTHS_SHORT.map((label, idx) => {
+                const active = finSel?.kind === 'month' && finSel.value === idx + 1;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setFinSel({ kind: 'month', value: idx + 1 })}
+                    className={cn(
+                      'rounded-lg px-2 py-1 text-[10px] font-semibold transition-colors',
+                      active
+                        ? 'text-white'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                    )}
+                    style={active ? { background: 'var(--gradient-primary)' } : undefined}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {QUARTERS.map((label, idx) => {
+                const active = finSel?.kind === 'quarter' && finSel.value === idx + 1;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setFinSel({ kind: 'quarter', value: idx + 1 })}
+                    className={cn(
+                      'rounded-lg px-2 py-1 text-[10px] font-semibold transition-colors',
+                      active
+                        ? 'text-white'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                    )}
+                    style={active ? { background: 'var(--gradient-primary)' } : undefined}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setFinSel({ kind: 'year' })}
+                className={cn(
+                  'rounded-lg px-2 py-1 text-[10px] font-semibold transition-colors',
+                  finSel?.kind === 'year'
+                    ? 'text-white'
+                    : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                )}
+                style={finSel?.kind === 'year' ? { background: 'var(--gradient-primary)' } : undefined}
+              >
+                Yillik
+              </button>
+            </div>
+
+            {selectedFinance && selectedFinance.rows.length > 0 ? (
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[300px] text-xs">
+                  <thead>
+                    <tr className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
+                      <th className="pb-1.5 text-left font-medium">Valyuta</th>
+                      <th className="pb-1.5 text-right font-medium">Daromad</th>
+                      <th className="pb-1.5 text-right font-medium">Xarajat</th>
+                      <th className="pb-1.5 text-right font-medium">Foyda</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedFinance.rows.map((r) => (
+                      <tr key={r.currency} className="border-t border-[var(--border-primary)]">
+                        <td className="py-1.5 font-semibold text-[var(--text-secondary)]">
+                          {r.currency}
+                        </td>
+                        <td className="py-1.5 text-right font-semibold text-[var(--accent-primary)] tabular-nums">
+                          {formatMoney(r.income)}
+                        </td>
+                        <td className="py-1.5 text-right font-semibold text-[var(--econ-negative)] tabular-nums">
+                          {formatMoney(r.expense)}
+                        </td>
+                        <td
+                          className={cn(
+                            'py-1.5 text-right font-semibold tabular-nums',
+                            r.profit >= 0 ? 'text-[var(--econ-positive)]' : 'text-[var(--econ-negative)]',
+                          )}
+                        >
+                          {formatMoney(r.profit)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="mt-2 rounded-lg bg-[var(--bg-surface)] px-3 py-2 text-[11px] text-[var(--text-muted)]">
+                Bu davr uchun moliyaviy yozuvlar mavjud emas.
+              </p>
+            )}
+          </div>
+        </ChartCard>
+
+        <div className="space-y-3 sm:space-y-4 xl:col-span-2">
+          <ChartCard
+            title="Davlatlar bo'yicha"
+            subtitle="Lidlar geografiyasi"
+            icon={Globe}
+          >
+            {countryItems.length > 0 ? (
+              <BarList items={countryItems} suffix="ta" />
+            ) : (
+              <EmptyState icon={Globe} title="Davlatlar ma'lumoti yo'q" compact />
+            )}
+          </ChartCard>
+
+          <ChartCard
+            title="Jamoa tarkibi"
+            subtitle={`Jami: ${employees.total} ta xodim`}
+            icon={Users}
+            actions={
+              <Link
+                href="/ceo/employees"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+              >
+                Barchasi <ArrowRight className="h-3 w-3" />
+              </Link>
+            }
+          >
+            {teamData.length > 0 ? (
+              <DonutChart
+                data={teamData}
+                centerLabel="Xodim"
+                centerValue={formatNumber(employees.total)}
+                height={160}
+              />
+            ) : (
+              <EmptyState icon={Users} title="Xodimlar ma'lumoti yo'q" compact />
+            )}
+            {employeesList.length > 0 && (
+              <div className="mt-3 space-y-1 border-t border-[var(--border-primary)] pt-3">
+                {employeesList.map((emp: any) => (
+                  <Link
+                    key={emp.id}
+                    href={`/ceo/employees/${emp.id}`}
+                    className="group flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[var(--bg-surface)]"
+                  >
+                    <span
+                      className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                      style={{ background: 'var(--gradient-primary)' }}
+                    >
+                      {initials(`${emp.firstName || ''} ${emp.lastName || ''}`)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-xs font-semibold text-[var(--text-primary)]">
+                        {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.email}
+                      </span>
+                      <span className="block text-[10px] text-[var(--text-muted)]">
+                        {ROLE_LABELS[emp.role] || emp.role}
+                      </span>
+                    </span>
+                    <span
+                      className="h-1.5 w-1.5 flex-shrink-0 rounded-full"
+                      style={{ background: emp.isActive !== false ? 'var(--econ-positive)' : 'var(--text-muted)' }}
+                      title={emp.isActive !== false ? 'Faol' : 'Nofaol'}
+                    />
+                  </Link>
+                ))}
+              </div>
+            )}
+          </ChartCard>
         </div>
       </div>
 
-      {/* Moliya, Vazifalar, Jamoa Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4">
-        {/* Moliya */}
-        <div
-          className="rounded-2xl border border-[var(--border-primary)] p-4 sm:p-6"
-          style={{ background: 'var(--bg-card)' }}
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <ChartCard
+          title="Operatorlar natijasi"
+          subtitle={`${perfOperators.length} operator · ${operatorPerf?.period || perfPeriod} davri`}
+          icon={Headphones}
+          className="xl:col-span-3"
+          actions={<SegmentTabs value={perfPeriod} onChange={fetchPerfByPeriod} options={PERF_OPTIONS} />}
+          bodyClassName="overflow-x-auto"
         >
-          <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-                <DollarSign className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-emerald-500" />
-              </div>
-              <div>
-                <h3 className="text-xs sm:text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Moliya</h3>
-                <p className="text-[9px] sm:text-[10px] mt-0.5" style={{ color: 'var(--text-muted)' }}>Oylik, choraklik, yillik</p>
-              </div>
-            </div>
-            <Link href="/ceo/finance" className="text-[10px] sm:text-xs font-semibold flex items-center gap-1 hover:underline px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg hover:bg-[var(--bg-hover)] transition-all" style={{ color: 'var(--accent)' }}>
-              Batafsil <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-
-          {financeBreakdown ? (
-            <div className="space-y-1.5">
-              {/* Months */}
-              <div className="grid grid-cols-4 sm:grid-cols-6 gap-1">
-                {['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'].map((name, i) => {
-                  const m = financeBreakdown.months?.[i];
-                  const isActive = selectedMonth === i + 1 && !selectedQuarter && !selectedYearly;
-                  return (
-                    <button
-                      key={i}
-                      onClick={() => { setSelectedMonth(i + 1); setSelectedQuarter(null); setSelectedYearly(false); setFinanceView(null); }}
-                      className={`px-1.5 py-1.5 rounded-lg text-[9px] sm:text-[10px] font-semibold transition-all text-center ${
-                        isActive ? 'bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/30' : 'hover:bg-[var(--bg-hover)]'
-                      }`}
-                      style={!isActive ? { color: 'var(--text-secondary)', background: 'var(--bg-surface)' } : {}}
-                    >
-                      {name}
-                      {m && m.income + m.expense > 0 && (
-                        <div className={`text-[8px] mt-0.5 font-bold ${m.profit >= 0 ? 'text-emerald-500' : 'text-red-400'}`}>
-                          {formatMoney(m.profit)}
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Quarters + Yearly */}
-              <div className="grid grid-cols-5 gap-1">
-                {[1, 2, 3, 4].map((q) => {
-                  const qd = financeBreakdown.quarters?.[q - 1];
-                  const isActive = selectedQuarter === q && !selectedYearly;
-                  return (
-                    <button
-                      key={q}
-                      onClick={() => { setSelectedQuarter(q); setSelectedMonth(null); setSelectedYearly(false); setFinanceView(null); }}
-                      className={`px-1.5 py-1.5 rounded-lg text-[9px] sm:text-[10px] font-semibold transition-all text-center ${
-                        isActive ? 'bg-blue-500/20 text-blue-400 ring-1 ring-blue-500/30' : 'hover:bg-[var(--bg-hover)]'
-                      }`}
-                      style={!isActive ? { color: 'var(--text-secondary)', background: 'var(--bg-surface)' } : {}}
-                    >
-                      {q}-chorak
-                      {qd && qd.income + qd.expense > 0 && (
-                        <div className={`text-[8px] mt-0.5 font-bold ${qd.profit >= 0 ? 'text-emerald-500' : 'text-red-400'}`}>
-                          {formatMoney(qd.profit)}
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-                <button
-                  onClick={() => { setSelectedYearly(true); setSelectedMonth(null); setSelectedQuarter(null); setFinanceView(null); }}
-                  className={`px-1.5 py-1.5 rounded-lg text-[9px] sm:text-[10px] font-semibold transition-all text-center ${
-                    selectedYearly ? 'bg-amber-500/20 text-amber-400 ring-1 ring-amber-500/30' : 'hover:bg-[var(--bg-hover)]'
-                  }`}
-                  style={!selectedYearly ? { color: 'var(--text-secondary)', background: 'var(--bg-surface)' } : {}}
-                >
-                  Yillik
-                  {financeBreakdown.yearly && (
-                    <div className={`text-[8px] mt-0.5 font-bold ${financeBreakdown.yearly.profit >= 0 ? 'text-emerald-500' : 'text-red-400'}`}>
-                      {formatMoney(financeBreakdown.yearly.profit)}
-                    </div>
-                  )}
-                </button>
-              </div>
-
-              {/* Selected period detail */}
-              {(() => {
-                let periodData: { income: number; expense: number; profit: number } | null = null;
-                let periodLabel = '';
-                if (selectedMonth && financeBreakdown.months) {
-                  periodData = financeBreakdown.months[selectedMonth - 1];
-                  periodLabel = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'][selectedMonth - 1];
-                } else if (selectedQuarter && financeBreakdown.quarters) {
-                  periodData = financeBreakdown.quarters[selectedQuarter - 1];
-                  periodLabel = `${selectedQuarter}-chorak`;
-                } else if (selectedYearly && financeBreakdown.yearly) {
-                  periodData = financeBreakdown.yearly;
-                  periodLabel = `${financeBreakdown.year} yil`;
-                }
-                if (!periodData) return null;
-                return (
-                  <div className="mt-2 rounded-xl p-3" style={{ background: 'var(--bg-surface)' }}>
-                    <p className="text-[10px] sm:text-xs font-bold mb-2" style={{ color: 'var(--text-primary)' }}>{periodLabel}</p>
-                    <div className="space-y-1.5">
-                      <button
-                        onClick={() => setFinanceView(financeView === 'daromad' ? null : 'daromad')}
-                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-emerald-500/5 transition-all"
-                      >
-                        <div className="flex items-center gap-2">
-                          <ArrowUpRight className="w-3.5 h-3.5 text-emerald-500" />
-                          <span className="text-[10px] sm:text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>Daromad</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs sm:text-sm font-bold text-emerald-500">{formatMoney(periodData.income)}</span>
-                          <ChevronRight className={`w-3 h-3 text-[var(--text-dim)] transition-transform ${financeView === 'daromad' ? 'rotate-90' : ''}`} />
-                        </div>
-                      </button>
-                      <button
-                        onClick={() => setFinanceView(financeView === 'xarajat' ? null : 'xarajat')}
-                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg hover:bg-red-500/5 transition-all"
-                      >
-                        <div className="flex items-center gap-2">
-                          <ArrowDownRight className="w-3.5 h-3.5 text-red-400" />
-                          <span className="text-[10px] sm:text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>Xarajat</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs sm:text-sm font-bold text-red-400">{formatMoney(periodData.expense)}</span>
-                          <ChevronRight className={`w-3 h-3 text-[var(--text-dim)] transition-transform ${financeView === 'xarajat' ? 'rotate-90' : ''}`} />
-                        </div>
-                      </button>
-                      <div className="flex items-center justify-between px-2.5 py-2 rounded-lg" style={{ background: 'var(--bg-card)' }}>
-                        <div className="flex items-center gap-2">
-                          <TrendingUp className={`w-3.5 h-3.5 ${periodData.profit >= 0 ? 'text-emerald-500' : 'text-red-500'}`} />
-                          <span className="text-[10px] sm:text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>Foyda</span>
-                        </div>
-                        <span className={`text-xs sm:text-sm font-bold ${periodData.profit >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>{formatMoney(periodData.profit)}</span>
+          {perfOperators.length > 0 ? (
+            <table className="w-full min-w-[460px] text-xs">
+              <thead>
+                <tr className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
+                  <th className="pb-2 text-left font-medium">#</th>
+                  <th className="pb-2 text-left font-medium">Operator</th>
+                  <th className="pb-2 text-center font-medium">Javob</th>
+                  <th className="pb-2 text-center font-medium">O&apos;tkazilgan</th>
+                  <th className="pb-2 text-center font-medium">Muvaffaqiyat</th>
+                  <th className="pb-2 text-center font-medium">Jami</th>
+                </tr>
+              </thead>
+              <tbody>
+                {perfOperators.map((op, idx) => (
+                  <tr
+                    key={op.id}
+                    className="border-t border-[var(--border-primary)] transition-colors hover:bg-[var(--bg-surface)]"
+                  >
+                    <td className="py-2.5 text-[11px] font-bold text-[var(--text-muted)]">
+                      {idx + 1}
+                    </td>
+                    <td className="py-2.5 pr-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                          style={{ background: 'var(--gradient-primary)' }}
+                        >
+                          {initials(op.name)}
+                        </span>
+                        <span className="truncate font-semibold text-[var(--text-primary)]">
+                          {op.name}
+                        </span>
                       </div>
-                      {financeView && (
-                        <div className="mt-1 text-center">
-                          <Link
-                            href={`/ceo/finance`}
-                            className="text-[10px] sm:text-xs font-semibold hover:underline px-3 py-1.5 rounded-lg inline-flex items-center gap-1"
-                            style={{ color: 'var(--accent)' }}
-                          >
-                            {financeView === 'daromad' ? 'Daromadlar' : 'Xarajatlar'} ro&#39;yxati <ArrowRight className="w-3 h-3" />
-                          </Link>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
-            </div>
+                    </td>
+                    <td className="py-2.5 text-center font-semibold text-[var(--text-primary)] tabular-nums">
+                      {op.answeredCalls}
+                    </td>
+                    <td className="py-2.5 text-center font-semibold text-[var(--accent-primary)] tabular-nums">
+                      {op.transferredToAdmin}
+                    </td>
+                    <td className="py-2.5 text-center font-semibold text-[var(--econ-positive)] tabular-nums">
+                      {op.successfulLeads}
+                    </td>
+                    <td className="py-2.5 text-center font-semibold text-[var(--text-secondary)] tabular-nums">
+                      {op.totalCalls}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           ) : (
-            <div className="space-y-3">
-              {[
-                { label: 'Oylik daromad', value: finance.monthlyIncome, color: 'text-emerald-500', icon: ArrowUpRight },
-                { label: 'Oylik xarajat', value: finance.monthlyExpense, color: 'text-red-400', icon: ArrowDownRight },
-                { label: 'Oylik foyda', value: finance.monthlyProfit, color: finance.monthlyProfit >= 0 ? 'text-emerald-500' : 'text-red-500', icon: TrendingUp },
-                { label: 'Yillik daromad', value: finance.yearlyIncome, color: 'text-blue-400', icon: ArrowUpRight },
-                { label: 'Yillik foyda', value: finance.yearlyProfit, color: finance.yearlyProfit >= 0 ? 'text-emerald-500' : 'text-red-500', icon: TrendingUp },
-              ].map((item, i) => (
-                <div key={i} className="flex items-center justify-between px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl hover:bg-[var(--bg-hover)] transition-all" style={{ background: 'var(--bg-surface)' }}>
-                  <div className="flex items-center gap-2">
-                    <item.icon className={`w-3.5 h-3.5 ${item.color}`} />
-                    <span className="text-[10px] sm:text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{item.label}</span>
-                  </div>
-                  <span className={`text-xs sm:text-sm font-bold tabular-nums ${item.color}`}>{formatMoney(item.value)}</span>
-                </div>
-              ))}
-            </div>
+            <EmptyState icon={Headphones} title="Operator natijalari yo'q" compact />
           )}
-        </div>
+        </ChartCard>
 
-        {/* Vazifalar */}
-        <div
-          className="rounded-2xl border border-[var(--border-primary)] p-4 sm:p-6"
-          style={{ background: 'var(--bg-card)' }}
-        >
-          <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
-                <ListChecks className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-amber-500" />
-              </div>
-              <div>
-                <h3
-                  className="text-xs sm:text-sm font-bold"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  Vazifalar
-                </h3>
-                <p
-                  className="text-[9px] sm:text-[10px] mt-0.5"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  Oxirgi tayinlangan
-                </p>
-              </div>
-            </div>
+        <ChartCard
+          title="Vazifalar"
+          subtitle="Oxirgi tayinlangan vazifalar"
+          icon={ClipboardList}
+          className="xl:col-span-2"
+          actions={
             <Link
               href="/ceo/tasks"
-              className="text-[10px] sm:text-xs font-semibold flex items-center gap-1 hover:underline px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg hover:bg-[var(--bg-hover)] transition-all"
-              style={{ color: 'var(--accent)' }}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
             >
-              Barchasi <ArrowRight className="w-3 h-3" />
+              Barchasi <ArrowRight className="h-3 w-3" />
             </Link>
-          </div>
-          <div className="space-y-1">
-            {tasks.length > 0 ? (
-              tasks.map((task: any) => {
-                const priority = task.priority || task.category?.replace('task_priority_', '') || 'medium';
+          }
+        >
+          {tasks.length > 0 ? (
+            <div className="space-y-1">
+              {tasks.map((task: any) => {
+                const priority =
+                  task.priority || task.category?.replace('task_priority_', '') || 'medium';
                 const taskStatus = task.metadata?.taskStatus || task.status || 'pending';
-                const priorityColors: Record<string, string> = {
-                  high: 'bg-red-500',
-                  medium: 'bg-amber-500',
-                  low: 'bg-blue-400',
-                };
-                const statusLabels: Record<string, { label: string; color: string }> = {
-                  pending: { label: 'Kutilmoqda', color: 'text-amber-400' },
-                  in_progress: { label: 'Jarayonda', color: 'text-blue-400' },
-                  completed: { label: 'Bajarildi', color: 'text-emerald-400' },
-                  done: { label: 'Bajarildi', color: 'text-emerald-400' },
-                };
-                const sl = statusLabels[taskStatus] || statusLabels.pending;
+                const sl = TASK_STATUS[taskStatus] || TASK_STATUS.pending;
                 return (
                   <div
                     key={task.id}
-                    className="flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 rounded-xl transition-all hover:bg-[var(--bg-hover)]"
+                    className="flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-[var(--bg-surface)]"
                   >
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      <div className={`w-2 h-2 rounded-full ${priorityColors[priority] || 'bg-amber-500'}`} />
-                      <CheckSquare className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p
-                        className="text-[11px] sm:text-xs font-semibold truncate"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
+                    <span
+                      className="h-2 w-2 flex-shrink-0 rounded-full"
+                      style={{ background: PRIORITY_COLORS[priority] || '#8FA1B3' }}
+                    />
+                    <CheckSquare className="h-4 w-4 flex-shrink-0 text-[var(--text-muted)]" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                         {task.title || task.message || 'Vazifa'}
                       </p>
-                      <p
-                        className="text-[9px] sm:text-[10px]"
-                        style={{ color: 'var(--text-muted)' }}
-                      >
-                        {task.user ? `${task.user.firstName || ''} ${task.user.lastName || ''}`.trim() : ''}
-                      </p>
+                      {task.user && (
+                        <p className="truncate text-[10px] text-[var(--text-muted)]">
+                          {`${task.user.firstName || ''} ${task.user.lastName || ''}`.trim()}
+                        </p>
+                      )}
                     </div>
-                    <span className={`text-[9px] sm:text-[10px] font-semibold ${sl.color} flex-shrink-0`}>
+                    <span
+                      className="flex-shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                      style={{ color: sl.color, background: `${sl.color}1A` }}
+                    >
                       {sl.label}
                     </span>
                   </div>
                 );
-              })
-            ) : (
-              <div
-                className="text-center py-8 text-xs"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                <ListChecks className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                {"Vazifalar yo'q"}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Jamoa tarkibi + Xodimlar (combined) */}
-        <div
-          className="rounded-2xl border border-[var(--border-primary)] p-4 sm:p-6"
-          style={{ background: 'var(--bg-card)' }}
-        >
-          <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-violet-500/10 flex items-center justify-center">
-                <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-violet-500" />
-              </div>
-              <div>
-                <h3 className="text-xs sm:text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-                  Jamoa tarkibi
-                </h3>
-                <p className="text-[9px] sm:text-[10px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  Jami: {employees.total} ta xodim
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/ceo/employees"
-              className="text-[10px] sm:text-xs font-semibold flex items-center gap-1 hover:underline px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg hover:bg-[var(--bg-hover)] transition-all"
-              style={{ color: 'var(--accent)' }}
-            >
-              Barchasi <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-
-          {/* Pie Chart + Role Stats */}
-          {teamData.length > 0 ? (
-            <div className="flex items-center gap-4 mb-3">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie data={teamData} cx="50%" cy="50%" innerRadius={20} outerRadius={40} paddingAngle={4} dataKey="value" stroke="none">
-                      {teamData.map((_, idx) => (
-                        <Cell key={idx} fill={['#8b5cf6', '#3b82f6', '#10b981', '#f59e0b'][idx % 4]} />
-                      ))}
-                    </Pie>
-                    <Tooltip contentStyle={tooltipStyle} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="flex-1 space-y-1.5">
-                {teamData.map((r, i) => {
-                  const colors = ['#8b5cf6', '#3b82f6', '#10b981', '#f59e0b'];
-                  const pct = employees.total > 0 ? ((r.value / employees.total) * 100).toFixed(0) : 0;
-                  return (
-                    <div key={i} className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: colors[i % 4] }} />
-                        <span className="text-[10px] sm:text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>{r.name}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] sm:text-xs font-bold tabular-nums" style={{ color: 'var(--text-primary)' }}>{r.value}</span>
-                        <span className="text-[8px] sm:text-[9px] font-semibold px-1 py-0.5 rounded" style={{ background: 'var(--bg-surface)', color: 'var(--text-muted)' }}>{pct}%</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ) : null}
-
-          {/* Toggle button */}
-          <button
-            onClick={() => setShowTeamMembers(!showTeamMembers)}
-            className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl text-[10px] sm:text-xs font-semibold transition-all hover:bg-[var(--bg-surface)]"
-            style={{ color: 'var(--text-muted)', background: showTeamMembers ? 'var(--bg-surface)' : 'transparent' }}
-          >
-            <Headphones className="w-3 h-3" />
-            {showTeamMembers ? 'Yopish' : "Xodimlar ro'yxati"}
-            <ChevronDown className={`w-3 h-3 transition-transform ${showTeamMembers ? 'rotate-180' : ''}`} />
-          </button>
-
-          {/* Employee list (expanded) */}
-          {showTeamMembers && (
-            <div className="mt-2 space-y-0.5 max-h-64 overflow-y-auto custom-scrollbar">
-              {employeesList.length > 0 ? (
-                employeesList.map((emp: any) => {
-                  const avatarUrl = emp.avatar ? getFileUrl(emp.avatar) : null;
-                  const roleIcon: Record<string, { icon: any; gradient: string }> = {
-                    operator: { icon: Headphones, gradient: 'from-amber-500 to-orange-600' },
-                    admin: { icon: Shield, gradient: 'from-emerald-500 to-green-600' },
-                    rop: { icon: Crown, gradient: 'from-blue-500 to-sky-600' },
-                    ceo: { icon: Crown, gradient: 'from-red-500 to-rose-600' },
-                  };
-                  const ri = roleIcon[emp.role] || { icon: Users, gradient: 'from-violet-500 to-purple-600' };
-                  const RoleIcon = ri.icon;
-                  return (
-                    <Link key={emp.id} href={`/ceo/employees/${emp.id}`}>
-                      <div className="flex items-center gap-2.5 p-2 rounded-xl transition-all hover:bg-[var(--bg-hover)] cursor-pointer group/emp">
-                        {avatarUrl ? (
-                          <img src={avatarUrl} alt={`${emp.firstName} ${emp.lastName}`} className="w-8 h-8 rounded-full object-cover flex-shrink-0 border-2 border-[var(--border-primary)] shadow-sm"
-                            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; (e.target as HTMLImageElement).nextElementSibling?.classList.remove('hidden'); }}
-                          />
-                        ) : null}
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white bg-gradient-to-br ${ri.gradient} shadow-sm flex-shrink-0 ${avatarUrl ? 'hidden' : ''}`}>
-                          <RoleIcon className="w-4 h-4" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-[11px] sm:text-xs font-semibold truncate group-hover/emp:text-violet-400 transition-colors" style={{ color: 'var(--text-primary)' }}>{emp.firstName} {emp.lastName}</p>
-                          <p className="text-[9px] sm:text-[10px]" style={{ color: 'var(--text-muted)' }}>{roleLabels[emp.role] || emp.role}</p>
-                        </div>
-                        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${emp.isActive !== false ? 'bg-emerald-500' : 'bg-gray-400'}`} title={emp.isActive !== false ? 'Faol' : 'Nofaol'} />
-                      </div>
-                    </Link>
-                  );
-                })
-              ) : (
-                <div className="text-center py-4 text-xs" style={{ color: 'var(--text-muted)' }}>
-                  <Users className="w-6 h-6 mx-auto mb-1 opacity-30" />
-                  {"Xodimlar yo'q"}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Bottom Row: Operator Performance + ROP Leads + Admin Leads */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-        {/* Operator Performance */}
-        <div
-          className="rounded-2xl border border-[var(--border-primary)] p-4 sm:p-6 relative"
-          style={{ background: 'var(--bg-card)' }}
-        >
-          <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
-                <Headphones className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-blue-500" />
-              </div>
-              <div>
-                <h3 className="text-xs sm:text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-                  Operatorlar natijasi
-                </h3>
-                <p className="text-[9px] sm:text-[10px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  Qo&apos;ng&apos;iroqlar va adminga o&apos;tkazishlar
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-1">
-              {[
-                { key: 'weekly', label: 'Hafta' },
-                { key: 'monthly', label: 'Oy' },
-                { key: 'quarterly', label: 'Chorak' },
-                { key: 'yearly', label: 'Yil' },
-              ].map((p) => (
-                <button
-                  key={p.key}
-                  onClick={() => fetchPerfByPeriod(p.key)}
-                  className={`px-2 py-1 text-[9px] sm:text-[10px] font-semibold rounded-lg transition-all ${
-                    perfPeriod === p.key
-                      ? 'bg-blue-500 text-white'
-                      : 'hover:bg-[var(--bg-surface)]'
-                  }`}
-                  style={perfPeriod !== p.key ? { color: 'var(--text-muted)' } : {}}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {operatorPerf?.operators && operatorPerf.operators.length > 0 ? (
-            <div className="space-y-0">
-              {/* Table header */}
-              <div
-                className="grid grid-cols-12 gap-1 px-2 py-1.5 rounded-lg text-[9px] sm:text-[10px] font-semibold mb-1"
-                style={{ background: 'var(--bg-surface)', color: 'var(--text-muted)' }}
-              >
-                <div className="col-span-1">#</div>
-                <div className="col-span-4">Operator</div>
-                <div className="col-span-2 text-center">Javob</div>
-                <div className="col-span-2 text-center">O&apos;tkazilgan</div>
-                <div className="col-span-2 text-center">Muvaffaqiyat</div>
-                <div className="col-span-1 text-center">Jami</div>
-              </div>
-              {/* Table rows */}
-              <div className="max-h-60 overflow-y-auto space-y-0.5 custom-scrollbar">
-                {operatorPerf.operators.map((op: any, idx: number) => (
-                  <div
-                    key={op.id}
-                    className="grid grid-cols-12 gap-1 px-2 py-2 rounded-lg items-center text-[10px] sm:text-xs transition-colors hover:bg-[var(--bg-surface)]"
-                    style={{ borderBottom: '1px solid var(--border-primary)' }}
-                  >
-                    <div className="col-span-1 font-bold" style={{ color: idx < 3 ? '#f59e0b' : 'var(--text-muted)' }}>
-                      {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}
-                    </div>
-                    <div className="col-span-4 font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
-                      {op.name}
-                    </div>
-                    <div className="col-span-2 text-center">
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-green-500/10 text-green-500 font-bold text-[10px]">
-                        <Phone className="w-2.5 h-2.5" />
-                        {op.answeredCalls}
-                      </span>
-                    </div>
-                    <div className="col-span-2 text-center">
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-blue-500/10 text-blue-500 font-bold text-[10px]">
-                        <ArrowRight className="w-2.5 h-2.5" />
-                        {op.transferredToAdmin}
-                      </span>
-                    </div>
-                    <div className="col-span-2 text-center">
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 font-bold text-[10px]">
-                        <CheckCircle2 className="w-2.5 h-2.5" />
-                        {op.successfulLeads}
-                      </span>
-                    </div>
-                    <div className="col-span-1 text-center font-bold text-[10px]" style={{ color: 'var(--text-muted)' }}>
-                      {op.totalCalls}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              })}
             </div>
           ) : (
-            <div className="text-center py-8 text-xs" style={{ color: 'var(--text-muted)' }}>
-              <Headphones className="w-8 h-8 mx-auto mb-2 opacity-30" />
-              {"Ma'lumotlar yuklanmoqda..."}
-            </div>
+            <EmptyState icon={ClipboardList} title="Vazifalar yo'q" compact />
           )}
-        </div>
-
-        {/* ROP Leads */}
-        <div
-          className="rounded-2xl border border-[var(--border-primary)] p-4 sm:p-6"
-          style={{ background: 'var(--bg-card)' }}
-        >
-          <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-orange-500/10 flex items-center justify-center">
-                <Clock className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-orange-500" />
-              </div>
-              <div>
-                <h3
-                  className="text-xs sm:text-sm font-bold"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  ROPdagi lidlar
-                </h3>
-                <p
-                  className="text-[9px] sm:text-[10px] mt-0.5"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  ROP bosqichidagi lidlar ({(ropLeads || []).length})
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/ceo/leads"
-              className="text-[10px] sm:text-xs font-semibold flex items-center gap-1 hover:underline px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg hover:bg-[var(--bg-hover)] transition-all"
-              style={{ color: 'var(--accent)' }}
-            >
-              Barchasi <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-          <div className="space-y-1">
-            {(ropLeads || []).slice(0, 6).map((lead) => {
-              const sc = statusConfig[lead.status] || statusConfig.new;
-              return (
-                <Link key={lead.id} href={`/ceo/leads/${lead.id}`}>
-                  <div className="flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 rounded-xl transition-all hover:bg-[var(--bg-hover)] cursor-pointer group/lead">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white bg-gradient-to-br from-orange-500 to-amber-600 shadow-sm flex-shrink-0">
-                      <UserCircle className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p
-                        className="text-[11px] sm:text-xs font-semibold truncate group-hover/lead:text-orange-400 transition-colors"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        {lead.fullName}
-                      </p>
-                      <p
-                        className="text-[9px] sm:text-[10px] font-mono"
-                        style={{ color: 'var(--text-muted)' }}
-                      >
-                        {lead.phone}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                      <div className={`w-1.5 h-1.5 rounded-full ${sc.dot}`} />
-                      <span
-                        className={`text-[9px] sm:text-[10px] font-semibold ${sc.color} hidden sm:inline`}
-                      >
-                        {sc.label}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-            {(!ropLeads || ropLeads.length === 0) && (
-              <div
-                className="text-center py-8 text-xs"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                <Target className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                {"ROPda lidlar yo'q"}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Admin Leads */}
-        <div
-          className="rounded-2xl border border-[var(--border-primary)] p-4 sm:p-6"
-          style={{ background: 'var(--bg-card)' }}
-        >
-          <div className="flex items-center justify-between mb-3 sm:mb-4">
-            <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-500/10 flex items-center justify-center">
-                <Clock className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-indigo-500" />
-              </div>
-              <div>
-                <h3
-                  className="text-xs sm:text-sm font-bold"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  Admindagi lidlar
-                </h3>
-                <p
-                  className="text-[9px] sm:text-[10px] mt-0.5"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  Admin bosqichidagi lidlar ({(adminLeads || []).length})
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/ceo/leads"
-              className="text-[10px] sm:text-xs font-semibold flex items-center gap-1 hover:underline px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg hover:bg-[var(--bg-hover)] transition-all"
-              style={{ color: 'var(--accent)' }}
-            >
-              Barchasi <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-          <div className="space-y-1">
-            {(adminLeads || []).slice(0, 6).map((lead) => {
-              const sc = statusConfig[lead.status] || statusConfig.new;
-              return (
-                <Link key={lead.id} href={`/ceo/leads/${lead.id}`}>
-                  <div className="flex items-center gap-2.5 sm:gap-3 p-2 sm:p-2.5 rounded-xl transition-all hover:bg-[var(--bg-hover)] cursor-pointer group/lead">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white bg-gradient-to-br from-blue-500 to-indigo-600 shadow-sm flex-shrink-0">
-                      <UserCircle className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p
-                        className="text-[11px] sm:text-xs font-semibold truncate group-hover/lead:text-blue-400 transition-colors"
-                        style={{ color: 'var(--text-primary)' }}
-                      >
-                        {lead.fullName}
-                      </p>
-                      <p
-                        className="text-[9px] sm:text-[10px] font-mono"
-                        style={{ color: 'var(--text-muted)' }}
-                      >
-                        {lead.phone}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                      <div className={`w-1.5 h-1.5 rounded-full ${sc.dot}`} />
-                      <span
-                        className={`text-[9px] sm:text-[10px] font-semibold ${sc.color} hidden sm:inline`}
-                      >
-                        {sc.label}
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-            {(!adminLeads || adminLeads.length === 0) && (
-              <div
-                className="text-center py-8 text-xs"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                <Target className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                {"Adminda lidlar yo'q"}
-              </div>
-            )}
-          </div>
-        </div>
+        </ChartCard>
       </div>
 
-      {/* Mobile last updated */}
-      {lastUpdated && (
-        <div
-          className="sm:hidden flex items-center justify-center gap-1.5 text-[10px] py-2"
-          style={{ color: 'var(--text-dim)' }}
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <ChartCard
+          title="Lidlar oqimi"
+          subtitle={`${activeLeads.length} ta yozuv`}
+          icon={Users}
+          className="xl:col-span-3"
+          actions={<SegmentTabs value={leadTab} onChange={setLeadTab} options={leadTabsWithCount} />}
+          bodyClassName="p-0"
         >
-          <Wifi className="w-2.5 h-2.5 text-emerald-500" />
-          <span>
-            Oxirgi yangilanish:{' '}
-            {lastUpdated.toLocaleTimeString('uz-UZ', {
-              hour: '2-digit',
-              minute: '2-digit',
+          {activeLeads.length > 0 ? (
+            <div className="divide-y divide-[var(--border-primary)]">
+              {activeLeads.slice(0, 8).map((lead) => (
+                <Link
+                  key={lead.id}
+                  href={`/ceo/leads/${lead.id}`}
+                  className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5"
+                >
+                  <span
+                    className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white"
+                    style={{ background: 'var(--gradient-primary)' }}
+                  >
+                    {initials(lead.fullName)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] font-semibold text-[var(--text-primary)]">
+                      {lead.fullName || "Noma'lum"}
+                    </p>
+                    <p className="text-[11px] text-[var(--text-muted)] tabular-nums">{lead.phone}</p>
+                  </div>
+                  <div className="flex flex-shrink-0 flex-col items-end gap-1">
+                    <StatusBadge status={lead.status} />
+                    <span className="hidden text-[10px] text-[var(--text-dim)] sm:block">
+                      {timeAgo(lead.createdAt) || formatDateShort(lead.createdAt)}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="px-4 pb-4">
+              <EmptyState icon={Users} title="Lidlar yo'q" compact />
+            </div>
+          )}
+          <div className="border-t border-[var(--border-primary)] px-4 py-2.5 sm:px-5">
+            <Link
+              href="/ceo/leads"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
+            >
+              Barcha lidlarni ko&apos;rish <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+        </ChartCard>
+
+        <section className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4 shadow-[var(--shadow-sm)] sm:p-5 xl:col-span-2">
+          <div className="mb-3 flex items-center gap-2.5">
+            <span
+              className="flex h-8 w-8 items-center justify-center rounded-lg"
+              style={{ background: 'var(--accent-muted)', color: 'var(--accent-primary)' }}
+            >
+              <Briefcase className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                Boshqaruv bo&apos;limlari
+              </h2>
+              <p className="text-[11px] text-[var(--text-muted)]">Tezkor o&apos;tish</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {QUICK_LINKS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="group flex items-center gap-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 py-2.5 transition hover:-translate-y-0.5 hover:border-[var(--border-hover)] hover:shadow-[var(--shadow-md)]"
+                >
+                  <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--bg-card)] text-[var(--accent-primary)] transition-transform group-hover:scale-105">
+                    <Icon className="h-4 w-4" strokeWidth={1.9} />
+                  </span>
+                  <span className="truncate text-xs font-medium text-[var(--text-secondary)]">
+                    {item.label}
+                  </span>
+                </Link>
+              );
             })}
-          </span>
-        </div>
-      )}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

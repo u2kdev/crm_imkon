@@ -10,10 +10,12 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { RefreshToken } from './entities';
 import { User } from '../core/users/entities';
 import { UserPanel } from '../user-panel/entities';
+import { TelegramBotModule } from '../telegram-bot';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, RefreshToken, UserPanel]),
+    TelegramBotModule,
     MulterModule.register({ dest: './uploads/avatars' }),
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({

@@ -1,11 +1,12 @@
 import { uz } from './uz';
 
-export const en: typeof uz = {
+export const en: Partial<Record<keyof typeof uz, string>> = {
   // --- Navigation ---
   nav_dashboard: 'Dashboard',
   nav_leads: 'Leads',
   nav_operators: 'Operators',
   nav_calls: 'Calls',
+  nav_callbacks: 'Callbacks',
   nav_call: 'Call',
   nav_vacancies: 'Vacancies',
   nav_links: 'Links',
@@ -18,11 +19,20 @@ export const en: typeof uz = {
   nav_reports: 'Reports',
   nav_reminders: 'Reminders',
   nav_logout: 'Logout',
+  nav_group_main: 'Overview',
+  nav_group_team: 'Team',
+  nav_group_telephony: 'Telephony',
+  nav_group_finance: 'Finance & reports',
+  nav_group_analytics: 'Analytics',
+  nav_group_content: 'Content',
+  nav_group_comm: 'Communication',
+  nav_group_system: 'System',
   nav_panels: 'Panels',
   nav_doc_types: 'Document Types',
   nav_chats: 'Chats',
   nav_rops: 'ROPs',
-  nav_voip: 'VoIP / Phone',
+  nav_admins: 'Admins',
+  nav_voip: 'Calls',
   nav_countries: 'Countries',
   nav_jobs: 'Jobs',
   nav_questionnaires: 'Questionnaires',
@@ -80,7 +90,6 @@ export const en: typeof uz = {
   settings_change_avatar: 'Change Photo',
 
   // Appearance
-  settings_theme: 'Theme',
   settings_theme_light: 'Light',
   settings_theme_dark: 'Dark',
   settings_language: 'Language',
@@ -122,11 +131,8 @@ export const en: typeof uz = {
   common_filter: 'Filter',
   common_all: 'All',
   common_no_data: 'No data',
-  common_error: 'An error occurred',
-  common_success: 'Success',
   common_yes: 'Yes',
   common_no: 'No',
-  common_back: 'Back',
   common_close: 'Close',
   common_send: 'Send',
   common_confirm: 'Confirm',
@@ -182,7 +188,7 @@ export const en: typeof uz = {
   auth_welcome: 'Welcome',
   auth_enter_creds: 'Enter your credentials to log in',
 
-  // Dashboard pages â€” shared
+  // Dashboard pages — shared
   dash_operator_title: 'Operator Dashboard',
   dash_operator_subtitle: 'Lead management and sales',
   dash_rop_title: 'ROP Dashboard',
@@ -465,7 +471,7 @@ export const en: typeof uz = {
   kpi_settings_subtitle: 'KPI criteria for operators',
   kpi_formula_title: 'KPI Calculation Formula',
   kpi_formula_desc:
-    'KPI = (Successful sales / Total leads) Ã— 100. Leads rejected by admin do not affect KPI.',
+    'KPI = (Successful sales / Total leads) × 100. Leads rejected by admin do not affect KPI.',
 
   // Calls page
   calls_leads_tab: 'Leads',
@@ -850,7 +856,7 @@ export const en: typeof uz = {
   rop_kpi_auto_dist: 'Auto distribution',
   rop_kpi_high_kpi: 'High KPI â†’ more leads',
   rop_kpi_formula_title: 'KPI Calculation',
-  rop_kpi_formula_text: 'KPI = (Successful sales / Total leads) Ã— 100',
+  rop_kpi_formula_text: 'KPI = (Successful sales / Total leads) × 100',
   rop_kpi_salary_title: 'Monthly salary settings',
   rop_kpi_salary_subtitle: '(shared, for all operators)',
   rop_kpi_salary_hint:
@@ -1022,7 +1028,7 @@ export const en: typeof uz = {
   rop_links_field_deadline: 'Deadline (optional)',
   rop_links_selected_vacancy: 'Selected vacancy:',
   rop_links_global_info:
-    'Global link â€” applicants choose their job type themselves through one link.',
+    'Global link — applicants choose their job type themselves through one link.',
   rop_links_field_jobs: 'Job types',
   rop_links_field_salary_range: 'Salary range',
   rop_links_field_new_job_ph: 'New job type...',
@@ -1257,4 +1263,47 @@ export const en: typeof uz = {
   rop_leads_assign_admin_label: 'Select admin',
   rop_leads_select_ph: 'Select...',
   rop_leads_cancel_selection: 'Cancel selection',
+
+  // --- Mobile iOS Phone ---
+  common_back: 'Back',
+  common_more: 'More',
+  common_profile: 'Profile',
+  common_logout: 'Logout',
+  common_navigation: 'Navigation',
+  common_success: 'Success',
+  common_error: 'Error',
+  common_user: 'User',
+  common_appearance: 'Appearance',
+  settings_theme: 'Theme',
+  settings_dark: 'Dark',
+  settings_light: 'Light',
+
+  phone_incoming_title: 'Incoming Call',
+  phone_outgoing_title: 'Outgoing Call',
+  phone_active_title: 'Active Call',
+  phone_unknown_caller: 'Unknown',
+  phone_incoming_status: 'Incoming call...',
+  phone_connecting: 'Calling...',
+  phone_ringing: 'Connecting...',
+  phone_on_hold: 'On Hold',
+  phone_answer: 'Answer',
+  phone_reject: 'Decline',
+  phone_cancel: 'Cancel',
+  phone_end: 'End',
+  phone_mute: 'Mute',
+  phone_unmute: 'Unmute',
+  phone_hold: 'Hold',
+  phone_resume: 'Resume',
+  phone_show_keypad: 'Keypad',
+  phone_hide_keypad: 'Hide',
+  phone_keypad: 'Keypad',
+  phone_speaker_on: 'Speaker On',
+  phone_speaker_off: 'Speaker Off',
+  phone_multiple_calls: '{current} / {total} calls',
+  phone_mic_denied: 'Microphone access denied. Please allow in browser/Telegram settings and try again.',
+  phone_mic_not_found: 'Microphone not found. Check device connection.',
+  phone_mic_busy: 'Microphone busy with another app. Close it and try again.',
+  phone_mic_insecure: 'Insecure context. Open via HTTPS or localhost.',
+  phone_mic_unsupported: 'Browser does not support microphone access.',
+  phone_mic_error: 'Microphone error.',
 };

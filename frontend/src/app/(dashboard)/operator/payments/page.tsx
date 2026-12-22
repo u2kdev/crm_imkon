@@ -1,5 +1,6 @@
 'use client';
 
+import toast from 'react-hot-toast';
 import { useEffect, useState, useCallback } from 'react';
 import { Button, LoadingSpinner, Modal } from '@/components/ui';
 import { operatorApi } from '@/lib/api';
@@ -106,7 +107,7 @@ export default function OperatorPaymentsPage() {
       fetchData();
     } catch (err: any) {
       console.error('Error confirming payment:', err);
-      alert(err.response?.data?.message || "To'lovni tasdiqlashda xatolik");
+      toast.error(err.response?.data?.message || "To'lovni tasdiqlashda xatolik");
     } finally {
       setIsSubmitting(false);
     }
@@ -202,7 +203,9 @@ export default function OperatorPaymentsPage() {
             <DollarSign className="h-4 w-4 text-blue-500" />
           </div>
           <p className="text-2xl font-semibold text-[var(--text-primary)]">
-            {payments.reduce((sum, p) => sum + p.amount, 0).toLocaleString()}{' '}
+            {payments
+              .reduce((sum, p) => sum + Number(p.amount || 0), 0)
+              .toLocaleString()}{' '}
             so'm
           </p>
         </div>

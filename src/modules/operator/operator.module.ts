@@ -12,10 +12,13 @@ import {
 import { Reminder, Notification } from '../core/shared/entities';
 import { Country } from '../core/lead-form/entities/lead-form.entity';
 import { User } from '../core/users/entities/user.entity';
+import { Income } from '../ceo/entities';
 import { AsteriskModule } from '../asterisk/asterisk.module';
+import { PayrollModule } from '../payroll/payroll.module';
 
 @Module({
   imports: [
+    PayrollModule,
     TypeOrmModule.forFeature([
       Lead,
       LeadHistory,
@@ -25,6 +28,7 @@ import { AsteriskModule } from '../asterisk/asterisk.module';
       Notification,
       Country,
       User,
+      Income,
     ]),
     MulterModule.register({
       dest: './uploads/documents',

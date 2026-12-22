@@ -68,32 +68,32 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
-  new: '#3b82f6',
-  assigned_to_operator: '#6366f1',
-  assigned_to_admin: '#8b5cf6',
-  success_by_operator: '#14b8a6',
-  successfully: '#10b981',
-  reject_by_admin: '#ef4444',
+  new: '#22C4EE',
+  assigned_to_operator: '#0D9DC7',
+  assigned_to_admin: '#7094B8',
+  success_by_operator: '#22C4EE',
+  successfully: '#2FAE6E',
+  reject_by_admin: '#E25B55',
   blocked: '#6b7280',
-  reprocess: '#f59e0b',
-  no_answer: '#f97316',
-  in_progress: '#a855f7',
-  waiting_documents: '#eab308',
+  reprocess: '#8FA1B3',
+  no_answer: '#7094B8',
+  in_progress: '#0A7C9F',
+  waiting_documents: '#8FA1B3',
 };
 
 const PIE_COLORS = [
-  '#3b82f6',
-  '#8b5cf6',
-  '#f59e0b',
-  '#10b981',
-  '#ef4444',
-  '#f97316',
+  '#22C4EE',
+  '#7094B8',
+  '#8FA1B3',
+  '#2FAE6E',
+  '#E25B55',
+  '#7094B8',
   '#6b7280',
-  '#ec4899',
-  '#14b8a6',
-  '#a855f7',
-  '#06b6d4',
-  '#84cc16',
+  '#7094B8',
+  '#22C4EE',
+  '#0A7C9F',
+  '#55D4F6',
+  '#7094B8',
 ];
 
 const categoryLabels: Record<string, string> = {
@@ -569,7 +569,7 @@ export default function CEOReportsPage() {
               </Button>
               <button
                 onClick={fetchData}
-                className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition-all"
+                className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
               </button>
@@ -584,7 +584,7 @@ export default function CEOReportsPage() {
           <button
             key={key}
             onClick={() => setActiveTab(key)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition whitespace-nowrap ${
               activeTab === key
                 ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20'
                 : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-[var(--bg-card)] hover:text-[var(--text-secondary)]'
@@ -606,16 +606,16 @@ export default function CEOReportsPage() {
               label="Jami lidlar"
               value={data.leads?.total || 0}
               change={data.leads?.change}
-              color="#3b82f6"
-              bgColor="rgba(59,130,246,0.05)"
+              color="#22C4EE"
+              bgColor="rgba(34,196,238,0.05)"
             />
             <StatCard
               icon={CheckCircle2}
               label="Muvaffaqiyatli"
               value={data.leads?.successful || 0}
               subValue={`${data.leads?.conversionRate || 0}% konversiya`}
-              color="#10b981"
-              bgColor="rgba(16,185,129,0.05)"
+              color="#2FAE6E"
+              bgColor="rgba(47,174,110,0.05)"
             />
             <StatCard
               icon={DollarSign}
@@ -623,27 +623,27 @@ export default function CEOReportsPage() {
               value={formatCurrency(data.finance?.income || 0)}
               subValue="so'm"
               change={data.finance?.incomeChange}
-              color="#10b981"
-              bgColor="rgba(16,185,129,0.05)"
+              color="#2FAE6E"
+              bgColor="rgba(47,174,110,0.05)"
             />
             <StatCard
               icon={DollarSign}
               label="Xarajat"
               value={formatCurrency(data.finance?.expense || 0)}
               subValue="so'm"
-              color="#ef4444"
-              bgColor="rgba(239,68,68,0.05)"
+              color="#E25B55"
+              bgColor="rgba(226,91,85,0.05)"
             />
             <StatCard
               icon={TrendingUp}
               label="Foyda"
               value={formatCurrency(data.finance?.profit || 0)}
               subValue="so'm"
-              color={data.finance?.profit >= 0 ? '#3b82f6' : '#ef4444'}
+              color={data.finance?.profit >= 0 ? '#22C4EE' : '#E25B55'}
               bgColor={
                 data.finance?.profit >= 0
-                  ? 'rgba(59,130,246,0.05)'
-                  : 'rgba(239,68,68,0.05)'
+                  ? 'rgba(34,196,238,0.05)'
+                  : 'rgba(226,91,85,0.05)'
               }
             />
           </div>
@@ -653,7 +653,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Kunlik lidlar trendi"
               icon={Activity}
-              iconColor="#3b82f6"
+              iconColor="#22C4EE"
               className="lg:col-span-2"
             >
               {data.dailyLeads?.length > 0 ? (
@@ -676,12 +676,12 @@ export default function CEOReportsPage() {
                       >
                         <stop
                           offset="5%"
-                          stopColor="#3b82f6"
+                          stopColor="#22C4EE"
                           stopOpacity={0.3}
                         />
                         <stop
                           offset="95%"
-                          stopColor="#3b82f6"
+                          stopColor="#22C4EE"
                           stopOpacity={0}
                         />
                       </linearGradient>
@@ -694,12 +694,12 @@ export default function CEOReportsPage() {
                       >
                         <stop
                           offset="5%"
-                          stopColor="#10b981"
+                          stopColor="#2FAE6E"
                           stopOpacity={0.3}
                         />
                         <stop
                           offset="95%"
-                          stopColor="#10b981"
+                          stopColor="#2FAE6E"
                           stopOpacity={0}
                         />
                       </linearGradient>
@@ -725,7 +725,7 @@ export default function CEOReportsPage() {
                     <Area
                       type="monotone"
                       dataKey="total"
-                      stroke="#3b82f6"
+                      stroke="#22C4EE"
                       strokeWidth={2}
                       fill="url(#gradTotal)"
                       name="Jami"
@@ -733,7 +733,7 @@ export default function CEOReportsPage() {
                     <Area
                       type="monotone"
                       dataKey="success"
-                      stroke="#10b981"
+                      stroke="#2FAE6E"
                       strokeWidth={2}
                       fill="url(#gradSuccess)"
                       name="Muvaffaqiyatli"
@@ -750,7 +750,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Konversiya huni"
               icon={Layers}
-              iconColor="#8b5cf6"
+              iconColor="#7094B8"
             >
               <div className="space-y-3">
                 {[
@@ -758,7 +758,7 @@ export default function CEOReportsPage() {
                     label: 'Jami lidlar',
                     value: data.funnel?.total || 0,
                     pct: 100,
-                    color: '#3b82f6',
+                    color: '#22C4EE',
                   },
                   {
                     label: 'Operator ishlagan',
@@ -768,7 +768,7 @@ export default function CEOReportsPage() {
                         ? (data.funnel.operatorProcessed / data.funnel.total) *
                           100
                         : 0,
-                    color: '#8b5cf6',
+                    color: '#7094B8',
                   },
                   {
                     label: 'Muvaffaqiyatli',
@@ -777,7 +777,7 @@ export default function CEOReportsPage() {
                       data.funnel?.total > 0
                         ? (data.funnel.successful / data.funnel.total) * 100
                         : 0,
-                    color: '#10b981',
+                    color: '#2FAE6E',
                   },
                 ].map((item, idx) => (
                   <div key={idx}>
@@ -794,7 +794,7 @@ export default function CEOReportsPage() {
                     </div>
                     <div className="h-6 bg-[var(--bg-surface)] rounded-lg overflow-hidden">
                       <div
-                        className="h-full rounded-lg transition-all flex items-center justify-end pr-2"
+                        className="h-full rounded-lg transition-[width] flex items-center justify-end pr-2"
                         style={{
                           width: `${Math.max(item.pct, 3)}%`,
                           background: item.color,
@@ -827,7 +827,7 @@ export default function CEOReportsPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div
               className="p-4 rounded-xl border border-emerald-500/20"
-              style={{ background: 'rgba(16,185,129,0.05)' }}
+              style={{ background: 'rgba(47,174,110,0.05)' }}
             >
               <div className="flex items-center gap-2 mb-2">
                 <ArrowUpRight className="h-4 w-4 text-emerald-400" />
@@ -844,7 +844,7 @@ export default function CEOReportsPage() {
             </div>
             <div
               className="p-4 rounded-xl border border-red-500/20"
-              style={{ background: 'rgba(239,68,68,0.05)' }}
+              style={{ background: 'rgba(226,91,85,0.05)' }}
             >
               <div className="flex items-center gap-2 mb-2">
                 <ArrowDownRight className="h-4 w-4 text-red-400" />
@@ -861,7 +861,7 @@ export default function CEOReportsPage() {
             </div>
             <div
               className="p-4 rounded-xl border border-blue-500/20"
-              style={{ background: 'rgba(59,130,246,0.05)' }}
+              style={{ background: 'rgba(34,196,238,0.05)' }}
             >
               <div className="flex items-center gap-2 mb-2">
                 <Phone className="h-4 w-4 text-blue-400" />
@@ -878,7 +878,7 @@ export default function CEOReportsPage() {
             </div>
             <div
               className="p-4 rounded-xl border border-purple-500/20"
-              style={{ background: 'rgba(139,92,246,0.05)' }}
+              style={{ background: 'rgba(112,148,184,0.05)' }}
             >
               <div className="flex items-center gap-2 mb-2">
                 <Users className="h-4 w-4 text-purple-400" />
@@ -912,7 +912,7 @@ export default function CEOReportsPage() {
               </div>
               <div className="h-3 bg-[var(--bg-surface)] rounded-full overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-all ${data.finance.profit >= 0 ? 'bg-gradient-to-r from-emerald-500 to-emerald-400' : 'bg-gradient-to-r from-red-500 to-red-400'}`}
+                  className={`h-full rounded-full transition-[width] ${data.finance.profit >= 0 ? 'bg-gradient-to-r from-emerald-500 to-emerald-400' : 'bg-gradient-to-r from-red-500 to-red-400'}`}
                   style={{
                     width: `${Math.max(0, Math.min(100, (data.finance.profit / data.finance.income) * 100))}%`,
                   }}
@@ -933,29 +933,29 @@ export default function CEOReportsPage() {
               label="Jami"
               value={data.leads?.total || 0}
               change={data.leads?.change}
-              color="#3b82f6"
-              bgColor="rgba(59,130,246,0.05)"
+              color="#22C4EE"
+              bgColor="rgba(34,196,238,0.05)"
             />
             <StatCard
               icon={CheckCircle2}
               label="Muvaffaqiyatli"
               value={data.leads?.successful || 0}
-              color="#10b981"
-              bgColor="rgba(16,185,129,0.05)"
+              color="#2FAE6E"
+              bgColor="rgba(47,174,110,0.05)"
             />
             <StatCard
               icon={Clock}
               label="Jarayonda"
               value={data.leads?.inProgress || 0}
-              color="#8b5cf6"
-              bgColor="rgba(139,92,246,0.05)"
+              color="#7094B8"
+              bgColor="rgba(112,148,184,0.05)"
             />
             <StatCard
               icon={XOctagon}
               label="Rad etilgan"
               value={data.leads?.rejected || 0}
-              color="#ef4444"
-              bgColor="rgba(239,68,68,0.05)"
+              color="#E25B55"
+              bgColor="rgba(226,91,85,0.05)"
             />
           </div>
 
@@ -963,7 +963,7 @@ export default function CEOReportsPage() {
           <SectionCard
             title="Kunlik dinamika"
             icon={Activity}
-            iconColor="#3b82f6"
+            iconColor="#22C4EE"
           >
             {data.dailyLeads?.length > 0 ? (
               <ResponsiveContainer width="100%" height={280}>
@@ -977,8 +977,8 @@ export default function CEOReportsPage() {
                 >
                   <defs>
                     <linearGradient id="gradTotal2" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#22C4EE" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#22C4EE" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient
                       id="gradSuccess2"
@@ -987,8 +987,8 @@ export default function CEOReportsPage() {
                       x2="0"
                       y2="1"
                     >
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#2FAE6E" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="#2FAE6E" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
@@ -1013,7 +1013,7 @@ export default function CEOReportsPage() {
                   <Area
                     type="monotone"
                     dataKey="total"
-                    stroke="#3b82f6"
+                    stroke="#22C4EE"
                     strokeWidth={2}
                     fill="url(#gradTotal2)"
                     name="Jami lidlar"
@@ -1021,7 +1021,7 @@ export default function CEOReportsPage() {
                   <Area
                     type="monotone"
                     dataKey="success"
-                    stroke="#10b981"
+                    stroke="#2FAE6E"
                     strokeWidth={2}
                     fill="url(#gradSuccess2)"
                     name="Muvaffaqiyatli"
@@ -1040,7 +1040,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Status bo'yicha"
               icon={BarChart3}
-              iconColor="#8b5cf6"
+              iconColor="#7094B8"
             >
               {data.byStatus?.length > 0 ? (
                 <div className="flex items-center gap-4">
@@ -1125,7 +1125,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Davlat bo'yicha"
               icon={Globe}
-              iconColor="#10b981"
+              iconColor="#2FAE6E"
             >
               <div className="space-y-2 max-h-[240px] overflow-y-auto">
                 {data.byCountry?.length > 0 ? (
@@ -1181,7 +1181,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Manba bo'yicha"
               icon={Layers}
-              iconColor="#f59e0b"
+              iconColor="#8FA1B3"
             >
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {data.bySource.map((s: any, idx: number) => (
@@ -1224,27 +1224,27 @@ export default function CEOReportsPage() {
               value={formatCurrency(data.finance?.income || 0)}
               subValue="so'm"
               change={data.finance?.incomeChange}
-              color="#10b981"
-              bgColor="rgba(16,185,129,0.05)"
+              color="#2FAE6E"
+              bgColor="rgba(47,174,110,0.05)"
             />
             <StatCard
               icon={ArrowDownRight}
               label="Xarajat"
               value={formatCurrency(data.finance?.expense || 0)}
               subValue="so'm"
-              color="#ef4444"
-              bgColor="rgba(239,68,68,0.05)"
+              color="#E25B55"
+              bgColor="rgba(226,91,85,0.05)"
             />
             <StatCard
               icon={TrendingUp}
               label="Foyda"
               value={formatCurrency(data.finance?.profit || 0)}
               subValue="so'm"
-              color={data.finance?.profit >= 0 ? '#3b82f6' : '#ef4444'}
+              color={data.finance?.profit >= 0 ? '#22C4EE' : '#E25B55'}
               bgColor={
                 data.finance?.profit >= 0
-                  ? 'rgba(59,130,246,0.05)'
-                  : 'rgba(239,68,68,0.05)'
+                  ? 'rgba(34,196,238,0.05)'
+                  : 'rgba(226,91,85,0.05)'
               }
             />
             <StatCard
@@ -1255,13 +1255,13 @@ export default function CEOReportsPage() {
                   ? `${((data.finance.profit / data.finance.income) * 100).toFixed(1)}%`
                   : '0%'
               }
-              color="#a855f7"
-              bgColor="rgba(168,85,247,0.05)"
+              color="#0A7C9F"
+              bgColor="rgba(10,124,159,0.05)"
             />
           </div>
 
           {/* Monthly trend */}
-          <SectionCard title="Oylik trend" icon={Activity} iconColor="#3b82f6">
+          <SectionCard title="Oylik trend" icon={Activity} iconColor="#22C4EE">
             {data.monthlyTrend?.length > 0 ? (
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart
@@ -1294,19 +1294,19 @@ export default function CEOReportsPage() {
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Bar
                     dataKey="income"
-                    fill="#10b981"
+                    fill="#2FAE6E"
                     name="Daromad"
                     radius={[4, 4, 0, 0]}
                   />
                   <Bar
                     dataKey="expense"
-                    fill="#ef4444"
+                    fill="#E25B55"
                     name="Xarajat"
                     radius={[4, 4, 0, 0]}
                   />
                   <Bar
                     dataKey="profit"
-                    fill="#3b82f6"
+                    fill="#22C4EE"
                     name="Foyda"
                     radius={[4, 4, 0, 0]}
                   />
@@ -1324,7 +1324,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Daromad kategoriyalari"
               icon={ArrowUpRight}
-              iconColor="#10b981"
+              iconColor="#2FAE6E"
             >
               <div className="space-y-2">
                 {data.financeByCategory?.income?.length > 0 ? (
@@ -1370,7 +1370,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Xarajat kategoriyalari"
               icon={ArrowDownRight}
-              iconColor="#ef4444"
+              iconColor="#E25B55"
             >
               <div className="space-y-2">
                 {data.financeByCategory?.expense?.length > 0 ? (
@@ -1419,7 +1419,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Oldingi davr bilan taqqoslash"
               icon={BarChart3}
-              iconColor="#8b5cf6"
+              iconColor="#7094B8"
             >
               <div className="grid grid-cols-3 gap-4">
                 <div
@@ -1519,7 +1519,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Operator KPI taqqoslash"
               icon={BarChart3}
-              iconColor="#3b82f6"
+              iconColor="#22C4EE"
             >
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart
@@ -1550,13 +1550,13 @@ export default function CEOReportsPage() {
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Bar
                     dataKey="kpi"
-                    fill="#3b82f6"
+                    fill="#22C4EE"
                     name="KPI ball"
                     radius={[4, 4, 0, 0]}
                   />
                   <Bar
                     dataKey="konversiya"
-                    fill="#10b981"
+                    fill="#2FAE6E"
                     name="Konversiya %"
                     radius={[4, 4, 0, 0]}
                   />
@@ -1569,7 +1569,7 @@ export default function CEOReportsPage() {
           <SectionCard
             title="Eng yaxshi operatorlar"
             icon={Award}
-            iconColor="#f59e0b"
+            iconColor="#8FA1B3"
           >
             <div className="space-y-2">
               {data.kpi?.operators?.length > 0 ? (
@@ -1584,11 +1584,11 @@ export default function CEOReportsPage() {
                   return (
                     <div
                       key={op.id || idx}
-                      className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-primary)] hover:border-amber-500/30 transition-all"
+                      className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-primary)] hover:border-amber-500/30 transition"
                       style={{
                         background:
                           idx < 3
-                            ? 'rgba(245,158,11,0.03)'
+                            ? 'rgba(143,161,179,0.03)'
                             : 'var(--bg-surface)',
                       }}
                     >
@@ -1650,7 +1650,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Eng yaxshi ROPlar"
               icon={Medal}
-              iconColor="#a855f7"
+              iconColor="#0A7C9F"
             >
               <div className="space-y-2">
                 {data.kpi.rops.map((rop: any, idx: number) => {
@@ -1664,11 +1664,11 @@ export default function CEOReportsPage() {
                   return (
                     <div
                       key={rop.id || idx}
-                      className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-primary)] hover:border-purple-500/30 transition-all"
+                      className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-primary)] hover:border-purple-500/30 transition"
                       style={{
                         background:
                           idx < 3
-                            ? 'rgba(139,92,246,0.03)'
+                            ? 'rgba(112,148,184,0.03)'
                             : 'var(--bg-surface)',
                       }}
                     >
@@ -1730,30 +1730,30 @@ export default function CEOReportsPage() {
               icon={Phone}
               label="Jami qo'ng'iroqlar"
               value={data.callStats?.totalCalls || 0}
-              color="#3b82f6"
-              bgColor="rgba(59,130,246,0.05)"
+              color="#22C4EE"
+              bgColor="rgba(34,196,238,0.05)"
             />
             <StatCard
               icon={PhoneIncoming}
               label="Javob berilgan"
               value={data.callStats?.answeredCalls || 0}
               subValue={`${data.callStats?.answerRate || 0}%`}
-              color="#10b981"
-              bgColor="rgba(16,185,129,0.05)"
+              color="#2FAE6E"
+              bgColor="rgba(47,174,110,0.05)"
             />
             <StatCard
               icon={Clock}
               label="Umumiy davomiylik"
               value={formatDuration(data.callStats?.totalDuration || 0)}
-              color="#8b5cf6"
-              bgColor="rgba(139,92,246,0.05)"
+              color="#7094B8"
+              bgColor="rgba(112,148,184,0.05)"
             />
             <StatCard
               icon={Percent}
               label="Javob darajasi"
               value={`${data.callStats?.answerRate || 0}%`}
-              color="#f59e0b"
-              bgColor="rgba(245,158,11,0.05)"
+              color="#8FA1B3"
+              bgColor="rgba(143,161,179,0.05)"
             />
           </div>
 
@@ -1761,7 +1761,7 @@ export default function CEOReportsPage() {
           <SectionCard
             title="Qo'ng'iroqlar statistikasi"
             icon={Phone}
-            iconColor="#3b82f6"
+            iconColor="#22C4EE"
           >
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Donut chart */}
@@ -1792,8 +1792,8 @@ export default function CEOReportsPage() {
                         stroke="none"
                         paddingAngle={3}
                       >
-                        <Cell fill="#10b981" />
-                        <Cell fill="#ef4444" />
+                        <Cell fill="#2FAE6E" />
+                        <Cell fill="#E25B55" />
                       </Pie>
                       <Tooltip {...tooltipStyle} />
                     </PieChart>
@@ -1881,10 +1881,10 @@ export default function CEOReportsPage() {
                       style={{
                         color:
                           (data.callStats?.answerRate || 0) >= 70
-                            ? '#10b981'
+                            ? '#2FAE6E'
                             : (data.callStats?.answerRate || 0) >= 50
-                              ? '#f59e0b'
-                              : '#ef4444',
+                              ? '#8FA1B3'
+                              : '#E25B55',
                       }}
                     >
                       {data.callStats?.answerRate || 0}%

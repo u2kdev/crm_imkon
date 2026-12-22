@@ -8,12 +8,18 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Like } from 'typeorm';
+import { Repository, Like, In } from 'typeorm';
 import * as net from 'net';
 import { NotificationGateway } from '../core/gateway/notification.gateway';
 import { Lead } from '../core/leads/entities';
 import { CallRecordService } from './call-record.service';
 import { findContactUri, isCompleteAorOutput } from './contact-target';
+import {
+  assertAmiCommandShape,
+  assertAmiIdentifier,
+  assertAmiText,
+  maskAsteriskSecrets,
+} from './ami-security';
 import {
   CallType,
   CallStatus,
@@ -128,6 +134,10 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
       operatorExt?: string;
     }
   >();
+  private static readonly OUTGOING_CALL_TTL = 5 * 60 * 1000; // 5 minutes
+  private outgoingCallCleanupInterval?: NodeJS.Timeout;
+
+  private preflightCacheCleanupInterval?: NodeJS.Timeout;
 
   private readonly enabled: boolean;
 
@@ -230,12 +240,53 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
       },
       5 * 60 * 1000,
     );
+
+    // BUG-01: TTL cleanup for outgoingCallMap (5 min TTL)
+    this.outgoingCallCleanupInterval = setInterval(() => {
+      const now = Date.now();
+      const TTL = AsteriskService.OUTGOING_CALL_TTL;
+      let cleaned = 0;
+      for (const [key, val] of this.outgoingCallMap) {
+        if (now - val.startTime > TTL) {
+          this.outgoingCallMap.delete(key);
+          cleaned++;
+        }
+      }
+      if (cleaned > 0) {
+        this.addLog('DEBUG', `outgoingCallMap cleanup: removed ${cleaned} stale entries`);
+      }
+    }, 5 * 60 * 1000);
+
+    // BUG-01: TTL cleanup for preflightCache (5 min TTL)
+    this.preflightCacheCleanupInterval = setInterval(() => {
+      const now = Date.now();
+      const TTL = AsteriskService.PREFLIGHT_CACHE_TTL;
+      let cleaned = 0;
+      for (const [key, val] of this.preflightCache) {
+        if (now - val.checkedAt > TTL) {
+          this.preflightCache.delete(key);
+          cleaned++;
+        }
+      }
+      if (cleaned > 0) {
+        this.addLog('DEBUG', `preflightCache cleanup: removed ${cleaned} stale entries`);
+      }
+    }, 5 * 60 * 1000);
   }
 
   onModuleDestroy() {
     if (this.incomingCallMapCleanupTimer) {
       clearInterval(this.incomingCallMapCleanupTimer);
       this.incomingCallMapCleanupTimer = null;
+    }
+    // BUG-01: Clear outgoingCallMap and preflightCache cleanup intervals
+    if (this.outgoingCallCleanupInterval) {
+      clearInterval(this.outgoingCallCleanupInterval);
+      this.outgoingCallCleanupInterval = undefined;
+    }
+    if (this.preflightCacheCleanupInterval) {
+      clearInterval(this.preflightCacheCleanupInterval);
+      this.preflightCacheCleanupInterval = undefined;
     }
     // Clear all peer debounce timers
     for (const timer of this.peerDebounceTimers.values()) {
@@ -251,6 +302,8 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
     if (!this.enabled) {
       return false;
     }
+    assertAmiText('AMI username', this.username, 128);
+    assertAmiText('AMI password', this.password, 256);
     return new Promise((resolve) => {
       try {
         if (this.socket) {
@@ -281,22 +334,26 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
 
         this.socket.on('data', (data) => {
           const chunk = data.toString();
-          dataBuffer += chunk;
 
-          // Login handshake
-          if (!loginDone && dataBuffer.includes('Asterisk Call Manager')) {
-            this.socket!.write(
-              `Action: Login\r\nUsername: ${this.username}\r\nSecret: ${this.password}\r\n\r\n`,
-            );
-            loginDone = true;
-            this.addLog('AMI', 'Login command sent');
+          // Login handshake - only accumulate buffer before login is done
+          if (!loginDone) {
+            dataBuffer += chunk;
+            if (dataBuffer.includes('Asterisk Call Manager')) {
+              this.socket!.write(
+                `Action: Login\r\nUsername: ${this.username}\r\nSecret: ${this.password}\r\n\r\n`,
+              );
+              loginDone = true;
+              this.addLog('AMI', 'Login command sent');
+            }
           }
 
           if (!resolved && dataBuffer.includes('Authentication accepted')) {
             clearTimeout(connectTimeout);
             this.isConnected = true;
             resolved = true;
-            this.addLog('INFO', 'РІСљвЂ¦ AMI authentication successful');
+            // BUG-01: Clear dataBuffer after login to prevent memory leak
+            dataBuffer = '';
+            this.addLog('INFO', 'AMI authentication successful');
             this.startKeepAlive();
             if (!skipAutoDeploy) {
               this.autoDeployDialplan().then(() => {
@@ -312,11 +369,11 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
           if (!resolved && dataBuffer.includes('Authentication failed')) {
             clearTimeout(connectTimeout);
             resolved = true;
-            this.addLog('ERROR', 'РІСњРЉ AMI authentication failed');
+            this.addLog('ERROR', 'AMI authentication failed');
             resolve(false);
           }
 
-          // After login, monitor events from the data stream
+          // After login, parse events directly from chunk (don't accumulate dataBuffer)
           if (resolved) {
             this.parseAmiEvents(chunk);
           }
@@ -715,12 +772,23 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
       } = {};
 
       if (last9.length >= 9) {
-        const lead = await this.leadRepo
+        // Deterministic pick: most recently updated lead, ties broken by id.
+        const leads = await this.leadRepo
           .createQueryBuilder('l')
           .leftJoinAndSelect('l.country', 'country')
           .leftJoinAndSelect('l.job', 'job')
-          .where('l.phone LIKE :phone', { phone: `%${last9}` })
-          .getOne();
+          .where('right(l.phone, 9) = :phone', { phone: last9 })
+          .orderBy('l.updatedAt', 'DESC')
+          .addOrderBy('l.id', 'DESC')
+          .take(2)
+          .getMany();
+        const lead = leads[0];
+        if (leads.length > 1) {
+          this.addLog(
+            'EVENT',
+            `Multiple leads share phone ${last9}; using most recent ${lead?.id}`,
+          );
+        }
 
         if (lead) {
           leadData = {
@@ -878,66 +946,73 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
   ) {
     try {
       const baseChannel = channel.split(';')[0];
+      
+      // BUG-01: Check both incoming and outgoing call maps
       const tracked = this.incomingCallMap.get(baseChannel);
-      if (!tracked) return;
+      const outTracked = this.outgoingCallMap.get(baseChannel);
+      
+      // If neither map has this channel, nothing to do
+      if (!tracked && !outTracked) return;
 
       const now = new Date();
-      const record = await this.callRecordService.getCallById(tracked.recordId);
-      if (!record) {
-        this.incomingCallMap.delete(baseChannel);
-        return;
+
+      // Handle incoming call hangup
+      if (tracked) {
+        try {
+          const record = await this.callRecordService.getCallById(tracked.recordId);
+          if (!record) {
+            this.incomingCallMap.delete(baseChannel);
+            return;
+          }
+
+          // Resolve recording path from tracked VarSet RECORD_FILE
+          let recordingPath: string | undefined;
+          if (tracked.recordFile) {
+            // RECORD_FILE contains path without extension; actual file is .wav
+            const filename = tracked.recordFile.split('/').pop();
+            recordingPath = filename ? `${filename}.wav` : undefined;
+          }
+
+          if (record.status === CallStatus.ANSWERED) {
+            // Talk-time only: answeredAt → now. If answeredAt is missing on an
+            // ANSWERED record (race), fall back to 0 rather than including ringing
+            // time — matches outgoing hangup logic and keeps totals accurate.
+            const duration = record.answeredAt
+              ? Math.round(
+                  (now.getTime() - new Date(record.answeredAt).getTime()) / 1000,
+                )
+              : 0;
+            await this.callRecordService.updateCallStatus(
+              tracked.recordId,
+              CallStatus.ANSWERED,
+              { duration, endedAt: now, recordingPath },
+            );
+            this.addLog(
+              'EVENT',
+              `Incoming call ${tracked.recordId} ended: cause=${cause} (${causeTxt}), talk-duration=${duration}s`,
+            );
+          } else {
+            const status = cause === '17' ? CallStatus.BUSY : CallStatus.NO_ANSWER;
+            await this.callRecordService.updateCallStatus(
+              tracked.recordId,
+              status,
+              { duration: 0, endedAt: now, recordingPath },
+            );
+            // Auto-mark missed incoming calls as pending callback
+            await this.callRecordService.markAsPendingCallback(tracked.recordId);
+            this.addLog(
+              'EVENT',
+              `Incoming call ${tracked.recordId} ended: cause=${cause} (${causeTxt}), status=${status}`,
+            );
+          }
+
+          this.incomingCallMap.delete(baseChannel);
+        } catch (err: any) {
+          this.addLog('ERROR', `handleHangupEvent (incoming) error: ${err.message}`);
+        }
       }
 
-      // Resolve recording path from tracked VarSet RECORD_FILE
-      let recordingPath: string | undefined;
-      if (tracked.recordFile) {
-        // RECORD_FILE contains path without extension; actual file is .wav
-        const filename = tracked.recordFile.split('/').pop();
-        recordingPath = filename ? `${filename}.wav` : undefined;
-      }
-
-      if (record.status === CallStatus.ANSWERED) {
-        // Talk-time only: answeredAt → now. If answeredAt is missing on an
-        // ANSWERED record (race), fall back to 0 rather than including ringing
-        // time — matches outgoing hangup logic and keeps totals accurate.
-        const duration = record.answeredAt
-          ? Math.round(
-              (now.getTime() - new Date(record.answeredAt).getTime()) / 1000,
-            )
-          : 0;
-        await this.callRecordService.updateCallStatus(
-          tracked.recordId,
-          CallStatus.ANSWERED,
-          { duration, endedAt: now, recordingPath },
-        );
-        this.addLog(
-          'EVENT',
-          `Incoming call ${tracked.recordId} ended: cause=${cause} (${causeTxt}), talk-duration=${duration}s`,
-        );
-      } else {
-        const status = cause === '17' ? CallStatus.BUSY : CallStatus.NO_ANSWER;
-        await this.callRecordService.updateCallStatus(
-          tracked.recordId,
-          status,
-          { duration: 0, endedAt: now, recordingPath },
-        );
-        // Auto-mark missed incoming calls as pending callback
-        await this.callRecordService.markAsPendingCallback(tracked.recordId);
-        this.addLog(
-          'EVENT',
-          `Incoming call ${tracked.recordId} ended: cause=${cause} (${causeTxt}), status=${status}`,
-        );
-      }
-
-      this.incomingCallMap.delete(baseChannel);
-    } catch (err: any) {
-      this.addLog('ERROR', `handleHangupEvent error: ${err.message}`);
-    }
-
-    // Handle outgoing call hangup — update duration, endedAt, and recording path
-    try {
-      const baseChannel = channel.split(';')[0];
-      const outTracked = this.outgoingCallMap.get(baseChannel);
+      // Handle outgoing call hangup — update duration, endedAt, and recording path
       if (outTracked) {
         const now = new Date();
         // Resolve recording path
@@ -1043,16 +1118,13 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
     this.stopKeepAlive();
     this.keepAliveTimer = setInterval(() => {
       if (this.socket && this.isConnected) {
-        try {
-          this.socket.write(
-            `Action: Ping\r\nActionID: keepalive-${Date.now()}\r\n\r\n`,
-          );
-        } catch {
+        // BUG-02: Send Ping through command queue for proper ActionID handling
+        this.sendCommand('Action: Ping', 5000).catch(() => {
           this.addLog('WARN', 'Keep-alive ping failed');
           this.isConnected = false;
           this.stopKeepAlive();
           this.scheduleReconnect();
-        }
+        });
       }
     }, 30000);
   }
@@ -1131,6 +1203,7 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
             : user.sipExtension;
           // Check if SIP endpoint is actually reachable
           try {
+            assertAmiIdentifier('endpoint', ext, /^[A-Za-z0-9_-]{1,32}$/);
             const deviceStateResp = await this.sendCommand(
               `Action: Command\r\nCommand: pjsip show endpoint ${ext}\r\n`,
               3000,
@@ -1178,14 +1251,20 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
     return this.connect();
   }
 
+  private actionIdCounter = 0;
+
   private sendCommand(command: string, waitMs = 3000): Promise<string> {
+    assertAmiCommandShape(command);
     return new Promise((resolve, reject) => {
       if (!this.socket || !this.isConnected) {
         reject(new Error('AMI not connected'));
         return;
       }
+      // Add ActionID for response correlation (BUG-02)
+      const actionId = `cmd-${++this.actionIdCounter}-${Date.now()}`;
+      const cmdWithActionId = command + `ActionID: ${actionId}\r\n\r\n`;
       // Queue the command to prevent concurrent data handler conflicts
-      this.commandQueue.push({ command, waitMs, resolve, reject });
+      this.commandQueue.push({ command: cmdWithActionId, waitMs, resolve, reject });
       this.processNextCommand();
     });
   }
@@ -1194,11 +1273,11 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
     if (this.isProcessingCommand || this.commandQueue.length === 0) return;
     this.isProcessingCommand = true;
 
-    const { command, waitMs, resolve } = this.commandQueue.shift()!;
+    const { command, waitMs, resolve, reject } = this.commandQueue.shift()!;
 
     if (!this.socket || !this.isConnected) {
       this.isProcessingCommand = false;
-      resolve('');
+      reject(new Error('AMI not connected'));
       this.processNextCommand();
       return;
     }
@@ -1211,16 +1290,22 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
       this.socket?.removeListener('data', handler);
       if (timer) clearTimeout(timer);
       this.isProcessingCommand = false;
-      resolve(buf);
+      
+      // Check for error response
+      if (buf.includes('Response: Error')) {
+        reject(new Error(`AMI Error: ${buf}`));
+      } else {
+        resolve(buf);
+      }
       // Process next queued command
       this.processNextCommand();
     };
     const handler = (data: Buffer) => {
       const chunk = data.toString();
       buf += chunk;
-      // Also feed the chunk to the event parser so AMI events
-      // arriving during a command are not lost
-      this.parseAmiEvents(chunk);
+      // NOTE: Do NOT call parseAmiEvents here - the main socket 'data' handler
+      // already calls it for ALL incoming data. Calling it here would cause
+      // double-parsing of events (BUG-02).
       if (buf.includes('Response:') && buf.includes('\r\n\r\n')) {
         setTimeout(done, 100);
       }
@@ -1228,10 +1313,14 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
     this.socket.on('data', handler);
     const cleanCmd = command.replace(/[\r\n]+$/, '') + '\r\n\r\n';
     this.socket.write(cleanCmd);
-    const timer = setTimeout(done, waitMs);
+    const timer = setTimeout(() => {
+      reject(new Error('AMI command timeout'));
+      done();
+    }, waitMs);
   }
 
   private async runCliCommand(cmd: string): Promise<string> {
+    assertAmiText('CLI command', cmd);
     const response = await this.sendCommand(
       `Action: Command\r\nCommand: ${cmd}`,
       3000,
@@ -1595,6 +1684,7 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getEndpointDetail(name: string): Promise<Record<string, unknown>> {
+    assertAmiIdentifier('endpoint name', name);
     try {
       const raw = await this.runCliCommand(`pjsip show endpoint ${name}`);
       return { name, raw, parsed: this.parseAmiOutput(raw) };
@@ -1604,6 +1694,7 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getAorStatus(name: string): Promise<Record<string, unknown>> {
+    assertAmiIdentifier('AOR name', name);
     try {
       const raw = await this.runCliCommand(`pjsip show aor ${name}`);
       return { name, raw, parsed: this.parseAmiOutput(raw) };
@@ -1631,6 +1722,7 @@ export class AsteriskService implements OnModuleInit, OnModuleDestroy {
   }
 
   async qualifyAor(name: string): Promise<string> {
+    assertAmiIdentifier('AOR name', name);
     try {
       const raw = await this.runCliCommand(`pjsip qualify ${name}`);
       return raw;
@@ -2127,8 +2219,23 @@ sort=random
     leadId?: string,
     targetChannel?: string,
   ): Promise<AmiResponse> {
+    assertAmiIdentifier('from', from, /^[A-Za-z0-9_-]{1,32}$/);
+    assertAmiText('destination', to, 64);
+    if (trunkName) assertAmiIdentifier('trunk', trunkName);
+    if (leadId) {
+      assertAmiIdentifier('leadId', leadId, /^[A-Za-z0-9_-]{1,64}$/);
+    }
+    if (targetChannel) {
+      assertAmiIdentifier(
+        'targetChannel',
+        targetChannel,
+        /^[A-Za-z0-9\/@_.:;=+\-\[\]]{1,512}$/,
+      );
+    }
+
     // Use discovered trunk name if not explicitly provided
     const effectiveTrunk = trunkName || this.discoveredTrunkName;
+    if (effectiveTrunk) assertAmiIdentifier('trunk', effectiveTrunk);
     // Normalize number: strip +, spaces, dashes; ensure 998XXXXXXXXX format
     let cleanNumber = to.replace(/[^0-9]/g, '');
 
@@ -2355,6 +2462,8 @@ sort=random
     pause: boolean,
     reason?: string,
   ): Promise<AmiResponse> {
+    assertAmiIdentifier('operator', operator, /^[A-Za-z0-9_-]{1,32}$/);
+    if (reason) assertAmiText('reason', reason, 200);
     const pauseVal = pause ? 'true' : 'false';
     const params: Record<string, string> = {
       Interface: `PJSIP/${operator}`,
@@ -2408,12 +2517,18 @@ sort=random
     const sipNum = ext.replace(/^operator/, '');
     const userRepo = this.leadRepo.manager.getRepository('User');
 
-    // getOnlineOperators() returns only role=operator users
+    // getOnlineOperators() returns only role=operator users.
+    // BUG-15: batch-load all online operators in one query instead of N+1.
     const onlineOps = this.notificationGateway.getOnlineOperators();
-    for (const op of onlineOps) {
-      const user = (await userRepo.findOne({
-        where: { id: op.userId },
-      })) as any;
+    const onlineIds = onlineOps.map((op) => op.userId).filter(Boolean);
+    if (onlineIds.length === 0) return null;
+
+    const users = (await userRepo.find({
+      where: { id: In(onlineIds) },
+      select: ['id', 'sipExtension', 'isActive'],
+    })) as any[];
+
+    for (const user of users) {
       if (user?.sipExtension && user.isActive !== false) {
         const userExt = /^\d+$/.test(user.sipExtension)
           ? `operator${user.sipExtension}`
@@ -2515,6 +2630,7 @@ sort=random
    * Uses sendCommand queue to prevent concurrent data handler conflicts.
    */
   private async executeShellCommand(cmd: string): Promise<boolean> {
+    assertAmiText('shell command', cmd, 60000);
     if (!this.socket || !this.isConnected) {
       return false;
     }
@@ -3007,6 +3123,12 @@ exten => _X.,1,NoOp(Default context: \${EXTEN})
     action: string,
     params: Record<string, string> = {},
   ): Promise<AmiResponse> {
+    assertAmiIdentifier('action', action, /^[A-Za-z][A-Za-z0-9]{1,64}$/);
+    for (const [key, value] of Object.entries(params)) {
+      assertAmiIdentifier('parameter name', key, /^[A-Za-z][A-Za-z0-9_-]{0,63}$/);
+      assertAmiText(`parameter ${key}`, value);
+    }
+
     if (!this.socket || this.socket.destroyed || !this.isConnected) {
       return { success: false, data: '', error: 'AMI not connected' };
     }
@@ -3019,6 +3141,14 @@ exten => _X.,1,NoOp(Default context: \${EXTEN})
       }
 
       const response = await this.sendCommand(cmd, 5000);
+      if (/Response:\s*Error/i.test(response)) {
+        const message = response.match(/Message:\s*([^\r\n]+)/i)?.[1];
+        return {
+          success: false,
+          data: response,
+          error: message || 'AMI action failed',
+        };
+      }
       return { success: true, data: response };
     } catch (err: any) {
       return { success: false, data: '', error: err.message };
@@ -3058,12 +3188,12 @@ exten => _X.,1,NoOp(Default context: \${EXTEN})
       ]);
 
     return {
-      pjsipEndpoints: endpoints.data || 'N/A',
-      pjsipTrunk: trunk.data || 'N/A',
-      dialplan: dialplan.data || 'N/A',
-      channels: channels.data || 'N/A',
-      pjsipConf: pjsipConf.data || 'N/A',
-      extensionsConf: extensionsConf.data || 'N/A',
+      pjsipEndpoints: maskAsteriskSecrets(endpoints.data || 'N/A'),
+      pjsipTrunk: maskAsteriskSecrets(trunk.data || 'N/A'),
+      dialplan: maskAsteriskSecrets(dialplan.data || 'N/A'),
+      channels: maskAsteriskSecrets(channels.data || 'N/A'),
+      pjsipConf: maskAsteriskSecrets(pjsipConf.data || 'N/A'),
+      extensionsConf: maskAsteriskSecrets(extensionsConf.data || 'N/A'),
     };
   }
 
@@ -3541,7 +3671,7 @@ exten => _X.,1,NoOp(Default context: \${EXTEN})
   async deployGreetingAudio(
     audioData: Buffer,
     fileName: string,
-  ): Promise<{ success: boolean; message: string; path?: string }> {
+  ): Promise<{ success: boolean; message: string; path?: string; fileName?: string }> {
     try {
       const fs = require('fs');
       const path = require('path');
@@ -3552,11 +3682,14 @@ exten => _X.,1,NoOp(Default context: \${EXTEN})
       const remoteDirEn = '/usr/share/asterisk/sounds/en/custom';
       const localPath = path.join(process.cwd(), 'uploads', 'greetings');
 
+      // BUG-11: Ensure .wav extension for Asterisk audio files
+      const wavFileName = fileName.endsWith('.wav') ? fileName : `${fileName}.wav`;
+
       // Lokal papkani yaratish (backup)
       if (!fs.existsSync(localPath)) {
         fs.mkdirSync(localPath, { recursive: true });
       }
-      const localFile = path.join(localPath, fileName);
+      const localFile = path.join(localPath, wavFileName);
       fs.writeFileSync(localFile, audioData);
 
       // Asterisk server ga ham saqlash (backend va Asterisk bir server da)
@@ -3564,7 +3697,7 @@ exten => _X.,1,NoOp(Default context: \${EXTEN})
         if (!fs.existsSync(dir)) {
           fs.mkdirSync(dir, { recursive: true });
         }
-        const remoteFile = path.join(dir, fileName);
+        const remoteFile = path.join(dir, wavFileName);
         fs.writeFileSync(remoteFile, audioData);
         try {
           execSync(`chown asterisk:asterisk ${remoteFile}`);
@@ -3573,13 +3706,14 @@ exten => _X.,1,NoOp(Default context: \${EXTEN})
         }
       }
 
-      const remoteFile = path.join(remoteDir, fileName);
+      const remoteFile = path.join(remoteDir, wavFileName);
       this.logger.log(`Greeting audio deployed: ${remoteFile} (+ en/custom)`);
 
       return {
         success: true,
         message: 'Greeting audio deployed to Asterisk sounds directory',
         path: remoteFile,
+        fileName: wavFileName,
       };
     } catch (error) {
       this.logger.error(`Failed to deploy greeting audio: ${error.message}`);

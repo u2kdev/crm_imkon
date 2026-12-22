@@ -1,5 +1,6 @@
 'use client';
 
+import toast from 'react-hot-toast';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -358,7 +359,7 @@ export default function RopLeadDetailPage() {
   const handleAssign = async () => {
     if (!lead || !selectedAssignee) return;
     if (assignType === 'admin' && !lead.checkImagePath && !checkImage) {
-      alert('Adminga yuborish uchun chek rasmi yuklash shart!');
+      toast.error('Adminga yuborish uchun chek rasmi yuklash shart!');
       return;
     }
     setIsAssigning(true);
@@ -380,7 +381,7 @@ export default function RopLeadDetailPage() {
       fetchLead();
     } catch (err: any) {
       console.error('Tayinlashda xatolik:', err);
-      alert(err?.response?.data?.message || 'Xatolik yuz berdi');
+      toast.error(err?.response?.data?.message || 'Xatolik yuz berdi');
     } finally {
       setIsAssigning(false);
     }

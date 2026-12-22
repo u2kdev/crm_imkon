@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect } from 'react';
 
@@ -36,16 +36,16 @@ export default function RejectionModal({ onClose }: RejectionModalProps) {
             />
           </svg>
         </div>
-        <h3 className="text-lg font-semibold text-[#1F2937] mb-2">
+        <h3 className="text-lg font-semibold text-[#0C1014] mb-2">
           Ariza qabul qilinmadi
         </h3>
-        <p className="text-sm text-[#6B7280] leading-relaxed mb-6">
+        <p className="text-sm text-[#6B7681] leading-relaxed mb-6">
           Afsuski, sudlanganlik yozuvi mavjud bo&apos;lgan shaxslar uchun ariza
           qabul qilish imkoniyati yo&apos;q.
         </p>
         <button
           onClick={onClose}
-          className="w-full py-3.5 bg-[#1E4B9E] text-white text-sm font-semibold rounded-xl active:scale-[0.98] transition-transform"
+          className="w-full py-3.5 bg-[#0A7C9F] text-white text-sm font-semibold rounded-xl active:scale-[0.98] transition-transform"
         >
           Tushundim
         </button>

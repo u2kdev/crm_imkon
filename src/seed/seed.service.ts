@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
@@ -12,9 +13,21 @@ import { Lead } from '../modules/core/leads/entities';
 import { Role } from '../common/constants/roles.constant';
 import { LeadStatus } from '../common/constants/lead-status.constant';
 
+// P5: local test phones so phone login works right after a fresh seed.
+// Keep them in the local +998 90 000 00 XX range (never real numbers).
+const SEED_TEST_PHONES: Record<string, string> = {
+  'ceo@test.com': '+998900000001',
+  'rop@test.com': '+998900000002',
+  'admin@test.com': '+998900000003',
+  'admin2@test.com': '+998900000004',
+  'operator@test.com': '+998900000005',
+  'operator2@test.com': '+998900000006',
+};
+
 @Injectable()
 export class SeedService {
   constructor(
+    private configService: ConfigService,
     @InjectRepository(Country)
     private countryRepository: Repository<Country>,
     @InjectRepository(Job)
@@ -28,6 +41,11 @@ export class SeedService {
   ) {}
 
   async seed(force = false) {
+    const nodeEnv = this.configService.get('NODE_ENV', 'development');
+    if (force && nodeEnv === 'production') {
+      throw new Error('Force mode is not allowed in production environment');
+    }
+
     console.log('🌱 Starting database seeding...');
 
     // Force mode - eski datani tozalash
@@ -203,6 +221,25 @@ export class SeedService {
   private async seedUsers() {
     const existingUsers = await this.userRepository.find();
     if (existingUsers.length > 0) {
+      // P5: safe backfill for already-seeded local test accounts whose phone
+      // is still empty (never overrides an existing phone, never in production).
+      const nodeEnv = this.configService.get('NODE_ENV', 'development');
+      if (nodeEnv !== 'production') {
+        let patched = 0;
+        for (const [email, phone] of Object.entries(SEED_TEST_PHONES)) {
+          const existing = existingUsers.find(
+            (u) => (u.email || '').toLowerCase() === email,
+          );
+          if (existing && !(existing.phone || '').trim()) {
+            existing.phone = phone;
+            await this.userRepository.save(existing);
+            patched++;
+          }
+        }
+        if (patched > 0) {
+          console.log(`Test phone numbers backfilled for ${patched} user(s)`);
+        }
+      }
       console.log('ℹ️ Users already exist, skipping...');
       return;
     }
@@ -213,36 +250,42 @@ export class SeedService {
     const users = [
       {
         email: 'ceo@test.com',
+        phone: SEED_TEST_PHONES['ceo@test.com'],
         firstName: 'CEO',
         lastName: 'Admin',
         role: Role.CEO,
       },
       {
         email: 'rop@test.com',
+        phone: SEED_TEST_PHONES['rop@test.com'],
         firstName: 'ROP',
         lastName: 'Boshqaruvchi',
         role: Role.ROP,
       },
       {
         email: 'admin@test.com',
+        phone: SEED_TEST_PHONES['admin@test.com'],
         firstName: 'Admin',
         lastName: 'User',
         role: Role.ADMIN,
       },
       {
         email: 'admin2@test.com',
+        phone: SEED_TEST_PHONES['admin2@test.com'],
         firstName: 'Admin',
         lastName: 'Two',
         role: Role.ADMIN,
       },
       {
         email: 'operator@test.com',
+        phone: SEED_TEST_PHONES['operator@test.com'],
         firstName: 'Operator',
         lastName: 'User',
         role: Role.OPERATOR,
       },
       {
         email: 'operator2@test.com',
+        phone: SEED_TEST_PHONES['operator2@test.com'],
         firstName: 'Operator',
         lastName: 'Two',
         role: Role.OPERATOR,
@@ -258,7 +301,7 @@ export class SeedService {
       await this.userRepository.save(user);
     }
 
-    console.log('✅ Test users added (password: 123456)');
+    console.log('✅ Test users added (passwords are generated)');
   }
 
   private async seedLeads() {

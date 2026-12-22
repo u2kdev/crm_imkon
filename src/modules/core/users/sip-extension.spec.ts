@@ -1,7 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
 import {
   assertSipLineAvailable,
+  candidateSipLines,
   configuredSipLines,
+  isSipExtensionConflict,
   normalizeSipExtension,
 } from './sip-extension';
 
@@ -96,5 +98,39 @@ describe('assertSipLineAvailable', () => {
     expect(r.find).toHaveBeenCalledWith(
       expect.objectContaining({ where: { isActive: true } }),
     );
+  });
+});
+
+describe('candidateSipLines', () => {
+  it('returns only configured lines when any SIP password exists', () => {
+    expect(candidateSipLines(ENV)).toEqual(['1', '2', '6', '8', '9']);
+  });
+
+  it('falls back to 1..50 in local dev without SIP passwords', () => {
+    const lines = candidateSipLines({});
+    expect(lines[0]).toBe('1');
+    expect(lines).toHaveLength(50);
+    expect(lines[49]).toBe('50');
+  });
+});
+
+describe('isSipExtensionConflict', () => {
+  it('detects a Postgres 23505 on the sip_extension index only', () => {
+    expect(
+      isSipExtensionConflict({
+        code: '23505',
+        constraint: 'uq_users_sip_extension_active',
+        message: 'duplicate key value violates unique constraint',
+      }),
+    ).toBe(true);
+    expect(
+      isSipExtensionConflict({
+        code: '23505',
+        constraint: 'UQ_email',
+        detail: 'Key (email)=(a@b.c) already exists.',
+      }),
+    ).toBe(false);
+    expect(isSipExtensionConflict({ code: '23502' })).toBe(false);
+    expect(isSipExtensionConflict(null)).toBe(false);
   });
 });

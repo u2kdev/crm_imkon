@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsNumber, IsBoolean } from 'class-validator';
+import { IsString, IsOptional, IsNumber, IsBoolean, IsIn } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -126,7 +126,7 @@ export class SendMediaDto {
   telegramId: number;
 
   @ApiProperty({ enum: ['photo', 'video'] })
-  @IsString()
+  @IsIn(['photo', 'video'])
   type: 'photo' | 'video';
 
   @ApiProperty()
@@ -147,7 +147,7 @@ export class BroadcastDto {
 
   @ApiPropertyOptional({ enum: ['photo', 'video'] })
   @IsOptional()
-  @IsString()
+  @IsIn(['photo', 'video'])
   mediaType?: 'photo' | 'video';
 
   @ApiPropertyOptional()

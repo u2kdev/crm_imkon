@@ -1,0 +1,151 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  NODE_VERSION: '20.x'
+  POSTGRES_VERSION: '15'
+  POSTGRES_DB: imkon_crm_test
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: postgres
+
+jobs:
+  lint-and-typecheck:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: |
+            code/crm/package-lock.json
+            code/crm/frontend/package-lock.json
+
+      - name: Install backend deps
+        run: npm ci
+        working-directory: code/crm
+
+      - name: Install frontend deps
+        run: npm ci
+        working-directory: code/crm/frontend
+
+      - name: Backend typecheck
+        run: npm run tsc
+        working-directory: code/crm
+
+      - name: Frontend typecheck
+        run: npx tsc --noEmit
+        working-directory: code/crm/frontend
+
+      - name: Backend lint
+        run: npm run lint
+        working-directory: code/crm
+
+      - name: Frontend lint
+        run: npm run lint
+        working-directory: code/crm/frontend
+
+  backend-tests:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:${{ env.POSTGRES_VERSION }}
+        env:
+          POSTGRES_DB: ${{ env.POSTGRES_DB }}
+          POSTGRES_USER: ${{ env.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD }}
+        ports: 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ${{ env.POSTGRES_USER }}"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: code/crm/package-lock.json
+
+      - name: Install deps
+        run: npm ci
+        working-directory: code/crm
+
+      - name: Run tests
+        run: npm test -- --runInBand
+        working-directory: code/crm
+        env:
+          DATABASE_URL: postgresql://${{ env.POSTGRES_USER }}:${{ env.POSTGRES_PASSWORD }}@localhost:5432/${{ env.POSTGRES_DB }}
+          JWT_ACCESS_SECRET: test-secret
+          JWT_REFRESH_SECRET: test-refresh-secret
+          ASTERISK_ENABLED: 'false'
+          TG_BOT_TOKEN: 'test'
+
+  frontend-build:
+    name: Frontend Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: code/crm/frontend/package-lock.json
+
+      - name: Install deps
+        run: npm ci
+        working-directory: code/crm/frontend
+
+      - name: Build
+        run: npm run build
+        working-directory: code/crm/frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:3000/api/v1
+
+  deploy:
+    name: Deploy to Server
+    needs: [lint-and-typecheck, backend-tests, frontend-build]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            set -e
+            cd /path/to/crm
+            git pull origin main
+            # Backend
+            cd code/crm
+            npm ci --production=false
+            npm run build
+            # Frontend
+            cd frontend
+            npm ci --production=false
+            npm run build
+            # Zero-downtime reload
+            pm2 reload ecosystem.config.js --update-env

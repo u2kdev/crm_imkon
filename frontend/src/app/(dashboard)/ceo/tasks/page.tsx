@@ -1,5 +1,6 @@
 'use client';
 
+import toast from 'react-hot-toast';
 import { useEffect, useState, useCallback } from 'react';
 import { ceoApi } from '@/lib/api';
 import { useT } from '@/contexts/LangContext';
@@ -172,10 +173,10 @@ export default function CeoTasksPage() {
         dueDate: taskDueDate || undefined,
       });
       setShowCreateModal(false);
-      alert('✅ ' + t('ceo_tasks_created_success'));
+      toast.success('✅ ' + t('ceo_tasks_created_success'));
       fetchTasks();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Xatolik');
+      toast.error(err.response?.data?.message || 'Xatolik');
     } finally {
       setCreating(false);
     }
@@ -197,11 +198,11 @@ export default function CeoTasksPage() {
     setUpdatingStatus(true);
     try {
       await ceoApi.updateTaskStatus(taskId, status);
-      alert('✅ ' + t('ceo_tasks_status_updated'));
+      toast.success('✅ ' + t('ceo_tasks_status_updated'));
       setShowDetailModal(false);
       fetchTasks();
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Xatolik');
+      toast.error(err.response?.data?.message || 'Xatolik');
     } finally {
       setUpdatingStatus(false);
     }
@@ -250,13 +251,13 @@ export default function CeoTasksPage() {
           <div className="flex items-center gap-2">
             <button
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-md shadow-violet-500/20 transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-md shadow-violet-500/20 transition"
             >
               <Plus className="w-4 h-4" /> {t('ceo_tasks_create')}
             </button>
             <button
               onClick={fetchTasks}
-              className="inline-flex items-center gap-2 p-2.5 rounded-xl border border-[var(--border-primary)] transition-all hover:bg-[var(--bg-hover)]"
+              className="inline-flex items-center gap-2 p-2.5 rounded-xl border border-[var(--border-primary)] transition hover:bg-[var(--bg-hover)]"
               style={{
                 background: 'var(--bg-surface)',
                 color: 'var(--text-secondary)',
@@ -271,7 +272,7 @@ export default function CeoTasksPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div
-          className="rounded-2xl border border-[var(--border-primary)] p-4 transition-all hover:shadow-md"
+          className="rounded-2xl border border-[var(--border-primary)] p-4 transition hover:shadow-md"
           style={{ background: 'var(--bg-card)' }}
         >
           <div className="flex items-center gap-3">
@@ -295,7 +296,7 @@ export default function CeoTasksPage() {
           </div>
         </div>
         <div
-          className="rounded-2xl border border-[var(--border-primary)] p-4 transition-all hover:shadow-md"
+          className="rounded-2xl border border-[var(--border-primary)] p-4 transition hover:shadow-md"
           style={{ background: 'var(--bg-card)' }}
         >
           <div className="flex items-center gap-3">
@@ -388,7 +389,7 @@ export default function CeoTasksPage() {
                 <button
                   key={s}
                   onClick={() => setStatusFilter(s)}
-                  className={`px-3 py-2 rounded-xl text-xs font-medium transition-all ${statusFilter === s ? 'bg-violet-600 text-white shadow-md' : 'border border-[var(--border-primary)] hover:bg-[var(--bg-hover)]'}`}
+                  className={`px-3 py-2 rounded-xl text-xs font-medium transition ${statusFilter === s ? 'bg-violet-600 text-white shadow-md' : 'border border-[var(--border-primary)] hover:bg-[var(--bg-hover)]'}`}
                   style={
                     statusFilter === s
                       ? {}
@@ -439,7 +440,7 @@ export default function CeoTasksPage() {
               <div
                 key={task.id}
                 onClick={() => openDetail(task)}
-                className="rounded-2xl border border-[var(--border-primary)] p-4 transition-all hover:shadow-md cursor-pointer"
+                className="rounded-2xl border border-[var(--border-primary)] p-4 transition hover:shadow-md cursor-pointer"
                 style={{ background: 'var(--bg-card)' }}
               >
                 <div className="flex items-start justify-between gap-4">
@@ -851,7 +852,7 @@ export default function CeoTasksPage() {
                           updatingStatus ||
                           selectedTask.metadata?.taskStatus === s
                         }
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all disabled:opacity-30 ${STATUS_COLORS[s]}`}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition disabled:opacity-30 ${STATUS_COLORS[s]}`}
                       >
                         {STATUS_LABELS[s]}
                       </button>

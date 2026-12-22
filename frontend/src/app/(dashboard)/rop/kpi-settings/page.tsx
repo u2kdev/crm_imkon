@@ -285,6 +285,13 @@ export default function KPISettingsPage() {
                   <span className="text-sm text-[var(--text-secondary)]">{label}</span>
                 </label>
               ))}
+              <p className="text-[11px] text-[var(--text-dim)] leading-relaxed pt-1">
+                Yoqilganda yangi lidlar avtomatik ravishda eng kam yuklangan
+                faol operatorga tayinlanadi. &ldquo;Yuqori KPI &rarr; ko&apos;proq
+                lid&rdquo; yoqilganda yuqori KPI&apos;li operatorlar mutanosib
+                ravishda ko&apos;proq lid oladi. Qo&apos;lda tayinlash ham
+                mumkin.
+              </p>
             </div>
           </div>
           <div className="mt-5 bg-blue-500/10 rounded-xl p-4 border border-blue-500/20">

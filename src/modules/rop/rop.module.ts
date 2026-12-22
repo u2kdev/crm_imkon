@@ -23,10 +23,12 @@ import { CallRecordService } from '../asterisk/call-record.service';
 import { AsteriskModule } from '../asterisk';
 import { UserPanel } from '../user-panel/entities';
 import { RefreshToken } from '../auth/entities';
+import { PayrollModule } from '../payroll/payroll.module';
 
 @Module({
   imports: [
     AsteriskModule,
+    PayrollModule,
     TypeOrmModule.forFeature([
       Lead,
       LeadHistory,

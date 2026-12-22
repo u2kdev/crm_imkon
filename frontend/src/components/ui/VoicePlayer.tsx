@@ -108,7 +108,9 @@ export function VoicePlayer({
     };
   }, []);
   const fetchAudio = useCallback(async (): Promise<string | null> => {
-    const token = localStorage.getItem('access_token');
+    const token =
+      localStorage.getItem('access_token') ||
+      sessionStorage.getItem('access_token');
     const authHeaders: Record<string, string> = {};
     if (token) authHeaders['Authorization'] = `Bearer ${token}`;
 
@@ -250,12 +252,12 @@ export function VoicePlayer({
   const displayDur = isPlaying || state === 'ready' ? currentTime : totalDur;
 
   return (
-    <div className="inline-flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-[#2B5278] min-w-[220px] max-w-[320px] select-none">
+    <div className="inline-flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-[#3A5670] min-w-[220px] max-w-[320px] select-none">
       <button
         onClick={handleToggle}
         disabled={state === 'loading'}
         title={state === 'error' ? 'Qayta urinish' : undefined}
-        className="flex-shrink-0 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-all"
+        className="flex-shrink-0 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition"
       >
         {state === 'loading' ? (
           <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
@@ -286,7 +288,7 @@ export function VoicePlayer({
                 style={{
                   height: `${Math.max(3, h * 28)}px`,
                   backgroundColor: active
-                    ? '#A8D8EA'
+                    ? '#A3E8FB'
                     : 'rgba(255,255,255,0.35)',
                 }}
               />

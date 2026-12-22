@@ -1,4 +1,5 @@
-'use client';
+﻿'use client';
+import { formatLocalDateTimeInput } from '@/lib/date';
 
 import React, { useEffect, useState, useCallback, useMemo, memo } from 'react';
 import Link from 'next/link';
@@ -7,6 +8,7 @@ import { NewLeadModal } from '@/components/ui/NewLeadModal';
 import { useToast } from '@/components/ui/Toast';
 import { FlagIcon } from '@/components/ui/FlagIcon';
 import { operatorApi } from '@/lib/api';
+import { useUrlFilters, readUrlFilters, parseUrlList, parseUrlPage } from '@/lib/use-url-filters';
 import { usePhoneOptional } from '@/contexts/PhoneContext';
 import { formatDate } from '@/lib/utils';
 import { STATUS_LABELS } from '@/lib/constants';
@@ -37,9 +39,9 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 
-/* ═══════════════════════════════════════
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
    REMINDER INTERFACE
-   ═══════════════════════════════════════ */
+   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 interface DueReminder {
   id: string;
   title: string;
@@ -49,9 +51,9 @@ interface DueReminder {
   leadId?: string;
 }
 
-/* ═══════════════════════════════════════
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
    HELPERS
-   ═══════════════════════════════════════ */
+   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 
 const COUNTRY_TO_ISO: Record<string, string> = {
   chekhiya: 'cz',
@@ -172,9 +174,9 @@ function getCountryIso(
   return null;
 }
 
-/* ═══════════════════════════════════════
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
    TYPES
-   ═══════════════════════════════════════ */
+   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 
 interface Lead {
   id: string;
@@ -198,9 +200,9 @@ interface Lead {
   nextContactDate?: string;
 }
 
-/* ═══════════════════════════════════════
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
    KANBAN COLUMNS
-   ═══════════════════════════════════════ */
+   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 
 interface ColumnDef {
   id: string;
@@ -214,42 +216,42 @@ const COLUMNS: ColumnDef[] = [
   {
     id: 'new',
     label: 'Yangi',
-    color: '#3b82f6',
+    color: '#22C4EE',
     icon: Target,
     statuses: ['new', 'assigned_to_operator'],
   },
   {
     id: 'no_answer',
     label: 'Javob bermadi',
-    color: '#f59e0b',
+    color: '#8FA1B3',
     icon: Clock,
     statuses: ['no_answer'],
   },
   {
     id: 'reprocess',
     label: 'Qayta ishlash',
-    color: '#f97316',
+    color: '#7094B8',
     icon: RefreshCw,
     statuses: ['reprocess'],
   },
   {
     id: 'success',
     label: 'Muvaffaqiyatli',
-    color: '#10b981',
+    color: '#2FAE6E',
     icon: CheckCircle2,
     statuses: ['success_by_operator'],
   },
   {
     id: 'cancelled',
     label: 'Bekor qilindi',
-    color: '#f97316',
+    color: '#7094B8',
     icon: XCircle,
     statuses: ['cancelled'],
   },
   {
     id: 'blocked',
     label: 'Bloklangan',
-    color: '#ef4444',
+    color: '#E25B55',
     icon: XCircle,
     statuses: ['blocked'],
   },
@@ -257,9 +259,9 @@ const COLUMNS: ColumnDef[] = [
 
 const ITEMS_PER_PAGE = 10;
 
-/* ═══════════════════════════════════════
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
    AVATAR GRADIENTS
-   ═══════════════════════════════════════ */
+   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 
 const AVATAR_GRADIENTS = [
   'from-pink-500 via-red-500 to-yellow-500',
@@ -301,9 +303,9 @@ function getDisplayName(lead: Lead): string {
   );
 }
 
-/* ═══════════════════════════════════════
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
    SKELETON LOADER
-   ═══════════════════════════════════════ */
+   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 
 function LeadsSkeleton() {
   return (
@@ -334,9 +336,9 @@ function LeadsSkeleton() {
   );
 }
 
-/* ═══════════════════════════════════════
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
    LEAD CARD
-   ═══════════════════════════════════════ */
+   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 
 interface LeadCardProps {
   lead: Lead;
@@ -387,7 +389,7 @@ const LeadCard = memo(function LeadCard({
 
   return (
     <div
-      className={`group relative rounded-xl bg-[var(--bg-primary)] border border-[var(--border-primary)] hover:border-[var(--border-hover)] hover:shadow-lg hover:shadow-black/5 transition-all duration-200 ${dueReminder ? 'reminder-glow' : ''} ${isDragging ? 'opacity-40 scale-95' : ''} ${onDragStart ? 'cursor-grab active:cursor-grabbing' : ''}`}
+      className={`group relative rounded-xl bg-[var(--bg-primary)] border border-[var(--border-primary)] hover:border-[var(--border-hover)] hover:shadow-lg hover:shadow-black/5 transition duration-200 ${dueReminder ? 'reminder-glow' : ''} ${isDragging ? 'opacity-40 scale-95' : ''} ${onDragStart ? 'cursor-grab active:cursor-grabbing' : ''}`}
       draggable={!!onDragStart}
       onDragStart={(e) => onDragStart && onDragStart(e, lead)}
       onDragEnd={onDragEnd}
@@ -408,7 +410,7 @@ const LeadCard = memo(function LeadCard({
               if (onCompleteReminder) onCompleteReminder(dueReminder.id);
             }}
             disabled={isCompletingReminder}
-            className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/30 text-[10px] font-semibold transition-all flex-shrink-0 disabled:opacity-50"
+            className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/30 text-[10px] font-semibold transition flex-shrink-0 disabled:opacity-50"
           >
             {isCompletingReminder ? (
               <span className="w-3 h-3 border-2 border-red-300/50 border-t-red-300 rounded-full animate-spin" />
@@ -458,7 +460,7 @@ const LeadCard = memo(function LeadCard({
                 e.stopPropagation();
                 onReminder(lead);
               }}
-              className="p-1.5 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 transition-all"
+              className="p-1.5 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 transition"
               title="Eslatma qo'shish"
               aria-label="Eslatma qo'shish"
             >
@@ -471,7 +473,7 @@ const LeadCard = memo(function LeadCard({
                 onCall(lead);
               }}
               disabled={!isCallable}
-              className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition"
               title={
                 !isCallable
                   ? 'Telefon tayyor emas'
@@ -584,9 +586,9 @@ const LeadCard = memo(function LeadCard({
   );
 });
 
-/* ═══════════════════════════════════════
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
    COLUMN PAGINATION
-   ═══════════════════════════════════════ */
+   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 
 function ColumnPagination({
   total,
@@ -626,9 +628,9 @@ function ColumnPagination({
   );
 }
 
-/* ═══════════════════════════════════════
+/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
    MAIN PAGE COMPONENT
-   ═══════════════════════════════════════ */
+   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 
 export default function OperatorLeadsPage() {
   const phone = usePhoneOptional();
@@ -644,6 +646,24 @@ export default function OperatorLeadsPage() {
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [showNewLeadModal, setShowNewLeadModal] = useState(false);
+
+  // Stage 6.5: hydrate list filters from the URL and mirror changes back.
+  useEffect(() => {
+    const u = readUrlFilters(['search', 'status', 'page', 'view'] as const);
+    if (u.search) {
+      setSearchQuery(u.search);
+      setDebouncedSearch(u.search);
+    }
+    if (u.status) setSelectedStatuses(parseUrlList(u.status));
+    if (u.page) setTablePage(parseUrlPage(u.page));
+    if (u.view === 'table' || u.view === 'kanban') setViewMode(u.view);
+  }, []);
+  useUrlFilters({
+    search: debouncedSearch,
+    status: selectedStatuses,
+    page: tablePage > 1 ? tablePage : '',
+    view: viewMode === 'table' ? 'table' : '',
+  });
 
   // Reminder modal state
   const [showReminderModal, setShowReminderModal] = useState(false);
@@ -743,7 +763,7 @@ export default function OperatorLeadsPage() {
     }
   };
 
-  /* ── Drag & Drop ── */
+  /* в”Ђв”Ђ Drag & Drop в”Ђв”Ђ */
   // Qaysi columndan qaysi columnga o'tish ruxsat
   const allowedTransitions: Record<string, string[]> = {
     new: ['no_answer', 'reprocess', 'success', 'cancelled', 'blocked'],
@@ -875,7 +895,7 @@ export default function OperatorLeadsPage() {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     tomorrow.setHours(9, 0, 0, 0);
-    const dtStr = tomorrow.toISOString().slice(0, 16);
+    const dtStr = formatLocalDateTimeInput(tomorrow);
     const name = getDisplayName(lead);
     setReminderForm({
       title: `${name} — eslatma`,
@@ -1065,7 +1085,7 @@ export default function OperatorLeadsPage() {
                 handleSearch();
               }
             }}
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] text-sm text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 outline-none transition-all"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] text-sm text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 outline-none transition"
           />
         </div>
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-thin">
@@ -1076,7 +1096,7 @@ export default function OperatorLeadsPage() {
               <button
                 key={col.id}
                 onClick={() => toggleStatus(col.id)}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition-all ${active ? 'border-opacity-50 shadow-sm' : 'border-transparent bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}`}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition ${active ? 'border-opacity-50 shadow-sm' : 'border-transparent bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'}`}
                 style={
                   active
                     ? {
@@ -1144,7 +1164,7 @@ export default function OperatorLeadsPage() {
             return (
               <div
                 key={col.id}
-                className={`min-w-[75vw] sm:min-w-[260px] flex-1 rounded-2xl border flex flex-col transition-all duration-150 snap-start ${
+                className={`min-w-[75vw] sm:min-w-[260px] flex-1 rounded-2xl border flex flex-col transition duration-150 snap-start ${
                   dragOverCol === col.id
                     ? 'border-blue-500/60 bg-blue-500/5 shadow-lg shadow-blue-500/10'
                     : canDrop
@@ -1353,7 +1373,7 @@ export default function OperatorLeadsPage() {
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => openReminderModal(lead)}
-                          className="p-1.5 rounded-lg text-amber-400 hover:bg-amber-500/15 transition-all"
+                          className="p-1.5 rounded-lg text-amber-400 hover:bg-amber-500/15 transition"
                         >
                           <Bell className="w-3.5 h-3.5" />
                         </button>
@@ -1363,7 +1383,7 @@ export default function OperatorLeadsPage() {
                           className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white disabled:opacity-40"
                           style={{
                             background:
-                              'linear-gradient(135deg, #059669, #047857)',
+                              'linear-gradient(135deg, #2FAE6E, #2FAE6E)',
                           }}
                         >
                           <PhoneCall className="w-3 h-3" />
@@ -1386,7 +1406,7 @@ export default function OperatorLeadsPage() {
                     disabled={tablePage === 1}
                     className="px-2.5 py-1 text-xs rounded-lg border border-[var(--border-card)] hover:bg-[var(--bg-hover)] disabled:opacity-40 text-[var(--text-muted)]"
                   >
-                    ←
+                    в†ђ
                   </button>
                   <span className="text-xs text-[var(--text-muted)]">
                     {tablePage}/{tablePageCount}
@@ -1398,7 +1418,7 @@ export default function OperatorLeadsPage() {
                     disabled={tablePage === tablePageCount}
                     className="px-2.5 py-1 text-xs rounded-lg border border-[var(--border-card)] hover:bg-[var(--bg-hover)] disabled:opacity-40 text-[var(--text-muted)]"
                   >
-                    →
+                    в†’
                   </button>
                 </div>
               </div>
@@ -1535,7 +1555,7 @@ export default function OperatorLeadsPage() {
                         <div className="flex items-center justify-center gap-2">
                           <button
                             onClick={() => openReminderModal(lead)}
-                            className="flex items-center justify-center w-8 h-8 rounded-lg text-amber-400 hover:bg-amber-500/15 transition-all hover:scale-110 active:scale-95"
+                            className="flex items-center justify-center w-8 h-8 rounded-lg text-amber-400 hover:bg-amber-500/15 transition hover:scale-110 active:scale-95"
                             title="Eslatma qo'shish"
                             aria-label="Eslatma qo'shish"
                           >
@@ -1544,10 +1564,10 @@ export default function OperatorLeadsPage() {
                           <button
                             onClick={() => handleCallLead(lead)}
                             disabled={!isCallable}
-                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white transition-all hover:scale-105 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+                            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white transition hover:scale-105 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
                             style={{
                               background:
-                                'linear-gradient(135deg, #059669, #047857)',
+                                'linear-gradient(135deg, #2FAE6E, #2FAE6E)',
                               boxShadow: '0 2px 8px rgba(5,150,105,0.2)',
                             }}
                             title={
@@ -1589,7 +1609,7 @@ export default function OperatorLeadsPage() {
                   disabled={tablePage === 1}
                   className="px-3 py-1.5 text-xs rounded-lg border border-[var(--border-card)] hover:bg-[var(--bg-hover)] disabled:opacity-40 text-[var(--text-muted)] transition-colors"
                 >
-                  ← Oldingi
+                  в†ђ Oldingi
                 </button>
                 <span className="text-xs text-[var(--text-muted)]">
                   {tablePage} / {tablePageCount}
@@ -1601,7 +1621,7 @@ export default function OperatorLeadsPage() {
                   disabled={tablePage === tablePageCount}
                   className="px-3 py-1.5 text-xs rounded-lg border border-[var(--border-card)] hover:bg-[var(--bg-hover)] disabled:opacity-40 text-[var(--text-muted)] transition-colors"
                 >
-                  Keyingi →
+                  Keyingi в†’
                 </button>
               </div>
             </div>
@@ -1707,10 +1727,10 @@ export default function OperatorLeadsPage() {
                 !reminderForm.title.trim() ||
                 !reminderForm.reminderDate
               }
-              className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:hover:scale-100"
+              className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:hover:scale-100"
               style={{
-                background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                boxShadow: '0 2px 8px rgba(245,158,11,0.3)',
+                background: 'linear-gradient(135deg, #8FA1B3, #8595A6)',
+                boxShadow: '0 2px 8px rgba(143,161,179,0.3)',
               }}
             >
               {isSavingReminder ? (

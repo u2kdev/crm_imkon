@@ -1,4 +1,5 @@
 ﻿'use client';
+import toast from 'react-hot-toast';
 
 import { useEffect, useState, useCallback } from 'react';
 import {
@@ -78,7 +79,7 @@ export default function RopRemindersPage() {
       fetchReminders();
     } catch (err: any) {
       console.error('Yaratishda xatolik:', err);
-      alert(err.response?.data?.message || 'Xatolik yuz berdi');
+      toast.error(err.response?.data?.message || 'Xatolik yuz berdi');
     } finally {
       setIsSubmitting(false);
     }
@@ -98,7 +99,7 @@ export default function RopRemindersPage() {
       fetchReminders();
     } catch (err: any) {
       console.error('Tahrirlashda xatolik:', err);
-      alert(err.response?.data?.message || 'Xatolik yuz berdi');
+      toast.error(err.response?.data?.message || 'Xatolik yuz berdi');
     } finally {
       setIsSubmitting(false);
     }
@@ -113,7 +114,7 @@ export default function RopRemindersPage() {
       fetchReminders();
     } catch (err: any) {
       console.error("O'chirishda xatolik:", err);
-      alert(err.response?.data?.message || 'Xatolik yuz berdi');
+      toast.error(err.response?.data?.message || 'Xatolik yuz berdi');
     }
   };
 
@@ -293,7 +294,7 @@ export default function RopRemindersPage() {
                 setFormData({ ...formData, description: e.target.value })
               }
               placeholder={t('rop_remind_field_desc_ph')}
-              className="w-full px-4 py-3 bg-background border border-border rounded-xl focus:ring-2 focus:ring-brand/20 focus:border-brand outline-none transition-all resize-none"
+              className="w-full px-4 py-3 bg-background border border-border rounded-xl focus:ring-2 focus:ring-brand/20 focus:border-brand outline-none transition resize-none"
               rows={3}
             />
           </div>
@@ -345,7 +346,7 @@ export default function RopRemindersPage() {
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-              className="w-full px-4 py-3 bg-background border border-border rounded-xl focus:ring-2 focus:ring-brand/20 focus:border-brand outline-none transition-all resize-none"
+              className="w-full px-4 py-3 bg-background border border-border rounded-xl focus:ring-2 focus:ring-brand/20 focus:border-brand outline-none transition resize-none"
               rows={3}
             />
           </div>

@@ -9,21 +9,20 @@ interface SkeletonProps {
 export function Skeleton({ className }: SkeletonProps) {
   return (
     <div
-      className={cn('rounded-lg shimmer', className)}
-      style={{ background: 'var(--bg-surface)' }}
+      className={cn('skeleton', className)}
     />
   );
 }
 
 export function StatCardSkeleton() {
   return (
-    <div className="crm-card-glow p-6">
+    <div className="card p-6">
       <div className="flex items-center justify-between mb-4">
         <Skeleton className="h-3 w-24" />
         <Skeleton className="h-4 w-4 rounded-md" />
       </div>
       <Skeleton className="h-10 w-20 mb-4" />
-      <div className="h-px bg-blue-400/[0.06]" />
+      <div className="h-px" style={{ background: 'var(--border-primary)' }} />
       <Skeleton className="h-3 w-16 mt-2.5" />
     </div>
   );
@@ -51,18 +50,10 @@ export function TableSkeleton({
   columns?: number;
 }) {
   return (
-    <div
-      className="overflow-hidden rounded-xl"
-      style={{ border: '1px solid var(--border-card)' }}
-    >
+    <div className="card overflow-hidden">
       <table className="w-full">
         <thead>
-          <tr
-            style={{
-              background: 'var(--bg-surface)',
-              borderBottom: '1px solid var(--border-primary)',
-            }}
-          >
+          <tr style={{ background: 'var(--bg-surface)', borderBottom: '1px solid var(--border-primary)' }}>
             {Array.from({ length: columns }).map((_, i) => (
               <th key={i} className="px-4 py-3">
                 <Skeleton className="h-3 w-16" />
@@ -84,7 +75,7 @@ export function CardGridSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="crm-card p-5">
+        <div key={i} className="card p-5">
           <div className="flex items-center gap-3 mb-4">
             <Skeleton className="w-10 h-10 rounded-xl" />
             <div className="flex-1">
@@ -111,7 +102,7 @@ export function KanbanSkeleton() {
           </div>
           <div className="space-y-3">
             {Array.from({ length: 2 + (col % 2) }).map((_, card) => (
-              <div key={card} className="crm-card p-4">
+              <div key={card} className="card p-4">
                 <Skeleton className="h-4 w-28 mb-3" />
                 <Skeleton className="h-3 w-20 mb-2" />
                 <Skeleton className="h-3 w-16" />
@@ -145,11 +136,11 @@ export function DashboardSkeleton() {
         ))}
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="crm-card p-6">
+        <div className="card p-6">
           <Skeleton className="h-5 w-40 mb-5" />
           <Skeleton className="h-[200px] w-full rounded-lg" />
         </div>
-        <div className="crm-card p-6">
+        <div className="card p-6">
           <Skeleton className="h-5 w-40 mb-5" />
           <Skeleton className="h-[200px] w-full rounded-lg" />
         </div>

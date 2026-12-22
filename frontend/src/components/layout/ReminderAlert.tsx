@@ -1,4 +1,5 @@
 ﻿'use client';
+import toast from 'react-hot-toast';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { operatorApi } from '@/lib/api';
@@ -73,7 +74,7 @@ export function ReminderAlert() {
         dismissTimers.current.delete(id);
       }
     } catch {
-      alert("Eslatmani bajarish imkonsiz bo'ldi");
+      toast.error("Eslatmani bajarish imkonsiz bo'ldi");
     } finally {
       setCompleting(null);
     }
@@ -162,7 +163,7 @@ export function ReminderAlert() {
                 <button
                   onClick={() => handleComplete(reminder.id)}
                   disabled={completing === reminder.id}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 disabled:opacity-60 rounded-lg text-xs font-semibold transition-all backdrop-blur-sm"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 disabled:opacity-60 rounded-lg text-xs font-semibold transition backdrop-blur-sm"
                 >
                   {completing === reminder.id ? (
                     <span className="w-3.5 h-3.5 border-2 border-white/50 border-t-white rounded-full animate-spin" />
@@ -173,7 +174,7 @@ export function ReminderAlert() {
                 </button>
                 <button
                   onClick={() => handleDismiss(reminder.id)}
-                  className="p-1.5 hover:bg-white/20 rounded-lg transition-all"
+                  className="p-1.5 hover:bg-white/20 rounded-lg transition"
                   title="10 daqiqadan keyin yana ko'rinadi"
                 >
                   <X className="w-4 h-4" />

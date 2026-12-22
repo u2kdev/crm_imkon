@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -70,6 +71,7 @@ import {
 } from './dto';
 import { AdminKanbanStage, RequiredDocumentType } from './entities';
 import { NotificationGateway } from '../core/gateway';
+import { generateUserPanelPassword } from './user-panel-password.util';
 
 @Injectable()
 export class AdminService {
@@ -450,10 +452,10 @@ export class AdminService {
     }
 
     if (files?.rejectScreenshot && files.rejectScreenshot.length > 0) {
-      lead.rejectScreenshotPath = files.rejectScreenshot[0].path;
+      lead.rejectScreenshotPath = `/uploads/status-images/${files.rejectScreenshot[0].filename}`;
     }
     if (files?.paymentReturnReceipt && files.paymentReturnReceipt.length > 0) {
-      lead.paymentReturnReceiptPath = files.paymentReturnReceipt[0].path;
+      lead.paymentReturnReceiptPath = `/uploads/status-images/${files.paymentReturnReceipt[0].filename}`;
     }
 
     await this.leadRepository.save(lead);
@@ -566,7 +568,7 @@ export class AdminService {
 
   async addNote(leadId: string, dto: AddNoteDto, adminId: string) {
     const lead = await this.leadRepository.findOne({
-      where: { id: leadId },
+      where: { id: leadId, adminId },
     });
 
     if (!lead) {
@@ -620,7 +622,9 @@ export class AdminService {
     }
 
     const login = dto.login || lead.firstName.toLowerCase();
-    const password = dto.password || lead.phone.replace(/\D/g, '');
+    // SEC: never derive the password from personal data (phone digits).
+    // Use an admin-provided password or a random one-time password.
+    const password = dto.password || generateUserPanelPassword();
 
     let finalLogin = login;
     let counter = 1;
@@ -647,6 +651,7 @@ export class AdminService {
         phone: lead.phone,
         email: lead.email || '',
         visaStatus: 'processing',
+        assignedAdminId: adminId,
       });
 
       lead.userPanelId = userPanel.id;
@@ -682,16 +687,17 @@ export class AdminService {
       await queryRunner.release();
     }
   }
-  async getUserPanels() {
+  async getUserPanels(adminId: string) {
     return this.userPanelRepository.find({
+      where: { assignedAdminId: adminId },
       relations: ['lead'],
       order: { createdAt: 'DESC' },
     });
   }
 
-  async getUserPanelDetails(userPanelId: string) {
+  async getUserPanelDetails(adminId: string, userPanelId: string) {
     const panel = await this.userPanelRepository.findOne({
-      where: { id: userPanelId },
+      where: { id: userPanelId, assignedAdminId: adminId },
       relations: ['lead', 'documents'],
     });
 
@@ -1334,9 +1340,33 @@ export class AdminService {
 
   //  USER PANEL UPDATE/DELETE
 
-  async updateUserPanel(userPanelId: string, dto: UpdateUserPanelDto) {
+  async resetUserPanelPassword(adminId: string, userPanelId: string) {
     const panel = await this.userPanelRepository.findOne({
-      where: { id: userPanelId },
+      where: { id: userPanelId, assignedAdminId: adminId },
+    });
+
+    if (!panel) {
+      throw new NotFoundException('User Panel topilmadi');
+    }
+
+    const password = generateUserPanelPassword();
+    panel.passwordHash = await bcrypt.hash(password, 12);
+    await this.userPanelRepository.save(panel);
+
+    return {
+      success: true,
+      message: 'User Panel paroli yangilandi',
+      userPanel: {
+        id: panel.id,
+        login: panel.login,
+        password,
+      },
+    };
+  }
+
+  async updateUserPanel(adminId: string, userPanelId: string, dto: UpdateUserPanelDto) {
+    const panel = await this.userPanelRepository.findOne({
+      where: { id: userPanelId, assignedAdminId: adminId },
     });
 
     if (!panel) {
@@ -1349,9 +1379,9 @@ export class AdminService {
     return panel;
   }
 
-  async deleteUserPanel(userPanelId: string) {
+  async deleteUserPanel(adminId: string, userPanelId: string) {
     const panel = await this.userPanelRepository.findOne({
-      where: { id: userPanelId },
+      where: { id: userPanelId, assignedAdminId: adminId },
     });
 
     if (!panel) {
@@ -1439,8 +1469,10 @@ export class AdminService {
 
   // ========== LEAD DOCUMENTS (admin hujjat yuklash) ==========
 
-  async getLeadDocuments(leadId: string) {
-    const lead = await this.leadRepository.findOne({ where: { id: leadId } });
+  async getLeadDocuments(adminId: string, leadId: string) {
+    const lead = await this.leadRepository.findOne({
+      where: { id: leadId, adminId },
+    });
     if (!lead) throw new NotFoundException('Lead topilmadi');
 
     return this.documentRepository.find({
@@ -1476,6 +1508,11 @@ export class AdminService {
   }
 
   async deleteLeadDocument(leadId: string, docId: string, adminId: string) {
+    const lead = await this.leadRepository.findOne({
+      where: { id: leadId, adminId },
+    });
+    if (!lead) throw new NotFoundException('Lead topilmadi');
+
     const doc = await this.documentRepository.findOne({
       where: { id: docId, leadId, stage: 'admin' },
     });
@@ -1493,9 +1530,9 @@ export class AdminService {
 
   //  DOCUMENT TEMPLATES
 
-  async getLeadTemplates(leadId: string) {
+  async getLeadTemplates(adminId: string, leadId: string) {
     const lead = await this.leadRepository.findOne({
-      where: { id: leadId },
+      where: { id: leadId, adminId },
     });
     if (!lead) throw new NotFoundException('Lead topilmadi');
 
@@ -1535,9 +1572,14 @@ export class AdminService {
     return this.userDocumentRepository.save(template);
   }
 
-  async deleteLeadTemplate(leadId: string, templateId: string) {
+  async deleteLeadTemplate(adminId: string, leadId: string, templateId: string) {
+    const lead = await this.leadRepository.findOne({
+      where: { id: leadId, adminId },
+    });
+    if (!lead) throw new NotFoundException('Lead topilmadi');
+
     const template = await this.userDocumentRepository.findOne({
-      where: { id: templateId, isTemplate: true },
+      where: { id: templateId, isTemplate: true, userPanelId: lead.userPanelId },
     });
     if (!template) throw new NotFoundException('Template topilmadi');
     await this.userDocumentRepository.remove(template);
@@ -1546,13 +1588,20 @@ export class AdminService {
 
   // User Document Status Management
   async updateUserDocumentStatus(
+    adminId: string,
     docId: string,
     dto: { status: string; rejectionReason?: string },
   ) {
     const doc = await this.userDocumentRepository.findOne({
       where: { id: docId, isTemplate: false },
+      relations: ['userPanel'],
     });
     if (!doc) throw new NotFoundException('Hujjat topilmadi');
+
+    // SEC-20: Check if document's userPanel belongs to this admin
+    if (doc.userPanel?.assignedAdminId !== adminId) {
+      throw new NotFoundException('Hujjat topilmadi');
+    }
 
     const allowedStatuses = ['pending', 'approved', 'rejected'];
     if (!allowedStatuses.includes(dto.status)) {
@@ -1684,11 +1733,32 @@ export class AdminService {
     return this.kanbanStageRepository.save(stage);
   }
 
-  async updateKanbanStage(stageId: string, dto: UpdateKanbanStageDto) {
+  /**
+   * Every Kanban column belongs to the admin who created it. Legacy rows without
+   * an owner (backfilled on startup) stay editable by any admin.
+   */
+  private async findKanbanStageForAdmin(
+    stageId: string,
+    adminId: string,
+  ): Promise<AdminKanbanStage> {
     const stage = await this.kanbanStageRepository.findOne({
       where: { id: stageId },
     });
     if (!stage) throw new NotFoundException('Stage topilmadi');
+    if (stage.createdById && stage.createdById !== adminId) {
+      throw new ForbiddenException(
+        "Bu bosqich boshqa admin tomonidan yaratilgan",
+      );
+    }
+    return stage;
+  }
+
+  async updateKanbanStage(
+    stageId: string,
+    dto: UpdateKanbanStageDto,
+    adminId: string,
+  ) {
+    const stage = await this.findKanbanStageForAdmin(stageId, adminId);
 
     if (dto.name !== undefined) {
       stage.name = dto.name;
@@ -1702,18 +1772,17 @@ export class AdminService {
     return this.kanbanStageRepository.save(stage);
   }
 
-  async deleteKanbanStage(stageId: string) {
-    const stage = await this.kanbanStageRepository.findOne({
-      where: { id: stageId },
-    });
-    if (!stage) throw new NotFoundException('Stage topilmadi');
+  async deleteKanbanStage(stageId: string, adminId: string) {
+    const stage = await this.findKanbanStageForAdmin(stageId, adminId);
 
-    // Bu stage'dagi leadlarni asosiy ustunga qaytarish
+    // Bu stage'dagi FAQAT o'z leadlarimizni asosiy ustunga qaytaramiz:
+    // boshqa adminning leadlari o'z joyida qoladi (B2).
     await this.leadRepository
       .createQueryBuilder()
       .update()
       .set({ adminStage: null })
       .where('admin_stage = :slug', { slug: stage.slug })
+      .andWhere('admin_id = :adminId', { adminId })
       .execute();
 
     await this.kanbanStageRepository.remove(stage);
@@ -1757,7 +1826,7 @@ export class AdminService {
     const oldStage = lead.adminStage;
     const oldStatus = lead.status;
 
-    // Agar stage'ning parentStatus'i boshqa bo'lsa — lead statusini ham o'zgartirish
+    // BUG-05: Validate status transition according to STATUS_FLOW
     if (lead.status !== stage.parentStatus) {
       const allowedStatuses = ROLE_ALLOWED_STATUSES.admin;
       if (!allowedStatuses.includes(stage.parentStatus)) {
@@ -1765,6 +1834,8 @@ export class AdminService {
           `Bu stage'ning asosiy statusi (${stage.parentStatus}) admin uchun ruxsat etilmagan`,
         );
       }
+      // Validate the transition
+      this.validateStatusTransition(lead.status, stage.parentStatus, 'admin');
       lead.status = stage.parentStatus;
     }
 
@@ -1787,11 +1858,57 @@ export class AdminService {
     return { success: true, lead };
   }
 
-  async reorderKanbanStages(stages: { id: string; position: number }[]) {
+  async reorderKanbanStages(
+    stages: { id: string; position: number }[],
+    adminId: string,
+  ) {
+    if (!stages?.length) return { success: true };
+    const ids = [...new Set(stages.map((s) => s.id))];
+    const existing = await this.kanbanStageRepository.find({
+      where: { id: In(ids) },
+    });
+    const ownedIds = new Set<string>();
+    for (const stage of existing) {
+      if (stage.createdById && stage.createdById !== adminId) {
+        throw new ForbiddenException(
+          "Boshqa admin bosqichlarining tartibini o'zgartirib bo'lmaydi",
+        );
+      }
+      ownedIds.add(stage.id);
+    }
     for (const s of stages) {
-      await this.kanbanStageRepository.update(s.id, { position: s.position });
+      if (ownedIds.has(s.id)) {
+        await this.kanbanStageRepository.update(s.id, { position: s.position });
+      }
     }
     return { success: true };
+  }
+
+  /**
+   * Validate status transition according to STATUS_FLOW
+   * BUG-05: Centralized validation for Kanban and lead status changes
+   */
+  private validateStatusTransition(
+    currentStatus: LeadStatus,
+    newStatus: LeadStatus,
+    role: 'operator' | 'rop' | 'admin',
+  ): void {
+    const allowedStatuses = ROLE_ALLOWED_STATUSES[role] || [];
+    const statusFlow = STATUS_FLOW[currentStatus] || [];
+
+    // Check if the new status is allowed for this role
+    if (!allowedStatuses.includes(newStatus)) {
+      throw new BadRequestException(
+        `Status '${newStatus}' is not allowed for role '${role}'`,
+      );
+    }
+
+    // Check if the transition is valid according to STATUS_FLOW
+    if (!statusFlow.includes(newStatus)) {
+      throw new BadRequestException(
+        `Invalid status transition: ${currentStatus} → ${newStatus}`,
+      );
+    }
   }
 
   //  ADMIN MANUAL LEAD
@@ -2381,9 +2498,9 @@ export class AdminService {
   }
 
   async deleteConversation(adminId: string, userPanelId: string) {
-    // Panelni tekshiramiz
+    // Panelni tekshiramiz - SEC-20: check assignedAdminId
     const panel = await this.userPanelRepository.findOne({
-      where: { id: userPanelId },
+      where: { id: userPanelId, assignedAdminId: adminId },
     });
     if (!panel) {
       throw new NotFoundException('Panel topilmadi');

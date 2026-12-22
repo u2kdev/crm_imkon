@@ -8,7 +8,7 @@ export enum Role {
 
 export const ROLE_HIERARCHY: Record<Role, Role[]> = {
   [Role.CEO]: [Role.ADMIN, Role.ROP, Role.OPERATOR],
-  [Role.ADMIN]: [Role.ROP],
+  [Role.ADMIN]: [Role.ROP, Role.OPERATOR],
   [Role.ROP]: [Role.OPERATOR],
   [Role.OPERATOR]: [],
   [Role.USER]: [],

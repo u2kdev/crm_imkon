@@ -24,6 +24,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   const configService = app.get(ConfigService);
+  const isProduction = configService.get('NODE_ENV') === 'production';
 
   // body size limit
   app.use(json({ limit: '10mb' }));
@@ -35,12 +36,20 @@ async function bootstrap() {
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: ["'self'", "'unsafe-inline'", "https://telegram.org"],
+          scriptSrc: [
+            "'self'",
+            "https://telegram.org",
+            // Swagger is available only outside production and needs inline bootstrapping.
+            ...(isProduction ? [] : ["'unsafe-inline'"]),
+          ],
           styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
           fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-          imgSrc: ["'self'", "data:", "https:"],
+          imgSrc: ["'self'", "data:", "blob:", "https:"],
+          mediaSrc: ["'self'", "blob:"],
           connectSrc: ["'self'", "https:"],
           frameSrc: ["'self'"],
+          frameAncestors: ["'self'", "https://web.telegram.org"],
+          objectSrc: ["'none'"],
           baseUri: ["'self'"],
           formAction: ["'self'"],
         },
@@ -108,9 +117,13 @@ async function bootstrap() {
   );
 
   const port = configService.get('PORT', 3000);
-  await app.listen(port, '0.0.0.0');
+  const host = configService.get(
+    'HOST',
+    isProduction ? '0.0.0.0' : '127.0.0.1',
+  );
+  await app.listen(port, host);
 
-  console.log(`CRM API running on http://localhost:${port}`);
+  console.log(`CRM API running on http://${host}:${port}`);
   if (configService.get('NODE_ENV') !== 'production') {
     console.log(`Swagger Docs: http://localhost:${port}/api/docs`);
   }

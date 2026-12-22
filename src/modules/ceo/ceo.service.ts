@@ -2,6 +2,7 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between, In, IsNull, Not } from 'typeorm';
@@ -16,9 +17,15 @@ import { Notification, ActivityLog, Reminder } from '../core/shared/entities';
 import { Country } from '../core/lead-form/entities/lead-form.entity';
 import { CallRecord } from '../core/shared/entities/call-record.entity';
 import { NotificationGateway } from '../core/gateway/notification.gateway';
+import { PayrollService } from '../payroll/payroll.service';
 import { Role, ROLE_HIERARCHY } from '../../common/constants/roles.constant';
-import { LeadStatus } from '../../common/constants/lead-status.constant';
+import { 
+  LeadStatus, 
+  OPERATOR_SUCCESS_STATUSES 
+} from '../../common/constants/lead-status.constant';
 import * as bcrypt from 'bcrypt';
+import * as ExcelJS from 'exceljs';
+import { formatLocalDate } from '../../common/utils/date.util';
 import {
   DateRangeFilterDto,
   EmployeeFilterDto,
@@ -61,7 +68,78 @@ export class CeoService {
     @InjectRepository(CallRecord)
     private callRecordRepository: Repository<CallRecord>,
     private notificationGateway: NotificationGateway,
+    @Optional() private payrollService?: PayrollService,
   ) {}
+
+  /**
+   * BUG-13: endDate (YYYY-MM-DD) is inclusive — queries must use `< nextDay 00:00`.
+   * Also avoids UTC shift from `toISOString()` for date-only strings.
+   */
+  private endExclusive(endDate?: string): Date {
+    if (!endDate) return new Date(Date.now() + 1);
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(endDate.trim());
+    if (m) {
+      return new Date(
+        Number(m[1]),
+        Number(m[2]) - 1,
+        Number(m[3]) + 1,
+        0,
+        0,
+        0,
+        0,
+      );
+    }
+    const d = new Date(endDate);
+    if (isNaN(d.getTime())) return new Date();
+    return new Date(d.getTime() + 1);
+  }
+
+  /** BUG-13: apply date range filter with exclusive upper bound. */
+  private applyDateRange(
+    query: any,
+    column: string,
+    startDate?: string,
+    endDate?: string,
+  ): void {
+    if (startDate) {
+      query.andWhere(`${column} >= :rangeStart`, {
+        rangeStart: new Date(startDate),
+      });
+    }
+    if (endDate) {
+      query.andWhere(`${column} < :rangeEnd`, {
+        rangeEnd: this.endExclusive(endDate),
+      });
+    }
+  }
+
+  /**
+   * BUG-13: SUM(amount) grouped by currency. `primary` is UZS total so legacy
+   * scalar fields never mix UZS and USD.
+   */
+  private async sumByCurrencyRange(
+    repo: Repository<Income> | Repository<Expense>,
+    alias: string,
+    dateField: string,
+    start: Date,
+    endExclusive: Date,
+  ): Promise<{ byCurrency: Record<string, number>; primary: number }> {
+    const rows = await repo
+      .createQueryBuilder(alias)
+      .select(`${alias}.currency`, 'currency')
+      .addSelect(`COALESCE(SUM(${alias}.amount), 0)`, 'total')
+      .where(
+        `${alias}.${dateField} >= :start AND ${alias}.${dateField} < :endExclusive`,
+        { start, endExclusive },
+      )
+      .groupBy(`${alias}.currency`)
+      .getRawMany();
+    const byCurrency: Record<string, number> = {};
+    for (const row of rows) {
+      byCurrency[row.currency || 'UZS'] = parseFloat(row.total) || 0;
+    }
+    return { byCurrency, primary: byCurrency['UZS'] || 0 };
+  }
 
   async getDashboard() {
     const today = new Date();
@@ -97,29 +175,42 @@ export class CeoService {
       .groupBy('lead.status')
       .getRawMany();
 
-    const totalIncome = await this.incomeRepository
-      .createQueryBuilder('income')
-      .select('SUM(income.amount)', 'total')
-      .where('income.incomeDate >= :startDate', { startDate: startOfYear })
-      .getRawOne();
+    // BUG-13: group by currency instead of mixing UZS/USD in SUM(amount)
+    const sumByCurrency = async (
+      repo: Repository<Income> | Repository<Expense>,
+      column: string,
+      start: Date,
+    ): Promise<Record<string, number>> => {
+      const rows = await repo
+        .createQueryBuilder('f')
+        .select('f.currency', 'currency')
+        .addSelect('COALESCE(SUM(f.amount), 0)', 'total')
+        .where(`${column} >= :startDate`, { startDate: start })
+        .groupBy('f.currency')
+        .getRawMany();
+      const result: Record<string, number> = {};
+      for (const row of rows) {
+        result[row.currency || 'UZS'] = parseFloat(row.total) || 0;
+      }
+      return result;
+    };
 
-    const totalExpense = await this.expenseRepository
-      .createQueryBuilder('expense')
-      .select('SUM(expense.amount)', 'total')
-      .where('expense.expenseDate >= :startDate', { startDate: startOfYear })
-      .getRawOne();
-
-    const monthlyIncome = await this.incomeRepository
-      .createQueryBuilder('income')
-      .select('SUM(income.amount)', 'total')
-      .where('income.incomeDate >= :startDate', { startDate: startOfMonth })
-      .getRawOne();
-
-    const monthlyExpense = await this.expenseRepository
-      .createQueryBuilder('expense')
-      .select('SUM(expense.amount)', 'total')
-      .where('expense.expenseDate >= :startDate', { startDate: startOfMonth })
-      .getRawOne();
+    const [yearlyIncomeByCurrency, yearlyExpenseByCurrency] = await Promise.all([
+      sumByCurrency(this.incomeRepository, 'f.incomeDate', startOfYear),
+      sumByCurrency(this.expenseRepository, 'f.expenseDate', startOfYear),
+    ]);
+    const [monthlyIncomeByCurrency, monthlyExpenseByCurrency] =
+      await Promise.all([
+        sumByCurrency(this.incomeRepository, 'f.incomeDate', startOfMonth),
+        sumByCurrency(this.expenseRepository, 'f.expenseDate', startOfMonth),
+      ]);
+    const sumCurrencyMap = (map: Record<string, number>, currency: string) =>
+      map[currency] || 0;
+    // Legacy scalar fields keep only the primary currency (UZS) to avoid mixing
+    const totalIncome = sumCurrencyMap(yearlyIncomeByCurrency, 'UZS');
+    const totalExpense = sumCurrencyMap(yearlyExpenseByCurrency, 'UZS');
+    const monthlyIncome = sumCurrencyMap(monthlyIncomeByCurrency, 'UZS');
+    const monthlyExpense = sumCurrencyMap(monthlyExpenseByCurrency, 'UZS');
 
     const recentLeads = await this.leadRepository.find({
       order: { createdAt: 'DESC' },
@@ -206,16 +297,23 @@ export class CeoService {
             : 0,
       },
       finance: {
-        yearlyIncome: parseFloat(totalIncome?.total) || 0,
-        yearlyExpense: parseFloat(totalExpense?.total) || 0,
-        yearlyProfit:
-          (parseFloat(totalIncome?.total) || 0) -
-          (parseFloat(totalExpense?.total) || 0),
-        monthlyIncome: parseFloat(monthlyIncome?.total) || 0,
-        monthlyExpense: parseFloat(monthlyExpense?.total) || 0,
-        monthlyProfit:
-          (parseFloat(monthlyIncome?.total) || 0) -
-          (parseFloat(monthlyExpense?.total) || 0),
+        yearlyIncome: totalIncome,
+        yearlyExpense: totalExpense,
+        yearlyProfit: totalIncome - totalExpense,
+        monthlyIncome,
+        monthlyExpense,
+        monthlyProfit: monthlyIncome - monthlyExpense,
+        // BUG-13: per-currency breakdown
+        byCurrency: {
+          yearly: {
+            income: yearlyIncomeByCurrency,
+            expense: yearlyExpenseByCurrency,
+          },
+          monthly: {
+            income: monthlyIncomeByCurrency,
+            expense: monthlyExpenseByCurrency,
+          },
+        },
       },
     };
   }
@@ -576,6 +674,13 @@ export class CeoService {
     const employee = await this.userRepository.findOne({ where: { id } });
     if (!employee) throw new NotFoundException('Xodim topilmadi');
 
+    // BUG-03: capture rate before changes for immutable history
+    const beforeRate = this.payrollService
+      ? await this.payrollService.resolveRateForUser(id)
+      : null;
+    const oldSalary = Number(employee.salary) || 0;
+    const oldOwnBonus = Number(employee.kpiSettings?.bonusPerLead) || 0;
+
     // Extract bonusPerLead separately — store in kpiSettings jsonb
     const { bonusPerLead, ...rest } = dto as any;
 
@@ -637,6 +742,28 @@ export class CeoService {
     }
     await this.userRepository.save(employee);
 
+    // BUG-03: record rate change if salary or bonusPerLead changed
+    if (this.payrollService) {
+      const afterRate = await this.payrollService.resolveRateForUser(id);
+      const newSalary = Number(employee.salary) || 0;
+      const newOwnBonus = Number(employee.kpiSettings?.bonusPerLead) || 0;
+      if (
+        oldSalary !== newSalary ||
+        oldOwnBonus !== newOwnBonus ||
+        (beforeRate?.bonusPerLead ?? 0) !== (afterRate?.bonusPerLead ?? 0)
+      ) {
+        await this.payrollService.recordRateChange({
+          userId: id,
+          changedById: ceoId,
+          oldSalary,
+          oldBonusPerLead: beforeRate?.bonusPerLead ?? oldOwnBonus,
+          newSalary,
+          newBonusPerLead:
+            afterRate?.bonusPerLead ?? beforeRate?.bonusPerLead ?? newOwnBonus,
+        });
+      }
+    }
+
     await this.activityLogRepository.save({
       userId: ceoId,
       action: 'UPDATE_EMPLOYEE',
@@ -693,9 +820,26 @@ export class CeoService {
     const employee = await this.userRepository.findOne({ where: { id } });
     if (!employee) throw new NotFoundException('Xodim topilmadi');
 
-    const oldSalary = employee.salary;
+    const beforeRate = this.payrollService
+      ? await this.payrollService.resolveRateForUser(id)
+      : null;
+    const oldSalary = Number(employee.salary) || 0;
     employee.salary = dto.salary;
     await this.userRepository.save(employee);
+
+    // BUG-03: immutable rate history — old months keep the old salary
+    if (this.payrollService) {
+      const afterRate = await this.payrollService.resolveRateForUser(id);
+      await this.payrollService.recordRateChange({
+        userId: id,
+        changedById: ceoId,
+        oldSalary,
+        oldBonusPerLead: beforeRate?.bonusPerLead ?? 0,
+        newSalary: Number(dto.salary) || 0,
+        newBonusPerLead:
+          afterRate?.bonusPerLead ?? beforeRate?.bonusPerLead ?? 0,
+      });
+    }
 
     await this.activityLogRepository.save({
       userId: ceoId,
@@ -711,12 +855,12 @@ export class CeoService {
   async getExpenses(filters: FinanceFilterDto) {
     const query = this.expenseRepository.createQueryBuilder('expense');
 
-    if (filters.startDate && filters.endDate) {
-      query.where('expense.expenseDate BETWEEN :startDate AND :endDate', {
-        startDate: filters.startDate,
-        endDate: filters.endDate,
-      });
-    }
+    this.applyDateRange(
+      query,
+      'expense.expenseDate',
+      filters.startDate,
+      filters.endDate,
+    );
 
     if (filters.category) {
       query.andWhere('expense.category = :category', {
@@ -728,10 +872,13 @@ export class CeoService {
     const limit = filters.limit || 10;
 
     const total = await query.getCount();
-    const sum = await query
+    // BUG-13: group sums by currency instead of mixing UZS/USD
+    const sumsByCurrency = await query
       .clone()
-      .select('SUM(expense.amount)', 'total')
-      .getRawOne();
+      .select('expense.currency', 'currency')
+      .addSelect('SUM(expense.amount)', 'total')
+      .groupBy('expense.currency')
+      .getRawMany();
 
     const expenses = await query
       .leftJoinAndSelect('expense.relatedUser', 'relatedUser')
@@ -747,7 +894,14 @@ export class CeoService {
         total,
         page,
         limit,
-        totalAmount: sum?.total || 0,
+        byCurrency: sumsByCurrency.map((s) => ({
+          currency: s.currency,
+          total: parseFloat(s.total) || 0,
+        })),
+        totalAmount: sumsByCurrency.reduce(
+          (sum, s) => sum + (parseFloat(s.total) || 0),
+          0,
+        ),
       },
     };
   }
@@ -775,12 +929,12 @@ export class CeoService {
   async getIncomes(filters: FinanceFilterDto) {
     const query = this.incomeRepository.createQueryBuilder('income');
 
-    if (filters.startDate && filters.endDate) {
-      query.where('income.incomeDate BETWEEN :startDate AND :endDate', {
-        startDate: filters.startDate,
-        endDate: filters.endDate,
-      });
-    }
+    this.applyDateRange(
+      query,
+      'income.incomeDate',
+      filters.startDate,
+      filters.endDate,
+    );
 
     if (filters.category) {
       query.andWhere('income.category = :category', {
@@ -792,10 +946,13 @@ export class CeoService {
     const limit = filters.limit || 10;
 
     const total = await query.getCount();
-    const sum = await query
+    // BUG-13: group sums by currency instead of mixing UZS/USD
+    const sumsByCurrency = await query
       .clone()
-      .select('SUM(income.amount)', 'total')
-      .getRawOne();
+      .select('income.currency', 'currency')
+      .addSelect('SUM(income.amount)', 'total')
+      .groupBy('income.currency')
+      .getRawMany();
 
     const incomes = await query
       .leftJoinAndSelect('income.lead', 'lead')
@@ -810,7 +967,14 @@ export class CeoService {
         total,
         page,
         limit,
-        totalAmount: sum?.total || 0,
+        byCurrency: sumsByCurrency.map((s) => ({
+          currency: s.currency,
+          total: parseFloat(s.total) || 0,
+        })),
+        totalAmount: sumsByCurrency.reduce(
+          (sum, s) => sum + (parseFloat(s.total) || 0),
+          0,
+        ),
       },
     };
   }
@@ -898,78 +1062,114 @@ export class CeoService {
   }
 
   async getFinanceReport(filters: DateRangeFilterDto) {
-    const startDate =
-      filters.startDate ||
-      new Date(new Date().getFullYear(), 0, 1).toISOString();
+    const startDate = filters.startDate
+      ? new Date(filters.startDate)
+      : new Date(new Date().getFullYear(), 0, 1);
+    const endExclusive = this.endExclusive(filters.endDate);
     const endDate = filters.endDate || new Date().toISOString();
 
+    // BUG-13: Group by currency to avoid mixing UZS/USD
     const monthlyStats = await this.incomeRepository
       .createQueryBuilder('income')
       .select("TO_CHAR(income.incomeDate, 'YYYY-MM')", 'month')
+      .addSelect('income.currency', 'currency')
       .addSelect('SUM(income.amount)', 'income')
-      .where('income.incomeDate BETWEEN :startDate AND :endDate', {
-        startDate,
-        endDate,
-      })
+      .where(
+        'income.incomeDate >= :startDate AND income.incomeDate < :endExclusive',
+        { startDate, endExclusive },
+      )
       .groupBy("TO_CHAR(income.incomeDate, 'YYYY-MM')")
+      .addGroupBy('income.currency')
       .orderBy('month', 'ASC')
       .getRawMany();
 
     const monthlyExpenses = await this.expenseRepository
       .createQueryBuilder('expense')
       .select("TO_CHAR(expense.expenseDate, 'YYYY-MM')", 'month')
+      .addSelect('expense.currency', 'currency')
       .addSelect('SUM(expense.amount)', 'expense')
-      .where('expense.expenseDate BETWEEN :startDate AND :endDate', {
-        startDate,
-        endDate,
-      })
+      .where(
+        'expense.expenseDate >= :startDate AND expense.expenseDate < :endExclusive',
+        { startDate, endExclusive },
+      )
       .groupBy("TO_CHAR(expense.expenseDate, 'YYYY-MM')")
+      .addGroupBy('expense.currency')
       .orderBy('month', 'ASC')
       .getRawMany();
 
+    // Group income by category and currency
     const incomeByCategory = await this.incomeRepository
       .createQueryBuilder('income')
       .select('income.category', 'category')
+      .addSelect('income.currency', 'currency')
       .addSelect('SUM(income.amount)', 'total')
-      .where('income.incomeDate BETWEEN :startDate AND :endDate', {
-        startDate,
-        endDate,
-      })
+      .where(
+        'income.incomeDate >= :startDate AND income.incomeDate < :endExclusive',
+        { startDate, endExclusive },
+      )
       .groupBy('income.category')
+      .addGroupBy('income.currency')
       .getRawMany();
 
+    // Group expense by category and currency
     const expenseByCategory = await this.expenseRepository
       .createQueryBuilder('expense')
       .select('expense.category', 'category')
+      .addSelect('expense.currency', 'currency')
       .addSelect('SUM(expense.amount)', 'total')
-      .where('expense.expenseDate BETWEEN :startDate AND :endDate', {
-        startDate,
-        endDate,
-      })
+      .where(
+        'expense.expenseDate >= :startDate AND expense.expenseDate < :endExclusive',
+        { startDate, endExclusive },
+      )
       .groupBy('expense.category')
+      .addGroupBy('expense.currency')
       .getRawMany();
 
     return {
       period: { startDate, endDate },
-      monthly: { income: monthlyStats, expense: monthlyExpenses },
-      byCategory: { income: incomeByCategory, expense: expenseByCategory },
+      monthly: {
+        income: monthlyStats.map((m) => ({
+          month: m.month,
+          currency: m.currency || 'UZS',
+          income: parseFloat(m.income) || 0,
+        })),
+        expense: monthlyExpenses.map((m) => ({
+          month: m.month,
+          currency: m.currency || 'UZS',
+          expense: parseFloat(m.expense) || 0,
+        })),
+      },
+      byCategory: {
+        income: incomeByCategory.map((c) => ({
+          category: c.category,
+          currency: c.currency || 'UZS',
+          total: parseFloat(c.total) || 0,
+        })),
+        expense: expenseByCategory.map((c) => ({
+          category: c.category,
+          currency: c.currency || 'UZS',
+          total: parseFloat(c.total) || 0,
+        })),
+      },
     };
   }
 
   async getLeadAnalytics(filters: AnalyticsFilterDto) {
-    const startDate =
-      filters.startDate ||
-      new Date(new Date().getFullYear(), 0, 1).toISOString();
+    const startDate = filters.startDate
+      ? new Date(filters.startDate)
+      : new Date(new Date().getFullYear(), 0, 1);
+    const endExclusive = this.endExclusive(filters.endDate);
     const endDate = filters.endDate || new Date().toISOString();
+    const endInclusive = new Date(endExclusive.getTime() - 1);
 
     const byStatus = await this.leadRepository
       .createQueryBuilder('lead')
       .select('lead.status', 'status')
       .addSelect('COUNT(*)', 'count')
-      .where('lead.createdAt BETWEEN :startDate AND :endDate', {
-        startDate,
-        endDate,
-      })
+      .where(
+        'lead.createdAt >= :startDate AND lead.createdAt < :endExclusive',
+        { startDate, endExclusive },
+      )
       .groupBy('lead.status')
       .getRawMany();
 
@@ -977,10 +1177,10 @@ export class CeoService {
       .createQueryBuilder('lead')
       .select("TO_CHAR(lead.createdAt, 'YYYY-MM-DD')", 'date')
       .addSelect('COUNT(*)', 'count')
-      .where('lead.createdAt BETWEEN :startDate AND :endDate', {
-        startDate,
-        endDate,
-      })
+      .where(
+        'lead.createdAt >= :startDate AND lead.createdAt < :endExclusive',
+        { startDate, endExclusive },
+      )
       .groupBy("TO_CHAR(lead.createdAt, 'YYYY-MM-DD')")
       .orderBy('date', 'ASC')
       .getRawMany();
@@ -989,33 +1189,27 @@ export class CeoService {
       .createQueryBuilder('lead')
       .select('lead.targetCountry', 'country')
       .addSelect('COUNT(*)', 'count')
-      .where('lead.createdAt BETWEEN :startDate AND :endDate', {
-        startDate,
-        endDate,
-      })
+      .where(
+        'lead.createdAt >= :startDate AND lead.createdAt < :endExclusive',
+        { startDate, endExclusive },
+      )
       .groupBy('lead.targetCountry')
       .orderBy('count', 'DESC')
       .limit(10)
       .getRawMany();
 
     const totalLeads = await this.leadRepository.count({
-      where: { createdAt: Between(new Date(startDate), new Date(endDate)) },
+      where: { createdAt: Between(startDate, endInclusive) },
     });
     const operatorProcessed = await this.leadRepository.count({
       where: {
-        createdAt: Between(new Date(startDate), new Date(endDate)),
-        status: In([
-          LeadStatus.SUCCESS_BY_OPERATOR,
-          LeadStatus.ASSIGNED_TO_ADMIN,
-          LeadStatus.IN_PROGRESS,
-          LeadStatus.WAITING_DOCUMENTS,
-          LeadStatus.SUCCESSFULLY,
-        ]),
+        createdAt: Between(startDate, endInclusive),
+        status: In([...OPERATOR_SUCCESS_STATUSES]),
       },
     });
     const successful = await this.leadRepository.count({
       where: {
-        createdAt: Between(new Date(startDate), new Date(endDate)),
+        createdAt: Between(startDate, endInclusive),
         status: LeadStatus.SUCCESSFULLY,
       },
     });
@@ -1036,13 +1230,10 @@ export class CeoService {
   }
 
   async getEmployeePerformance(filters: AnalyticsFilterDto) {
-    const startDate =
-      filters.startDate ||
-      new Date(
-        new Date().getFullYear(),
-        new Date().getMonth(),
-        1,
-      ).toISOString();
+    const startDate = filters.startDate
+      ? new Date(filters.startDate)
+      : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const endExclusive = this.endExclusive(filters.endDate);
     const endDate = filters.endDate || new Date().toISOString();
 
     const operatorStats = await this.leadRepository
@@ -1053,10 +1244,10 @@ export class CeoService {
         `SUM(CASE WHEN lead.status IN ('success_by_operator', 'assigned_to_admin', 'in_progress', 'waiting_documents', 'successfully') THEN 1 ELSE 0 END)`,
         'successful',
       )
-      .where('lead.assignedToOperatorAt BETWEEN :startDate AND :endDate', {
-        startDate,
-        endDate,
-      })
+      .where(
+        'lead.assignedToOperatorAt >= :startDate AND lead.assignedToOperatorAt < :endExclusive',
+        { startDate, endExclusive },
+      )
       .andWhere('lead.operatorId IS NOT NULL')
       .groupBy('lead.operatorId')
       .getRawMany();
@@ -1069,10 +1260,10 @@ export class CeoService {
         `SUM(CASE WHEN lead.status IN ('in_progress', 'waiting_documents', 'successfully') THEN 1 ELSE 0 END)`,
         'successful',
       )
-      .where('lead.assignedToAdminAt BETWEEN :startDate AND :endDate', {
-        startDate,
-        endDate,
-      })
+      .where(
+        'lead.assignedToAdminAt >= :startDate AND lead.assignedToAdminAt < :endExclusive',
+        { startDate, endExclusive },
+      )
       .andWhere('lead.adminId IS NOT NULL')
       .groupBy('lead.adminId')
       .getRawMany();
@@ -1186,8 +1377,8 @@ export class CeoService {
     }
 
     if (filters.endDate) {
-      query.andWhere('lead.createdAt <= :endDate', {
-        endDate: filters.endDate,
+      query.andWhere('lead.createdAt < :endExclusive', {
+        endExclusive: this.endExclusive(filters.endDate),
       });
     }
 
@@ -1296,14 +1487,25 @@ export class CeoService {
   }
 
   /** CEO – update a ROP's kpiSettings (same structure as ROP saves) */
-  async updateRopKpiSettings(ropId: string, data: any) {
+  async updateRopKpiSettings(ropId: string, data: any, ceoId?: string) {
     const rop = await this.userRepository.findOne({
       where: { id: ropId, role: Role.ROP },
     });
     if (!rop) throw new NotFoundException('ROP topilmadi');
 
-    rop.kpiSettings = { ...rop.kpiSettings, ...data };
+    const oldSettings = rop.kpiSettings || {};
+    rop.kpiSettings = { ...oldSettings, ...data };
     await this.userRepository.save(rop);
+
+    // BUG-03: snapshot affected operators' rates so past months stay intact
+    if (this.payrollService) {
+      await this.payrollService.recordRopRuleChanges({
+        ropId,
+        changedById: ceoId ?? null,
+        oldSettings,
+        newSettings: rop.kpiSettings,
+      });
+    }
 
     return {
       success: true,
@@ -1324,13 +1526,13 @@ export class CeoService {
     // Current month boundaries
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+    const monthEndExclusive = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
     // Success = operator muvaffaqiyatli deb belgilagan va undan keyingi barcha bosqichlar
     const successIn = `'${LeadStatus.SUCCESS_BY_OPERATOR}','${LeadStatus.ASSIGNED_TO_ADMIN}','${LeadStatus.IN_PROGRESS}','${LeadStatus.WAITING_DOCUMENTS}','${LeadStatus.SUCCESSFULLY}','${LeadStatus.CONTRACT_GIVEN}','${LeadStatus.DEPOSIT_PAID}','${LeadStatus.SUBMITTED_MIGRATION}','${LeadStatus.PERMIT_RECEIVED}','${LeadStatus.VISA_SUBMITTED}','${LeadStatus.VISA_READY}','${LeadStatus.DEPARTED}'`;
 
-    // 1 query vs 3N
-    const stats = await this.leadRepository
+    // BUG-13: wire filters into KPI queries
+    const statsQuery = this.leadRepository
       .createQueryBuilder('lead')
       .select('lead.operatorId', 'operatorId')
       .addSelect('COUNT(*)', 'totalLeads')
@@ -1343,26 +1545,35 @@ export class CeoService {
         'blockedLeads',
       )
       .where('lead.operatorId IN (:...ids)', { ids: operatorIds })
-      .setParameter('blockedStatus', LeadStatus.BLOCKED)
+      .setParameter('blockedStatus', LeadStatus.BLOCKED);
+    this.applyDateRange(
+      statsQuery,
+      'lead.createdAt',
+      filters.startDate,
+      filters.endDate,
+    );
+    const stats = await statsQuery
       .groupBy('lead.operatorId')
       .getRawMany();
 
-    // This month stats for earned amount
-    const monthStats = await this.leadRepository
-      .createQueryBuilder('lead')
-      .select('lead.operatorId', 'operatorId')
-      .addSelect(
-        `SUM(CASE WHEN lead.status IN (${successIn}) THEN 1 ELSE 0 END)`,
-        'monthSuccess',
-      )
-      .where('lead.operatorId IN (:...ids)', { ids: operatorIds })
-      .andWhere('lead.created_at >= :monthStart', { monthStart })
-      .andWhere('lead.created_at <= :monthEnd', { monthEnd })
-      .groupBy('lead.operatorId')
-      .getRawMany();
-
+    // Period stats for earned amount (filters range or current month)
+    // BUG-03: only leads verified by ROP (counted_for_kpi) count toward bonus
+    const rangeStart = filters.startDate ? new Date(filters.startDate) : monthStart;
+    const rangeEndExclusive = filters.endDate
+      ? this.endExclusive(filters.endDate)
+      : monthEndExclusive;
+    const countedByOperator = this.payrollService
+      ? await this.payrollService.getCountedSuccessByOperator(
+          operatorIds,
+          rangeStart,
+          rangeEndExclusive,
+        )
+      : new Map<string, number>();
+    const monthStatsMap = new Map<string, { monthSuccess: number }>();
+    for (const [opId, count] of countedByOperator.entries()) {
+      monthStatsMap.set(opId, { monthSuccess: count });
+    }
     const statsMap = new Map(stats.map((s) => [s.operatorId, s]));
-    const monthStatsMap = new Map(monthStats.map((s) => [s.operatorId, s]));
 
     // Load supervisors (ROPs) to get salary rules
     const supervisorIds = [
@@ -1391,49 +1602,34 @@ export class CeoService {
 
       const kpiScore = Math.min(100, Math.round(conversionRate * 2));
 
-      // Get salary rules from supervisor's kpiSettings
+      // BUG-03: unified rate resolution (operator own rate > ROP salary rules)
       const supervisor = operator.supervisorId
         ? supervisorMap.get(operator.supervisorId)
         : null;
-      const ropKpiSettings = supervisor?.kpiSettings || {};
-      const operatorSalaries = ropKpiSettings.operatorSalaries || {};
-      const globalRules = ropKpiSettings.globalRules || [];
-      const salaryRules: { months: number; amount: number }[] =
-        operatorSalaries[operator.id] || globalRules;
+      const rate = this.payrollService
+        ? this.payrollService.resolveOperatorRate(operator, supervisor)
+        : {
+            salary: operator.salary ? Number(operator.salary) : 0,
+            bonusPerLead: operator.kpiSettings?.bonusPerLead
+              ? Number(operator.kpiSettings.bonusPerLead)
+              : 0,
+            salaryRules: [] as { months: number; amount: number }[],
+            workMonths: 1,
+          };
+      const salaryRules = rate.salaryRules;
+      const workMonths = rate.workMonths;
 
-      // Calculate which month the operator is in (based on createdAt)
+      // Days in system (kept for dashboard display)
       const startDate = new Date(operator.createdAt);
       const endDate = operator.lastLoginAt
         ? new Date(operator.lastLoginAt)
         : now;
       const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
       const workDays = Math.max(1, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
-      const workMonths = Math.max(
-        1,
-        Math.ceil(
-          (now.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24 * 30),
-        ),
-      );
 
-      // Find current month's salary rule
-      const sortedRules = [...salaryRules].sort(
-        (a, b) => a.months - b.months,
-      );
-      let currentRule = sortedRules[sortedRules.length - 1]; // default: last rule
-      for (const rule of sortedRules) {
-        if (workMonths <= rule.months) {
-          currentRule = rule;
-          break;
-        }
-      }
-      // Priority: operator's own kpiSettings.bonusPerLead > ROP salary rules
-      const operatorOwnBonus = operator.kpiSettings?.bonusPerLead
-        ? Number(operator.kpiSettings.bonusPerLead)
-        : 0;
-      const bonusPerLead = operatorOwnBonus || currentRule?.amount || 0;
-
-      const salary = operator.salary ? Number(operator.salary) : 0;
-      const monthSuccess = ms ? parseInt(ms.monthSuccess) : 0;
+      const bonusPerLead = rate.bonusPerLead;
+      const salary = rate.salary;
+      const monthSuccess = ms ? ms.monthSuccess : 0;
       const earnedThisMonth = monthSuccess * bonusPerLead;
 
       return {
@@ -1442,7 +1638,7 @@ export class CeoService {
         avatar: operator.avatar || null,
         salary,
         bonusPerLead,
-        salaryRules: sortedRules,
+        salaryRules,
         workMonths,
         totalLeads,
         successLeads,
@@ -1496,16 +1692,25 @@ export class CeoService {
       { totalLeads: number; successLeads: number }
     >();
     if (allOpIds.length > 0) {
-      const stats = await this.leadRepository
+      // BUG-08: Use unified OPERATOR_SUCCESS_STATUSES instead of single status
+      const statsQuery = this.leadRepository
         .createQueryBuilder('lead')
         .select('lead.operatorId', 'operatorId')
         .addSelect('COUNT(*)', 'totalLeads')
         .addSelect(
-          `SUM(CASE WHEN lead.status = :successStatus THEN 1 ELSE 0 END)`,
+          `SUM(CASE WHEN lead.status IN (:...successStatuses) THEN 1 ELSE 0 END)`,
           'successLeads',
         )
         .where('lead.operatorId IN (:...ids)', { ids: allOpIds })
-        .setParameter('successStatus', LeadStatus.SUCCESS_BY_OPERATOR)
+        .setParameter('successStatuses', OPERATOR_SUCCESS_STATUSES);
+      // BUG-13: wire filters
+      this.applyDateRange(
+        statsQuery,
+        'lead.createdAt',
+        filters.startDate,
+        filters.endDate,
+      );
+      const stats = await statsQuery
         .groupBy('lead.operatorId')
         .getRawMany();
 
@@ -1579,12 +1784,12 @@ export class CeoService {
     const adminIds = admins.map((a) => a.id);
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+    const monthEndExclusive = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
     // Admin uchun muvaffaqiyatli statuslar
     const adminSuccessIn = `'${LeadStatus.CONTRACT_GIVEN}','${LeadStatus.DEPOSIT_PAID}','${LeadStatus.SUBMITTED_MIGRATION}','${LeadStatus.PERMIT_RECEIVED}','${LeadStatus.VISA_SUBMITTED}','${LeadStatus.VISA_READY}','${LeadStatus.DEPARTED}','${LeadStatus.SUCCESSFULLY}'`;
 
-    const stats = await this.leadRepository
+    const statsQuery = this.leadRepository
       .createQueryBuilder('lead')
       .select('lead.adminId', 'adminId')
       .addSelect('COUNT(*)', 'totalLeads')
@@ -1597,10 +1802,22 @@ export class CeoService {
         'blockedLeads',
       )
       .where('lead.adminId IN (:...ids)', { ids: adminIds })
-      .setParameter('blockedStatus', LeadStatus.BLOCKED)
+      .setParameter('blockedStatus', LeadStatus.BLOCKED);
+    // BUG-13: wire filters
+    this.applyDateRange(
+      statsQuery,
+      'lead.createdAt',
+      filters.startDate,
+      filters.endDate,
+    );
+    const stats = await statsQuery
       .groupBy('lead.adminId')
       .getRawMany();
 
+    const rangeStart = filters.startDate ? new Date(filters.startDate) : monthStart;
+    const rangeEndExclusive = filters.endDate
+      ? this.endExclusive(filters.endDate)
+      : monthEndExclusive;
     const monthStats = await this.leadRepository
       .createQueryBuilder('lead')
       .select('lead.adminId', 'adminId')
@@ -1609,8 +1826,8 @@ export class CeoService {
         'monthSuccess',
       )
       .where('lead.adminId IN (:...ids)', { ids: adminIds })
-      .andWhere('lead.created_at >= :monthStart', { monthStart })
-      .andWhere('lead.created_at <= :monthEnd', { monthEnd })
+      .andWhere('lead.createdAt >= :monthStart', { monthStart: rangeStart })
+      .andWhere('lead.createdAt < :monthEnd', { monthEnd: rangeEndExclusive })
       .groupBy('lead.adminId')
       .getRawMany();
 
@@ -1698,7 +1915,8 @@ export class CeoService {
     const start = startDate
       ? new Date(startDate)
       : new Date(today.getFullYear(), today.getMonth(), 1);
-    const end = endDate ? new Date(endDate) : today;
+    const endExclusive = this.endExclusive(endDate);
+    const end = new Date(endExclusive.getTime() - 1);
 
     const totalLeads = await this.leadRepository.count({
       where: { createdAt: Between(start, end) },
@@ -1711,17 +1929,22 @@ export class CeoService {
       },
     });
 
-    const totalIncome = await this.incomeRepository
-      .createQueryBuilder('income')
-      .select('SUM(income.amount)', 'total')
-      .where('income.incomeDate BETWEEN :start AND :end', { start, end })
-      .getRawOne();
-
-    const totalExpense = await this.expenseRepository
-      .createQueryBuilder('expense')
-      .select('SUM(expense.amount)', 'total')
-      .where('expense.expenseDate BETWEEN :start AND :end', { start, end })
-      .getRawOne();
+    const [incomeSummary, expenseSummary] = await Promise.all([
+      this.sumByCurrencyRange(
+        this.incomeRepository,
+        'income',
+        'incomeDate',
+        start,
+        endExclusive,
+      ),
+      this.sumByCurrencyRange(
+        this.expenseRepository,
+        'expense',
+        'expenseDate',
+        start,
+        endExclusive,
+      ),
+    ]);
 
     return {
       period: { start, end },
@@ -1734,11 +1957,13 @@ export class CeoService {
             : 0,
       },
       finance: {
-        income: parseFloat(totalIncome?.total) || 0,
-        expense: parseFloat(totalExpense?.total) || 0,
-        profit:
-          (parseFloat(totalIncome?.total) || 0) -
-          (parseFloat(totalExpense?.total) || 0),
+        income: incomeSummary.primary,
+        expense: expenseSummary.primary,
+        profit: incomeSummary.primary - expenseSummary.primary,
+        byCurrency: {
+          income: incomeSummary.byCurrency,
+          expense: expenseSummary.byCurrency,
+        },
       },
     };
   }
@@ -1748,13 +1973,17 @@ export class CeoService {
     const start = startDate
       ? new Date(startDate)
       : new Date(today.getFullYear(), today.getMonth(), 1);
-    const end = endDate ? new Date(endDate) : today;
+    const endExclusive = this.endExclusive(endDate);
+    const end = new Date(endExclusive.getTime() - 1);
 
     const leadsByStatus = await this.leadRepository
       .createQueryBuilder('lead')
       .select('lead.status', 'status')
       .addSelect('COUNT(*)', 'count')
-      .where('lead.createdAt BETWEEN :start AND :end', { start, end })
+      .where('lead.createdAt >= :start AND lead.createdAt < :endExclusive', {
+        start,
+        endExclusive,
+      })
       .groupBy('lead.status')
       .getRawMany();
 
@@ -1763,7 +1992,10 @@ export class CeoService {
       .leftJoin('lead.country', 'country')
       .select('country.name', 'country')
       .addSelect('COUNT(*)', 'count')
-      .where('lead.createdAt BETWEEN :start AND :end', { start, end })
+      .where('lead.createdAt >= :start AND lead.createdAt < :endExclusive', {
+        start,
+        endExclusive,
+      })
       .groupBy('country.name')
       .getRawMany();
 
@@ -1779,7 +2011,10 @@ export class CeoService {
     const start = filters.startDate
       ? new Date(filters.startDate)
       : new Date(today.getFullYear(), today.getMonth(), 1);
-    const end = filters.endDate ? new Date(filters.endDate) : today;
+    const endExclusive = filters.endDate
+      ? this.endExclusive(filters.endDate)
+      : new Date(today.getTime() + 1);
+    const end = new Date(endExclusive.getTime() - 1);
 
     // --- Previous period for comparison ---
     const diffMs = end.getTime() - start.getTime();
@@ -1836,7 +2071,7 @@ export class CeoService {
         `SUM(CASE WHEN lead.status = '${LeadStatus.SUCCESSFULLY}' THEN 1 ELSE 0 END)`,
         'success',
       )
-      .where('lead.createdAt BETWEEN :start AND :end', { start, end })
+      .where('lead.createdAt >= :start AND lead.createdAt < :endExclusive', { start, endExclusive })
       .groupBy("TO_CHAR(lead.createdAt, 'YYYY-MM-DD')")
       .orderBy('date', 'ASC')
       .getRawMany();
@@ -1846,7 +2081,7 @@ export class CeoService {
       .createQueryBuilder('lead')
       .select('lead.status', 'status')
       .addSelect('COUNT(*)', 'count')
-      .where('lead.createdAt BETWEEN :start AND :end', { start, end })
+      .where('lead.createdAt >= :start AND lead.createdAt < :endExclusive', { start, endExclusive })
       .groupBy('lead.status')
       .orderBy('count', 'DESC')
       .getRawMany();
@@ -1858,7 +2093,7 @@ export class CeoService {
       .select('country.name', 'country')
       .addSelect('country.code', 'code')
       .addSelect('COUNT(*)', 'count')
-      .where('lead.createdAt BETWEEN :start AND :end', { start, end })
+      .where('lead.createdAt >= :start AND lead.createdAt < :endExclusive', { start, endExclusive })
       .groupBy('country.name')
       .addGroupBy('country.code')
       .orderBy('count', 'DESC')
@@ -1869,64 +2104,81 @@ export class CeoService {
       .createQueryBuilder('lead')
       .select('lead.source', 'source')
       .addSelect('COUNT(*)', 'count')
-      .where('lead.createdAt BETWEEN :start AND :end', { start, end })
+      .where('lead.createdAt >= :start AND lead.createdAt < :endExclusive', { start, endExclusive })
       .andWhere('lead.source IS NOT NULL')
       .groupBy('lead.source')
       .orderBy('count', 'DESC')
       .getRawMany();
 
-    // --- Finance summary ---
-    const [incomeTotal, expenseTotal, prevIncomeTotal, prevExpenseTotal] =
-      await Promise.all([
-        this.incomeRepository
-          .createQueryBuilder('i')
-          .select('SUM(i.amount)', 'total')
-          .where('i.incomeDate BETWEEN :start AND :end', { start, end })
-          .getRawOne(),
-        this.expenseRepository
-          .createQueryBuilder('e')
-          .select('SUM(e.amount)', 'total')
-          .where('e.expenseDate BETWEEN :start AND :end', { start, end })
-          .getRawOne(),
-        this.incomeRepository
-          .createQueryBuilder('i')
-          .select('SUM(i.amount)', 'total')
-          .where('i.incomeDate BETWEEN :start AND :end', {
-            start: prevStart,
-            end: prevEnd,
-          })
-          .getRawOne(),
-        this.expenseRepository
-          .createQueryBuilder('e')
-          .select('SUM(e.amount)', 'total')
-          .where('e.expenseDate BETWEEN :start AND :end', {
-            start: prevStart,
-            end: prevEnd,
-          })
-          .getRawOne(),
-      ]);
+    // --- Finance summary (BUG-13: grouped by currency) ---
+    const prevEndExclusive = new Date(prevEnd.getTime() + 1);
+    const [
+      incomeSummary,
+      expenseSummary,
+      prevIncomeSummary,
+      prevExpenseSummary,
+    ] = await Promise.all([
+      this.sumByCurrencyRange(
+        this.incomeRepository,
+        'i',
+        'incomeDate',
+        start,
+        endExclusive,
+      ),
+      this.sumByCurrencyRange(
+        this.expenseRepository,
+        'e',
+        'expenseDate',
+        start,
+        endExclusive,
+      ),
+      this.sumByCurrencyRange(
+        this.incomeRepository,
+        'i',
+        'incomeDate',
+        prevStart,
+        prevEndExclusive,
+      ),
+      this.sumByCurrencyRange(
+        this.expenseRepository,
+        'e',
+        'expenseDate',
+        prevStart,
+        prevEndExclusive,
+      ),
+    ]);
 
-    const income = parseFloat(incomeTotal?.total) || 0;
-    const expense = parseFloat(expenseTotal?.total) || 0;
-    const prevIncome = parseFloat(prevIncomeTotal?.total) || 0;
-    const prevExpense = parseFloat(prevExpenseTotal?.total) || 0;
+    const income = incomeSummary.primary;
+    const expense = expenseSummary.primary;
+    const prevIncome = prevIncomeSummary.primary;
+    const prevExpense = prevExpenseSummary.primary;
 
-    // --- Monthly finance trend ---
+    // --- Monthly finance trend (BUG-13: grouped by month + currency) ---
     const [monthlyIncome, monthlyExpense] = await Promise.all([
       this.incomeRepository
         .createQueryBuilder('i')
         .select("TO_CHAR(i.incomeDate, 'YYYY-MM')", 'month')
+        .addSelect('i.currency', 'currency')
         .addSelect('SUM(i.amount)', 'total')
-        .where('i.incomeDate BETWEEN :start AND :end', { start, end })
+        .where('i.incomeDate >= :start AND i.incomeDate < :endExclusive', {
+          start,
+          endExclusive,
+        })
         .groupBy("TO_CHAR(i.incomeDate, 'YYYY-MM')")
+        .addGroupBy('i.currency')
         .orderBy('month', 'ASC')
         .getRawMany(),
       this.expenseRepository
         .createQueryBuilder('e')
         .select("TO_CHAR(e.expenseDate, 'YYYY-MM')", 'month')
+        .addSelect('e.currency', 'currency')
         .addSelect('SUM(e.amount)', 'total')
-        .where('e.expenseDate BETWEEN :start AND :end', { start, end })
+        .where('e.expenseDate >= :start AND e.expenseDate < :endExclusive', {
+          start,
+          endExclusive,
+        })
         .groupBy("TO_CHAR(e.expenseDate, 'YYYY-MM')")
+        .addGroupBy('e.currency')
         .orderBy('month', 'ASC')
         .getRawMany(),
     ]);
@@ -1936,35 +2188,58 @@ export class CeoService {
       ...monthlyIncome.map((m) => m.month),
       ...monthlyExpense.map((m) => m.month),
     ]);
-    const incomeMap = new Map(
-      monthlyIncome.map((m) => [m.month, parseFloat(m.total) || 0]),
-    );
-    const expenseMap = new Map(
-      monthlyExpense.map((m) => [m.month, parseFloat(m.total) || 0]),
-    );
-    const monthlyTrend = [...allMonths].sort().map((month) => ({
-      month,
-      income: incomeMap.get(month) || 0,
-      expense: expenseMap.get(month) || 0,
-      profit: (incomeMap.get(month) || 0) - (expenseMap.get(month) || 0),
-    }));
+    const incomeCurrencyMap = new Map<string, Record<string, number>>();
+    for (const m of monthlyIncome) {
+      const cur = incomeCurrencyMap.get(m.month) || {};
+      cur[m.currency || 'UZS'] = parseFloat(m.total) || 0;
+      incomeCurrencyMap.set(m.month, cur);
+    }
+    const expenseCurrencyMap = new Map<string, Record<string, number>>();
+    for (const m of monthlyExpense) {
+      const cur = expenseCurrencyMap.get(m.month) || {};
+      cur[m.currency || 'UZS'] = parseFloat(m.total) || 0;
+      expenseCurrencyMap.set(m.month, cur);
+    }
+    const monthlyTrend = [...allMonths].sort().map((month) => {
+      const incByCurrency = incomeCurrencyMap.get(month) || {};
+      const expByCurrency = expenseCurrencyMap.get(month) || {};
+      const monthIncome = incByCurrency['UZS'] || 0;
+      const monthExpense = expByCurrency['UZS'] || 0;
+      return {
+        month,
+        income: monthIncome,
+        expense: monthExpense,
+        profit: monthIncome - monthExpense,
+        byCurrency: { income: incByCurrency, expense: expByCurrency },
+      };
+    });
 
-    // --- Finance by category ---
+    // --- Finance by category (BUG-13: grouped by category + currency) ---
     const [incomeByCategory, expenseByCategory] = await Promise.all([
       this.incomeRepository
         .createQueryBuilder('i')
         .select('i.category', 'category')
+        .addSelect('i.currency', 'currency')
         .addSelect('SUM(i.amount)', 'total')
-        .where('i.incomeDate BETWEEN :start AND :end', { start, end })
+        .where('i.incomeDate >= :start AND i.incomeDate < :endExclusive', {
+          start,
+          endExclusive,
+        })
         .groupBy('i.category')
+        .addGroupBy('i.currency')
         .orderBy('total', 'DESC')
         .getRawMany(),
       this.expenseRepository
         .createQueryBuilder('e')
         .select('e.category', 'category')
+        .addSelect('e.currency', 'currency')
         .addSelect('SUM(e.amount)', 'total')
-        .where('e.expenseDate BETWEEN :start AND :end', { start, end })
+        .where('e.expenseDate >= :start AND e.expenseDate < :endExclusive', {
+          start,
+          endExclusive,
+        })
         .groupBy('e.category')
+        .addGroupBy('e.currency')
         .orderBy('total', 'DESC')
         .getRawMany(),
     ]);
@@ -1978,7 +2253,7 @@ export class CeoService {
         'answeredCalls',
       )
       .addSelect('SUM(call.duration)', 'totalDuration')
-      .where('call.createdAt BETWEEN :start AND :end', { start, end })
+      .where('call.createdAt >= :start AND call.createdAt < :endExclusive', { start, endExclusive })
       .getRawOne();
 
     // --- Top operators by KPI ---
@@ -2046,6 +2321,12 @@ export class CeoService {
           prevIncome > 0
             ? Number((((income - prevIncome) / prevIncome) * 100).toFixed(1))
             : 0,
+        byCurrency: {
+          income: incomeSummary.byCurrency,
+          expense: expenseSummary.byCurrency,
+          prevIncome: prevIncomeSummary.byCurrency,
+          prevExpense: prevExpenseSummary.byCurrency,
+        },
       },
       dailyLeads,
       byStatus,
@@ -2089,22 +2370,90 @@ export class CeoService {
   }
 
   async exportReport(type: string, filters: CeoReportFilterDto) {
+    const allowedTypes = ['overview', 'leads', 'finance', 'kpi'];
+    const reportType = allowedTypes.includes(type) ? type : 'overview';
+    const report = await this.getReports({ ...filters, type: reportType });
+
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = 'GermanLife CRM';
+    workbook.created = new Date();
+
+    const addSheet = (name: string, rows: Record<string, any>[]) => {
+      const safeName = name.replace(/[\\/*?:[\]]/g, '_').slice(0, 31) || 'Sheet';
+      const sheet = workbook.addWorksheet(safeName);
+      if (!rows || rows.length === 0) {
+        sheet.addRow(['No data']);
+        return;
+      }
+      const headers = Array.from(
+        new Set(rows.flatMap((row) => Object.keys(row || {}))),
+      );
+      sheet.addRow(headers);
+      sheet.getRow(1).font = { bold: true };
+      for (const row of rows) {
+        sheet.addRow(
+          headers.map((h) => {
+            const v = row?.[h];
+            if (v === null || v === undefined) return '';
+            if (typeof v === 'object') return JSON.stringify(v);
+            return v;
+          }),
+        );
+      }
+    };
+
+    const summary: Record<string, any> = {};
+    const collect = (prefix: string, value: any) => {
+      if (value === null || value === undefined) return;
+      if (Array.isArray(value)) {
+        if (value.length > 0 && typeof value[0] === 'object') {
+          addSheet(prefix, value);
+        }
+        return;
+      }
+      if (typeof value === 'object') {
+        for (const [k, v] of Object.entries(value)) {
+          collect(prefix ? `${prefix}_${k}` : k, v);
+        }
+        return;
+      }
+      summary[prefix] = value;
+    };
+
+    for (const [key, value] of Object.entries(report as Record<string, any>)) {
+      collect(key, value);
+    }
+
+    if (Object.keys(summary).length > 0) {
+      const sheet = workbook.addWorksheet('Summary');
+      sheet.addRow(['Parametr', 'Qiymat']);
+      sheet.getRow(1).font = { bold: true };
+      for (const [k, v] of Object.entries(summary)) {
+        sheet.addRow([k, v]);
+      }
+    }
+
+    if (workbook.worksheets.length === 0) {
+      workbook.addWorksheet('Summary').addRow(['No data']);
+    }
+
+    const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
+    const dateStr = formatLocalDate(new Date());
     return {
-      message: 'Export funksiyasi ishlab chiqilmoqda',
-      type,
-      filters,
+      buffer,
+      filename: `ceo-${reportType}-report-${dateStr}.xlsx`,
     };
   }
 
   async getActivityLogs(filters: DateRangeFilterDto) {
     const query = this.activityLogRepository.createQueryBuilder('log');
 
-    if (filters.startDate && filters.endDate) {
-      query.where('log.createdAt BETWEEN :startDate AND :endDate', {
-        startDate: filters.startDate,
-        endDate: filters.endDate,
-      });
-    }
+    this.applyDateRange(
+      query,
+      'log.createdAt',
+      filters.startDate,
+      filters.endDate,
+    );
 
     const page = filters.page || 1;
     const limit = filters.limit || 10;
@@ -2478,7 +2827,9 @@ export class CeoService {
       });
     }
     if (filters.endDate) {
-      query.andWhere('n.createdAt <= :end', { end: new Date(filters.endDate) });
+      query.andWhere('n.createdAt < :end', {
+        end: this.endExclusive(filters.endDate),
+      });
     }
 
     query.orderBy('n.createdAt', 'DESC');
@@ -2582,7 +2933,9 @@ export class CeoService {
       });
     }
     if (filters.endDate) {
-      query.andWhere('n.createdAt <= :end', { end: new Date(filters.endDate) });
+      query.andWhere('n.createdAt < :end', {
+        end: this.endExclusive(filters.endDate),
+      });
     }
 
     query.orderBy('n.createdAt', 'DESC');
@@ -3107,60 +3460,113 @@ export class CeoService {
   }
 
   // ─── Monthly Finance Breakdown ───
-
+  // BUG-13: Group by currency to avoid mixing UZS/USD
   async getMonthlyFinanceBreakdown(year: number) {
+    if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+      throw new BadRequestException('Yil noto\'g\'ri kiritilgan');
+    }
+    // BUG-15: fetch the whole year in 2 grouped queries instead of 24 sequential ones
+    const yearStart = new Date(year, 0, 1);
+    const yearEnd = new Date(year + 1, 0, 1);
+
+    const incomeRows = await this.incomeRepository
+      .createQueryBuilder('i')
+      .select("TO_CHAR(i.incomeDate, 'MM')", 'month')
+      .addSelect('i.currency', 'currency')
+      .addSelect('COALESCE(SUM(i.amount), 0)', 'total')
+      .where('i.incomeDate >= :yearStart AND i.incomeDate < :yearEnd', {
+        yearStart,
+        yearEnd,
+      })
+      .groupBy("TO_CHAR(i.incomeDate, 'MM')")
+      .addGroupBy('i.currency')
+      .getRawMany();
+
+    const expenseRows = await this.expenseRepository
+      .createQueryBuilder('e')
+      .select("TO_CHAR(e.expenseDate, 'MM')", 'month')
+      .addSelect('e.currency', 'currency')
+      .addSelect('COALESCE(SUM(e.amount), 0)', 'total')
+      .where('e.expenseDate >= :yearStart AND e.expenseDate < :yearEnd', {
+        yearStart,
+        yearEnd,
+      })
+      .groupBy("TO_CHAR(e.expenseDate, 'MM')")
+      .addGroupBy('e.currency')
+      .getRawMany();
+
+    const incomeByMonth = new Map<string, Array<{ currency: string; total: number }>>();
+    for (const r of incomeRows) {
+      const key = String(parseInt(r.month, 10));
+      if (!incomeByMonth.has(key)) incomeByMonth.set(key, []);
+      incomeByMonth.get(key)!.push({
+        currency: r.currency,
+        total: parseFloat(r.total || '0'),
+      });
+    }
+    const expenseByMonth = new Map<string, Array<{ currency: string; total: number }>>();
+    for (const r of expenseRows) {
+      const key = String(parseInt(r.month, 10));
+      if (!expenseByMonth.has(key)) expenseByMonth.set(key, []);
+      expenseByMonth.get(key)!.push({
+        currency: r.currency,
+        total: parseFloat(r.total || '0'),
+      });
+    }
+
     const months: any[] = [];
-
     for (let month = 1; month <= 12; month++) {
-      const startDate = new Date(year, month - 1, 1);
-      const endDate = new Date(year, month, 0, 23, 59, 59);
-
-      const incomeResult = await this.incomeRepository
-        .createQueryBuilder('i')
-        .select('COALESCE(SUM(i.amount), 0)', 'total')
-        .where('i.incomeDate >= :start AND i.incomeDate <= :end', { start: startDate, end: endDate })
-        .getRawOne();
-
-      const expenseResult = await this.expenseRepository
-        .createQueryBuilder('e')
-        .select('COALESCE(SUM(e.amount), 0)', 'total')
-        .where('e.expenseDate >= :start AND e.expenseDate <= :end', { start: startDate, end: endDate })
-        .getRawOne();
-
-      const income = parseFloat(incomeResult?.total || '0');
-      const expense = parseFloat(expenseResult?.total || '0');
-
+      const key = String(month);
       months.push({
         month,
-        income,
-        expense,
-        profit: income - expense,
+        income: incomeByMonth.get(key) || [],
+        expense: expenseByMonth.get(key) || [],
       });
     }
 
     // Quarters
     const quarters = [1, 2, 3, 4].map((q) => {
       const qMonths = months.slice((q - 1) * 3, q * 3);
+      // Aggregate by currency
+      const incomeByCurrency: Record<string, number> = {};
+      const expenseByCurrency: Record<string, number> = {};
+      
+      for (const m of qMonths) {
+        for (const inc of m.income) {
+          incomeByCurrency[inc.currency] = (incomeByCurrency[inc.currency] || 0) + inc.total;
+        }
+        for (const exp of m.expense) {
+          expenseByCurrency[exp.currency] = (expenseByCurrency[exp.currency] || 0) + exp.total;
+        }
+      }
+      
       return {
         quarter: q,
-        income: qMonths.reduce((s, m) => s + m.income, 0),
-        expense: qMonths.reduce((s, m) => s + m.expense, 0),
-        profit: qMonths.reduce((s, m) => s + m.profit, 0),
+        income: Object.entries(incomeByCurrency).map(([currency, total]) => ({ currency, total })),
+        expense: Object.entries(expenseByCurrency).map(([currency, total]) => ({ currency, total })),
       };
     });
 
     // Yearly total
-    const yearlyIncome = months.reduce((s, m) => s + m.income, 0);
-    const yearlyExpense = months.reduce((s, m) => s + m.expense, 0);
+    const yearlyIncomeByCurrency: Record<string, number> = {};
+    const yearlyExpenseByCurrency: Record<string, number> = {};
+    
+    for (const m of months) {
+      for (const inc of m.income) {
+        yearlyIncomeByCurrency[inc.currency] = (yearlyIncomeByCurrency[inc.currency] || 0) + inc.total;
+      }
+      for (const exp of m.expense) {
+        yearlyExpenseByCurrency[exp.currency] = (yearlyExpenseByCurrency[exp.currency] || 0) + exp.total;
+      }
+    }
 
     return {
       year,
       months,
       quarters,
       yearly: {
-        income: yearlyIncome,
-        expense: yearlyExpense,
-        profit: yearlyIncome - yearlyExpense,
+        income: Object.entries(yearlyIncomeByCurrency).map(([currency, total]) => ({ currency, total })),
+        expense: Object.entries(yearlyExpenseByCurrency).map(([currency, total]) => ({ currency, total })),
       },
     };
   }

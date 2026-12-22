@@ -1,6 +1,8 @@
 export { Sidebar } from './Sidebar';
 export { Header } from './Header';
 export { DashboardLayout } from './DashboardLayout';
+export { MobileShell } from './MobileShell';
+export { IOSCallLayer } from './IOSCallLayer';
 export { WeatherWidget } from './WeatherWidget';
 export { FloatingChat } from './FloatingChat';
 export { FloatingDialer } from './FloatingDialer';

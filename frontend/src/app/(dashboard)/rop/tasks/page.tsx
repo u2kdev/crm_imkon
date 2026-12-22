@@ -1,7 +1,6 @@
 ﻿'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { io, Socket } from 'socket.io-client';
 import { ropApi } from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import { useToast } from '@/components/ui/Toast';
@@ -25,6 +24,7 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
+import { useSocket } from '@/contexts/SocketContext';
 interface Task {
   id: string;
   title: string;
@@ -170,48 +170,26 @@ export default function RopTasksPage() {
   useEffect(() => {
     fetchTasks();
   }, [fetchTasks]);
-  const socketRef = useRef<Socket | null>(null);
+
+  const { socket, isConnected } = useSocket();
 
   useEffect(() => {
-    let cancelled = false;
-    const token =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('access_token') ||
-          document.cookie.split('; ').find((c) => c.startsWith('access_token='))?.split('=')[1]
-        : null;
-    if (!token) return;
+    if (!socket || !isConnected) return;
 
-    const wsUrl = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') || 'http://localhost:3000';
-
-    const timerId = setTimeout(() => {
-      if (cancelled) return;
-      const socket = io(wsUrl, {
-        auth: { token },
-        transports: ['polling', 'websocket'],
-        reconnectionAttempts: 5,
-        reconnectionDelay: 3000,
+    const handleNewTask = (task: Task) => {
+      setTasks((prev) => {
+        if (prev.some((t) => t.id === task.id)) return prev;
+        return [task, ...prev];
       });
+      success("Yangi task keldi!");
+    };
 
-      socket.on('new-task', (task: Task) => {
-        setTasks((prev) => {
-          if (prev.some((t) => t.id === task.id)) return prev;
-          return [task, ...prev];
-        });
-        success("Yangi task keldi!");
-      });
-
-      socketRef.current = socket;
-    }, 100);
+    socket.on('new-task', handleNewTask);
 
     return () => {
-      cancelled = true;
-      clearTimeout(timerId);
-      if (socketRef.current) {
-        socketRef.current.disconnect();
-        socketRef.current = null;
-      }
+      socket.off('new-task', handleNewTask);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [socket, isConnected]);
 
   const handleStatusUpdate = async (taskId: string, newStatus: string) => {
     setIsUpdating(true);
@@ -298,7 +276,7 @@ export default function RopTasksPage() {
           <button
             key={stat.label}
             onClick={() => setFilter(stat.key)}
-            className={`bg-[var(--bg-card)] rounded-xl p-3.5 border transition-all text-left ${
+            className={`bg-[var(--bg-card)] rounded-xl p-3.5 border transition text-left ${
               filter === stat.key
                 ? 'border-pink-500/40 ring-2 ring-pink-500/20'
                 : 'border-[var(--border-primary)] hover:bg-[var(--bg-hover)]'

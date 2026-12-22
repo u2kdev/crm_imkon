@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { LoadingSpinner, VoicePlayer } from '@/components/ui';
 import { asteriskApi, ceoApi } from '@/lib/api';
+import { useUrlFilters, readUrlFilters, parseUrlPage } from '@/lib/use-url-filters';
 import { useT } from '@/contexts/LangContext';
 import {
   Phone,
@@ -247,6 +248,38 @@ export default function CeoCallsPage() {
 
   const limit = 25;
 
+  // Stage 6.5: hydrate calls filters from the URL and mirror changes back.
+  useEffect(() => {
+    const u = readUrlFilters([
+      'tab',
+      'q',
+      'status',
+      'type',
+      'date',
+      'operator',
+      'page',
+      'mpage',
+    ] as const);
+    if (u.tab === 'all' || u.tab === 'missed') setActiveTab(u.tab);
+    if (u.q) setSearchQuery(u.q);
+    if (u.status) setStatusFilter(u.status);
+    if (u.type) setTypeFilter(u.type);
+    if (u.date) setDateFilter(u.date);
+    if (u.operator) setOperatorFilter(u.operator);
+    if (u.page) setCallsPage(parseUrlPage(u.page));
+    if (u.mpage) setMissedPage(parseUrlPage(u.mpage));
+  }, []);
+  useUrlFilters({
+    tab: activeTab === 'all' ? '' : activeTab,
+    q: searchQuery,
+    status: statusFilter,
+    type: typeFilter,
+    date: dateFilter !== 'all' ? dateFilter : '',
+    operator: operatorFilter,
+    page: callsPage > 1 ? callsPage : '',
+    mpage: missedPage > 1 ? missedPage : '',
+  });
+
   const fetchOperators = useCallback(async () => {
     try {
       const r = await ceoApi.getOperators();
@@ -377,7 +410,7 @@ export default function CeoCallsPage() {
             fetchStats();
             fetchMissed();
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-all shadow-sm hover:shadow-md"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition shadow-sm hover:shadow-md"
         >
           <RefreshCw className="w-4 h-4" /> {t('ceo_calls_refresh')}
         </button>
@@ -433,7 +466,7 @@ export default function CeoCallsPage() {
         <div className="flex border-b border-[var(--border-primary)] px-3 pt-2">
           <button
             onClick={() => setActiveTab('all')}
-            className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-t-xl transition-all ${activeTab === 'all' ? 'bg-blue-500/10 text-blue-500 border-b-2 border-blue-500' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
+            className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-t-xl transition ${activeTab === 'all' ? 'bg-blue-500/10 text-blue-500 border-b-2 border-blue-500' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
           >
             <Phone className="w-4 h-4" />
             {t('ceo_calls_tab_all')}
@@ -445,7 +478,7 @@ export default function CeoCallsPage() {
           </button>
           <button
             onClick={() => setActiveTab('missed')}
-            className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-t-xl transition-all ${activeTab === 'missed' ? 'bg-red-500/10 text-red-500 border-b-2 border-red-500' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
+            className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-t-xl transition ${activeTab === 'missed' ? 'bg-red-500/10 text-red-500 border-b-2 border-red-500' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
           >
             <PhoneMissed className="w-4 h-4" />
             {t('ceo_calls_tab_missed')}
@@ -472,13 +505,13 @@ export default function CeoCallsPage() {
                     placeholder={t('ceo_calls_search_ph')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500/40 transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500/40 transition"
                   />
                 </div>
                 <select
                   value={operatorFilter}
                   onChange={(e) => setOperatorFilter(e.target.value)}
-                  className="px-3 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  className="px-3 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition"
                 >
                   <option value="">{t('ceo_calls_all_operators')}</option>
                   {operators.map((o) => (
@@ -490,7 +523,7 @@ export default function CeoCallsPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  className="px-3 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition"
                 >
                   <option value="">{t('ceo_calls_all_statuses')}</option>
                   <option value="answered">
@@ -509,7 +542,7 @@ export default function CeoCallsPage() {
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="px-3 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  className="px-3 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition"
                 >
                   <option value="">{t('ceo_calls_all_types')}</option>
                   <option value="incoming">
@@ -531,7 +564,7 @@ export default function CeoCallsPage() {
                   <button
                     key={opt.key}
                     onClick={() => setDateFilter(opt.key)}
-                    className={`px-3.5 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${dateFilter === opt.key ? 'bg-blue-500 text-white shadow-sm shadow-blue-500/25' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
+                    className={`px-3.5 py-1.5 text-[11px] font-semibold rounded-lg transition ${dateFilter === opt.key ? 'bg-blue-500 text-white shadow-sm shadow-blue-500/25' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
                   >
                     {opt.label}
                   </button>
@@ -728,7 +761,7 @@ export default function CeoCallsPage() {
                     <button
                       onClick={() => setCallsPage((p) => Math.max(1, p - 1))}
                       disabled={callsPage <= 1}
-                      className="p-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] disabled:opacity-30 hover:bg-[var(--bg-hover)] transition-all shadow-sm disabled:shadow-none"
+                      className="p-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] disabled:opacity-30 hover:bg-[var(--bg-hover)] transition shadow-sm disabled:shadow-none"
                     >
                       <ChevronLeft className="w-4 h-4 text-[var(--text-secondary)]" />
                     </button>
@@ -738,7 +771,7 @@ export default function CeoCallsPage() {
                     <button
                       onClick={() => setCallsPage((p) => Math.min(tp, p + 1))}
                       disabled={callsPage >= tp}
-                      className="p-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] disabled:opacity-30 hover:bg-[var(--bg-hover)] transition-all shadow-sm disabled:shadow-none"
+                      className="p-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] disabled:opacity-30 hover:bg-[var(--bg-hover)] transition shadow-sm disabled:shadow-none"
                     >
                       <ChevronRight className="w-4 h-4 text-[var(--text-secondary)]" />
                     </button>
@@ -755,7 +788,7 @@ export default function CeoCallsPage() {
             <div className="flex flex-wrap items-center gap-3 mb-5">
               <button
                 onClick={fetchMissed}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-all shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition shadow-sm"
               >
                 <RefreshCw className="w-4 h-4" /> {t('ceo_calls_refresh')}
               </button>
@@ -769,7 +802,7 @@ export default function CeoCallsPage() {
                   <button
                     key={opt.key}
                     onClick={() => setDateFilter(opt.key)}
-                    className={`px-3.5 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${dateFilter === opt.key ? 'bg-blue-500 text-white shadow-sm shadow-blue-500/25' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
+                    className={`px-3.5 py-1.5 text-[11px] font-semibold rounded-lg transition ${dateFilter === opt.key ? 'bg-blue-500 text-white shadow-sm shadow-blue-500/25' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
                   >
                     {opt.label}
                   </button>
@@ -813,7 +846,7 @@ export default function CeoCallsPage() {
                   return (
                     <div
                       key={c.id}
-                      className={`group relative rounded-2xl border transition-all hover:shadow-md ${isPending ? 'border-amber-500/30 bg-gradient-to-r from-amber-500/5 to-transparent' : isDone ? 'border-emerald-500/30 bg-gradient-to-r from-emerald-500/5 to-transparent' : 'border-[var(--border-primary)] bg-[var(--bg-card)]'}`}
+                      className={`group relative rounded-2xl border transition hover:shadow-md ${isPending ? 'border-amber-500/30 bg-gradient-to-r from-amber-500/5 to-transparent' : isDone ? 'border-emerald-500/30 bg-gradient-to-r from-emerald-500/5 to-transparent' : 'border-[var(--border-primary)] bg-[var(--bg-card)]'}`}
                     >
                       <div className="flex items-center gap-4 p-5">
                         <div
@@ -883,7 +916,7 @@ export default function CeoCallsPage() {
                       <button
                         onClick={() => setMissedPage((p) => Math.max(1, p - 1))}
                         disabled={missedPage <= 1}
-                        className="p-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] disabled:opacity-30 hover:bg-[var(--bg-hover)] transition-all shadow-sm"
+                        className="p-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] disabled:opacity-30 hover:bg-[var(--bg-hover)] transition shadow-sm"
                       >
                         <ChevronLeft className="w-4 h-4 text-[var(--text-secondary)]" />
                       </button>
@@ -895,7 +928,7 @@ export default function CeoCallsPage() {
                           setMissedPage((p) => Math.min(mtp, p + 1))
                         }
                         disabled={missedPage >= mtp}
-                        className="p-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] disabled:opacity-30 hover:bg-[var(--bg-hover)] transition-all shadow-sm"
+                        className="p-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] disabled:opacity-30 hover:bg-[var(--bg-hover)] transition shadow-sm"
                       >
                         <ChevronRight className="w-4 h-4 text-[var(--text-secondary)]" />
                       </button>

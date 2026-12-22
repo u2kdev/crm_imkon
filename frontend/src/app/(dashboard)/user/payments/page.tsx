@@ -1,4 +1,5 @@
 ﻿'use client';
+import toast from 'react-hot-toast';
 
 import { useEffect, useState, useCallback } from 'react';
 import { LoadingSpinner, Button, Modal } from '@/components/ui';
@@ -115,7 +116,7 @@ export default function UserPaymentsPage() {
 
   const handlePay = () => {
     if (!selectedMethod || !payAmount) return;
-    alert(
+    toast(
       `${selectedMethod === 'payme' ? 'Payme' : 'Click'} orqali ${formatCurrency(Number(payAmount))} to'lov amalga oshiriladi.`,
     );
     setShowPayModal(false);
@@ -214,8 +215,8 @@ export default function UserPaymentsPage() {
         </p>
         <div className="flex gap-2 sm:gap-3">
           {[
-            { name: 'Payme', color: 'text-[#00CCCC]' },
-            { name: 'Click', color: 'text-[#00B4FF]' },
+            { name: 'Payme', color: 'text-[#22C4EE]' },
+            { name: 'Click', color: 'text-[#55D4F6]' },
           ].map((m) => (
             <div
               key={m.name}

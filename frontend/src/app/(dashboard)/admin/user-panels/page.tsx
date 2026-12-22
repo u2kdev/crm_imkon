@@ -22,6 +22,7 @@ import {
   FileText,
   Copy,
   Check,
+  KeyRound,
 } from 'lucide-react';
 
 // TYPES
@@ -103,6 +104,34 @@ export default function AdminUserPanelsPage() {
 
   // Copy feedback
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [resetCredentials, setResetCredentials] = useState<{
+    login: string;
+    password: string;
+  } | null>(null);
+  const [confirmResetPassword, setConfirmResetPassword] = useState(false);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
+
+  const handleResetPassword = async (panel: UserPanel) => {
+    if (!confirmResetPassword) {
+      setConfirmResetPassword(true);
+      return;
+    }
+    setIsResettingPassword(true);
+    try {
+      const response = await adminApi.resetUserPanelPassword(panel.id);
+      const data = response.data?.userPanel || response.data;
+      setResetCredentials({
+        login: data?.login || panel.login,
+        password: data?.password || '',
+      });
+      setConfirmResetPassword(false);
+      success('Parol yangilandi. Yangi parolni hozir saqlab oling.');
+    } catch (err: any) {
+      toastError(err?.response?.data?.message || 'Parolni yangilashda xatolik');
+    } finally {
+      setIsResettingPassword(false);
+    }
+  };
   const fetchUserPanels = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -137,6 +166,8 @@ export default function AdminUserPanelsPage() {
   }, [fetchUserPanels]);
   const openView = async (panel: UserPanel) => {
     setViewingPanel(panel);
+    setResetCredentials(null);
+    setConfirmResetPassword(false);
     setShowViewModal(true);
     setIsLoadingDetails(true);
     try {
@@ -436,6 +467,8 @@ export default function AdminUserPanelsPage() {
         onClose={() => {
           setShowViewModal(false);
           setPanelDetails(null);
+          setResetCredentials(null);
+          setConfirmResetPassword(false);
         }}
         title="User Panel tafsilotlari"
       >
@@ -524,6 +557,42 @@ export default function AdminUserPanelsPage() {
                 </div>
               </div>
             </div>
+            {resetCredentials && (
+              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 space-y-2">
+                <p className="text-xs font-medium text-emerald-400">
+                  Yangi parol (faqat shu yerda ko&apos;rinadi — hozir saqlab oling)
+                </p>
+                {[
+                  { label: 'Login', value: resetCredentials.login },
+                  { label: 'Parol', value: resetCredentials.password },
+                ].map((cred) => (
+                  <div
+                    key={cred.label}
+                    className="flex items-center justify-between gap-2 rounded-md bg-[var(--bg-surface)] px-2.5 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[10px] text-[var(--text-dim)]">{cred.label}</p>
+                      <p className="font-mono text-sm text-[var(--text-primary)] break-all">
+                        {cred.value}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyToClipboard(cred.value || '', cred.label)}
+                      aria-label={`${cred.label} nusxalash`}
+                      className="p-1.5 rounded-md hover:bg-[var(--bg-hover)] transition-colors"
+                    >
+                      {copiedField === cred.label ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5 text-[var(--text-dim)]" />
+                      )}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
             {(() => {
               const leadData =
                 ((panelDetails as Record<string, unknown>)?.lead as Record<
@@ -591,12 +660,36 @@ export default function AdminUserPanelsPage() {
               </div>
             )}
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-primary)]">
+            <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-[var(--border-primary)]">
+              <Button
+                variant="outline"
+                onClick={() => handleResetPassword(viewingPanel)}
+                disabled={isResettingPassword}
+                className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10"
+              >
+                <KeyRound className="h-4 w-4 mr-2" />
+                {isResettingPassword
+                  ? 'Yangilanmoqda...'
+                  : confirmResetPassword
+                    ? 'Tasdiqlash: eski parol ishlamaydi'
+                    : 'Parolni yangilash'}
+              </Button>
+              {confirmResetPassword && (
+                <Button
+                  variant="outline"
+                  onClick={() => setConfirmResetPassword(false)}
+                  className="text-[var(--text-secondary)]"
+                >
+                  Bekor qilish
+                </Button>
+              )}
               <Button
                 variant="outline"
                 onClick={() => {
                   setShowViewModal(false);
                   setPanelDetails(null);
+                  setResetCredentials(null);
+                  setConfirmResetPassword(false);
                 }}
                 className="text-[var(--text-secondary)]"
               >
@@ -605,6 +698,8 @@ export default function AdminUserPanelsPage() {
               <Button
                 onClick={() => {
                   setShowViewModal(false);
+                  setResetCredentials(null);
+                  setConfirmResetPassword(false);
                   openMessage(viewingPanel);
                 }}
                 className="bg-indigo-600 hover:bg-indigo-500 text-white"

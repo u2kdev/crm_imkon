@@ -8,9 +8,11 @@ import { Expense, Income, EmployeePerformance } from './entities';
 import { Notification, ActivityLog, Reminder } from '../core/shared/entities';
 import { Country } from '../core/lead-form/entities/lead-form.entity';
 import { CallRecord } from '../core/shared/entities/call-record.entity';
+import { PayrollModule } from '../payroll/payroll.module';
 
 @Module({
   imports: [
+    PayrollModule,
     TypeOrmModule.forFeature([
       User,
       Lead,

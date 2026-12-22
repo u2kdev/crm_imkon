@@ -15,7 +15,7 @@ import {
   ArrowDown,
   File,
 } from 'lucide-react';
-import { io, Socket } from 'socket.io-client';
+import { useSocket } from '@/contexts/SocketContext';
 import toast from 'react-hot-toast';
 
 interface Message {
@@ -59,9 +59,32 @@ function isImageUrl(url: string) {
   return /\.(jpg|jpeg|png|gif|webp)$/i.test(url);
 }
 
+function normalizeMessagesPayload(payload: unknown): {
+  data: Message[];
+  hasMore: boolean;
+  nextCursor: string | null;
+} {
+  if (Array.isArray(payload)) {
+    return { data: payload as Message[], hasMore: false, nextCursor: null };
+  }
+  const p = (payload || {}) as {
+    data?: Message[];
+    hasMore?: boolean;
+    nextCursor?: string | null;
+  };
+  return {
+    data: Array.isArray(p.data) ? p.data : [],
+    hasMore: !!p.hasMore,
+    nextCursor: p.nextCursor ?? null,
+  };
+}
+
 export default function UserMessagesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [hasMore, setHasMore] = useState(false);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [newMessage, setNewMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
@@ -75,8 +98,9 @@ export default function UserMessagesPage() {
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const socketRef = useRef<Socket | null>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const { socket, isConnected } = useSocket();
 
   const scrollToBottom = (smooth = true) => {
     const container = messagesContainerRef.current;
@@ -97,25 +121,11 @@ export default function UserMessagesPage() {
     setShowScrollBtn(diff > 200);
   };
 
-  // WebSocket
+  // WebSocket (uses shared SocketContext)
   useEffect(() => {
-    const token =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('access_token')
-        : null;
-    if (!token) return;
+    if (!socket || !isConnected) return;
 
-    const wsUrl =
-      typeof window !== 'undefined'
-        ? window.location.origin.replace(/:\d+$/, ':3000')
-        : 'http://localhost:3000';
-
-    const socket = io(wsUrl, {
-      auth: { token },
-      transports: ['polling', 'websocket'],
-    });
-
-    socket.on('new-message', (message: Message) => {
+    const handleNewMessage = (message: Message) => {
       if (message.senderType === 'admin') {
         setMessages((prev) => {
           if (prev.some((m) => m.id === message.id)) return prev;
@@ -134,13 +144,13 @@ export default function UserMessagesPage() {
           });
         }
       }
-    });
+    };
 
-    socket.on('user-typing', (data: { userId: string; isTyping: boolean }) => {
+    const handleUserTyping = (data: { userId: string; isTyping: boolean }) => {
       setIsTyping(data.isTyping);
-    });
+    };
 
-    socket.on('message-read', (data: { messageId: string }) => {
+    const handleMessageRead = (data: { messageId: string }) => {
       setMessages((prev) =>
         prev.map((m) =>
           m.id === data.messageId
@@ -148,23 +158,38 @@ export default function UserMessagesPage() {
             : m,
         ),
       );
-    });
-
-    socketRef.current = socket;
-    return () => {
-      socket.disconnect();
-      socketRef.current = null;
     };
-  }, []);
 
-  const fetchMessages = useCallback(async () => {
+    socket.on('new-message', handleNewMessage);
+    socket.on('user-typing', handleUserTyping);
+    socket.on('message-read', handleMessageRead);
+
+    return () => {
+      socket.off('new-message', handleNewMessage);
+      socket.off('user-typing', handleUserTyping);
+      socket.off('message-read', handleMessageRead);
+    };
+  }, [socket, isConnected]);
+
+  const fetchMessages = useCallback(async (mode: 'initial' | 'poll' = 'initial') => {
     try {
-      const res = await userApi.getMessages();
-      const data = Array.isArray(res.data) ? res.data : [];
-      setMessages(data);
-      const adminMsg = data.find(
-        (m: Message) => m.senderType === 'admin' && m.senderId,
-      );
+      const res = await userApi.getMessages({ limit: 50 });
+      const payload = normalizeMessagesPayload(res.data);
+      const data = payload.data;
+      setMessages((prev) => {
+        if (mode === 'initial' || prev.length === 0) return data;
+        // Polling: keep older pages already loaded, refresh the latest window.
+        const latestIds = new Set(data.map((m) => m.id));
+        const older = prev.filter((m) => !latestIds.has(m.id));
+        return [...older, ...data];
+      });
+      if (mode === 'initial') {
+        setHasMore(payload.hasMore);
+        setNextCursor(payload.nextCursor);
+      }
+      const adminMsg = [...data]
+        .reverse()
+        .find((m: Message) => m.senderType === 'admin' && m.senderId);
       if (adminMsg) setAdminId(adminMsg.senderId!);
     } catch (err) {
       console.error('Xabarlarni yuklashda xatolik:', err);
@@ -174,8 +199,38 @@ export default function UserMessagesPage() {
   }, []);
 
   useEffect(() => {
-    fetchMessages();
+    fetchMessages('initial');
   }, [fetchMessages]);
+
+  const handleLoadMore = async () => {
+    if (!hasMore || !nextCursor || isLoadingMore) return;
+    setIsLoadingMore(true);
+    const container = messagesContainerRef.current;
+    const prevHeight = container?.scrollHeight ?? 0;
+    const prevTop = container?.scrollTop ?? 0;
+    try {
+      const res = await userApi.getMessages({ before: nextCursor, limit: 50 });
+      const payload = normalizeMessagesPayload(res.data);
+      setMessages((prev) => {
+        const existing = new Set(prev.map((m) => m.id));
+        const older = payload.data.filter((m) => !existing.has(m.id));
+        return [...older, ...prev];
+      });
+      setHasMore(payload.hasMore);
+      setNextCursor(payload.nextCursor);
+      if (container) {
+        requestAnimationFrame(() => {
+          const el = messagesContainerRef.current;
+          if (el) el.scrollTop = prevTop + (el.scrollHeight - prevHeight);
+        });
+      }
+    } catch (err) {
+      console.error('Eski xabarlarni yuklashda xatolik:', err);
+      toast.error("Eski xabarlarni yuklab bo'lmadi");
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
 
   useEffect(() => {
     // Scroll faqat pastga yaqin bo'lganda yoki yangi xabarda
@@ -192,7 +247,7 @@ export default function UserMessagesPage() {
   }, [messages]);
 
   useEffect(() => {
-    const interval = setInterval(() => fetchMessages(), 30000);
+    const interval = setInterval(() => fetchMessages('poll'), 30000);
     return () => clearInterval(interval);
   }, [fetchMessages]);
 
@@ -200,7 +255,7 @@ export default function UserMessagesPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      alert('Fayl hajmi 10MB dan oshmasligi kerak');
+      toast.error('Fayl hajmi 10MB dan oshmasligi kerak');
       return;
     }
     setAttachFile(file);
@@ -263,14 +318,14 @@ export default function UserMessagesPage() {
     textarea.style.height = 'auto';
     textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
 
-    if (socketRef.current && adminId) {
-      socketRef.current.emit('typing', {
+    if (socket && adminId) {
+      socket.emit('typing', {
         targetUserId: adminId,
         isTyping: true,
       });
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       typingTimeoutRef.current = setTimeout(() => {
-        socketRef.current?.emit('typing', {
+        socket?.emit('typing', {
           targetUserId: adminId,
           isTyping: false,
         });
@@ -340,9 +395,27 @@ export default function UserMessagesPage() {
         style={{
           background: 'var(--bg-surface)',
           backgroundImage:
-            'radial-gradient(circle at 20% 50%, rgba(59,130,246,0.02) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(16,185,129,0.02) 0%, transparent 50%)',
+            'radial-gradient(circle at 20% 50%, rgba(34,196,238,0.02) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(47,174,110,0.02) 0%, transparent 50%)',
         }}
       >
+        {hasMore && messages.length > 0 && (
+          <div className="flex justify-center mb-2">
+            <button
+              type="button"
+              onClick={handleLoadMore}
+              disabled={isLoadingMore}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-primary)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] disabled:opacity-60"
+              style={{ background: 'var(--bg-card)' }}
+            >
+              {isLoadingMore ? (
+                <span className="h-3 w-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
+              ) : (
+                <ArrowDown className="h-3 w-3 rotate-180" />
+              )}
+              {isLoadingMore ? 'Yuklanmoqda...' : 'Eski xabarlarni yuklash'}
+            </button>
+          </div>
+        )}
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500/10 to-emerald-500/10 flex items-center justify-center mb-4">
@@ -400,7 +473,7 @@ export default function UserMessagesPage() {
                           isUser
                             ? {
                                 background:
-                                  'linear-gradient(135deg, #3b82f6, #2563eb)',
+                                  'linear-gradient(135deg, #22C4EE, #0D9DC7)',
                               }
                             : {
                                 background: 'var(--bg-card)',
@@ -644,7 +717,7 @@ export default function UserMessagesPage() {
             disabled={
               isSending || isUploading || (!newMessage.trim() && !attachFile)
             }
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-500 hover:bg-blue-600 disabled:opacity-40 disabled:hover:bg-blue-500 flex items-center justify-center transition-all flex-shrink-0 active:scale-95"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-500 hover:bg-blue-600 disabled:opacity-40 disabled:hover:bg-blue-500 flex items-center justify-center transition flex-shrink-0 active:scale-95"
             aria-label="Xabar yuborish"
           >
             {isSending || isUploading ? (

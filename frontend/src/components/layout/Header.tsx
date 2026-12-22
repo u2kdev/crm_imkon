@@ -10,17 +10,19 @@ import {
   Check,
   Loader2,
   MessageCircle,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { WeatherWidget } from './WeatherWidget';
-import { io, Socket } from 'socket.io-client';
 import {
   playNotificationSound,
   playReminderSound,
   requestNotificationPermission,
   showBrowserNotification,
 } from '@/lib/notification-sound';
+import { useSocket } from '@/contexts/SocketContext';
 
 interface Notification {
   id: string;
@@ -34,15 +36,15 @@ interface Notification {
 }
 
 const Header = () => {
-  const { open: openSidebar } = useSidebarStore();
+  const { open: openSidebar, isCollapsed, toggleCollapse } = useSidebarStore();
   const { user } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
+  const { socket, isConnected } = useSocket();
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [notifLoading, setNotifLoading] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const notificationRef = useRef<HTMLDivElement>(null);
-  const socketRef = useRef<Socket | null>(null);
   const [toast, setToast] = useState<{ title: string; message: string } | null>(
     null,
   );
@@ -91,25 +93,11 @@ const Header = () => {
       window.removeEventListener('chat-messages-read', handleChatRead);
   }, []);
 
-  // WebSocket for real-time notifications
+  // WebSocket for real-time notifications (uses shared SocketContext)
   useEffect(() => {
-    const token =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('access_token')
-        : null;
-    if (!token) return;
+    if (!socket || !isConnected) return;
 
-    const wsUrl =
-      typeof window !== 'undefined'
-        ? window.location.origin.replace(/:\d+$/, ':3000')
-        : 'http://localhost:3000';
-
-    const socket = io(wsUrl, {
-      auth: { token },
-      transports: ['polling', 'websocket'],
-    });
-
-    socket.on('new-notification', (notification: Notification) => {
+    const handleNewNotification = (notification: Notification) => {
       const isMessageNotif =
         notification.type === 'message' || notification.category === 'message';
 
@@ -156,23 +144,24 @@ const Header = () => {
         message: notification.message || '',
       });
       setTimeout(() => setToast(null), isReminder ? 15000 : 4000);
-    });
+    };
 
-    socket.on('new-message', () => {
+    const handleNewMessage = () => {
       // Chatda turgan bo'lsa ovoz chiqarmaymiz
       const isInChat = window.location.pathname.includes('/messages');
       if (!isInChat) {
         playNotificationSound();
       }
-    });
+    };
 
-    socketRef.current = socket;
+    socket.on('new-notification', handleNewNotification);
+    socket.on('new-message', handleNewMessage);
 
     return () => {
-      socket.disconnect();
-      socketRef.current = null;
+      socket.off('new-notification', handleNewNotification);
+      socket.off('new-message', handleNewMessage);
     };
-  }, []);
+  }, [socket, isConnected, user?.role]);
 
   // Fetch notifications from API
   const fetchNotifications = useCallback(async () => {
@@ -255,33 +244,47 @@ const Header = () => {
 
   return (
     <header
-      className="h-14 backdrop-blur-xl flex items-center justify-between px-3 sm:px-4 lg:px-6 sticky top-0 z-30"
+      className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border-primary)] bg-[var(--bg-header)] px-3 backdrop-blur-xl sm:px-4 lg:px-5"
       style={{
-        background: 'var(--bg-header)',
-        borderBottom: '1px solid var(--border-primary)',
-        boxShadow: 'var(--shadow-sm)',
+        WebkitBackdropFilter: 'blur(18px)',
       }}
     >
-      <div className="flex items-center gap-3">
-        <button
-          onClick={openSidebar}
-          className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center transition-all"
-          style={{ color: 'var(--text-muted)', background: 'var(--bg-hover)' }}
-          aria-label="Menyu ochish"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-      </div>
-
       <div className="flex items-center gap-2">
         <button
+          onClick={openSidebar}
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] lg:hidden"
+          aria-label="Menyu ochish"
+        >
+          <Menu className="h-[18px] w-[18px]" />
+        </button>
+        <button
+          onClick={toggleCollapse}
+          className="hidden h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] lg:flex"
+          aria-label={isCollapsed ? 'Menyuni ochish' : "Menyuni yig'ish"}
+          title={isCollapsed ? 'Menyuni ochish' : "Menyuni yig'ish"}
+        >
+          {isCollapsed ? (
+            <PanelLeftOpen className="h-[17px] w-[17px]" />
+          ) : (
+            <PanelLeftClose className="h-[17px] w-[17px]" />
+          )}
+        </button>
+        <div className="ml-1 hidden items-center sm:flex">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-muted)] px-2 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--accent-primary)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
+            {user?.role === 'ceo'
+              ? 'CEO'
+              : user?.role === 'user'
+                ? 'Mijoz'
+                : user?.role}
+          </span>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-1">
+        <button
           onClick={handleToggleTheme}
-          className="w-9 h-9 rounded-xl flex items-center justify-center transition-all"
-          style={{
-            color: 'var(--text-muted)',
-            background: 'var(--bg-muted)',
-            border: '1px solid var(--border-primary)',
-          }}
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           title={theme === 'dark' ? 'Yorug rejim' : "Qorong'i rejim"}
           aria-label={
             theme === 'dark'
@@ -301,29 +304,19 @@ const Header = () => {
               setShowNotifications(!showNotifications);
               if (!showNotifications) fetchNotifications();
             }}
-            className="w-9 h-9 rounded-xl flex items-center justify-center transition-all relative"
-            style={{
-              color: 'var(--text-muted)',
-              background: 'var(--bg-muted)',
-              border: '1px solid var(--border-primary)',
-            }}
+            className="relative flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             aria-label={`Bildirishnomalar${unreadCount > 0 ? ` (${unreadCount} yangi)` : ''}`}
           >
             <Bell className="h-[17px] w-[17px]" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-rose-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center shadow-sm shadow-rose-500/40">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-md bg-[var(--accent-primary)] px-1 text-[9px] font-semibold text-[#04181f]">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
           </button>
           {showNotifications && (
             <div
-              className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[3.75rem] sm:top-auto sm:mt-2 sm:w-80 rounded-xl overflow-hidden z-50 animate-scale-in"
-              style={{
-                background: 'var(--bg-card)',
-                border: '1px solid var(--border-primary)',
-                boxShadow: 'var(--shadow-xl)',
-              }}
+              className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[3.75rem] sm:top-auto sm:mt-2 sm:w-80 rounded-xl overflow-hidden z-50 animate-scale-in glass"
             >
               <div
                 className="p-3.5 flex items-center justify-between"
@@ -336,7 +329,7 @@ const Header = () => {
                   Bildirishnomalar
                 </h3>
                 {unreadCount > 0 && (
-                  <span className="text-[10px] font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full">
+                  <span className="rounded-md bg-[var(--accent-muted)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-primary)]">
                     {unreadCount} yangi
                   </span>
                 )}
@@ -353,7 +346,7 @@ const Header = () => {
                   notifications.slice(0, 10).map((n) => (
                     <div
                       key={n.id}
-                      className={`p-3.5 cursor-pointer transition-colors hover:bg-[var(--bg-hover)] ${!n.isRead ? 'bg-blue-500/[0.03]' : ''}`}
+                      className={`p-3.5 cursor-pointer transition-colors hover:bg-[var(--bg-hover)] ${!n.isRead ? 'bg-[var(--accent-muted)]' : ''}`}
                       style={{
                         borderBottom: '1px solid var(--border-secondary)',
                       }}
@@ -380,8 +373,8 @@ const Header = () => {
                     >
                       <div className="flex items-start gap-2">
                         {n.type === 'ceo_message' && (
-                          <div className="w-7 h-7 rounded-lg bg-cyan-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <MessageCircle className="w-3.5 h-3.5 text-cyan-400" />
+                          <div className="w-7 h-7 rounded-lg bg-[var(--accent-primary)]/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <MessageCircle className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                           </div>
                         )}
                         <div className="flex-1 min-w-0">
@@ -393,7 +386,7 @@ const Header = () => {
                               {n.title}
                             </p>
                             {n.type === 'ceo_message' && (
-                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-cyan-500/15 text-cyan-400 flex-shrink-0">
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[var(--accent-primary)]/15 text-[var(--accent-primary)] flex-shrink-0">
                                 CEO
                               </span>
                             )}
@@ -419,10 +412,10 @@ const Header = () => {
                               e.stopPropagation();
                               markAsRead(n.id);
                             }}
-                            className="p-1 rounded-md hover:bg-emerald-500/10 transition-colors flex-shrink-0"
+                            className="flex-shrink-0 rounded-md p-1 transition-colors hover:bg-[var(--bg-hover)]"
                             aria-label="O'qilgan deb belgilash"
                           >
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <Check className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                           </button>
                         )}
                       </div>
@@ -450,15 +443,15 @@ const Header = () => {
                       user?.role === 'admin'
                         ? '/admin/notifications'
                         : user?.role === 'rop'
-                          ? '/rop/notifications'
-                          : user?.role === 'ceo'
-                            ? '/ceo/notifications'
-                            : user?.role === 'operator'
-                              ? '/notifications'
-                              : '/user/notifications'
+                        ? '/rop/notifications'
+                        : user?.role === 'ceo'
+                        ? '/ceo/notifications'
+                        : user?.role === 'operator'
+                        ? '/operator/notifications'
+                        : '/user/notifications'
                     }
                     className="text-sm font-medium block text-center"
-                    style={{ color: 'var(--accent)' }}
+                    style={{ color: 'var(--accent-primary)' }}
                     onClick={() => setShowNotifications(false)}
                   >
                     Barchasini ko&apos;rish
@@ -476,15 +469,16 @@ const Header = () => {
           onClick={() => setToast(null)}
         >
           <div
-            className="flex items-start gap-3 p-3.5 rounded-xl cursor-pointer border"
+            className="flex items-start gap-3 p-3.5 rounded-xl cursor-pointer"
             style={{
               background: 'var(--bg-card)',
               borderColor: 'var(--border-primary)',
               boxShadow: 'var(--shadow-xl)',
+              border: '1px solid var(--border-primary)',
             }}
           >
-            <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
-              <Bell className="h-4 w-4 text-blue-500" />
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)]/10 flex items-center justify-center flex-shrink-0">
+              <Bell className="h-4 w-4 text-[var(--accent-primary)]" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-[var(--text-primary)] truncate">

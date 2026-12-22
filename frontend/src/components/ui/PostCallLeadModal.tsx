@@ -87,7 +87,7 @@ export function PostCallLeadModal({
         <div className="flex min-h-full items-center justify-center p-4">
           <DialogPanel
             transition
-            className="w-full max-w-sm transform overflow-hidden rounded-2xl shadow-2xl shadow-black/40 transition-all data-[closed]:scale-95 data-[closed]:opacity-0"
+            className="w-full max-w-sm transform overflow-hidden rounded-2xl shadow-2xl shadow-black/40 transition data-[closed]:scale-95 data-[closed]:opacity-0"
             style={{
               background: 'var(--bg-modal, var(--bg-card))',
               border: '1px solid var(--border-primary)',
@@ -164,7 +164,7 @@ export function PostCallLeadModal({
                 </button>
                 <button
                   onClick={handleYes}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-lg shadow-emerald-500/20 transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-lg shadow-emerald-500/20 transition"
                 >
                   <UserPlus className="w-4 h-4" />
                   Ha, qo'shish

@@ -11,6 +11,7 @@ import {
   Index,
 } from 'typeorm';
 import { LeadStatus } from '../../../../common/constants/lead-status.constant';
+import { decimalTransformer } from '../../../../common/transformers/decimal.transformer';
 import { User } from '../../users/entities';
 import { Vacancy, VacancyLink } from '../../vacancy/entities';
 import { Country, Job } from '../../lead-form/entities/lead-form.entity';
@@ -173,6 +174,7 @@ export class Lead {
     precision: 12,
     scale: 2,
     nullable: true,
+    transformer: decimalTransformer,
   })
   paymentAmount: number;
 
@@ -329,6 +331,8 @@ export class Lead {
 @Entity('lead_history')
 @Index(['leadId', 'createdAt'])
 @Index(['changedById', 'createdAt'])
+// BUG-15: salary/KPI aggregations filter by to_status + created_at
+@Index(['toStatus', 'createdAt'])
 export class LeadHistory {
   @PrimaryGeneratedColumn('uuid')
   id: string;

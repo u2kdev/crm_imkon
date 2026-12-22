@@ -7,6 +7,7 @@ import * as TelegramBot from 'node-telegram-bot-api';
 import * as ExcelJS from 'exceljs';
 import * as fs from 'fs';
 import * as path from 'path';
+import * as os from 'os';
 import { Lead } from '../core/leads/entities/lead.entity';
 import { User } from '../core/users/entities';
 import { CallRecord } from '../core/shared/entities/call-record.entity';
@@ -191,18 +192,17 @@ export class TelegramBackupService implements OnModuleInit {
       }
     }
 
-    const filePath = path.join(
-      __dirname, '..', '..', '..', 'uploads',
-      `leads_backup_${dateStr}.xlsx`,
-    );
+    const filePath = path.join(os.tmpdir(), `leads_backup_${dateStr}.xlsx`);
     await workbook.xlsx.writeFile(filePath);
 
-    await this.bot.sendDocument(this.chatId, filePath, {
-      caption: `📊 *Lidlar backup*\n\n📅 Sana: ${dateStr}\n👥 Jami lidlar: ${leads.length}\n\n#germany #leads #backup`,
-      parse_mode: 'Markdown',
-    });
-
-    try { fs.unlinkSync(filePath); } catch {}
+    try {
+      await this.bot.sendDocument(this.chatId, filePath, {
+        caption: `📊 *Lidlar backup*\n\n📅 Sana: ${dateStr}\n👥 Jami lidlar: ${leads.length}\n\n#germany #leads #backup`,
+        parse_mode: 'Markdown',
+      });
+    } finally {
+      try { fs.unlinkSync(filePath); } catch {}
+    }
     this.logger.log(`Leads backup yuborildi: ${leads.length} ta`);
   }
 
@@ -216,18 +216,17 @@ export class TelegramBackupService implements OnModuleInit {
     await this.addAdminsSheet(workbook);
     await this.addRopsSheet(workbook);
 
-    const filePath = path.join(
-      __dirname, '..', '..', '..', 'uploads',
-      `employees_backup_${dateStr}.xlsx`,
-    );
+    const filePath = path.join(os.tmpdir(), `employees_backup_${dateStr}.xlsx`);
     await workbook.xlsx.writeFile(filePath);
 
-    await this.bot.sendDocument(this.chatId, filePath, {
-      caption: `👥 *Xodimlar backup*\n\n📅 Sana: ${dateStr}\n\n#germany #employees #backup`,
-      parse_mode: 'Markdown',
-    });
-
-    try { fs.unlinkSync(filePath); } catch {}
+    try {
+      await this.bot.sendDocument(this.chatId, filePath, {
+        caption: `👥 *Xodimlar backup*\n\n📅 Sana: ${dateStr}\n\n#germany #employees #backup`,
+        parse_mode: 'Markdown',
+      });
+    } finally {
+      try { fs.unlinkSync(filePath); } catch {}
+    }
     this.logger.log('Employees backup yuborildi');
   }
 
@@ -259,23 +258,46 @@ export class TelegramBackupService implements OnModuleInit {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
+    // BUG-15: aggregate all operators in 2 grouped queries instead of 2 per row
+    const operatorIds = operators.map((op) => op.id);
+    const monthRows = operatorIds.length
+      ? await this.leadRepo
+          .createQueryBuilder('lead')
+          .select('lead.operatorId', 'operatorId')
+          .addSelect('COUNT(*)', 'total')
+          .addSelect(
+            `SUM(CASE WHEN lead.status = 'success_by_operator' THEN 1 ELSE 0 END)`,
+            'sales',
+          )
+          .where('lead.operatorId IN (:...ids)', { ids: operatorIds })
+          .andWhere('lead.assignedToOperatorAt >= :monthStart', { monthStart })
+          .groupBy('lead.operatorId')
+          .getRawMany()
+      : [];
+    const totalRows = operatorIds.length
+      ? await this.leadRepo
+          .createQueryBuilder('lead')
+          .select('lead.operatorId', 'operatorId')
+          .addSelect('COUNT(*)', 'total')
+          .addSelect(
+            `SUM(CASE WHEN lead.status = 'success_by_operator' THEN 1 ELSE 0 END)`,
+            'sales',
+          )
+          .where('lead.operatorId IN (:...ids)', { ids: operatorIds })
+          .groupBy('lead.operatorId')
+          .getRawMany()
+      : [];
+    const monthStatsByOp = new Map(
+      monthRows.map((r) => [r.operatorId, r]),
+    );
+    const totalStatsByOp = new Map(
+      totalRows.map((r) => [r.operatorId, r]),
+    );
+
     for (let i = 0; i < operators.length; i++) {
       const op = operators[i];
-
-      const monthStats = await this.leadRepo
-        .createQueryBuilder('lead')
-        .select('COUNT(*)', 'total')
-        .addSelect(`SUM(CASE WHEN lead.status = 'success_by_operator' THEN 1 ELSE 0 END)`, 'sales')
-        .where('lead.operatorId = :opId', { opId: op.id })
-        .andWhere('lead.assignedToOperatorAt >= :monthStart', { monthStart })
-        .getRawOne();
-
-      const totalStats = await this.leadRepo
-        .createQueryBuilder('lead')
-        .select('COUNT(*)', 'total')
-        .addSelect(`SUM(CASE WHEN lead.status = 'success_by_operator' THEN 1 ELSE 0 END)`, 'sales')
-        .where('lead.operatorId = :opId', { opId: op.id })
-        .getRawOne();
+      const monthStats = monthStatsByOp.get(op.id);
+      const totalStats = totalStatsByOp.get(op.id);
 
       sheet.addRow({
         no: i + 1,
@@ -324,23 +346,46 @@ export class TelegramBackupService implements OnModuleInit {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
+    // BUG-15: aggregate all admins in 2 grouped queries instead of 2 per row
+    const adminIds = admins.map((adm) => adm.id);
+    const monthRows = adminIds.length
+      ? await this.leadRepo
+          .createQueryBuilder('lead')
+          .select('lead.adminId', 'adminId')
+          .addSelect('COUNT(*)', 'total')
+          .addSelect(
+            `SUM(CASE WHEN lead.status = 'successfully' THEN 1 ELSE 0 END)`,
+            'success',
+          )
+          .where('lead.adminId IN (:...ids)', { ids: adminIds })
+          .andWhere('lead.assignedToAdminAt >= :monthStart', { monthStart })
+          .groupBy('lead.adminId')
+          .getRawMany()
+      : [];
+    const totalRows = adminIds.length
+      ? await this.leadRepo
+          .createQueryBuilder('lead')
+          .select('lead.adminId', 'adminId')
+          .addSelect('COUNT(*)', 'total')
+          .addSelect(
+            `SUM(CASE WHEN lead.status = 'successfully' THEN 1 ELSE 0 END)`,
+            'success',
+          )
+          .where('lead.adminId IN (:...ids)', { ids: adminIds })
+          .groupBy('lead.adminId')
+          .getRawMany()
+      : [];
+    const monthStatsByAdm = new Map(
+      monthRows.map((r) => [r.adminId, r]),
+    );
+    const totalStatsByAdm = new Map(
+      totalRows.map((r) => [r.adminId, r]),
+    );
+
     for (let i = 0; i < admins.length; i++) {
       const adm = admins[i];
-
-      const monthStats = await this.leadRepo
-        .createQueryBuilder('lead')
-        .select('COUNT(*)', 'total')
-        .addSelect(`SUM(CASE WHEN lead.status = 'successfully' THEN 1 ELSE 0 END)`, 'success')
-        .where('lead.adminId = :admId', { admId: adm.id })
-        .andWhere('lead.assignedToAdminAt >= :monthStart', { monthStart })
-        .getRawOne();
-
-      const totalStats = await this.leadRepo
-        .createQueryBuilder('lead')
-        .select('COUNT(*)', 'total')
-        .addSelect(`SUM(CASE WHEN lead.status = 'successfully' THEN 1 ELSE 0 END)`, 'success')
-        .where('lead.adminId = :admId', { admId: adm.id })
-        .getRawOne();
+      const monthStats = monthStatsByAdm.get(adm.id);
+      const totalStats = totalStatsByAdm.get(adm.id);
 
       sheet.addRow({
         no: i + 1,
@@ -388,21 +433,22 @@ export class TelegramBackupService implements OnModuleInit {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
+    // BUG-15: ROP stats are global — compute once instead of per row
+    const monthStats = await this.leadRepo
+      .createQueryBuilder('lead')
+      .select('COUNT(*)', 'total')
+      .addSelect(`SUM(CASE WHEN lead.status = 'successfully' THEN 1 ELSE 0 END)`, 'success')
+      .where('lead.createdAt >= :monthStart', { monthStart })
+      .getRawOne();
+
+    const totalStats = await this.leadRepo
+      .createQueryBuilder('lead')
+      .select('COUNT(*)', 'total')
+      .addSelect(`SUM(CASE WHEN lead.status = 'successfully' THEN 1 ELSE 0 END)`, 'success')
+      .getRawOne();
+
     for (let i = 0; i < rops.length; i++) {
       const rop = rops[i];
-
-      const monthStats = await this.leadRepo
-        .createQueryBuilder('lead')
-        .select('COUNT(*)', 'total')
-        .addSelect(`SUM(CASE WHEN lead.status = 'successfully' THEN 1 ELSE 0 END)`, 'success')
-        .where('lead.createdAt >= :monthStart', { monthStart })
-        .getRawOne();
-
-      const totalStats = await this.leadRepo
-        .createQueryBuilder('lead')
-        .select('COUNT(*)', 'total')
-        .addSelect(`SUM(CASE WHEN lead.status = 'successfully' THEN 1 ELSE 0 END)`, 'success')
-        .getRawOne();
 
       sheet.addRow({
         no: i + 1,
@@ -548,9 +594,14 @@ export class TelegramBackupService implements OnModuleInit {
 
   // HELPERS
   private resolveAudioPath(recordingPath: string): string {
-    if (path.isAbsolute(recordingPath)) return recordingPath;
+    // Only use the basename to prevent path traversal
+    const filename = path.basename(recordingPath);
+    // Ensure it's a .wav file
+    if (!filename.endsWith('.wav')) {
+      throw new Error('Invalid recording path');
+    }
     // Asterisk recordings are saved to /var/spool/asterisk/recording/
-    return path.join('/var/spool/asterisk/recording', recordingPath);
+    return path.join('/var/spool/asterisk/recording', filename);
   }
 
   private formatDate(d: Date | string): string {

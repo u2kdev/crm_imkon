@@ -171,14 +171,14 @@ export default function CeoNotificationsPage() {
             <button
               onClick={handleMarkAllRead}
               disabled={markingAllRead}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-md shadow-amber-500/20 transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-md shadow-amber-500/20 transition disabled:opacity-50"
             >
               <CheckCheck className="w-4 h-4" /> {t('ceo_notif_mark_all_read')}
             </button>
           )}
           <button
             onClick={fetchNotifications}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border border-[var(--border-primary)] transition-all hover:bg-[var(--bg-hover)]"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border border-[var(--border-primary)] transition hover:bg-[var(--bg-hover)]"
             style={{
               background: 'var(--bg-surface)',
               color: 'var(--text-secondary)',
@@ -288,7 +288,7 @@ export default function CeoNotificationsPage() {
               <button
                 key={f.value}
                 onClick={() => setShowRead(f.value)}
-                className={`px-3 py-2 rounded-xl text-xs font-medium transition-all ${showRead === f.value ? 'bg-amber-600 text-white shadow-md' : 'border border-[var(--border-primary)] hover:bg-[var(--bg-hover)]'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-medium transition ${showRead === f.value ? 'bg-amber-600 text-white shadow-md' : 'border border-[var(--border-primary)] hover:bg-[var(--bg-hover)]'}`}
                 style={
                   showRead === f.value
                     ? {}
@@ -333,7 +333,7 @@ export default function CeoNotificationsPage() {
             return (
               <div
                 key={notif.id}
-                className={`rounded-2xl border p-4 transition-all hover:shadow-md ${!notif.isRead ? 'border-amber-500/30' : 'border-[var(--border-primary)]'}`}
+                className={`rounded-2xl border p-4 transition hover:shadow-md ${!notif.isRead ? 'border-amber-500/30' : 'border-[var(--border-primary)]'}`}
                 style={{
                   background: !notif.isRead
                     ? 'var(--bg-surface)'
@@ -392,7 +392,7 @@ export default function CeoNotificationsPage() {
                       {!notif.isRead && (
                         <button
                           onClick={() => handleMarkRead(notif.id)}
-                          className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-all hover:bg-green-500/10"
+                          className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition hover:bg-green-500/10"
                           title={t('ceo_notif_mark_read')}
                         >
                           <CheckCheck className="w-4 h-4 text-green-500" />

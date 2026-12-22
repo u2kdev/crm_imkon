@@ -5,24 +5,8 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '@/store';
 import { DashboardLayout } from '@/components/layout';
 import { LoadingSpinner } from '@/components/ui';
-
-// Role-based route mapping (TZ v2.0 asosida)
-const roleRoutes: Record<string, string> = {
-  ceo: '/ceo',
-  rop: '/rop',
-  admin: '/admin',
-  operator: '/operator',
-  user: '/user',
-};
-
-// role → path map
-const roleAllowedPaths: Record<string, string[]> = {
-  ceo: ['/ceo'],
-  rop: ['/rop'],
-  admin: ['/admin'],
-  operator: ['/operator'],
-  user: ['/user'],
-};
+import { SocketProvider } from '@/contexts/SocketContext';
+import { getRoleHomePath, isPathAllowedForRole } from '@/lib/role-routes';
 
 export default function DashboardRootLayout({
   children,
@@ -37,39 +21,20 @@ export default function DashboardRootLayout({
     checkAuth();
   }, [checkAuth]);
 
+  const allowed = isPathAllowedForRole(user?.role, pathname);
+
   useEffect(() => {
     if (isLoading) return;
 
     if (!isAuthenticated) {
-      if (pathname.startsWith('/user')) {
-        router.push('/user-login');
-      } else {
-        router.push('/login');
-      }
+      router.replace(pathname.startsWith('/user') ? '/user-login' : '/login');
       return;
     }
 
-    if (user?.role) {
-      const allowedPaths = roleAllowedPaths[user.role] || [];
-      const isAllowed = allowedPaths.some((path) => pathname.startsWith(path));
-
-      // Redirect to role-specific dashboard if on wrong path
-      if (!isAllowed && pathname !== '/') {
-        const correctPath = roleRoutes[user.role];
-        if (correctPath) {
-          router.push(correctPath);
-        }
-      }
-
-      // Redirect from root to role dashboard
-      if (pathname === '/') {
-        const correctPath = roleRoutes[user.role];
-        if (correctPath) {
-          router.push(correctPath);
-        }
-      }
+    if (user?.role && !allowed) {
+      router.replace(getRoleHomePath(user.role));
     }
-  }, [isAuthenticated, isLoading, user, pathname, router]);
+  }, [isAuthenticated, isLoading, user, pathname, allowed, router]);
 
   if (isLoading) {
     return (
@@ -83,5 +48,18 @@ export default function DashboardRootLayout({
     return null;
   }
 
-  return <DashboardLayout>{children}</DashboardLayout>;
+  // Never flash a page that belongs to another role while redirecting.
+  if (user?.role && !allowed) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
+
+  return (
+    <SocketProvider>
+      <DashboardLayout>{children}</DashboardLayout>
+    </SocketProvider>
+  );
 }

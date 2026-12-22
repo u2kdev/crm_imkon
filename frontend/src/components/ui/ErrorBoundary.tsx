@@ -54,14 +54,14 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="flex items-center gap-3 justify-center">
               <button
                 onClick={this.handleRetry}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-[var(--accent)] text-white hover:opacity-90"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition bg-[var(--accent)] text-white hover:opacity-90"
               >
                 <RefreshCw className="w-4 h-4" />
                 Qayta urinish
               </button>
               <a
                 href="/"
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition"
                 style={{
                   background: 'var(--bg-muted)',
                   border: '1px solid var(--border-primary)',

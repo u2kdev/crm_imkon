@@ -10,8 +10,8 @@ import {
   UseGuards,
   UseInterceptors,
   UploadedFile,
-  BadRequestException,
 } from '@nestjs/common';
+import { Public } from '../../common/decorators/public.decorator';
 import {
   ApiTags,
   ApiBearerAuth,
@@ -19,8 +19,11 @@ import {
   ApiConsumes,
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
+import { memoryStorage } from 'multer';
+import {
+  SAFE_UPLOAD_PROFILES,
+  SafeUploadInterceptor,
+} from '../../common/interceptors/safe-upload.interceptor';
 import { RopService } from './rop.service';
 import {
   RopLeadFilterDto,
@@ -126,6 +129,14 @@ export class RopController {
     return this.ropService.deleteRejectedLeads(dto, ropId);
   }
 
+  @Post('leads/auto-distribute')
+  @ApiOperation({
+    summary: "Yangi (NEW) leadlarni operatorlarga avtomatik taqsimlash",
+  })
+  autoDistributeLeads(@CurrentUser('id') ropId: string) {
+    return this.ropService.autoDistributePendingLeads(ropId);
+  }
+
   @Put('leads/:leadId/assign-operator')
   @ApiOperation({ summary: 'Leadni operatorga tayinlash' })
   assignToOperator(
@@ -161,27 +172,15 @@ export class RopController {
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: './uploads/checks',
-        filename: (_req, file, cb) => {
-          const uniqueSuffix =
-            Date.now() + '-' + Math.round(Math.random() * 1e9);
-          cb(null, `check-${uniqueSuffix}${extname(file.originalname)}`);
-        },
-      }),
-      limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
-      fileFilter: (_req, file, cb) => {
-        if (file.mimetype.match(/\/(jpg|jpeg|png|gif|webp|pdf)$/)) {
-          cb(null, true);
-        } else {
-          cb(
-            new BadRequestException(
-              'Faqat rasm yoki PDF fayl yuklash mumkin',
-            ) as any,
-            false,
-          );
-        }
-      },
+      storage: memoryStorage(),
+      limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+    }),
+    new SafeUploadInterceptor({
+      destination: './uploads/checks',
+      allowedTypes: SAFE_UPLOAD_PROFILES.checks,
+      maxSize: 10 * 1024 * 1024,
+      required: true,
+      prefix: 'check',
     }),
   )
   async uploadCheckImage(
@@ -206,14 +205,20 @@ export class RopController {
 
   @Get('operators/:operatorId/kpi')
   @ApiOperation({ summary: 'Operator KPI statistikasi' })
-  getOperatorKpi(@Param('operatorId') operatorId: string) {
-    return this.ropService.getOperatorKpi(operatorId);
+  getOperatorKpi(
+    @Param('operatorId') operatorId: string,
+    @CurrentUser('id') ropId: string,
+  ) {
+    return this.ropService.getOperatorKpi(operatorId, ropId);
   }
 
   @Get('operators/:operatorId/salary-history')
   @ApiOperation({ summary: 'Operator oylik maosh tarixi' })
-  getOperatorSalaryHistory(@Param('operatorId') operatorId: string) {
-    return this.ropService.getOperatorSalaryHistory(operatorId);
+  getOperatorSalaryHistory(
+    @Param('operatorId') operatorId: string,
+    @CurrentUser('id') ropId: string,
+  ) {
+    return this.ropService.getOperatorSalaryHistory(operatorId, ropId);
   }
 
   @Get('operators/:operatorId/detail')
@@ -236,6 +241,12 @@ export class RopController {
     @Query('customDate') customDate?: string,
   ) {
     return this.ropService.getOperatorLeads(operatorId, ropId, period, customDate);
+  }
+
+  @Get('sip-lines')
+  @ApiOperation({ summary: "SIP liniyalar ro'yxati (bo'sh/band)" })
+  getSipLines() {
+    return this.ropService.getSipLines();
   }
 
   @Post('operators')
@@ -602,8 +613,15 @@ export class RopController {
   }
 
   @Post('user-panels/:id/impersonate')
-  @ApiOperation({ summary: 'User panel ga kirish (impersonate)' })
-  impersonateUserPanel(@Param('id') id: string) {
+  @ApiOperation({ summary: 'User panel ga kirish uchun exchange code olish' })
+  async getImpersonationCode(@Param('id') id: string) {
     return this.ropService.impersonateUserPanel(id);
+  }
+
+  @Post('user-panels/impersonate/exchange')
+  @Public()
+  @ApiOperation({ summary: 'Exchange code ni tokenlarga almashtirish' })
+  async exchangeImpersonationCode(@Body('exchangeCode') exchangeCode: string) {
+    return this.ropService.exchangeImpersonationCode(exchangeCode);
   }
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { LoadingSpinner, VoicePlayer } from '@/components/ui';
 import { ropApi, asteriskApi } from '@/lib/api';
+import { useUrlFilters, readUrlFilters, parseUrlPage } from '@/lib/use-url-filters';
 import { usePhoneOptional } from '@/contexts/PhoneContext';
 import { useT } from '@/contexts/LangContext';
 import {
@@ -262,6 +263,42 @@ export default function RopCallHistoryPage() {
   const [cbLoadingId, setCbLoadingId] = useState<string | null>(null);
 
   const limit = 20;
+
+  // Stage 6.5: hydrate calls filters from the URL and mirror changes back.
+  useEffect(() => {
+    const u = readUrlFilters([
+      'tab',
+      'q',
+      'status',
+      'type',
+      'date',
+      'operator',
+      'page',
+      'mpage',
+      'cb',
+    ] as const);
+    if (u.tab === 'all' || u.tab === 'missed') setActiveTab(u.tab);
+    if (u.q) setSearchQuery(u.q);
+    if (u.status) setStatusFilter(u.status);
+    if (u.type) setTypeFilter(u.type);
+    if (u.date) setDateFilter(u.date);
+    if (u.operator) setOperatorFilter(u.operator);
+    if (u.page) setCallsPage(parseUrlPage(u.page));
+    if (u.mpage) setMissedPage(parseUrlPage(u.mpage));
+    if (u.cb) setCallbackFilter(u.cb);
+  }, []);
+  useUrlFilters({
+    tab: activeTab === 'all' ? '' : activeTab,
+    q: searchQuery,
+    status: statusFilter,
+    type: typeFilter,
+    date: dateFilter !== 'all' ? dateFilter : '',
+    operator: operatorFilter,
+    page: callsPage > 1 ? callsPage : '',
+    mpage: missedPage > 1 ? missedPage : '',
+    cb: callbackFilter,
+  });
+
   const fetchOps = useCallback(async () => {
     try {
       const r = await ropApi.getOperators();
@@ -403,7 +440,7 @@ export default function RopCallHistoryPage() {
             fetchStats();
             fetchMissed();
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750 transition-all shadow-sm hover:shadow-md"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750 transition shadow-sm hover:shadow-md"
         >
           <RefreshCw className="w-4 h-4" /> {t('rop_calls_refresh')}
         </button>
@@ -452,7 +489,7 @@ export default function RopCallHistoryPage() {
         <div className="flex border-b border-gray-100 dark:border-gray-800 px-2 pt-2">
           <button
             onClick={() => setActiveTab('all')}
-            className={`flex items-center gap-2.5 px-5 py-3 text-sm font-semibold rounded-t-xl transition-all ${
+            className={`flex items-center gap-2.5 px-5 py-3 text-sm font-semibold rounded-t-xl transition ${
               activeTab === 'all'
                 ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-b-2 border-blue-500'
                 : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50'
@@ -472,7 +509,7 @@ export default function RopCallHistoryPage() {
           </button>
           <button
             onClick={() => setActiveTab('missed')}
-            className={`flex items-center gap-2.5 px-5 py-3 text-sm font-semibold rounded-t-xl transition-all ${
+            className={`flex items-center gap-2.5 px-5 py-3 text-sm font-semibold rounded-t-xl transition ${
               activeTab === 'missed'
                 ? 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border-b-2 border-red-500'
                 : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50'
@@ -503,13 +540,13 @@ export default function RopCallHistoryPage() {
                   placeholder={t('rop_calls_search_ph')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-11 pr-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all"
+                  className="w-full pl-11 pr-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition"
                 />
               </div>
               <select
                 value={operatorFilter}
                 onChange={(e) => setOperatorFilter(e.target.value)}
-                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-all"
+                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition"
               >
                 <option value="">{t('rop_calls_all_operators')}</option>
                 {operators.map((o) => (
@@ -521,7 +558,7 @@ export default function RopCallHistoryPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-all"
+                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition"
               >
                 <option value="">{t('rop_calls_all_statuses')}</option>
                 <option value="answered">{t('rop_calls_status_answered')}</option>
@@ -534,7 +571,7 @@ export default function RopCallHistoryPage() {
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-all"
+                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition"
               >
                 <option value="">{t('rop_calls_all_types')}</option>
                 <option value="incoming">{t('rop_calls_type_incoming')}</option>
@@ -543,7 +580,7 @@ export default function RopCallHistoryPage() {
               <select
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-all"
+                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition"
               >
                 <option value="all">{t('rop_calls_all_time')}</option>
                 <option value="today">{t('rop_calls_today')}</option>
@@ -730,7 +767,7 @@ export default function RopCallHistoryPage() {
                     <button
                       onClick={() => setCallsPage((p) => Math.max(1, p - 1))}
                       disabled={callsPage <= 1}
-                      className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 disabled:opacity-30 hover:bg-gray-50 dark:hover:bg-gray-750 transition-all shadow-sm disabled:shadow-none"
+                      className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 disabled:opacity-30 hover:bg-gray-50 dark:hover:bg-gray-750 transition shadow-sm disabled:shadow-none"
                     >
                       <ChevronLeft className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                     </button>
@@ -740,7 +777,7 @@ export default function RopCallHistoryPage() {
                     <button
                       onClick={() => setCallsPage((p) => Math.min(tp, p + 1))}
                       disabled={callsPage >= tp}
-                      className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 disabled:opacity-30 hover:bg-gray-50 dark:hover:bg-gray-750 transition-all shadow-sm disabled:shadow-none"
+                      className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 disabled:opacity-30 hover:bg-gray-50 dark:hover:bg-gray-750 transition shadow-sm disabled:shadow-none"
                     >
                       <ChevronRight className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                     </button>
@@ -756,7 +793,7 @@ export default function RopCallHistoryPage() {
               <select
                 value={callbackFilter}
                 onChange={(e) => setCallbackFilter(e.target.value)}
-                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition-all"
+                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition"
               >
                 <option value="">{t('rop_calls_all_callbacks')}</option>
                 <option value="pending">{t('rop_calls_cb_pending')}</option>
@@ -764,7 +801,7 @@ export default function RopCallHistoryPage() {
               </select>
               <button
                 onClick={fetchMissed}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750 transition-all shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750 transition shadow-sm"
               >
                 <RefreshCw className="w-4 h-4" /> {t('rop_calls_refresh')}
               </button>
@@ -808,7 +845,7 @@ export default function RopCallHistoryPage() {
                   return (
                     <div
                       key={c.id}
-                      className={`group relative rounded-2xl border transition-all hover:shadow-md ${
+                      className={`group relative rounded-2xl border transition hover:shadow-md ${
                         isPending
                           ? 'border-amber-200 dark:border-amber-800/60 bg-gradient-to-r from-amber-50/80 to-white dark:from-amber-900/10 dark:to-gray-900'
                           : isDone
@@ -887,7 +924,7 @@ export default function RopCallHistoryPage() {
                             !isUnknownPhone(c.leadPhone) && (
                               <button
                                 onClick={() => callBack(c)}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white transition-all shadow-md shadow-emerald-500/20 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-95"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white transition shadow-md shadow-emerald-500/20 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-95"
                               >
                                 <PhoneForwarded className="w-4 h-4" />{' '}
                                 {t('rop_calls_connect')}
@@ -897,7 +934,7 @@ export default function RopCallHistoryPage() {
                             <button
                               onClick={() => markCb(c.id)}
                               disabled={cbLoadingId === c.id}
-                              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750 disabled:opacity-40 transition-all shadow-sm"
+                              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750 disabled:opacity-40 transition shadow-sm"
                             >
                               {cbLoadingId === c.id ? (
                                 <LoadingSpinner />
@@ -924,7 +961,7 @@ export default function RopCallHistoryPage() {
                       <button
                         onClick={() => setMissedPage((p) => Math.max(1, p - 1))}
                         disabled={missedPage <= 1}
-                        className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 disabled:opacity-30 hover:bg-gray-50 dark:hover:bg-gray-750 transition-all shadow-sm"
+                        className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 disabled:opacity-30 hover:bg-gray-50 dark:hover:bg-gray-750 transition shadow-sm"
                       >
                         <ChevronLeft className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                       </button>
@@ -936,7 +973,7 @@ export default function RopCallHistoryPage() {
                           setMissedPage((p) => Math.min(mtp, p + 1))
                         }
                         disabled={missedPage >= mtp}
-                        className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 disabled:opacity-30 hover:bg-gray-50 dark:hover:bg-gray-750 transition-all shadow-sm"
+                        className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 disabled:opacity-30 hover:bg-gray-50 dark:hover:bg-gray-750 transition shadow-sm"
                       >
                         <ChevronRight className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                       </button>

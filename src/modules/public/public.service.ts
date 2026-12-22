@@ -29,6 +29,7 @@ import {
   VacancyLinkFormConfigDto,
   LeadSubmissionResponseDto,
 } from './dto/public.dto';
+import { RopService } from '../rop/rop.service';
 
 // in-memory cache
 interface CacheEntry<T> {
@@ -76,7 +77,27 @@ export class PublicService {
     private vacancyQuestionRepository: Repository<VacancyQuestion>,
     @InjectRepository(JobType)
     private jobTypeRepository: Repository<JobType>,
+    private ropService: RopService,
   ) {}
+
+  /**
+   * Auto-distribute a new lead if a ROP has autoDistribution enabled.
+   * Never fails the public submission: errors are only logged.
+   */
+  private async tryAutoDistributeLead(leadId: string): Promise<void> {
+    try {
+      const result = await this.ropService.autoDistributeLead(leadId);
+      if (result.assigned) {
+        this.logger.log(
+          `Lead ${leadId} auto-distributed to operator ${result.operatorId}`,
+        );
+      }
+    } catch (error: any) {
+      this.logger.warn(
+        `Auto-distribution skipped for lead ${leadId}: ${error?.message || error}`,
+      );
+    }
+  }
 
   // no cache — always fresh
   async getGlobalLinkFormConfig(): Promise<GlobalLinkFormConfigDto> {
@@ -230,6 +251,8 @@ export class PublicService {
     }
 
     this.logger.log(`New lead created via Global Link: ${savedLead.id}`);
+
+    await this.tryAutoDistributeLead(savedLead.id);
 
     return {
       success: true,
@@ -450,6 +473,7 @@ export class PublicService {
     }
 
     // Agar mavjud lead hali boshlang'ich bosqichda bo'lsa — yangilash
+    // SEC-18: Don't overwrite without confirmation, don't return leadId (IDOR prevention)
     const earlyStatuses = [
       LeadStatus.NEW,
       LeadStatus.ASSIGNED_TO_OPERATOR,
@@ -460,54 +484,32 @@ export class PublicService {
       existingLead &&
       earlyStatuses.includes(existingLead.status as LeadStatus)
     ) {
-      // Mavjud leadni yangilash
-      if (dto.firstName) existingLead.firstName = dto.firstName;
-      if (dto.lastName) existingLead.lastName = dto.lastName;
-      if (dto.middleName) existingLead.middleName = dto.middleName;
-      if (dto.email) existingLead.email = dto.email;
-      if (dto.additionalPhone)
-        existingLead.additionalPhone = dto.additionalPhone;
-      if (dto.birthDate) existingLead.birthDate = new Date(dto.birthDate);
-      if (dto.questionnaireAnswers)
-        existingLead.questionnaireAnswers = dto.questionnaireAnswers;
-
-      // Vacancy dan country yangilash
-      if (vacancy.country?.id) existingLead.countryId = vacancy.country.id;
-      if (vacancy.country?.name)
-        existingLead.targetCountry = vacancy.country.name;
-
-      // Global link: selectedJobId bo'lsa — uni ishlat, aks holda vacancy.job
-      let existingResolvedJob: Job | null = null;
-      if (dto.selectedJobId) {
-        existingResolvedJob = await this.jobRepository.findOne({
-          where: { id: dto.selectedJobId },
-        });
-      }
-      if (!existingResolvedJob && vacancy.job?.id) {
-        existingResolvedJob = vacancy.job;
-      }
-      if (existingResolvedJob?.id) existingLead.jobId = existingResolvedJob.id;
-      if (existingResolvedJob?.title)
-        existingLead.targetJob = existingResolvedJob.title;
-
-      await this.leadRepository.save(existingLead);
-
+      // SEC-18: Create a history note instead of overwriting data
+      // Return neutral response without exposing lead UUID
       await this.leadHistoryRepository.save({
         leadId: existingLead.id,
         toStatus: existingLead.status || LeadStatus.NEW,
-        comment: `Qayta yuborildi (Vacancy Link: ${vacancyLink.name})`,
+        comment: `Qayta topshirish urinishi (Vacancy Link: ${vacancyLink.name})`,
         metadata: {
-          action: 'RESUBMITTED',
+          action: 'RESUBMIT_ATTEMPT',
           vacancyId: vacancy.id,
           linkCode: code,
+          submittedData: {
+            firstName: dto.firstName,
+            lastName: dto.lastName,
+            middleName: dto.middleName,
+            email: dto.email,
+            additionalPhone: dto.additionalPhone,
+            birthDate: dto.birthDate,
+            selectedJobId: dto.selectedJobId,
+          },
         },
       });
 
       return {
         success: true,
         message:
-          "Ma'lumotlaringiz yangilandi. Tez orada siz bilan bog'lanamiz.",
-        leadId: existingLead.id,
+          "Ma'lumotlaringiz qabul qilindi. Agar arizangiz allaqachon ko'rib chiqilmoqda bo'lsa, operator siz bilan bog'lanadi.",
       };
     }
     // Agar mavjud lead ilg'or bosqichda (success, admin, rejected va h.k.) — YANGI lead yaratish
@@ -575,6 +577,8 @@ export class PublicService {
     this.logger.log(
       `New lead created via Vacancy Link: ${savedLead.id}, Link: ${vacancyLink.name}`,
     );
+
+    await this.tryAutoDistributeLead(savedLead.id);
 
     return {
       success: true,

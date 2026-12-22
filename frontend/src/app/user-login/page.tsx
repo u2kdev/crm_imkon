@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuthStore, useThemeStore } from '@/store';
+import { applyThemeToDocument } from '@/lib/theme';
 import { Button } from '@/components/ui';
 import {
   Sun,
@@ -37,6 +38,10 @@ function UserPanelLoginContent() {
   const { theme, toggleTheme } = useThemeStore();
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  useEffect(() => {
+    applyThemeToDocument(theme);
+  }, [theme]);
 
   // Handle impersonate token from ROP
   // Uses sessionStorage (tab-scoped) so ROP admin tokens in localStorage stay intact
@@ -187,7 +192,7 @@ function UserPanelLoginContent() {
           </Link>
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-lg transition-all"
+            className="p-2 rounded-lg transition"
             style={{ color: 'var(--text-dim)' }}
             onMouseEnter={(e) => {
               e.currentTarget.style.color = 'var(--text-secondary)';
@@ -259,7 +264,7 @@ function UserPanelLoginContent() {
                   <input
                     type="text"
                     placeholder="Loginni kiriting"
-                    className={`w-full pl-10 pr-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-[var(--border-active)] transition-all bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
+                    className={`w-full pl-10 pr-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-[var(--border-active)] transition bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
                       errors.login
                         ? 'border-red-500 focus:ring-red-500/40'
                         : 'border-[var(--border-primary)]'
@@ -290,7 +295,7 @@ function UserPanelLoginContent() {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     placeholder="••••••••"
-                    className={`w-full pl-10 pr-11 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-[var(--border-active)] transition-all bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
+                    className={`w-full pl-10 pr-11 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-[var(--border-active)] transition bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
                       errors.password
                         ? 'border-red-500 focus:ring-red-500/40'
                         : 'border-[var(--border-primary)]'
@@ -319,7 +324,7 @@ function UserPanelLoginContent() {
               <div className="pt-1">
                 <Button
                   type="submit"
-                  className="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-semibold rounded-lg shadow-lg shadow-emerald-600/25 hover:shadow-emerald-700/30 transition-all duration-200 text-sm"
+                  className="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-semibold rounded-lg shadow-lg shadow-emerald-600/25 hover:shadow-emerald-700/30 transition duration-200 text-sm"
                   isLoading={isLoading}
                 >
                   {isLoading ? 'Kuting...' : 'Kirish'}

@@ -1,7 +1,6 @@
 ﻿'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { io, Socket } from 'socket.io-client';
 import { Button, Modal } from '@/components/ui';
 import { FlagIcon } from '@/components/ui/FlagIcon';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
@@ -29,6 +28,7 @@ import {
   FileText,
   ChevronDown,
 } from 'lucide-react';
+import { useSocket } from '@/contexts/SocketContext';
 
 // TYPES
 
@@ -360,70 +360,27 @@ export default function AdminTasksPage() {
     fetchRops();
     fetchCountries();
   }, [fetchTasks, fetchRops, fetchCountries]);
-  const socketRef = useRef<Socket | null>(null);
+
+  const { socket, isConnected } = useSocket();
 
   useEffect(() => {
-    let cancelled = false;
+    if (!socket || !isConnected) return;
 
-    const token =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('access_token') ||
-          document.cookie
-            .split('; ')
-            .find((c) => c.startsWith('access_token='))
-            ?.split('=')[1]
-        : null;
-
-    if (!token) return;
-
-    const wsUrl =
-      process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') ||
-      'http://localhost:3000';
-
-    // Small delay to survive React StrictMode double-mount in dev
-    const timerId = setTimeout(() => {
-      if (cancelled) return;
-
-      const socket = io(wsUrl, {
-        auth: { token },
-        transports: ['polling', 'websocket'],
-        reconnectionAttempts: 5,
-        reconnectionDelay: 3000,
+    const handleNewTask = (task: Task) => {
+      setTasks((prev) => {
+        // Avoid duplicates
+        if (prev.some((t) => t.id === task.id)) return prev;
+        return [task, ...prev];
       });
+      success("Yangi task qo'shildi!");
+    };
 
-      socket.on('connect', () => {
-        // connected
-      });
-
-      socket.on('new-task', (task: Task) => {
-        setTasks((prev) => {
-          // Avoid duplicates
-          if (prev.some((t) => t.id === task.id)) return prev;
-          return [task, ...prev];
-        });
-        success("Yangi task qo'shildi!");
-      });
-
-      socket.on('connect_error', (err) => {
-        console.warn('[WS] Connection error:', err.message);
-      });
-
-      socket.on('disconnect', () => {
-        // disconnected
-      });
-
-      socketRef.current = socket;
-    }, 100);
+    socket.on('new-task', handleNewTask);
 
     return () => {
-      cancelled = true;
-      clearTimeout(timerId);
-      if (socketRef.current) {
-        socketRef.current.disconnect();
-        socketRef.current = null;
-      }
+      socket.off('new-task', handleNewTask);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [socket, isConnected]);
 
   const resetForm = () => {
     setCreateForm({

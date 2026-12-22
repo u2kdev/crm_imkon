@@ -4,11 +4,12 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { NotificationGateway } from './notification.gateway';
 import { User } from '../users/entities/user.entity';
+import { UserPanel } from '../../user-panel/entities/user-panel.entity';
 
 @Global()
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User]),
+    TypeOrmModule.forFeature([User, UserPanel]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

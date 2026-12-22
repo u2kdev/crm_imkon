@@ -3,7 +3,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import * as TelegramBot from 'node-telegram-bot-api';
+import * as https from 'https';
 import { TelegramBotUser } from './entities/telegram-bot-user.entity';
+import {
+  TelegramEmployeeLinkService,
+  TelegramUserInfo,
+} from './telegram-employee-link.service';
 import { Lead } from '../core/leads/entities/lead.entity';
 import {
   Vacancy,
@@ -15,6 +20,7 @@ export class TelegramBotService implements OnModuleInit {
   private readonly logger = new Logger(TelegramBotService.name);
   private bot: TelegramBot;
   private webAppUrl: string;
+  private crmWebAppUrl: string;
 
   constructor(
     private configService: ConfigService,
@@ -26,6 +32,7 @@ export class TelegramBotService implements OnModuleInit {
     private vacancyRepo: Repository<Vacancy>,
     @InjectRepository(VacancyLink)
     private vacancyLinkRepo: Repository<VacancyLink>,
+    private readonly employeeLinkService: TelegramEmployeeLinkService,
   ) {}
 
   onModuleInit() {
@@ -33,6 +40,10 @@ export class TelegramBotService implements OnModuleInit {
     this.webAppUrl = this.configService.get<string>(
       'TG_WEBAPP_URL',
       'http://localhost:3000/bot',
+    );
+    this.crmWebAppUrl = this.configService.get<string>(
+      'TG_CRM_WEBAPP_URL',
+      'http://localhost:3001/tg',
     );
 
     if (!token) {
@@ -52,6 +63,14 @@ export class TelegramBotService implements OnModuleInit {
         this.logger.error(`Bot error: ${error.message || error}`);
       });
 
+      if (
+        String(this.configService.get('TG_BOT_POLLING', 'true')).toLowerCase() ===
+        'false'
+      ) {
+        this.logger.warn('Telegram Bot polling disabled (TG_BOT_POLLING=false)');
+        return;
+      }
+
       this.setupHandlers();
 
       // Now start polling after handlers are set up
@@ -67,12 +86,45 @@ export class TelegramBotService implements OnModuleInit {
   // ==================================================
 
   private setupHandlers() {
-    // /start command
-    this.bot.onText(/\/start(.*)/, async (msg, match) => {
+    // /start command (deep link: /start link_CODE)
+    this.bot.onText(/\/start(?:\s+(.*))?/, async (msg, match) => {
       const chatId = msg.chat.id;
-      const telegramId = msg.from!.id;
+      const from = msg.from!;
+      const telegramId = from.id;
+      const startPayload = (match?.[1] || '').trim();
 
-      // Check if user already registered
+      if (/^link_/i.test(startPayload)) {
+        const rawCode = startPayload.replace(/^link_/i, '');
+        const result = await this.employeeLinkService.linkCodeToTelegram(
+          rawCode,
+          this.toTelegramUserInfo(from),
+        );
+        if (result.ok) {
+          await this.bot.sendMessage(
+            chatId,
+            `✅ <b>Telegram akkauntingiz xodim profiliga ulandi!</b>\n\n` +
+              `Endi CRM kabinetini Telegram orqali ochishingiz mumkin.`,
+            { parse_mode: 'HTML' },
+          );
+        } else {
+          await this.bot.sendMessage(chatId, this.getLinkErrorMessage(result.reason), {
+            parse_mode: 'HTML',
+          });
+        }
+      }
+
+      // Check if this Telegram account is already linked to an active employee
+      const linkedEmployee =
+        await this.employeeLinkService.findActiveEmployeeByTelegramId(telegramId);
+      if (linkedEmployee) {
+        await this.sendMainMenu(
+          chatId,
+          linkedEmployee.firstName || from.first_name || 'Foydalanuvchi',
+        );
+        return;
+      }
+
+      // Check if client user already registered
       const existing = await this.botUserRepo.findOne({
         where: { telegramId },
       });
@@ -86,11 +138,12 @@ export class TelegramBotService implements OnModuleInit {
       // New user — request contact
       await this.bot.sendMessage(
         chatId,
-        `🇺🇿 *Assalomu alaykum!*\n\n` +
+        `🇺🇿 <b>Assalomu alaykum!</b>\n\n` +
           `Imkon CRM botiga xush kelibsiz.\n\n` +
-          `Ro'yxatdan o'tish uchun pastdagi *"📱 Kontaktni ulashish"* tugmasini bosing.`,
+          `Ro'yxatdan o'tish uchun pastdagi <b>«📱 Kontaktni ulashish»</b> tugmasini bosing.\n\n` +
+          `<i>Xodimmisiz? CRM sozlamalarida olingan kodni</i> <code>/link KOD</code> <i>ko'rinishida yuboring.</i>`,
         {
-          parse_mode: 'Markdown',
+          parse_mode: 'HTML',
           reply_markup: {
             keyboard: [
               [
@@ -107,10 +160,48 @@ export class TelegramBotService implements OnModuleInit {
       );
     });
 
+    // /link CODE command for employees linking their CRM profile to Telegram
+    this.bot.onText(/\/link(?:\s+(.+))?/, async (msg, match) => {
+      const chatId = msg.chat.id;
+      const from = msg.from!;
+      const rawCode = (match?.[1] || '').trim();
+
+      if (!rawCode) {
+        await this.bot.sendMessage(
+          chatId,
+          `🔗 <b>Telegram ulash</b>\n\n` +
+            `CRM kabinetida <b>Sozlamalar → Telegram</b> bo'limidan kod oling, ` +
+            `so'ng uni quyidagicha yuboring:\n<code>/link KOD</code>`,
+          { parse_mode: 'HTML' },
+        );
+        return;
+      }
+
+      const result = await this.employeeLinkService.linkCodeToTelegram(
+        rawCode,
+        this.toTelegramUserInfo(from),
+      );
+      if (!result.ok) {
+        await this.bot.sendMessage(chatId, this.getLinkErrorMessage(result.reason), {
+          parse_mode: 'HTML',
+        });
+        return;
+      }
+
+      this.logger.log(
+        `Telegram ${from.id} linked to employee ${result.user.id} (${result.user.role})`,
+      );
+      await this.sendMainMenu(
+        chatId,
+        result.user.firstName || from.first_name || 'Foydalanuvchi',
+      );
+    });
+
     // Contact received
     this.bot.on('contact', async (msg) => {
       const chatId = msg.chat.id;
-      const telegramId = msg.from!.id;
+      const from = msg.from!;
+      const telegramId = from.id;
       const contact = msg.contact!;
 
       // Ensure they shared their own contact
@@ -140,13 +231,24 @@ export class TelegramBotService implements OnModuleInit {
           telegramId,
           firstName: contact.first_name || '',
           lastName: contact.last_name || '',
-          username: msg.from!.username || '',
+          username: from.username || '',
           phone,
-          languageCode: msg.from!.language_code || 'uz',
+          languageCode: from.language_code || 'uz',
         });
       }
 
       await this.botUserRepo.save(user);
+
+      // If exactly one active employee has this phone, link the accounts.
+      const linkedByPhone = await this.employeeLinkService.linkByPhone(
+        phone,
+        this.toTelegramUserInfo(from, contact.first_name, contact.last_name),
+      );
+      if (linkedByPhone) {
+        this.logger.log(
+          `Telegram ${telegramId} linked by phone to employee ${linkedByPhone.id}`,
+        );
+      }
 
       this.logger.log(
         `New bot user registered: ${user.firstName} ${phone}`,
@@ -186,6 +288,63 @@ export class TelegramBotService implements OnModuleInit {
     });
   }
 
+  private toTelegramUserInfo(
+    from: {
+      id: number;
+      first_name?: string;
+      last_name?: string;
+      username?: string;
+    },
+    overrideFirstName?: string,
+    overrideLastName?: string,
+  ): TelegramUserInfo {
+    return {
+      id: from.id,
+      firstName: overrideFirstName || from.first_name,
+      lastName: overrideLastName || from.last_name,
+      username: from.username,
+    };
+  }
+
+  private escapeHtml(value: string): string {
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  private getRoleLabel(role: string): string {
+    const labels: Record<string, string> = {
+      ceo: 'Bosh direktor',
+      rop: "ROP (savdo bo'limi boshlig'i)",
+      admin: 'Administrator',
+      operator: 'Operator',
+    };
+    return labels[role] || role;
+  }
+
+  private getLinkErrorMessage(reason: string): string {
+    const messages: Record<string, string> = {
+      invalid:
+        `❌ <b>Kod noto'g'ri.</b>\n\n` +
+        `CRM kabinetidagi <b>Sozlamalar → Telegram</b> bo'limidan yangi kod oling va ` +
+        `<code>/link KOD</code> ko'rinishida yuboring.`,
+      expired:
+        `⏰ <b>Kodning muddati tugagan.</b>\n\n` +
+        `CRM kabinetida yangi kod oling va qayta yuboring.`,
+      used:
+        `♻️ <b>Bu kod allaqachon ishlatilgan.</b>\n\n` +
+        `CRM kabinetida yangi kod oling.`,
+      taken:
+        `⚠️ <b>Bu Telegram akkaunt boshqa xodim profiliga ulangan.</b>\n\n` +
+        `Avval o'sha profilda Telegram ulanishini uzing yoki boshqa Telegram akkauntdan foydalaning.`,
+      inactive:
+        `🚫 <b>Xodim profili faol emas.</b>\n\n` +
+        `Administrator bilan bog'laning.`,
+    };
+    return messages[reason] || messages.invalid;
+  }
+
   // ==================================================
   // MAIN MENU — SHOW WEB APP
   // ==================================================
@@ -194,15 +353,28 @@ export class TelegramBotService implements OnModuleInit {
     // Check if user is admin
     const user = await this.botUserRepo.findOne({ where: { telegramId: chatId } });
     const isAdmin = user?.isAdmin === true;
+    const linkedEmployee =
+      await this.employeeLinkService.findActiveEmployeeByTelegramId(chatId);
 
-    const keyboard: TelegramBot.InlineKeyboardButton[][] = [
-      [
+    const keyboard: TelegramBot.InlineKeyboardButton[][] = [];
+
+    if (linkedEmployee) {
+      keyboard.push([
         {
-          text: '📱 Ilovani ochish',
-          web_app: { url: this.webAppUrl },
+          text: '💼 CRM kabinetini ochish',
+          web_app: { url: this.crmWebAppUrl },
         },
-      ],
-    ];
+      ]);
+    }
+
+    keyboard.push([
+      {
+        text: linkedEmployee
+          ? '📱 Mijozlar ilovasini ochish'
+          : '📱 Ilovani ochish',
+        web_app: { url: this.webAppUrl },
+      },
+    ]);
 
     // Add admin panel button for admins
     if (isAdmin) {
@@ -214,22 +386,35 @@ export class TelegramBotService implements OnModuleInit {
       ]);
     }
 
-    await this.bot.sendMessage(
-      chatId,
-      `✅ *Xush kelibsiz, ${name}!*\n\n` +
-        `Quyidagi tugma orqali ilovani oching:\n\n` +
+    const safeName = this.escapeHtml(name);
+    let text: string;
+    if (linkedEmployee) {
+      text =
+        `✅ <b>Xush kelibsiz, ${safeName}!</b>\n\n` +
+        `Siz CRM kabinetiga ulangansiz.\n` +
+        `👤 Rol: <b>${this.escapeHtml(this.getRoleLabel(linkedEmployee.role))}</b>\n\n` +
+        `Quyidagi tugma orqali xodimlar kabinetini oching.`;
+    } else {
+      text =
+        `✅ <b>Xush kelibsiz, ${safeName}!</b>\n\n` +
+        `Quyidagi tugma orqali mijozlar ilovasini oching:\n\n` +
         `📋 Vakansiyalar ko'rish\n` +
         `📝 Ariza topshirish\n` +
         `📊 Arizalarim holati\n` +
         `🇩🇪 Germaniya Live\n` +
-        `👤 Profil`,
-      {
-        parse_mode: 'Markdown',
-        reply_markup: {
-          inline_keyboard: keyboard,
-        },
+        `👤 Profil\n\n` +
+        `👔 <b>Xodimmisiz?</b>\n` +
+        `CRM kabinetini Telegram orqali ochish uchun veb-saytda profilingizga kirib ` +
+        `<b>Sozlamalar → Telegram</b> bo'limida kod oling, so'ng shu botga ` +
+        `<code>/link KOD</code> yuboring.`;
+    }
+
+    await this.bot.sendMessage(chatId, text, {
+      parse_mode: 'HTML',
+      reply_markup: {
+        inline_keyboard: keyboard,
       },
-    );
+    });
   }
 
   // ==================================================
@@ -298,25 +483,122 @@ export class TelegramBotService implements OnModuleInit {
   }
 
   /**
-   * Telegram user profil rasmini olish
+   * Public API never receives a Telegram file URL: it contains the bot token.
+   * The client loads this protected local URL with Telegram initData instead.
    */
   async getUserPhotoUrl(telegramId: number): Promise<string | null> {
-    if (!this.bot) return null;
+    if (!this.bot || !Number.isSafeInteger(telegramId) || telegramId <= 0) {
+      return null;
+    }
+    return `/api/v1/bot/photo/${telegramId}`;
+  }
+
+  async getUserPhotoContent(
+    telegramId: number,
+  ): Promise<{ data: Buffer; contentType: string } | null> {
+    if (!this.bot || !Number.isSafeInteger(telegramId) || telegramId <= 0) {
+      return null;
+    }
+
     try {
       const photos = await this.bot.getUserProfilePhotos(telegramId, {
         limit: 1,
       });
-      if (photos.total_count > 0 && photos.photos[0]?.length > 0) {
-        const fileId =
-          photos.photos[0][photos.photos[0].length - 1].file_id;
-        const file = await this.bot.getFile(fileId);
-        const token = this.configService.get<string>('TG_BOT_TOKEN');
-        return `https://api.telegram.org/file/bot${token}/${file.file_path}`;
+      if (!photos.total_count || !photos.photos[0]?.length) return null;
+
+      const fileId =
+        photos.photos[0][photos.photos[0].length - 1].file_id;
+      const file = await this.bot.getFile(fileId);
+      const filePath = file.file_path || '';
+      if (
+        !filePath ||
+        filePath.includes('..') ||
+        !/^[A-Za-z0-9_./-]+$/.test(filePath)
+      ) {
+        return null;
       }
-    } catch (e) {
-      this.logger.warn(`Failed to get profile photo for ${telegramId}: ${e.message}`);
+
+      const token = this.configService.get<string>('TG_BOT_TOKEN');
+      if (!token) return null;
+      return await this.downloadTelegramPhoto(
+        `https://api.telegram.org/file/bot${token}/${filePath}`,
+        filePath,
+      );
+    } catch (error) {
+      this.logger.warn('Failed to load Telegram profile photo');
+      return null;
     }
-    return null;
+  }
+
+  private downloadTelegramPhoto(
+    url: string,
+    filePath: string,
+  ): Promise<{ data: Buffer; contentType: string } | null> {
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (result: { data: Buffer; contentType: string } | null) => {
+        if (settled) return;
+        settled = true;
+        resolve(result);
+      };
+
+      const request = https.get(url, { timeout: 10000 }, (response) => {
+        if (response.statusCode !== 200) {
+          response.resume();
+          finish(null);
+          return;
+        }
+
+        const chunks: Buffer[] = [];
+        let size = 0;
+        response.on('data', (chunk: Buffer) => {
+          if (settled) return;
+          size += chunk.length;
+          if (size > 5 * 1024 * 1024) {
+            request.destroy();
+            finish(null);
+            return;
+          }
+          chunks.push(chunk);
+        });
+        response.on('end', () => {
+          if (settled) return;
+          const data = Buffer.concat(chunks);
+          let contentType = '';
+          if (
+            data.length >= 3 &&
+            data[0] === 0xff &&
+            data[1] === 0xd8 &&
+            data[2] === 0xff
+          ) {
+            contentType = 'image/jpeg';
+          } else if (
+            data.length >= 8 &&
+            data.toString('hex', 0, 8) === '89504e470d0a1a0a'
+          ) {
+            contentType = 'image/png';
+          } else if (
+            data.length >= 12 &&
+            data.toString('ascii', 0, 4) === 'RIFF' &&
+            data.toString('ascii', 8, 12) === 'WEBP'
+          ) {
+            contentType = 'image/webp';
+          }
+
+          if (!contentType || !/\.(jpe?g|png|webp)$/i.test(filePath)) {
+            finish(null);
+            return;
+          }
+          finish({ data, contentType });
+        });
+        response.on('error', () => finish(null));
+      });
+      request.on('timeout', () => {
+        request.destroy();
+        finish(null);
+      });
+      request.on('error', () => finish(null));
+    });
   }
 
   /**

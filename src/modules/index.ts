@@ -19,3 +19,4 @@ export { UserPanelModule } from './user-panel';
 export { PublicModule, PublicService, PublicController } from './public';
 export { AsteriskModule, AsteriskService, AsteriskController } from './asterisk';
 export { TelegramBotModule, TelegramBotService } from './telegram-bot';
+export { FilesModule } from './files/files.module';

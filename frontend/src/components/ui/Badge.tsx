@@ -16,22 +16,22 @@ const Badge = ({
   className,
 }: BadgeProps) => {
   const variants = {
-    default: 'bg-white/[0.06] text-[var(--text-secondary)]',
-    success: 'bg-emerald-500/12 text-emerald-400',
-    warning: 'bg-amber-500/12 text-amber-400',
-    error: 'bg-rose-500/12 text-rose-400',
-    info: 'bg-blue-500/12 text-blue-400',
+    default: 'badge badge-neutral',
+    success: 'badge badge-success',
+    warning: 'badge badge-warning',
+    error: 'badge badge-error',
+    info: 'badge badge-primary',
   };
 
   const sizes = {
-    sm: 'px-2 py-0.5 text-xs',
-    md: 'px-2.5 py-1 text-xs',
+    sm: 'px-2 py-0.5 text-[10px]',
+    md: 'px-3 py-1 text-xs',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center font-medium rounded-full',
+        'badge',
         variants[variant],
         sizes[size],
         className,

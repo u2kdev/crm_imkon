@@ -4,11 +4,14 @@ import { useEffect, useState, useCallback, useRef, useMemo, memo } from 'react';
 import Link from 'next/link';
 import { Button, Modal } from '@/components/ui';
 import { adminApi } from '@/lib/api';
+import { useUrlFilters, readUrlFilters, parseUrlList, parseUrlPage } from '@/lib/use-url-filters';
 import { formatDate } from '@/lib/utils';
 import { LEAD_STATUSES } from '@/lib/constants';
 import { useToast } from '@/components/ui/Toast';
+import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { useAuthStore } from '@/store';
 import {
   Search,
   CheckCircle,
@@ -66,10 +69,10 @@ import {
   ArrowUpDown,
   ChevronDown,
 } from 'lucide-react';
-// Dynamic import — only loaded when user clicks export
-const loadXLSX = () => import('xlsx');
-const loadFileSaver = () =>
-  import('file-saver').then((m) => m.saveAs || m.default?.saveAs || m.default);
+  // Dynamic import — only loaded when user clicks export
+  const loadExcelJS = () => import('exceljs');
+  const loadFileSaver = () =>
+    import('file-saver').then((m) => m.saveAs || m.default?.saveAs || m.default);
 
 interface Lead {
   id: string;
@@ -111,6 +114,7 @@ interface KanbanStage {
   parentStatus: string;
   position: number;
   isActive: boolean;
+  createdById?: string | null;
 }
 
 interface ColumnDef {
@@ -128,7 +132,7 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
   {
     id: 'assigned_to_admin',
     label: 'Yangi lid',
-    color: '#3b82f6',
+    color: '#22C4EE',
     bg: 'bg-blue-500',
     icon: Clock,
     isSystem: true,
@@ -136,7 +140,7 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
   {
     id: 'in_progress',
     label: 'Jarayonda',
-    color: '#8b5cf6',
+    color: '#7094B8',
     bg: 'bg-violet-500',
     icon: TrendingUp,
     isSystem: true,
@@ -144,7 +148,7 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
   {
     id: 'contract_given',
     label: 'Shartnoma berildi',
-    color: '#06b6d4',
+    color: '#55D4F6',
     bg: 'bg-cyan-500',
     icon: FileSignature,
     isSystem: true,
@@ -152,7 +156,7 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
   {
     id: 'deposit_paid',
     label: "Depozit to'lov qildi",
-    color: '#f59e0b',
+    color: '#8FA1B3',
     bg: 'bg-amber-500',
     icon: Banknote,
     isSystem: true,
@@ -160,7 +164,7 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
   {
     id: 'submitted_migration',
     label: 'Migratsiyaga topshirildi',
-    color: '#6366f1',
+    color: '#0D9DC7',
     bg: 'bg-indigo-500',
     icon: Plane,
     isSystem: true,
@@ -168,7 +172,7 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
   {
     id: 'permit_received',
     label: 'Ruxsatnoma keldi',
-    color: '#a855f7',
+    color: '#0A7C9F',
     bg: 'bg-purple-500',
     icon: ShieldCheck,
     isSystem: true,
@@ -176,7 +180,7 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
   {
     id: 'visa_submitted',
     label: 'Vizaga topshirildi',
-    color: '#f97316',
+    color: '#7094B8',
     bg: 'bg-orange-500',
     icon: Stamp,
     isSystem: true,
@@ -184,7 +188,7 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
   {
     id: 'visa_ready',
     label: 'Viza tayyor',
-    color: '#22c55e',
+    color: '#2FAE6E',
     bg: 'bg-green-500',
     icon: BadgeCheck,
     isSystem: true,
@@ -192,7 +196,7 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
   {
     id: 'departed',
     label: "Jo'nab ketdi",
-    color: '#10b981',
+    color: '#2FAE6E',
     bg: 'bg-emerald-500',
     icon: PlaneTakeoff,
     isSystem: true,
@@ -200,7 +204,7 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
   {
     id: 'visa_rejected',
     label: 'Viza rad etildi',
-    color: '#ef4444',
+    color: '#E25B55',
     bg: 'bg-red-500',
     icon: Ban,
     isSystem: true,
@@ -208,7 +212,7 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
   {
     id: 'problematic',
     label: 'Muammolilar',
-    color: '#ec4899',
+    color: '#7094B8',
     bg: 'bg-pink-500',
     icon: AlertTriangle,
     isSystem: true,
@@ -569,18 +573,18 @@ function AvatarProgress({
           fill="none"
           stroke={
             hasActiveReminder
-              ? '#ef4444'
+              ? '#E25B55'
               : percent >= 100
-                ? '#10b981'
+                ? '#2FAE6E'
                 : percent > 0
-                  ? '#22c55e'
+                  ? '#2FAE6E'
                   : 'transparent'
           }
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={circumference - filled}
           strokeLinecap="round"
-          className="transition-all duration-500 ease-out"
+          className="transition-[stroke-dashoffset] duration-500 ease-out"
         />
         {hasActiveReminder && (
           <circle
@@ -588,7 +592,7 @@ function AvatarProgress({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#ef4444"
+            stroke="#E25B55"
             strokeWidth={strokeWidth}
             strokeDasharray={circumference}
             strokeDashoffset={0}
@@ -597,7 +601,7 @@ function AvatarProgress({
         )}
       </svg>
       <div
-        className={`absolute rounded-full overflow-hidden bg-[var(--bg-surface)] flex items-center justify-center group-hover/avatar:ring-2 transition-all ${
+        className={`absolute rounded-full overflow-hidden bg-[var(--bg-surface)] flex items-center justify-center group-hover/avatar:ring-2 transition ${
           hasActiveReminder
             ? 'ring-2 ring-red-500/50 group-hover/avatar:ring-red-400/60'
             : 'group-hover/avatar:ring-blue-400/40'
@@ -618,7 +622,7 @@ function AvatarProgress({
       {percent > 0 && (
         <span
           className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 text-[7px] font-bold leading-none px-1 py-[1px] rounded-full bg-[var(--bg-primary)] border border-[var(--border-primary)] tabular-nums"
-          style={{ color: percent >= 100 ? '#10b981' : '#22c55e' }}
+          style={{ color: percent >= 100 ? '#2FAE6E' : '#2FAE6E' }}
         >
           {percent}%
         </span>
@@ -796,11 +800,11 @@ const LeadCard = memo(function LeadCard({
       onDragEnd={() => {
         onDragEndCard?.();
       }}
-      className={`group relative rounded-lg bg-[var(--bg-primary)] border transition-all duration-200 select-none ${
+      className={`group relative rounded-lg bg-[var(--bg-primary)] border transition duration-200 select-none ${
         isDragging
           ? 'opacity-40 scale-[0.96] border-blue-500/40 shadow-none'
           : hasActiveReminder
-            ? 'border-red-500 ring-1 ring-red-500/30 shadow-[0_0_12px_rgba(239,68,68,0.15)] hover:shadow-[0_0_16px_rgba(239,68,68,0.25)] cursor-grab active:cursor-grabbing'
+            ? 'border-red-500 ring-1 ring-red-500/30 shadow-[0_0_12px_rgba(226,91,85,0.15)] hover:shadow-[0_0_16px_rgba(226,91,85,0.25)] cursor-grab active:cursor-grabbing'
             : 'border-[var(--border-primary)] hover:border-[var(--border-hover)] hover:shadow-[var(--shadow-sm)] cursor-grab active:cursor-grabbing'
       }`}
     >
@@ -847,7 +851,7 @@ const LeadCard = memo(function LeadCard({
                   }}
                   aria-label="Amallar"
                   aria-expanded={showMenu}
-                  className="p-0.5 rounded text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] opacity-0 group-hover:opacity-100 transition-all"
+                  className="p-0.5 rounded text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] opacity-0 group-hover:opacity-100 transition"
                 >
                   <MoreHorizontal className="w-3.5 h-3.5" />
                 </button>
@@ -1156,7 +1160,7 @@ const TableRow = memo(function TableRow({
       }`}
       style={
         hasActiveReminder
-          ? { boxShadow: 'inset 3px 0 0 rgb(239,68,68)' }
+          ? { boxShadow: 'inset 3px 0 0 rgb(217,83,79)' }
           : undefined
       }
     >
@@ -1227,14 +1231,14 @@ const TableRow = memo(function TableRow({
         >
           <div className="relative w-9 h-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-primary)] overflow-hidden">
             <div
-              className="absolute inset-y-0 left-0 rounded-full transition-all duration-500"
+              className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500"
               style={{
                 width: `${Math.min(100, paymentPercent)}%`,
                 backgroundColor:
                   paymentPercent >= 100
-                    ? '#10b981'
+                    ? '#2FAE6E'
                     : paymentPercent > 0
-                      ? '#22c55e'
+                      ? '#2FAE6E'
                       : 'transparent',
               }}
             />
@@ -1244,9 +1248,9 @@ const TableRow = memo(function TableRow({
             style={{
               color:
                 paymentPercent >= 100
-                  ? '#10b981'
+                  ? '#2FAE6E'
                   : paymentPercent > 0
-                    ? '#22c55e'
+                    ? '#2FAE6E'
                     : 'var(--text-dim)',
             }}
           >
@@ -1288,7 +1292,7 @@ const TableRow = memo(function TableRow({
         ) : (
           <button
             onClick={() => onAddReminder(lead)}
-            className="p-1 rounded-lg text-[var(--text-dim)] hover:text-amber-500 hover:bg-amber-500/10 opacity-0 group-hover:opacity-100 transition-all"
+            className="p-1 rounded-lg text-[var(--text-dim)] hover:text-amber-500 hover:bg-amber-500/10 opacity-0 group-hover:opacity-100 transition"
             title="Eslatma qo'shish"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -1320,14 +1324,14 @@ const TableRow = memo(function TableRow({
         <div className="flex items-center justify-center gap-0.5" ref={menuRef}>
           <Link
             href={`/admin/leads/${lead.id}`}
-            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-500 hover:bg-blue-500/10 transition-all opacity-0 group-hover:opacity-100"
+            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-500 hover:bg-blue-500/10 transition opacity-0 group-hover:opacity-100"
             title="Batafsil"
           >
             <Eye className="w-3.5 h-3.5" />
           </Link>
           <button
             onClick={() => onAddReminder(lead)}
-            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-amber-500 hover:bg-amber-500/10 transition-all opacity-0 group-hover:opacity-100"
+            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-amber-500 hover:bg-amber-500/10 transition opacity-0 group-hover:opacity-100"
             title="Eslatma"
           >
             <CalendarClock className="w-3.5 h-3.5" />
@@ -1338,7 +1342,7 @@ const TableRow = memo(function TableRow({
                 e.stopPropagation();
                 setShowMenu(!showMenu);
               }}
-              className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-all"
+              className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition"
               aria-label="Amallar"
             >
               <MoreHorizontal className="w-3.5 h-3.5" />
@@ -1504,8 +1508,10 @@ const TableRow = memo(function TableRow({
 
 export default function AdminLeadsPage() {
   const toast = useToast();
+  const confirm = useConfirm();
   const toastRef = useRef(toast);
   toastRef.current = toast;
+  const { user: currentUser } = useAuthStore();
 
   const [isLoading, setIsLoading] = useState(true);
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -1515,6 +1521,23 @@ export default function AdminLeadsPage() {
   const [tablePage, setTablePage] = useState(1);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [selectedCountry, setSelectedCountry] = useState<string>('');
+
+  // Stage 6.5: hydrate list filters from the URL and mirror changes back.
+  useEffect(() => {
+    const u = readUrlFilters(['search', 'status', 'country', 'page', 'view'] as const);
+    if (u.search) setSearchQuery(u.search);
+    if (u.status) setSelectedStatuses(parseUrlList(u.status));
+    if (u.country) setSelectedCountry(u.country);
+    if (u.page) setTablePage(parseUrlPage(u.page));
+    if (u.view === 'table' || u.view === 'kanban') setViewMode(u.view);
+  }, []);
+  useUrlFilters({
+    search: searchQuery,
+    status: selectedStatuses,
+    country: selectedCountry,
+    page: tablePage > 1 ? tablePage : '',
+    view: viewMode === 'table' ? 'table' : '',
+  });
   const [showCountryDropdown, setShowCountryDropdown] = useState(false);
   const countryDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -1553,7 +1576,7 @@ export default function AdminLeadsPage() {
   const [editingStage, setEditingStage] = useState<KanbanStage | null>(null);
   const [stageForm, setStageForm] = useState({
     name: '',
-    color: '#6366f1',
+    color: '#0D9DC7',
     icon: 'CircleDot',
     parentStatus: '',
   });
@@ -2036,7 +2059,7 @@ export default function AdminLeadsPage() {
         const panel = response.data?.userPanel || response.data;
         setUserPanelCredentials({
           login: panel.login || lead.firstName.toLowerCase(),
-          password: panel.password || lead.phone.replace(/\D/g, ''),
+          password: panel.password || '',
         });
         setSelectedLead(lead);
         setShowUserPanelModal(true);
@@ -2247,10 +2270,12 @@ export default function AdminLeadsPage() {
 
   const handleDeleteManualLead = useCallback(
     async (lead: Lead) => {
-      if (
-        !confirm(`${lead.firstName} ${lead.lastName} leadni o'chirmoqchimisiz?`)
-      )
-        return;
+      const ok = await confirm({
+        title: 'Leadni o\'chirish',
+        message: `${lead.firstName} ${lead.lastName} leadni o'chirmoqchimisiz?`,
+        confirmText: "O'chirish",
+      });
+      if (!ok) return;
       try {
         await adminApi.deleteManualLead(lead.id);
         toastRef.current.success("Lead o'chirildi");
@@ -2306,35 +2331,43 @@ export default function AdminLeadsPage() {
       };
     });
 
-    const XLSX = await loadXLSX();
+    const ExcelJS = await loadExcelJS();
     const saveAs = await loadFileSaver();
-    const ws = XLSX.utils.json_to_sheet(data);
 
-    // Column widths
-    ws['!cols'] = [
-      { wch: 5 }, // #
-      { wch: 22 }, // Ism
-      { wch: 16 }, // Telefon
-      { wch: 16 }, // Davlat
-      { wch: 18 }, // Kasb
-      { wch: 6 }, // Yosh
-      { wch: 20 }, // Operator
-      { wch: 10 }, // To'lov
-      { wch: 20 }, // Status
-      { wch: 30 }, // Eslatma
-      { wch: 8 }, // Panel
-      { wch: 14 }, // Sana
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Lidlar');
+
+    // Add header row
+    const headers = Object.keys(data[0]);
+    worksheet.addRow(headers);
+
+    // Add data rows
+    data.forEach((row) => {
+      worksheet.addRow(Object.values(row));
+    });
+
+    // Set column widths
+    worksheet.columns = [
+      { width: 5 }, // #
+      { width: 22 }, // Ism
+      { width: 16 }, // Telefon
+      { width: 16 }, // Davlat
+      { width: 18 }, // Kasb
+      { width: 6 }, // Yosh
+      { width: 20 }, // Operator
+      { width: 10 }, // To'lov
+      { width: 20 }, // Status
+      { width: 30 }, // Eslatma
+      { width: 8 }, // Panel
+      { width: 14 }, // Sana
     ];
-
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Lidlar');
 
     const now = new Date();
     const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const fileName = `Lidlar_${dateStr}.xlsx`;
 
-    const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-    const blob = new Blob([excelBuffer], {
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     });
     saveAs(blob, fileName);
@@ -2474,7 +2507,7 @@ export default function AdminLeadsPage() {
         items={[{ label: 'Admin', href: '/admin' }, { label: 'Lidlar' }]}
       />
       <div
-        className="relative rounded-2xl border border-[var(--border-primary)]"
+        className="relative overflow-x-clip rounded-2xl border border-[var(--border-primary)]"
         style={{
           background: 'var(--bg-card)',
           boxShadow: 'var(--shadow-sm)',
@@ -2484,7 +2517,7 @@ export default function AdminLeadsPage() {
         <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-sky-500/[0.03] to-blue-500/[0.01] pointer-events-none overflow-hidden" />
 
         <div className="relative px-5 py-4 space-y-3.5">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3.5">
               <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20 ring-2 ring-blue-500/10">
                 <Users className="h-5 w-5 text-white" />
@@ -2498,7 +2531,7 @@ export default function AdminLeadsPage() {
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums"
                     style={{
                       background: 'var(--accent-muted)',
-                      color: '#6366f1',
+                      color: '#0D9DC7',
                     }}
                   >
                     <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -2521,7 +2554,7 @@ export default function AdminLeadsPage() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-2.5">
               <div className="hidden lg:flex items-center gap-2">
                 {SYSTEM_COLUMNS.slice(0, 7).map((col) => {
                   const count = statusCounts[col.id] || 0;
@@ -2579,10 +2612,13 @@ export default function AdminLeadsPage() {
               </Button>
               <div className="flex items-center gap-0.5 p-0.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg">
                 <button
-                  onClick={() => setViewMode('kanban')}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
+                  onClick={() => {
+                    setViewMode('kanban');
+                    setSelectedStatuses([]);
+                  }}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
                     viewMode === 'kanban'
-                      ? 'bg-[var(--accent-muted)] text-[#6366f1] shadow-sm'
+                      ? 'bg-[var(--accent-muted)] text-[#0D9DC7] shadow-sm'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                   }`}
                   aria-label="Kanban ko'rinish"
@@ -2592,9 +2628,9 @@ export default function AdminLeadsPage() {
                 </button>
                 <button
                   onClick={() => setViewMode('table')}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-all ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
                     viewMode === 'table'
-                      ? 'bg-[var(--accent-muted)] text-[#6366f1] shadow-sm'
+                      ? 'bg-[var(--accent-muted)] text-[#0D9DC7] shadow-sm'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                   }`}
                   aria-label="Jadval ko'rinish"
@@ -2618,7 +2654,7 @@ export default function AdminLeadsPage() {
                 }}
                 placeholder="Ism, telefon, email, davlat, kasb bo'yicha qidirish..."
                 aria-label="Qidirish"
-                className="w-full pl-9 pr-8 py-[7px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-[12px] focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/30 transition-all"
+                className="w-full pl-9 pr-8 py-[7px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-[12px] focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/30 transition"
               />
               {searchQuery && (
                 <button
@@ -2637,7 +2673,7 @@ export default function AdminLeadsPage() {
             <div className="relative" ref={countryDropdownRef}>
               <button
                 onClick={() => setShowCountryDropdown(!showCountryDropdown)}
-                className={`flex items-center gap-2 pl-2.5 pr-2 py-[7px] bg-[var(--bg-surface)] border rounded-lg text-[12px] transition-all cursor-pointer min-w-[150px] ${
+                className={`flex items-center gap-2 pl-2.5 pr-2 py-[7px] bg-[var(--bg-surface)] border rounded-lg text-[12px] transition cursor-pointer min-w-[150px] ${
                   selectedCountry
                     ? 'border-blue-500/40 ring-1 ring-blue-500/20'
                     : 'border-[var(--border-primary)] hover:border-[var(--border-hover)]'
@@ -2735,8 +2771,10 @@ export default function AdminLeadsPage() {
                 </div>
               )}
             </div>
-            <div className="w-1 h-1 rounded-full bg-[var(--border-hover)]" />
-            <div className="flex items-center gap-1.5 flex-wrap">
+            {viewMode === 'table' && (
+              <>
+                <div className="w-1 h-1 rounded-full bg-[var(--border-hover)]" />
+                <div className="flex items-center gap-1.5 flex-wrap">
               <div className="flex items-center gap-1 mr-0.5">
                 <Filter className="w-3 h-3 text-[var(--text-dim)]" />
                 <span className="text-[9px] font-bold text-[var(--text-dim)] uppercase tracking-wider">
@@ -2751,7 +2789,7 @@ export default function AdminLeadsPage() {
                   <button
                     key={col.id}
                     onClick={() => toggleStatus(col.id)}
-                    className={`inline-flex items-center gap-1 px-2 py-[4px] rounded-md text-[10px] font-semibold transition-all border ${
+                    className={`inline-flex items-center gap-1 px-2 py-[4px] rounded-md text-[10px] font-semibold transition border ${
                       isActive
                         ? 'shadow-sm'
                         : 'border-transparent bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-secondary)]'
@@ -2784,13 +2822,15 @@ export default function AdminLeadsPage() {
               {hasActiveFilters && (
                 <button
                   onClick={clearAllFilters}
-                  className="inline-flex items-center gap-0.5 px-2 py-[4px] rounded-md text-[10px] font-semibold text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all"
+                  className="inline-flex items-center gap-0.5 px-2 py-[4px] rounded-md text-[10px] font-semibold text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition"
                 >
                   <X className="w-2.5 h-2.5" />
                   Tozalash
                 </button>
               )}
-            </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -2841,7 +2881,7 @@ export default function AdminLeadsPage() {
                   }
                 }}
                 onDrop={(e) => handleColumnDrop(e, column.id)}
-                className={`group/col flex flex-col rounded-xl overflow-hidden bg-[var(--bg-surface)] transition-all duration-300 ease-out ${
+                className={`group/col flex flex-col rounded-xl overflow-hidden bg-[var(--bg-surface)] transition duration-300 ease-out ${
                   isHovering
                     ? 'scale-[1.02] z-10'
                     : draggedLead && !isValidTarget && !isDragSource
@@ -2902,45 +2942,48 @@ export default function AdminLeadsPage() {
                             });
                             setShowStageModal(true);
                           }}
-                          className="p-0.5 rounded text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-all"
+                          className="p-0.5 rounded text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition"
                           title="Sub-bosqich qo'shish"
                         >
                           <Plus className="w-3 h-3" />
                         </button>
                       )}
-                      {!column.isSystem && column.stageSlug && column.stageSlug !== 'tolov-qaytarildi' && (
+                      {!column.isSystem && column.stageSlug && column.stageSlug !== 'tolov-qaytarildi' && (() => {
+                        const stage = kanbanStages.find(
+                          (s) => s.slug === column.stageSlug,
+                        );
+                        // B2: faqat o'z bosqichimizni tahrirlash/o'chirish mumkin
+                        const canManage =
+                          !!stage &&
+                          (!stage.createdById ||
+                            stage.createdById === currentUser?.id);
+                        if (!stage || !canManage) return null;
+                        return (
                         <div className="flex items-center gap-0.5">
                           <button
                             onClick={() => {
-                              const stage = kanbanStages.find(
-                                (s) => s.slug === column.stageSlug,
-                              );
-                              if (stage) {
-                                setEditingStage(stage);
-                                setStageForm({
-                                  name: stage.name,
-                                  color: stage.color,
-                                  icon: stage.icon,
-                                  parentStatus: stage.parentStatus,
-                                });
-                                setShowStageModal(true);
-                              }
+                              setEditingStage(stage);
+                              setStageForm({
+                                name: stage.name,
+                                color: stage.color,
+                                icon: stage.icon,
+                                parentStatus: stage.parentStatus,
+                              });
+                              setShowStageModal(true);
                             }}
-                            className="p-0.5 rounded text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition-all"
+                            className="p-0.5 rounded text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
                             title="Tahrirlash"
                           >
                             <Pencil className="w-2.5 h-2.5" />
                           </button>
                           <button
                             onClick={async () => {
-                              const stage = kanbanStages.find(
-                                (s) => s.slug === column.stageSlug,
-                              );
                               if (
-                                stage &&
-                                confirm(
-                                  `"${stage.name}" bosqichini o'chirmoqchimisiz?`,
-                                )
+                                await confirm({
+                                  title: 'Bosqichni o\'chirish',
+                                  message: `"${stage.name}" bosqichini o'chirmoqchimisiz?`,
+                                  confirmText: "O'chirish",
+                                })
                               ) {
                                 try {
                                   await adminApi.deleteKanbanStage(stage.id);
@@ -2956,18 +2999,19 @@ export default function AdminLeadsPage() {
                                 }
                               }
                             }}
-                            className="p-0.5 rounded text-[var(--text-dim)] hover:text-rose-400 hover:bg-rose-500/10 transition-all"
+                            className="p-0.5 rounded text-[var(--text-dim)] hover:text-rose-400 hover:bg-rose-500/10 transition"
                             title="O'chirish"
                           >
                             <Trash2 className="w-2.5 h-2.5" />
                           </button>
                         </div>
-                      )}
+                        );
+                      })()}
                     </div>
                   </div>
                   <div className="mt-2 h-[2px] rounded-full bg-[var(--bg-primary)] overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all duration-500"
+                      className="h-full rounded-full transition-[width] duration-500"
                       style={{
                         width: `${totalLeads > 0 ? (all.length / totalLeads) * 100 : 0}%`,
                         backgroundColor: column.color,
@@ -2978,7 +3022,7 @@ export default function AdminLeadsPage() {
                 <div className="flex-1 overflow-y-auto p-1.5 space-y-1.5 kanban-scroll">
                   {isHovering && (
                     <div
-                      className="flex items-center justify-center py-3 mb-1 rounded-lg border-2 border-dashed transition-all duration-300"
+                      className="flex items-center justify-center py-3 mb-1 rounded-lg border-2 border-dashed transition duration-300"
                       style={{
                         borderColor: column.color + '50',
                         backgroundColor: column.color + '08',
@@ -3073,7 +3117,7 @@ export default function AdminLeadsPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleExportExcel()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 hover:bg-emerald-500/20 hover:border-emerald-500/30 text-[12px] font-semibold transition-all hover:shadow-sm"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 hover:bg-emerald-500/20 hover:border-emerald-500/30 text-[12px] font-semibold transition hover:shadow-sm"
               >
                 <Download className="w-3.5 h-3.5" />
                 Excelga eksport
@@ -3267,14 +3311,14 @@ export default function AdminLeadsPage() {
                 <button
                   onClick={() => setTablePage(1)}
                   disabled={tablePage <= 1}
-                  className="px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-30 transition-all"
+                  className="px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-30 transition"
                 >
                   Birinchi
                 </button>
                 <button
                   onClick={() => setTablePage(Math.max(1, tablePage - 1))}
                   disabled={tablePage <= 1}
-                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-30 transition-all"
+                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-30 transition"
                   aria-label="Oldingi sahifa"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -3307,7 +3351,7 @@ export default function AdminLeadsPage() {
                         )}
                         <button
                           onClick={() => setTablePage(p)}
-                          className={`min-w-[32px] h-8 rounded-lg text-xs font-semibold transition-all ${
+                          className={`min-w-[32px] h-8 rounded-lg text-xs font-semibold transition ${
                             tablePage === p
                               ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-md shadow-indigo-500/25'
                               : 'text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
@@ -3331,7 +3375,7 @@ export default function AdminLeadsPage() {
                     tablePage >=
                     Math.ceil(filteredLeads.length / TABLE_ITEMS_PER_PAGE)
                   }
-                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-30 transition-all"
+                  className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] disabled:opacity-30 transition"
                   aria-label="Keyingi sahifa"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -3346,7 +3390,7 @@ export default function AdminLeadsPage() {
                     tablePage >=
                     Math.ceil(filteredLeads.length / TABLE_ITEMS_PER_PAGE)
                   }
-                  className="px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-30 transition-all"
+                  className="px-2 py-1 rounded-lg text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-30 transition"
                 >
                   Oxirgi
                 </button>
@@ -3437,7 +3481,7 @@ export default function AdminLeadsPage() {
                               }
                             }}
                             disabled={isSubmitting}
-                            className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-[var(--border-primary)] hover:border-current/30 transition-all text-left disabled:opacity-50"
+                            className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-[var(--border-primary)] hover:border-current/30 transition text-left disabled:opacity-50"
                             style={{ color: col.color }}
                           >
                             <col.icon className="w-4 h-4 flex-shrink-0" />
@@ -3460,7 +3504,7 @@ export default function AdminLeadsPage() {
                       closeModals();
                     }}
                     disabled={isSubmitting}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg hover:shadow-purple-500/25 transition-all disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg hover:shadow-purple-500/25 transition disabled:opacity-50"
                   >
                     <UserPlus className="h-5 w-5" />
                     User Panel yaratish
@@ -3566,7 +3610,7 @@ export default function AdminLeadsPage() {
                     isSubmitting ||
                     ((targetStatus === 'reject_by_admin' || targetStatus === 'payment_returned') && !description)
                   }
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg transition-all disabled:opacity-50"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
                 >
                   <Check className="h-4 w-4" />
                   Tasdiqlash
@@ -3642,6 +3686,16 @@ export default function AdminLeadsPage() {
             ))}
           </div>
 
+          <div className="flex items-start gap-2 p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl">
+            <Key className="h-4 w-4 text-amber-400 mt-0.5 flex-shrink-0" />
+            <p className="text-xs text-amber-400">
+              Parol endi faqat bir marta ko&apos;rsatiladi. Hozir saqlab
+              oling yoki nusxalang &mdash; yopgandan keyin qayta
+              ko&apos;rinmaydi. Unutilgan parolni User Panels bo&apos;limida
+              yangilash mumkin.
+            </p>
+          </div>
+
           <Button
             variant="primary"
             className="w-full py-3"
@@ -3713,7 +3767,7 @@ export default function AdminLeadsPage() {
                       key={v}
                       type="button"
                       onClick={() => setPaymentInput(String(v))}
-                      className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                      className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition ${
                         parseInt(paymentInput) === v
                           ? 'bg-emerald-500 text-white shadow-md'
                           : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'
@@ -3771,7 +3825,7 @@ export default function AdminLeadsPage() {
                 <button
                   onClick={handleSavePayment}
                   disabled={isSavingPayment}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-emerald-600 to-green-600 text-white font-medium rounded-xl hover:shadow-lg transition-all disabled:opacity-50"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-emerald-600 to-green-600 text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
                 >
                   {isSavingPayment ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -3792,7 +3846,7 @@ export default function AdminLeadsPage() {
           setEditingStage(null);
           setStageForm({
             name: '',
-            color: '#6366f1',
+            color: '#0D9DC7',
             icon: 'CircleDot',
             parentStatus: '',
           });
@@ -3815,7 +3869,7 @@ export default function AdminLeadsPage() {
                 setStageForm((f) => ({ ...f, name: e.target.value }))
               }
               placeholder="Masalan: Intervyu tayyorlash"
-              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all"
+              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition"
             />
           </div>
           <div>
@@ -3832,7 +3886,7 @@ export default function AdminLeadsPage() {
                 setStageForm((f) => ({ ...f, parentStatus: e.target.value }))
               }
               disabled={!!editingStage}
-              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition-all disabled:opacity-60"
+              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition disabled:opacity-60"
             >
               <option value="">Tanlang...</option>
               {SYSTEM_COLUMNS.map((sc) => (
@@ -3861,20 +3915,20 @@ export default function AdminLeadsPage() {
               />
               <div className="flex gap-1.5 flex-wrap">
                 {[
-                  '#3b82f6',
-                  '#8b5cf6',
-                  '#f59e0b',
-                  '#10b981',
-                  '#ef4444',
-                  '#ec4899',
-                  '#06b6d4',
-                  '#f97316',
+                  '#22C4EE',
+                  '#7094B8',
+                  '#8FA1B3',
+                  '#2FAE6E',
+                  '#E25B55',
+                  '#7094B8',
+                  '#55D4F6',
+                  '#7094B8',
                 ].map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setStageForm((f) => ({ ...f, color: c }))}
-                    className={`w-7 h-7 rounded-lg border-2 transition-all ${
+                    className={`w-7 h-7 rounded-lg border-2 transition ${
                       stageForm.color === c
                         ? 'border-white scale-110 shadow-lg'
                         : 'border-transparent hover:scale-105'
@@ -3895,7 +3949,7 @@ export default function AdminLeadsPage() {
                   key={name}
                   type="button"
                   onClick={() => setStageForm((f) => ({ ...f, icon: name }))}
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center border-2 transition-all ${
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center border-2 transition ${
                     stageForm.icon === name
                       ? 'border-blue-500 bg-blue-500/15 text-blue-500'
                       : 'border-transparent bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
@@ -3951,7 +4005,7 @@ export default function AdminLeadsPage() {
                 setEditingStage(null);
                 setStageForm({
                   name: '',
-                  color: '#6366f1',
+                  color: '#0D9DC7',
                   icon: 'CircleDot',
                   parentStatus: '',
                 });
@@ -3990,7 +4044,7 @@ export default function AdminLeadsPage() {
                   setEditingStage(null);
                   setStageForm({
                     name: '',
-                    color: '#6366f1',
+                    color: '#0D9DC7',
                     icon: 'CircleDot',
                     parentStatus: '',
                   });
@@ -4009,7 +4063,7 @@ export default function AdminLeadsPage() {
                 !stageForm.name.trim() ||
                 !stageForm.parentStatus
               }
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg transition-all disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
             >
               {isSavingStage ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -4088,7 +4142,7 @@ export default function AdminLeadsPage() {
                     setReminderForm((f) => ({ ...f, title: e.target.value }))
                   }
                   placeholder={`${getDisplayName(reminderLead)} — eslatma`}
-                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition-all"
+                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition"
                 />
               </div>
               <div>
@@ -4108,7 +4162,7 @@ export default function AdminLeadsPage() {
                       reminderDate: e.target.value,
                     }))
                   }
-                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition-all"
+                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition"
                 />
               </div>
               <div>
@@ -4128,7 +4182,7 @@ export default function AdminLeadsPage() {
                     }))
                   }
                   placeholder="Masalan: Suhbatga kiradi, hujjatlarni tekshirish kerak..."
-                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 resize-none transition-all"
+                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 resize-none transition"
                   rows={3}
                 />
               </div>
@@ -4145,7 +4199,7 @@ export default function AdminLeadsPage() {
                 <button
                   onClick={handleSaveReminder}
                   disabled={isSavingReminder || !reminderForm.reminderDate}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium rounded-xl hover:shadow-lg hover:shadow-amber-500/25 transition-all disabled:opacity-50"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium rounded-xl hover:shadow-lg hover:shadow-amber-500/25 transition disabled:opacity-50"
                 >
                   {isSavingReminder ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -4213,7 +4267,7 @@ export default function AdminLeadsPage() {
                       }))
                     }
                     placeholder="Ism kiriting..."
-                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition-all"
+                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition"
                   />
                 </div>
               </div>
@@ -4233,7 +4287,7 @@ export default function AdminLeadsPage() {
                       }))
                     }
                     placeholder="Familiya kiriting..."
-                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition-all"
+                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition"
                   />
                 </div>
               </div>
@@ -4255,7 +4309,7 @@ export default function AdminLeadsPage() {
                         birthDate: e.target.value,
                       }))
                     }
-                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition-all [color-scheme:dark]"
+                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition [color-scheme:dark]"
                   />
                 </div>
               </div>
@@ -4331,7 +4385,7 @@ export default function AdminLeadsPage() {
                       }))
                     }
                     placeholder="+998 90 123 45 67"
-                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition-all"
+                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition"
                   />
                 </div>
               </div>
@@ -4351,7 +4405,7 @@ export default function AdminLeadsPage() {
                       }))
                     }
                     placeholder="email@example.com"
-                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition-all"
+                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition"
                   />
                 </div>
               </div>
@@ -4381,7 +4435,7 @@ export default function AdminLeadsPage() {
                         jobId: '',
                       }))
                     }
-                    className="w-full pl-9 pr-8 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition-all appearance-none cursor-pointer"
+                    className="w-full pl-9 pr-8 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition appearance-none cursor-pointer"
                   >
                     <option value="">Tanlang...</option>
                     {allCountries.map((c) => (
@@ -4408,7 +4462,7 @@ export default function AdminLeadsPage() {
                       }))
                     }
                     disabled={!manualLeadForm.countryId}
-                    className="w-full pl-9 pr-8 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full pl-9 pr-8 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <option value="">
                       {manualLeadForm.countryId
@@ -4440,7 +4494,7 @@ export default function AdminLeadsPage() {
                   onChange={(e) =>
                     setManualLeadForm((f) => ({ ...f, status: e.target.value }))
                   }
-                  className="w-full px-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition-all appearance-none cursor-pointer"
+                  className="w-full px-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition appearance-none cursor-pointer"
                 >
                   <option value="assigned_to_admin">
                     📋 Adminga tayinlangan
@@ -4471,7 +4525,7 @@ export default function AdminLeadsPage() {
                 }))
               }
               placeholder="Qo'shimcha ma'lumot yozing..."
-              className="w-full px-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 resize-none transition-all"
+              className="w-full px-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 resize-none transition"
               rows={2}
             />
           </div>
@@ -4482,7 +4536,7 @@ export default function AdminLeadsPage() {
                 setShowManualLeadModal(false);
                 setEditingManualLead(null);
               }}
-              className="flex-1 px-4 py-3 border border-[var(--border-primary)] text-[var(--text-secondary)] font-medium rounded-xl hover:bg-[var(--bg-hover)] transition-all duration-200"
+              className="flex-1 px-4 py-3 border border-[var(--border-primary)] text-[var(--text-secondary)] font-medium rounded-xl hover:bg-[var(--bg-hover)] transition duration-200"
             >
               Bekor qilish
             </button>
@@ -4494,7 +4548,7 @@ export default function AdminLeadsPage() {
                 !manualLeadForm.lastName.trim() ||
                 !manualLeadForm.phone.trim()
               }
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-blue-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 disabled:opacity-40 disabled:hover:shadow-none disabled:hover:scale-100"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-blue-500/25 hover:scale-[1.01] active:scale-[0.99] transition duration-200 disabled:opacity-40 disabled:hover:shadow-none disabled:hover:scale-100"
             >
               {isSavingManualLead ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

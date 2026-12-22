@@ -1,12 +1,14 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuthStore, useThemeStore } from '@/store';
+import { getRoleHomePath } from '@/lib/role-routes';
+import { applyThemeToDocument } from '@/lib/theme';
 import { Button, Input } from '@/components/ui';
 import {
   Sun,
@@ -15,15 +17,28 @@ import {
   EyeOff,
   Shield,
   ArrowRight,
-  Mail,
+  Phone,
   Lock,
   BarChart3,
   Users,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
+// Login: email yoki telefon raqam (istalgan format, masalan +998 90 123 45 67)
+const identifierSchema = z
+  .string()
+  .trim()
+  .min(3, "Kamida 3 ta belgi kiriting")
+  .max(255)
+  .refine(
+    (value) =>
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ||
+      value.replace(/\D/g, '').length >= 9,
+    "Email yoki to'liq telefon raqam kiriting",
+  );
+
 const loginSchema = z.object({
-  email: z.string().email("Email noto'g'ri formatda"),
+  login: identifierSchema,
   password: z
     .string()
     .min(6, "Parol kamida 6 ta belgidan iborat bo'lishi kerak"),
@@ -39,6 +54,10 @@ export default function LoginPage() {
   const { theme, toggleTheme } = useThemeStore();
   const router = useRouter();
 
+  useEffect(() => {
+    applyThemeToDocument(theme);
+  }, [theme]);
+
   const {
     register,
     handleSubmit,
@@ -47,18 +66,22 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
-  const roleRoutes: Record<string, string> = {
-    ceo: '/ceo',
-    rop: '/rop',
-    admin: '/admin',
-    operator: '/operator',
-    user: '/user',
-  };
+  // Inside Telegram Mini App: hand off to the initData auto-login flow.
+  useEffect(() => {
+    const tg = (
+      window as unknown as {
+        Telegram?: { WebApp?: { initData?: string } };
+      }
+    ).Telegram?.WebApp;
+    if (tg?.initData) {
+      router.replace('/tg');
+    }
+  }, [router]);
 
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
     try {
-      await login(data.email, data.password);
+      await login(data.login, data.password);
       // Remember me: if unchecked, move tokens to sessionStorage
       if (!rememberMe) {
         const at = localStorage.getItem('access_token');
@@ -70,11 +93,10 @@ export default function LoginPage() {
       }
       toast.success('Muvaffaqiyatli kirdingiz!');
       const { user } = useAuthStore.getState();
-      const route = roleRoutes[user?.role || ''] || '/admin';
-      router.push(route);
+      router.push(getRoleHomePath(user?.role, '/admin'));
     } catch (error: unknown) {
       const errorMessage =
-        error instanceof Error ? error.message : "Email yoki parol noto'g'ri";
+        error instanceof Error ? error.message : "Login yoki parol noto'g'ri";
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
@@ -170,7 +192,7 @@ export default function LoginPage() {
           <button
             onClick={toggleTheme}
             aria-label={theme === 'light' ? "Qorong'i rejim" : "Yorug' rejim"}
-            className="p-2 rounded-lg transition-all"
+            className="p-2 rounded-lg transition"
             style={{ color: 'var(--text-dim)' }}
             onMouseEnter={(e) => {
               e.currentTarget.style.color = 'var(--text-secondary)';
@@ -220,34 +242,35 @@ export default function LoginPage() {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
                 <label
-                  htmlFor="login-email"
+                  htmlFor="login-identifier"
                   className="block text-xs font-medium mb-1.5"
                   style={{ color: 'var(--text-secondary)' }}
                 >
-                  Email manzil
+                  Email yoki telefon
                 </label>
                 <div className="relative">
                   <div
                     className="absolute left-3.5 top-1/2 -translate-y-1/2"
                     style={{ color: 'var(--text-dim)' }}
                   >
-                    <Mail className="h-4 w-4" />
+                    <Phone className="h-4 w-4" />
                   </div>
                   <input
-                    type="email"
-                    id="login-email"
-                    placeholder="email@imkon.uz"
-                    className={`w-full pl-10 pr-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-[var(--border-active)] transition-all bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
-                      errors.email
+                    type="text"
+                    id="login-identifier"
+                    autoComplete="username"
+                    placeholder="email@imkon.uz yoki +998 90 123 45 67"
+                    className={`w-full pl-10 pr-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-[var(--border-active)] transition bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
+                      errors.login
                         ? 'border-red-500 focus:ring-red-500/40'
                         : 'border-[var(--border-primary)]'
                     }`}
-                    {...register('email')}
+                    {...register('login')}
                   />
                 </div>
-                {errors.email && (
+                {errors.login && (
                   <p className="mt-1 text-[11px] text-red-500">
-                    {errors.email.message}
+                    {errors.login.message}
                   </p>
                 )}
               </div>
@@ -270,7 +293,7 @@ export default function LoginPage() {
                     type={showPassword ? 'text' : 'password'}
                     id="login-password"
                     placeholder="••••••••"
-                    className={`w-full pl-10 pr-11 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-[var(--border-active)] transition-all bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
+                    className={`w-full pl-10 pr-11 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-[var(--border-active)] transition bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
                       errors.password
                         ? 'border-red-500 focus:ring-red-500/40'
                         : 'border-[var(--border-primary)]'
@@ -322,7 +345,7 @@ export default function LoginPage() {
               <div className="pt-1">
                 <Button
                   type="submit"
-                  className="w-full py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold rounded-lg shadow-lg shadow-blue-600/25 hover:shadow-blue-700/30 transition-all duration-200 text-sm"
+                  className="w-full py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold rounded-lg shadow-lg shadow-blue-600/25 hover:shadow-blue-700/30 transition duration-200 text-sm"
                   isLoading={isLoading}
                 >
                   {isLoading ? 'Kuting...' : 'Kirish'}

@@ -97,7 +97,7 @@ export default function OperatorCallbacksPage() {
       <div className="flex gap-2">
         <button
           onClick={() => setFilter('today')}
-          className={`px-4 py-2 rounded-xl font-medium transition-all ${
+          className={`px-4 py-2 rounded-xl font-medium transition ${
             filter === 'today'
               ? 'bg-brand text-white'
               : 'bg-[var(--bg-surface)] text-text-muted hover:bg-[var(--bg-surface)]'
@@ -107,7 +107,7 @@ export default function OperatorCallbacksPage() {
         </button>
         <button
           onClick={() => setFilter('upcoming')}
-          className={`px-4 py-2 rounded-xl font-medium transition-all ${
+          className={`px-4 py-2 rounded-xl font-medium transition ${
             filter === 'upcoming'
               ? 'bg-brand text-white'
               : 'bg-[var(--bg-surface)] text-text-muted hover:bg-[var(--bg-surface)]'
@@ -117,7 +117,7 @@ export default function OperatorCallbacksPage() {
         </button>
         <button
           onClick={() => setFilter('overdue')}
-          className={`px-4 py-2 rounded-xl font-medium transition-all ${
+          className={`px-4 py-2 rounded-xl font-medium transition ${
             filter === 'overdue'
               ? 'bg-error text-white'
               : 'bg-[var(--bg-surface)] text-text-muted hover:bg-[var(--bg-surface)]'
@@ -147,7 +147,7 @@ export default function OperatorCallbacksPage() {
         <div className="space-y-3">
           {filteredLeads.map((lead) => (
             <Link key={lead.id} href={`/operator/leads/${lead.id}`}>
-              <Card className="p-4 hover:shadow-lg transition-all cursor-pointer border-l-4 border-l-transparent hover:border-l-brand">
+              <Card className="p-4 hover:shadow-lg transition cursor-pointer border-l-4 border-l-transparent hover:border-l-brand">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-full bg-brand/10 flex items-center justify-center">

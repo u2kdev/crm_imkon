@@ -16,9 +16,13 @@ import {
   UpdateProfileDto,
   SendUserMessageDto,
   ChangePasswordDto,
-  SubmitQuestionnaireDto,
 } from './dto';
 import { NotificationGateway } from '../core/gateway';
+
+const MESSAGE_PAGE_DEFAULT = 50;
+const MESSAGE_PAGE_MAX = 100;
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class UserPanelService {
@@ -215,11 +219,57 @@ export class UserPanelService {
     return document;
   }
 
-  async getMessages(userPanelId: string) {
-    return this.messageRepository.find({
-      where: { userPanelId },
-      order: { createdAt: 'ASC' },
-    });
+  /**
+   * B3: cursor-paginated chat history (newest window first, ASC inside window).
+   * `before` is the id of the oldest message already loaded; `nextCursor`
+   * points to the next older page when `hasMore` is true.
+   */
+  async getMessages(
+    userPanelId: string,
+    options: { before?: string; limit?: number } = {},
+  ) {
+    const rawLimit = Number(options.limit);
+    const limit =
+      Number.isFinite(rawLimit) && rawLimit > 0
+        ? Math.min(Math.trunc(rawLimit), MESSAGE_PAGE_MAX)
+        : MESSAGE_PAGE_DEFAULT;
+
+    let anchor: { id: string; createdAt: Date } | null = null;
+    if (options.before) {
+      if (!UUID_PATTERN.test(options.before)) {
+        throw new BadRequestException("Noto'g'ri before kursori");
+      }
+      anchor = await this.messageRepository.findOne({
+        where: { id: options.before, userPanelId },
+        select: ['id', 'createdAt'],
+      });
+      if (!anchor) {
+        throw new BadRequestException("Noto'g'ri before kursori");
+      }
+    }
+
+    const qb = this.messageRepository
+      .createQueryBuilder('message')
+      .where('message.userPanelId = :userPanelId', { userPanelId });
+
+    if (anchor) {
+      qb.andWhere(
+        '(message.createdAt < :anchorCreatedAt OR (message.createdAt = :anchorCreatedAt AND message.id < :anchorId))',
+        { anchorCreatedAt: anchor.createdAt, anchorId: anchor.id },
+      );
+    }
+
+    const rows = await qb
+      .orderBy('message.createdAt', 'DESC')
+      .addOrderBy('message.id', 'DESC')
+      .take(limit + 1)
+      .getMany();
+
+    const hasMore = rows.length > limit;
+    const data = rows.slice(0, limit).reverse();
+    const nextCursor = hasMore && data.length > 0 ? data[0].id : null;
+
+    return { data, hasMore, nextCursor };
   }
 
   async markMessageRead(userPanelId: string, messageId: string) {
@@ -338,9 +388,12 @@ export class UserPanelService {
   }
 
   async changePassword(userPanelId: string, dto: ChangePasswordDto) {
-    const userPanel = await this.userPanelRepository.findOne({
-      where: { id: userPanelId },
-    });
+    const userPanel = await this.userPanelRepository
+      .createQueryBuilder('panel')
+      .addSelect('panel.passwordHash')
+      .where('panel.id = :id', { id: userPanelId })
+      .getOne();
+
     if (!userPanel) throw new NotFoundException('User Panel topilmadi');
 
     const isValidPassword = await bcrypt.compare(
@@ -549,42 +602,52 @@ export class UserPanelService {
       }));
   }
 
-  async getQuestionnaires(userPanelId: string) {
-    return [];
-  }
-
-  async getQuestionnaireDetails(userPanelId: string, questionnaireId: string) {
-    return { id: questionnaireId, questions: [] };
-  }
-
-  async submitQuestionnaire(
-    userPanelId: string,
-    questionnaireId: string,
-    data: SubmitQuestionnaireDto,
-  ) {
-    return { success: true, message: 'Javoblar qabul qilindi' };
-  }
-
   async getPayments(userPanelId: string) {
     const userPanel = await this.userPanelRepository.findOne({
       where: { id: userPanelId },
+      relations: ['lead'],
     });
     if (!userPanel) throw new NotFoundException('User Panel topilmadi');
 
-    return [];
+    const lead = userPanel.lead;
+    if (
+      !lead ||
+      (!lead.paymentReceived && !lead.paymentAmount && !lead.paymentStatus)
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        id: lead.id,
+        leadId: lead.id,
+        amount: lead.paymentAmount ? Number(lead.paymentAmount) : 0,
+        currency: lead.paymentCurrency || 'USD',
+        method: lead.paymentMethod || null,
+        status:
+          lead.paymentStatus || (lead.paymentReceived ? 'confirmed' : 'pending'),
+        note: lead.paymentNote || null,
+        paidAt: lead.paymentReceivedAt || null,
+        createdAt: lead.createdAt,
+      },
+    ];
   }
 
   async getPaymentSummary(userPanelId: string) {
-    const userPanel = await this.userPanelRepository.findOne({
-      where: { id: userPanelId },
-    });
-    if (!userPanel) throw new NotFoundException('User Panel topilmadi');
+    const payments = await this.getPayments(userPanelId);
+    const totalPaid = payments
+      .filter((p) => p.status === 'confirmed')
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+    const totalPending = payments
+      .filter((p) => p.status === 'pending')
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+    const totalAmount = totalPaid + totalPending;
 
     return {
-      totalAmount: 0,
-      totalPaid: 0,
-      totalPending: 0,
-      remainingAmount: 0,
+      totalAmount,
+      totalPaid,
+      totalPending,
+      remainingAmount: Math.max(0, totalAmount - totalPaid),
     };
   }
 }

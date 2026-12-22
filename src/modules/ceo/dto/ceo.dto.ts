@@ -404,6 +404,120 @@ export class CreateIncomeDto {
   incomeDate?: string;
 }
 
+export class UpdateIncomeDto {
+  @ApiPropertyOptional({
+    description: 'Daromad nomi',
+    example: "Xizmat to'lovi",
+  })
+  @IsOptional()
+  @IsString()
+  title?: string;
+
+  @ApiPropertyOptional({
+    description: 'Tavsif',
+    example: "Germaniyaga jo'natish uchun xizmat to'lovi",
+  })
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @ApiPropertyOptional({
+    description: 'Summa (UZS)',
+    example: 25000000,
+    minimum: 0,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Type(() => Number)
+  amount?: number;
+
+  @ApiPropertyOptional({
+    description: 'Kategoriya',
+    example: 'service_fee',
+  })
+  @IsOptional()
+  @IsString()
+  category?: string;
+
+  @ApiPropertyOptional({
+    description: 'Lead ID si',
+    example: '550e8400-e29b-41d4-a716-446655440000',
+  })
+  @IsOptional()
+  @IsString()
+  leadId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Mijoz ismi',
+    example: 'Alisher Karimov',
+  })
+  @IsOptional()
+  @IsString()
+  clientName?: string;
+
+  @ApiPropertyOptional({
+    description: 'Daromad sanasi',
+    example: '2026-01-20',
+  })
+  @IsOptional()
+  @IsDateString()
+  incomeDate?: string;
+}
+
+export class UpdateExpenseDto {
+  @ApiPropertyOptional({
+    description: 'Xarajat nomi',
+    example: 'Ofis ijarasi',
+  })
+  @IsOptional()
+  @IsString()
+  title?: string;
+
+  @ApiPropertyOptional({
+    description: 'Tavsif',
+    example: '2026-yil yanvar oyi uchun ofis ijarasi',
+  })
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @ApiPropertyOptional({
+    description: 'Summa (UZS)',
+    example: 10000000,
+    minimum: 0,
+  })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Type(() => Number)
+  amount?: number;
+
+  @ApiPropertyOptional({
+    description: 'Kategoriya',
+    example: 'rent',
+  })
+  @IsOptional()
+  @IsString()
+  category?: string;
+
+  @ApiPropertyOptional({
+    description: "Xodim ID si (agar xarajat xodimga bog'liq bo'lsa)",
+    example: '550e8400-e29b-41d4-a716-446655440000',
+  })
+  @IsOptional()
+  @IsString()
+  employeeId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Xarajat sanasi',
+    example: '2026-01-15',
+  })
+  @IsOptional()
+  @IsDateString()
+  expenseDate?: string;
+}
+
 // ==================== ANALYTICS DTOs ====================
 
 export class AnalyticsFilterDto {
@@ -500,6 +614,66 @@ export class CreateCeoReminderDto {
   @IsOptional()
   @IsString()
   employeeId?: string;
+}
+
+// ==================== KPI SETTINGS DTO ====================
+
+export class UpdateRopKpiSettingsDto {
+  @ApiPropertyOptional({
+    description: "Kunlik qo'ng'iroqlar soni (target)",
+    example: 50,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  dailyCallTarget?: number;
+
+  @ApiPropertyOptional({
+    description: 'Haftalik leadlar soni (target)',
+    example: 20,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  weeklyLeadTarget?: number;
+
+  @ApiPropertyOptional({
+    description: 'Oylik success leadlar soni (target)',
+    example: 10,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  monthlySuccessTarget?: number;
+
+  @ApiPropertyOptional({
+    description: 'Bonus har bir lead uchun (UZS)',
+    example: 50000,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  bonusPerLead?: number;
+
+  @ApiPropertyOptional({
+    description: 'Global qoidalari (array of rules)',
+    type: 'array',
+    items: { type: 'object' },
+  })
+  @IsOptional()
+  globalRules?: any[];
+
+  @ApiPropertyOptional({
+    description: "Operator oyliklari (ID -> maosh/bonus)",
+    type: 'object',
+    additionalProperties: { type: 'object' },
+  })
+  @IsOptional()
+  operatorSalaries?: Record<string, any>;
 }
 
 // ==================== LEADS FILTER DTO ====================

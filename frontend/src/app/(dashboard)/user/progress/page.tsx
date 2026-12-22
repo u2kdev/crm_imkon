@@ -195,7 +195,7 @@ export default function UserProgressPage() {
 
         <div className="h-1.5 bg-[var(--bg-surface)] rounded-full overflow-hidden">
           <div
-            className="h-full bg-emerald-500 rounded-full transition-all duration-700"
+            className="h-full bg-emerald-500 rounded-full transition-[width] duration-700"
             style={{ width: `${progressPercent}%` }}
           />
         </div>

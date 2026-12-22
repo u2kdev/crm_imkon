@@ -15,6 +15,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity';
+import { UserPanel } from '../../user-panel/entities/user-panel.entity';
 
 @WebSocketGateway({
   cors: {
@@ -44,6 +45,8 @@ export class NotificationGateway
     private configService: ConfigService,
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
+    @InjectRepository(UserPanel)
+    private readonly userPanelRepo: Repository<UserPanel>,
   ) {}
 
   /**
@@ -57,7 +60,7 @@ export class NotificationGateway
     this.logger.log('WebSocket Gateway initialized');
   }
 
-  handleConnection(client: Socket) {
+  async handleConnection(client: Socket) {
     try {
       const token =
         client.handshake.auth?.token ||
@@ -80,6 +83,30 @@ export class NotificationGateway
         return;
       }
 
+      // Check if the account is still active. Client (user-panel) tokens use
+      // the user_panels table, staff tokens use users.
+      if (decoded.role === 'user') {
+        const panel = await this.userPanelRepo.findOne({
+          where: { id: userId },
+        });
+        if (!panel || !panel.isActive) {
+          this.logger.warn(
+            `User panel ${userId} is inactive or not found, disconnecting`,
+          );
+          client.disconnect();
+          return;
+        }
+      } else {
+        const user = await this.userRepo.findOne({ where: { id: userId } });
+        if (!user || !user.isActive) {
+          this.logger.warn(
+            `User ${userId} is inactive or not found, disconnecting`,
+          );
+          client.disconnect();
+          return;
+        }
+      }
+
       // Store user-socket mapping
       client.data.userId = userId;
       client.data.role = decoded.role;
@@ -92,9 +119,11 @@ export class NotificationGateway
       this.userRoles.set(userId, decoded.role);
 
       // Update lastLoginAt so "Oxirgi online" stays accurate
-      this.userRepo
-        .update(userId, { lastLoginAt: new Date() })
-        .catch(() => {});
+      if (decoded.role !== 'user') {
+        this.userRepo
+          .update(userId, { lastLoginAt: new Date() })
+          .catch(() => {});
+      }
 
       this.logger.log(
         `User ${userId} (${decoded.role}) connected - socket ${client.id}`,
@@ -146,9 +175,11 @@ export class NotificationGateway
         this.userRoles.delete(userId);
 
         // Update lastLoginAt when fully disconnected so "Oxirgi online" is accurate
-        this.userRepo
-          .update(userId, { lastLoginAt: new Date() })
-          .catch(() => {});
+        if (role !== 'user') {
+          this.userRepo
+            .update(userId, { lastLoginAt: new Date() })
+            .catch(() => {});
+        }
 
         // Operator ning barcha sessiyalari uzilganida — queue'dan olib tashlash
         if (role === 'operator' && this.asteriskService) {
@@ -205,13 +236,61 @@ export class NotificationGateway
   }
 
   /**
+   * P3: only chat participants may relay typing/read events.
+   * - user (client panel) may target only their own assigned admin;
+   * - admin may target only user panels assigned to that admin;
+   * - other staff roles and cross-chat targets are ignored.
+   */
+  private async canRelayChatEvent(
+    client: Socket,
+    targetUserId: string,
+  ): Promise<boolean> {
+    const senderId = client.data?.userId;
+    const role = client.data?.role;
+    if (!senderId || !targetUserId || !role) return false;
+
+    if (role === 'user') {
+      const panel = await this.userPanelRepo.findOne({
+        where: { id: senderId },
+        select: ['id', 'assignedAdminId'],
+      });
+      return !!panel?.assignedAdminId && panel.assignedAdminId === targetUserId;
+    }
+
+    if (role === 'admin') {
+      // Mirrors AdminService.getConversations: an admin participates in chats
+      // assigned to them and in shared conversations that already have history.
+      const panel = await this.userPanelRepo
+        .createQueryBuilder('panel')
+        .where('panel.id = :targetUserId', { targetUserId })
+        .andWhere(
+          '(panel.assignedAdminId = :senderId OR EXISTS (SELECT 1 FROM user_messages um WHERE um.user_panel_id = panel.id))',
+          { senderId },
+        )
+        .getOne();
+      return !!panel;
+    }
+
+    return false;
+  }
+
+  /**
    * Handle typing indicator
    */
   @SubscribeMessage('typing')
-  handleTyping(
+  async handleTyping(
     @ConnectedSocket() client: Socket,
     @MessageBody() data: { targetUserId: string; isTyping: boolean },
   ) {
+    if (!data?.targetUserId || !this.connectedUsers.has(data.targetUserId)) {
+      return;
+    }
+    if (!(await this.canRelayChatEvent(client, data.targetUserId))) {
+      this.logger.warn(
+        `Blocked typing relay from ${client.data?.userId} (${client.data?.role}) to ${data.targetUserId}: not a chat participant`,
+      );
+      return;
+    }
     this.server.to(`user_${data.targetUserId}`).emit('user-typing', {
       userId: client.data.userId,
       isTyping: data.isTyping,
@@ -222,10 +301,19 @@ export class NotificationGateway
    * Handle message read receipt via WebSocket
    */
   @SubscribeMessage('message-read')
-  handleMessageRead(
+  async handleMessageRead(
     @ConnectedSocket() client: Socket,
     @MessageBody() data: { messageId: string; targetUserId: string },
   ) {
+    if (!data?.targetUserId || !this.connectedUsers.has(data.targetUserId)) {
+      return;
+    }
+    if (!(await this.canRelayChatEvent(client, data.targetUserId))) {
+      this.logger.warn(
+        `Blocked message-read relay from ${client.data?.userId} (${client.data?.role}) to ${data.targetUserId}: not a chat participant`,
+      );
+      return;
+    }
     this.server.to(`user_${data.targetUserId}`).emit('message-read', {
       messageId: data.messageId,
       readBy: client.data.userId,

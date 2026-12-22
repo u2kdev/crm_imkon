@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { ClassSerializerInterceptor } from '@nestjs/common';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { RolesGuard } from './common/guards/roles.guard';
 import { DatabaseModule } from './database/database.module';
 import configuration from './config/configuration';
 import { AuthModule } from './modules/auth/auth.module';
@@ -15,6 +18,7 @@ import {
   OperatorModule,
   PublicModule,
   RopModule,
+  FilesModule,
 } from './modules';
 import { GatewayModule } from './modules/core/gateway';
 import { AsteriskModule } from './modules/asterisk';
@@ -30,24 +34,14 @@ import { RemindersModule } from './modules/reminders/reminders.module';
       load: [configuration],
     }),
 
-    ServeStaticModule.forRoot(
-      {
-        rootPath: join(__dirname, '..', 'uploads'),
-        serveRoot: '/uploads',
-        serveStaticOptions: {
-          index: false,
-          fallthrough: false,
-        },
+    ServeStaticModule.forRoot({
+      rootPath: join(__dirname, '..', 'public'),
+      serveRoot: '/bot',
+      serveStaticOptions: {
+        index: ['index.html'],
+        fallthrough: true,
       },
-      {
-        rootPath: join(__dirname, '..', 'public'),
-        serveRoot: '/bot',
-        serveStaticOptions: {
-          index: ['index.html'],
-          fallthrough: true,
-        },
-      },
-    ),
+    }),
 
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
@@ -74,11 +68,24 @@ import { RemindersModule } from './modules/reminders/reminders.module';
     TelegramBackupModule,
     GermanyLiveModule,
     RemindersModule,
+    FilesModule,
   ],
   providers: [
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ClassSerializerInterceptor,
     },
   ],
 })

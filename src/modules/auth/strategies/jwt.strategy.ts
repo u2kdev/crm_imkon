@@ -30,6 +30,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       role: user.role,
       fullName: user.fullName,
       sipExtension: user.sipExtension || null,
+      sessionId: payload.sid || null,
     };
   }
 }

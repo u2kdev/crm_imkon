@@ -26,6 +26,7 @@ import {
   LeadStatus,
   ROLE_ALLOWED_STATUSES,
   STATUS_FLOW,
+  OPERATOR_SUCCESS_STATUSES,
 } from '../../common/constants/lead-status.constant';
 import {
   OperatorLeadFilterDto,
@@ -38,6 +39,16 @@ import {
   EditLeadDto,
 } from './dto';
 import { CallRecordService } from '../asterisk/call-record.service';
+import { Income } from '../ceo/entities';
+import { PayrollService } from '../payroll/payroll.service';
+import {
+  formatLocalDate,
+  localMonthStart,
+  localMonthEnd,
+  localDayStart,
+  localWeekStart,
+  localMonthStartDate,
+} from '../../common/utils/date.util';
 
 @Injectable()
 export class OperatorService {
@@ -58,20 +69,83 @@ export class OperatorService {
     private countryRepository: Repository<Country>,
     @InjectRepository(User)
     private userRepository: Repository<User>,
+    @InjectRepository(Income)
+    private incomeRepository: Repository<Income>,
     @Inject(forwardRef(() => CallRecordService))
     private readonly callRecordService: CallRecordService,
+    private readonly payrollService: PayrollService,
   ) {}
+
+  /**
+   * BUG-07: Operator faqat currentRole === 'operator' bo'lgan leadni tahrirlaydi.
+   * Admin bosqichiga o'tgan lead operator uchun faqat o'qish uchun (read-only).
+   */
+  private assertOperatorCanEdit(lead: Lead): void {
+    if (lead.currentRole && lead.currentRole !== 'operator') {
+      throw new BadRequestException(
+        "Lead boshqa bosqichga o'tgan — operator faqat ko'rishi mumkin, tahrirlash mumkin emas",
+      );
+    }
+  }
+
+  /**
+   * BUG-07: Lead to'lovini CEO incomes jadvali bilan sinxronlaydi.
+   */
+  private async syncLeadPaymentIncome(
+    lead: Lead,
+    operatorId: string,
+    payment: {
+      amount?: number;
+      currency?: string;
+      method?: string;
+    },
+  ): Promise<void> {
+    const existing = await this.incomeRepository.findOne({
+      where: { leadId: lead.id, category: 'service' },
+    });
+    const amount = payment.amount ?? lead.paymentAmount ?? 0;
+    if (!amount || Number(amount) <= 0) {
+      if (existing) {
+        await this.incomeRepository.delete(existing.id);
+      }
+      return;
+    }
+    const currency = payment.currency || lead.paymentCurrency || 'USD';
+    const title = `Lead to'lovi: ${lead.firstName || ''} ${lead.lastName || ''}`.trim();
+    const description = payment.method
+      ? `To'lov usuli: ${payment.method}`
+      : undefined;
+
+    if (existing) {
+      existing.title = title;
+      existing.amount = amount;
+      existing.currency = currency;
+      existing.description = description as any;
+      existing.incomeDate = existing.incomeDate || new Date();
+      await this.incomeRepository.save(existing);
+    } else {
+      await this.incomeRepository.save({
+        leadId: lead.id,
+        title,
+        description,
+        amount,
+        currency,
+        category: 'service',
+        incomeDate: new Date(),
+        createdById: operatorId,
+      });
+    }
+  }
+
+  private async removeLeadPaymentIncome(leadId: string): Promise<void> {
+    await this.incomeRepository.delete({ leadId, category: 'service' });
+  }
 
   // ==================== DASHBOARD ====================
 
   // Operator muvaffaqiyatli deb belgilagan lead, keyinchalik adminga o'tsa ham operator KPI'sida qoladi
-  private readonly SUCCESS_STATUSES = [
-    LeadStatus.SUCCESS_BY_OPERATOR,
-    LeadStatus.ASSIGNED_TO_ADMIN,
-    LeadStatus.IN_PROGRESS,
-    LeadStatus.WAITING_DOCUMENTS,
-    LeadStatus.SUCCESSFULLY,
-  ];
+  // BUG-08: Use unified OPERATOR_SUCCESS_STATUSES
+  private readonly SUCCESS_STATUSES = OPERATOR_SUCCESS_STATUSES;
 
   /**
    * Operator Dashboard
@@ -189,14 +263,15 @@ export class OperatorService {
       order: { reminderDate: 'ASC' },
     });
 
-    // Eslatmalar uchun lead ma'lumotlarini olish
+    // Eslatmalar uchun lead ma'lumotlarini olish (SEC-17: verify ownership)
     const remindersWithLead = await Promise.all(
       todayReminders.slice(0, 5).map(async (r) => {
         let leadName = '';
         let phone = '';
         if (r.leadId) {
+          // Only fetch lead info if it belongs to this operator
           const lead = await this.leadRepository.findOne({
-            where: { id: r.leadId },
+            where: { id: r.leadId, operatorId },
             select: ['id', 'firstName', 'lastName', 'phone'],
           });
           if (lead) {
@@ -295,10 +370,10 @@ export class OperatorService {
       const d = new Date();
       d.setDate(d.getDate() - i);
       d.setHours(0, 0, 0, 0);
-      const dateKey = d.toISOString().slice(0, 10);
+      const dateKey = formatLocalDate(d);
       weeklyChart.push({
         day: dayNames[d.getDay()],
-        date: d.toISOString().slice(5, 10),
+        date: dateKey.slice(5),
         processed: processedMap.get(dateKey) || 0,
         successful: successMap.get(dateKey) || 0,
         calls: callsByDayMap.get(dateKey) || 0,
@@ -489,6 +564,8 @@ export class OperatorService {
       throw new NotFoundException('Lead topilmadi yoki sizga tegishli emas');
     }
 
+    this.assertOperatorCanEdit(lead);
+
     // Terminal statusdagi leadlarni tahrirlash mumkin emas
     const terminalStatuses = [
       LeadStatus.BLOCKED,
@@ -556,6 +633,8 @@ export class OperatorService {
     if (!lead) {
       throw new NotFoundException('Lead topilmadi yoki sizga tegishli emas');
     }
+
+    this.assertOperatorCanEdit(lead);
 
     // Operator faqat belgilangan statuslarni qo'ya oladi
     const allowedStatuses = ROLE_ALLOWED_STATUSES.operator;
@@ -633,6 +712,15 @@ export class OperatorService {
 
     await this.leadRepository.save(lead);
 
+    // BUG-07: payment sync with CEO incomes
+    if (lead.paymentReceived) {
+      await this.syncLeadPaymentIncome(lead, operatorId, {
+        amount: lead.paymentAmount,
+        currency: lead.paymentCurrency,
+        method: lead.paymentMethod,
+      });
+    }
+
     return { success: true, message: 'Lead statusi yangilandi', lead };
   }
 
@@ -655,6 +743,8 @@ export class OperatorService {
       throw new NotFoundException('Lead topilmadi yoki sizga tegishli emas');
     }
 
+    this.assertOperatorCanEdit(lead);
+
     if (lead.paymentReceived) {
       throw new BadRequestException(
         "Bu lead uchun to'lov allaqachon qabul qilingan",
@@ -674,6 +764,13 @@ export class OperatorService {
     }
 
     await this.leadRepository.save(lead);
+
+    // BUG-07: sync payment with CEO incomes
+    await this.syncLeadPaymentIncome(lead, operatorId, {
+      amount: dto.amount,
+      currency: dto.currency || 'USD',
+      method: dto.paymentMethod,
+    });
 
     // Izoh qo'shish
     await this.noteRepository.save({
@@ -723,6 +820,8 @@ export class OperatorService {
       throw new NotFoundException('Lead topilmadi yoki sizga tegishli emas');
     }
 
+    this.assertOperatorCanEdit(lead);
+
     if (!file) {
       throw new BadRequestException('Fayl yuklanmadi');
     }
@@ -771,6 +870,8 @@ export class OperatorService {
     if (!lead) {
       throw new NotFoundException('Lead topilmadi yoki sizga tegishli emas');
     }
+
+    this.assertOperatorCanEdit(lead);
 
     const document = await this.documentRepository.save({
       leadId: lead.id,
@@ -823,13 +924,31 @@ export class OperatorService {
       throw new NotFoundException('Lead topilmadi yoki sizga tegishli emas');
     }
 
+    this.assertOperatorCanEdit(lead);
+
+    // SEC-19: operator audioUrl orqali uploads/ ichidagi boshqa fayllarni
+    // ko'rsatib qo'yishi mumkin emas — faqat uploads/notes/ ichidagi faylga ruxsat
+    let audioUrl: string | undefined;
+    if (dto.audioUrl) {
+      const normalized = dto.audioUrl.trim().replace(/\\/g, '/');
+      if (
+        normalized.includes('..') ||
+        !/^\/?uploads\/notes\/[A-Za-z0-9._-]+$/.test(normalized)
+      ) {
+        throw new BadRequestException(
+          "audioUrl faqat uploads/notes/ papkasidagi faylga ishora qilishi mumkin",
+        );
+      }
+      audioUrl = normalized.startsWith('/') ? normalized : `/${normalized}`;
+    }
+
     const note = await this.noteRepository.save({
       leadId: lead.id,
       userId: operatorId,
       content: dto.content,
       callDuration: dto.callDuration,
       callResult: dto.callResult,
-      audioUrl: dto.audioUrl,
+      audioUrl,
       noteType: dto.callDuration ? 'call' : 'note',
     });
 
@@ -871,6 +990,15 @@ export class OperatorService {
    * Eslatma yaratish
    */
   async createReminder(dto: CreateReminderDto, operatorId: string) {
+    // SEC-17: Verify lead belongs to this operator (if leadId provided)
+    if (dto.leadId) {
+      const lead = await this.leadRepository.findOne({
+        where: { id: dto.leadId, operatorId },
+      });
+      if (!lead) {
+        throw new NotFoundException('Lead topilmadi yoki sizga tegishli emas');
+      }
+    }
     return this.reminderRepository.save({
       userId: operatorId,
       title: dto.title,
@@ -1037,13 +1165,10 @@ export class OperatorService {
    * Mening statistikam
    */
   async getMyStats(operatorId: string) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const thisWeekStart = new Date(today);
-    thisWeekStart.setDate(today.getDate() - today.getDay());
-
-    const thisMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    // B4: use local boundaries (not UTC) and ISO week Monday–Sunday.
+    const today = localDayStart();
+    const thisWeekStart = localWeekStart(today);
+    const thisMonthStart = localMonthStartDate(today);
 
     // Bugungi
     const todaySuccess = await this.leadRepository.count({
@@ -1132,6 +1257,7 @@ export class OperatorService {
 
   /**
    * Hujjat detallari — H9: Ownership check
+   * SEC-17: Deny access if lead has no operatorId (admin's manual leads)
    */
   async getDocumentDetails(documentId: string, operatorId: string) {
     const document = await this.documentRepository.findOne({
@@ -1143,10 +1269,11 @@ export class OperatorService {
       throw new NotFoundException('Hujjat topilmadi');
     }
 
-    // H9: Operator faqat o'z leadlariga tegishli hujjatlarni ko'ra oladi
+    // SEC-17: Operator can only access documents for their own leads
+    // If lead is null or lead.operatorId is null (admin manual lead), deny access
     if (
-      document.lead &&
-      (document.lead as any).operatorId &&
+      !document.lead ||
+      !(document.lead as any).operatorId ||
       (document.lead as any).operatorId !== operatorId
     ) {
       throw new NotFoundException('Hujjat topilmadi');
@@ -1157,6 +1284,7 @@ export class OperatorService {
 
   /**
    * Hujjatni tekshirish — H9: Ownership check
+   * SEC-17: Deny access if lead has no operatorId (admin's manual leads)
    */
   async reviewDocument(
     documentId: string,
@@ -1172,13 +1300,24 @@ export class OperatorService {
       throw new NotFoundException('Hujjat topilmadi');
     }
 
-    // H9: Operator faqat o'z leadlariga tegishli hujjatlarni tekshira oladi
+    // SEC-17: Operator can only review documents for their own leads
+    // If lead is null or lead.operatorId is null (admin manual lead), deny access
     if (
-      document.lead &&
-      (document.lead as any).operatorId &&
+      !document.lead ||
+      !(document.lead as any).operatorId ||
       (document.lead as any).operatorId !== operatorId
     ) {
       throw new NotFoundException('Hujjat topilmadi');
+    }
+
+    // BUG-07: admin bosqichidagi lead hujjatini operator o'zgartira olmaydi
+    if (
+      (document.lead as any).currentRole &&
+      (document.lead as any).currentRole !== 'operator'
+    ) {
+      throw new BadRequestException(
+        "Lead boshqa bosqichga o'tgan — operator faqat ko'rishi mumkin",
+      );
     }
 
     document.status = data.status as any;
@@ -1273,12 +1412,21 @@ export class OperatorService {
       throw new NotFoundException('Lead topilmadi');
     }
 
+    this.assertOperatorCanEdit(lead);
+
     lead.paymentStatus = 'confirmed';
     lead.paymentMethod = data.method;
     lead.paymentConfirmedAt = new Date();
     lead.paymentConfirmedBy = operatorId;
 
     await this.leadRepository.save(lead);
+
+    // BUG-07: sync payment with CEO incomes
+    await this.syncLeadPaymentIncome(lead, operatorId, {
+      amount: lead.paymentAmount,
+      currency: lead.paymentCurrency,
+      method: data.method,
+    });
 
     return { success: true, message: "To'lov tasdiqlandi" };
   }
@@ -1299,11 +1447,22 @@ export class OperatorService {
       throw new NotFoundException('Lead topilmadi');
     }
 
+    this.assertOperatorCanEdit(lead);
+
+    // BUG-07: reset paymentReceived so the lead doesn't stay in a deadlock
     lead.paymentStatus = 'rejected';
+    lead.paymentReceived = false;
+    lead.paymentReceivedAt = null as any;
+    lead.paymentReceivedById = null as any;
+    lead.paymentConfirmedAt = null as any;
+    lead.paymentConfirmedBy = null as any;
     lead.paymentRejectedAt = new Date();
     lead.paymentRejectedReason = data.reason;
 
     await this.leadRepository.save(lead);
+
+    // BUG-07: remove linked income from CEO finances
+    await this.removeLeadPaymentIncome(lead.id);
 
     return { success: true, message: "To'lov rad etildi" };
   }
@@ -1403,113 +1562,30 @@ export class OperatorService {
    * Hozirgi bonusPerLead: kpiSettings.bonusPerLead
    */
   async getSalaryHistory(operatorId: string) {
+    // BUG-03: unified payroll calculation (counted_for_kpi + rate history)
     const user = await this.userRepository.findOne({
       where: { id: operatorId },
-      select: ['id', 'salary', 'kpiSettings'],
+      select: ['id'],
     });
     if (!user) throw new NotFoundException('Foydalanuvchi topilmadi');
-
-    const salary = user.salary ? Number(user.salary) : 0;
-    const kpiSettings = user.kpiSettings || {};
-    const currentBonus = kpiSettings.bonusPerLead ? Number(kpiSettings.bonusPerLead) : 0;
-    const history: { bonusPerLead: number; changedAt: string }[] = kpiSettings.history || [];
-
-    const monthNames = [
-      'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun',
-      'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr',
-    ];
-
-    const now = new Date();
-    const sinceDate = new Date(now.getFullYear(), now.getMonth() - 5, 1);
-
-    // Raw SQL — eng ishonchli usul
-    // lead_history dan operator success ga o'tkazgan lidlarni oy bo'yicha sanash
-    const rows: { month: string; cnt: string }[] = await this.leadRepository.manager.query(
-      `SELECT TO_CHAR(lh.created_at, 'YYYY-MM') as month,
-              COUNT(DISTINCT lh.lead_id)::text as cnt
-       FROM lead_history lh
-       JOIN leads l ON l.id = lh.lead_id
-       WHERE l.operator_id = $1
-         AND lh.to_status = 'success_by_operator'
-         AND lh.created_at >= $2
-       GROUP BY TO_CHAR(lh.created_at, 'YYYY-MM')`,
-      [operatorId, sinceDate],
-    );
-
-    const countMap = new Map<string, number>();
-    for (const row of rows) {
-      countMap.set(row.month, parseInt(row.cnt || '0', 10));
-    }
-
-    const months: any[] = [];
-
-    for (let i = 0; i < 6; i++) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const year = d.getFullYear();
-      const month = d.getMonth();
-      const lastDay = new Date(year, month + 1, 0, 23, 59, 59, 999);
-      const monthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
-
-      // bonusPerLead for this month
-      const sorted = [...history].sort(
-        (a, b) => new Date(a.changedAt).getTime() - new Date(b.changedAt).getTime(),
-      );
-      let bonusForMonth = currentBonus;
-      if (sorted.length > 0) {
-        bonusForMonth = sorted[0].bonusPerLead;
-        for (let h = 0; h < sorted.length; h++) {
-          if (new Date(sorted[h].changedAt) <= lastDay) {
-            bonusForMonth = h < sorted.length - 1
-              ? sorted[h + 1].bonusPerLead
-              : currentBonus;
-          }
-        }
-      }
-
-      const successCount = countMap.get(monthKey) || 0;
-
-      months.push({
-        month: monthKey,
-        label: `${monthNames[month]} ${year}`,
-        dateFrom: new Date(year, month, 1).toISOString().slice(0, 10),
-        dateTo: new Date(year, month + 1, 0).toISOString().slice(0, 10),
-        successCount,
-        bonusPerLead: bonusForMonth,
-        bonus: bonusForMonth * successCount,
-        salary,
-        total: salary + bonusForMonth * successCount,
-        isCurrent: i === 0,
-      });
-    }
-
-    return months;
+    return this.payrollService.getSalaryHistory(operatorId, 6);
   }
 
   /**
-   * Muvaffaqiyatli lidlar ro'yxati — lead_history asosida (salary-history bilan bir xil mantiq)
-   * Bu yerda lead_history.to_status = 'success_by_operator' bo'lgan leadlarni qaytaradi
+   * Muvaffaqiyatli lidlar ro'yxati — BUG-03: bir xil PayrollService mantiq
+   * (counted_for_kpi, deleted_at IS NULL, konversiya sanasi).
    */
   async getSuccessLeadsList(operatorId: string, dateFrom?: string, dateTo?: string) {
     const now = new Date();
-    const df = dateFrom || new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-    const dt = dateTo || new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
+    const df = dateFrom || localMonthStart(now.getFullYear(), now.getMonth());
+    const dt = dateTo || localMonthEnd(now.getFullYear(), now.getMonth());
 
-    // lead_history dan operator success ga o'tkazgan DISTINCT lead_id larni olish
-    const rows: { lead_id: string }[] = await this.leadRepository.manager.query(
-      `SELECT DISTINCT lh.lead_id
-       FROM lead_history lh
-       JOIN leads l ON l.id = lh.lead_id
-       WHERE l.operator_id = $1
-         AND lh.to_status = 'success_by_operator'
-         AND lh.created_at >= $2::date
-         AND lh.created_at < ($3::date + interval '1 day')
-       ORDER BY lh.lead_id`,
-      [operatorId, df, dt],
+    const leadIds = await this.payrollService.getCountedLeadIds(
+      operatorId,
+      df,
+      dt,
     );
-
-    if (rows.length === 0) return [];
-
-    const leadIds = rows.map((r) => r.lead_id);
+    if (leadIds.length === 0) return [];
 
     // Lead ma'lumotlarini olish
     const leads = await this.leadRepository

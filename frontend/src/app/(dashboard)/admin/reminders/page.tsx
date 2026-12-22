@@ -91,27 +91,27 @@ const getTimeStatus = (dateStr: string, isCompleted: boolean) => {
   if (isCompleted)
     return {
       label: 'Bajarildi',
-      color: '#10b981',
+      color: '#2FAE6E',
       bgClass: 'bg-emerald-500/10',
     };
   const diff = new Date(dateStr).getTime() - Date.now();
   if (diff < 0)
     return {
       label: "Muddati o'tdi",
-      color: '#ef4444',
+      color: '#E25B55',
       bgClass: 'bg-rose-500/10',
     };
   if (diff < 3600000)
     return {
       label: '1 soatdan kam',
-      color: '#f59e0b',
+      color: '#8FA1B3',
       bgClass: 'bg-amber-500/10',
     };
   if (diff < 86400000)
-    return { label: 'Bugun', color: '#3b82f6', bgClass: 'bg-blue-500/10' };
+    return { label: 'Bugun', color: '#22C4EE', bgClass: 'bg-blue-500/10' };
   return {
     label: 'Rejalashtirilgan',
-    color: '#6366f1',
+    color: '#0D9DC7',
     bgClass: 'bg-indigo-500/10',
   };
 };
@@ -382,23 +382,23 @@ export default function AdminRemindersPage() {
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: 'Jami', value: stats.total, color: '#6366f1', icon: Bell },
+          { label: 'Jami', value: stats.total, color: '#0D9DC7', icon: Bell },
           {
             label: 'Kutilmoqda',
             value: stats.pending,
-            color: '#f59e0b',
+            color: '#8FA1B3',
             icon: Timer,
           },
           {
             label: 'Bajarilgan',
             value: stats.completed,
-            color: '#10b981',
+            color: '#2FAE6E',
             icon: CheckCircle2,
           },
           {
             label: "Muddati o'tgan",
             value: stats.overdue,
-            color: '#ef4444',
+            color: '#E25B55',
             icon: AlertTriangle,
           },
         ].map((s) => (
@@ -415,7 +415,7 @@ export default function AdminRemindersPage() {
                       : 'overdue',
               )
             }
-            className={`crm-card rounded-xl p-3 flex items-center gap-3 text-left transition-all hover:ring-1 ${
+            className={`crm-card rounded-xl p-3 flex items-center gap-3 text-left transition hover:ring-1 ${
               (filter === 'all' && s.label === 'Jami') ||
               (filter === 'pending' && s.label === 'Kutilmoqda') ||
               (filter === 'completed' && s.label === 'Bajarilgan') ||
@@ -595,7 +595,7 @@ export default function AdminRemindersPage() {
                 return (
                   <div
                     key={reminder.id}
-                    className={`crm-card rounded-xl p-3.5 transition-all ${
+                    className={`crm-card rounded-xl p-3.5 transition ${
                       reminder.isCompleted
                         ? 'opacity-50'
                         : isOverdue

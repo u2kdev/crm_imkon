@@ -16,6 +16,7 @@ import {
   VacancyLink,
   VacancyQuestion,
 } from '../core/vacancy/entities/vacancy.entity';
+import { RopModule } from '../rop/rop.module';
 
 /**
  * PUBLIC MODULE - TZ v2.0
@@ -48,6 +49,7 @@ import {
       VacancyLink,
       VacancyQuestion,
     ]),
+    RopModule,
   ],
   controllers: [PublicController],
   providers: [PublicService],

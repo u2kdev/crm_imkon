@@ -177,7 +177,7 @@ export default function UserNotificationsPage() {
           <button
             key={f.key}
             onClick={() => setFilter(f.key)}
-            className={`flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center justify-center gap-1 sm:gap-1.5 flex-shrink-0 whitespace-nowrap ${
+            className={`flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium transition flex items-center justify-center gap-1 sm:gap-1.5 flex-shrink-0 whitespace-nowrap ${
               filter === f.key
                 ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'

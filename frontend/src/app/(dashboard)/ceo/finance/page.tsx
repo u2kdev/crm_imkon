@@ -1,8 +1,10 @@
 ﻿'use client';
+import { formatLocalDate } from '@/lib/date';
 
 import { useEffect, useState, useCallback } from 'react';
 import { ceoApi } from '@/lib/api';
 import { useToast } from '@/components/ui/Toast';
+import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Button, Modal } from '@/components/ui';
@@ -46,6 +48,8 @@ import {
   AreaChart,
   Area,
 } from 'recharts';
+import { CHART_RAMP, ACCENT, ECON_POSITIVE, ECON_NEGATIVE, STEEL, MUTED } from '@/components/dashboard/palette';
+import { PageHeader } from '@/components/dashboard/PageHeader';
 
 interface Expense {
   id: string;
@@ -72,12 +76,12 @@ interface Income {
 interface FinanceReport {
   period: { startDate: string; endDate: string };
   monthly: {
-    income: Array<{ month: string; income: string }>;
-    expense: Array<{ month: string; expense: string }>;
+    income: Array<{ month: string; currency?: string; income: string | number }>;
+    expense: Array<{ month: string; currency?: string; expense: string | number }>;
   };
   byCategory: {
-    income: Array<{ category: string; total: string }>;
-    expense: Array<{ category: string; total: string }>;
+    income: Array<{ category: string; currency?: string; total: string | number }>;
+    expense: Array<{ category: string; currency?: string; total: string | number }>;
   };
 }
 
@@ -103,15 +107,7 @@ const expenseCategories = [
 ];
 const incomeCategories = ['service', 'lead', 'bonus', 'other'];
 
-const PIE_COLORS = [
-  '#10b981',
-  '#3b82f6',
-  '#f59e0b',
-  '#8b5cf6',
-  '#ef4444',
-  '#f97316',
-  '#6b7280',
-];
+const PIE_COLORS = CHART_RAMP;
 
 const tooltipStyleFlat = {
   borderRadius: '12px',
@@ -136,15 +132,15 @@ const categoryIcons: Record<string, React.ElementType> = {
 };
 
 const categoryColors: Record<string, string> = {
-  salary: 'text-blue-400 bg-blue-500/10',
-  rent: 'text-orange-400 bg-orange-500/10',
-  marketing: 'text-purple-400 bg-purple-500/10',
-  equipment: 'text-cyan-400 bg-cyan-500/10',
-  utilities: 'text-yellow-400 bg-yellow-500/10',
-  service: 'text-emerald-400 bg-emerald-500/10',
-  lead: 'text-sky-400 bg-sky-500/10',
-  bonus: 'text-pink-400 bg-pink-500/10',
-  other: 'text-gray-400 bg-gray-500/10',
+  salary: 'text-[var(--accent-primary)] bg-[var(--accent-muted)]',
+  rent: 'text-[var(--accent-primary)] bg-[var(--accent-muted)]',
+  marketing: 'text-[var(--accent-primary)] bg-[var(--accent-muted)]',
+  equipment: 'text-[var(--accent-primary)] bg-[var(--accent-muted)]',
+  utilities: 'text-[var(--accent-primary)] bg-[var(--accent-muted)]',
+  service: 'text-[var(--accent-primary)] bg-[var(--accent-muted)]',
+  lead: 'text-[var(--accent-primary)] bg-[var(--accent-muted)]',
+  bonus: 'text-[var(--accent-primary)] bg-[var(--accent-muted)]',
+  other: 'text-[var(--text-muted)] bg-[var(--bg-surface)]',
 };
 
 function FinancePageSkeleton() {
@@ -224,6 +220,7 @@ export default function CeoFinancePage() {
     clientName: '',
   });
   const toast = useToast();
+  const confirm = useConfirm();
 
   const limit = 15;
   const [searchQuery, setSearchQuery] = useState('');
@@ -269,7 +266,7 @@ export default function CeoFinancePage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${activeTab === 'expenses' ? 'xarajatlar' : 'daromadlar'}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${activeTab === 'expenses' ? 'xarajatlar' : 'daromadlar'}-${formatLocalDate(new Date())}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success('Fayl yuklab olindi');
@@ -423,7 +420,15 @@ export default function CeoFinancePage() {
   };
 
   const handleDelete = async (type: 'expense' | 'income', id: string) => {
-    if (!confirm(type === 'expense' ? "Xarajatni o'chirishni tasdiqlaysizmi?" : "Daromadni o'chirishni tasdiqlaysizmi?")) return;
+    const ok = await confirm({
+      title: "O'chirishni tasdiqlash",
+      message:
+        type === 'expense'
+          ? "Xarajatni o'chirishni tasdiqlaysizmi?"
+          : "Daromadni o'chirishni tasdiqlaysizmi?",
+      confirmText: "O'chirish",
+    });
+    if (!ok) return;
     try {
       if (type === 'expense') {
         await ceoApi.deleteExpense(id);
@@ -463,8 +468,13 @@ export default function CeoFinancePage() {
 
   // Build chart data
   const trendData = (() => {
-    const monthlyIncome = report?.monthly?.income || [];
-    const monthlyExpense = report?.monthly?.expense || [];
+    // BUG-13: don't mix currencies — show primary currency (UZS)
+    const monthlyIncome = (report?.monthly?.income || []).filter(
+      (m) => !m.currency || m.currency === 'UZS',
+    );
+    const monthlyExpense = (report?.monthly?.expense || []).filter(
+      (m) => !m.currency || m.currency === 'UZS',
+    );
     const months = new Set([
       ...monthlyIncome.map((m) => m.month),
       ...monthlyExpense.map((m) => m.month),
@@ -489,46 +499,45 @@ export default function CeoFinancePage() {
       />
 
       {/* Header */}
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-extrabold text-[var(--text-primary)] tracking-tight">
-            Moliya
-          </h1>
-          <p className="text-sm text-[var(--text-muted)] mt-0.5">
-            Daromad, xarajat va foyda tahlili
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            onClick={exportToExcel}
-            variant="outline"
-            className="h-9 text-xs"
-          >
-            <FileSpreadsheet className="h-3.5 w-3.5 mr-1.5" />
-            Excel
-          </Button>
-          <button
-            onClick={() => openModal('income')}
-            className="inline-flex items-center gap-1.5 px-4 h-9 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Daromad
-          </button>
-          <button
-            onClick={() => openModal('expense')}
-            className="inline-flex items-center gap-1.5 px-4 h-9 text-xs font-semibold rounded-xl bg-red-600 hover:bg-red-700 text-white shadow-sm transition-all"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Xarajat
-          </button>
-          <button
-            onClick={fetchData}
-            className="w-9 h-9 rounded-xl border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition-all"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Moliya"
+        subtitle="Daromad, xarajat va foyda tahlili"
+        icon={Wallet}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              onClick={exportToExcel}
+              variant="outline"
+              className="h-9 text-xs"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5 mr-1.5" />
+              Excel
+            </Button>
+            <button
+              onClick={() => openModal('income')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--econ-positive)] px-3.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-110"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Daromad
+            </button>
+            <button
+              onClick={() => openModal('expense')}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--econ-negative-line)] bg-[var(--econ-negative-soft)] px-3.5 text-xs font-semibold text-[var(--econ-negative)] transition-colors hover:bg-[var(--econ-negative-soft)]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Xarajat
+            </button>
+            <button
+              onClick={fetchData}
+              aria-label="Ma'lumotlarni yangilash"
+              title="Yangilash"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-primary)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        }
+      />
 
       {/* Stats Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -537,14 +546,14 @@ export default function CeoFinancePage() {
           style={{ background: 'var(--bg-card)' }}
         >
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-              <TrendingUp className="h-4 w-4 text-emerald-500" />
+            <div className="w-8 h-8 rounded-lg bg-[var(--econ-positive-soft)] flex items-center justify-center">
+              <TrendingUp className="h-4 w-4 text-[var(--econ-positive)]" />
             </div>
             <span className="text-[11px] text-[var(--text-muted)] font-medium">
               Daromad
             </span>
           </div>
-          <p className="text-xl font-black text-emerald-500 tracking-tight">
+          <p className="text-xl font-black text-[var(--econ-positive)] tracking-tight">
             {formatShortCurrency(totalIncome)}
           </p>
           <p className="text-[10px] text-[var(--text-dim)] mt-0.5">
@@ -557,14 +566,14 @@ export default function CeoFinancePage() {
           style={{ background: 'var(--bg-card)' }}
         >
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center">
-              <TrendingDown className="h-4 w-4 text-red-500" />
+            <div className="w-8 h-8 rounded-lg bg-[var(--econ-negative-soft)] flex items-center justify-center">
+              <TrendingDown className="h-4 w-4 text-[var(--econ-negative)]" />
             </div>
             <span className="text-[11px] text-[var(--text-muted)] font-medium">
               Xarajat
             </span>
           </div>
-          <p className="text-xl font-black text-red-500 tracking-tight">
+          <p className="text-xl font-black text-[var(--econ-negative)] tracking-tight">
             {formatShortCurrency(totalExpense)}
           </p>
           <p className="text-[10px] text-[var(--text-dim)] mt-0.5">
@@ -577,15 +586,15 @@ export default function CeoFinancePage() {
           style={{ background: 'var(--bg-card)' }}
         >
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
-              <Wallet className="h-4 w-4 text-blue-500" />
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center">
+              <Wallet className="h-4 w-4 text-[var(--accent-primary)]" />
             </div>
             <span className="text-[11px] text-[var(--text-muted)] font-medium">
               Sof foyda
             </span>
           </div>
           <p
-            className={`text-xl font-black tracking-tight ${netProfit >= 0 ? 'text-blue-500' : 'text-red-500'}`}
+            className={`text-xl font-black tracking-tight ${netProfit >= 0 ? 'text-[var(--econ-positive)]' : 'text-[var(--econ-negative)]'}`}
           >
             {netProfit >= 0 ? '+' : ''}
             {formatShortCurrency(netProfit)}
@@ -598,19 +607,19 @@ export default function CeoFinancePage() {
           style={{ background: 'var(--bg-card)' }}
         >
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-8 h-8 rounded-lg bg-violet-500/10 flex items-center justify-center">
-              <Receipt className="h-4 w-4 text-violet-500" />
+            <div className="w-8 h-8 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center">
+              <Receipt className="h-4 w-4 text-[var(--accent-primary)]" />
             </div>
             <span className="text-[11px] text-[var(--text-muted)] font-medium">
               Rentabellik
             </span>
           </div>
-          <p className="text-xl font-black text-violet-500 tracking-tight">
+          <p className="text-xl font-black text-[var(--accent-primary)] tracking-tight">
             {profitMargin}%
           </p>
           <div className="mt-1.5 h-1.5 bg-[var(--bg-surface)] rounded-full overflow-hidden">
             <div
-              className="h-full bg-violet-500 rounded-full transition-all"
+              className="h-full bg-[var(--accent-primary)] rounded-full transition-[width]"
               style={{
                 width: `${Math.min(100, Math.max(0, parseFloat(profitMargin)))}%`,
               }}
@@ -624,16 +633,16 @@ export default function CeoFinancePage() {
         {/* Left: Transactions (2 cols) */}
         <div className="lg:col-span-2 space-y-3">
           {/* Tabs + Search */}
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               className="flex gap-1 p-1 rounded-xl border border-[var(--border-primary)]"
               style={{ background: 'var(--bg-card)' }}
             >
               <button
                 onClick={() => setActiveTab('expenses')}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
                   activeTab === 'expenses'
-                    ? 'bg-red-500/15 text-red-400'
+                    ? 'bg-[var(--econ-negative-soft)] text-[var(--econ-negative)]'
                     : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -642,9 +651,9 @@ export default function CeoFinancePage() {
               </button>
               <button
                 onClick={() => setActiveTab('incomes')}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
                   activeTab === 'incomes'
-                    ? 'bg-emerald-500/15 text-emerald-400'
+                    ? 'bg-[var(--econ-positive-soft)] text-[var(--econ-positive)]'
                     : 'text-[var(--text-dim)] hover:text-[var(--text-primary)]'
                 }`}
               >
@@ -652,14 +661,14 @@ export default function CeoFinancePage() {
                 {incomeMeta.total})
               </button>
             </div>
-            <div className="relative">
+            <div className="relative w-full sm:w-auto">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--text-dim)]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Qidirish..."
-                className="pl-9 pr-3 py-2 text-xs rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:ring-2 focus:ring-[var(--accent)]/20 outline-none w-48 transition-all"
+                className="pl-9 pr-3 py-2 text-xs rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:ring-2 focus:ring-[var(--accent)]/20 outline-none w-full sm:w-48 transition"
               />
             </div>
           </div>
@@ -755,7 +764,7 @@ export default function CeoFinancePage() {
                             </span>
                           </div>
                           <div className="col-span-2 text-right">
-                            <span className="text-sm font-bold text-red-400">
+                            <span className="text-sm font-bold text-[var(--econ-negative)]">
                               -{formatCurrency(exp.amount)}
                             </span>
                           </div>
@@ -763,7 +772,7 @@ export default function CeoFinancePage() {
                             <button onClick={() => openEditModal('expense', exp)} className="p-1.5 rounded-lg hover:bg-blue-500/10 text-[var(--text-dim)] hover:text-blue-400 transition-colors">
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
-                            <button onClick={() => handleDelete('expense', exp.id)} className="p-1.5 rounded-lg hover:bg-red-500/10 text-[var(--text-dim)] hover:text-red-400 transition-colors">
+                            <button onClick={() => handleDelete('expense', exp.id)} className="p-1.5 rounded-lg hover:bg-[var(--econ-negative)]/10 text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors">
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </div>
@@ -833,7 +842,7 @@ export default function CeoFinancePage() {
                           </span>
                         </div>
                         <div className="col-span-2 text-right">
-                          <span className="text-sm font-bold text-emerald-400">
+                          <span className="text-sm font-bold text-[var(--econ-positive)]">
                             +{formatCurrency(inc.amount)}
                           </span>
                         </div>
@@ -841,7 +850,7 @@ export default function CeoFinancePage() {
                           <button onClick={() => openEditModal('income', inc)} className="p-1.5 rounded-lg hover:bg-blue-500/10 text-[var(--text-dim)] hover:text-blue-400 transition-colors">
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
-                          <button onClick={() => handleDelete('income', inc.id)} className="p-1.5 rounded-lg hover:bg-red-500/10 text-[var(--text-dim)] hover:text-red-400 transition-colors">
+                          <button onClick={() => handleDelete('income', inc.id)} className="p-1.5 rounded-lg hover:bg-[var(--econ-negative)]/10 text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors">
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -933,10 +942,10 @@ export default function CeoFinancePage() {
                     >
                       <stop
                         offset="5%"
-                        stopColor="#10b981"
-                        stopOpacity={0.25}
+                        stopColor="ECON_POSITIVE"
+                        stopOpacity={0.2}
                       />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="95%" stopColor="ECON_POSITIVE" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient
                       id="colorExpense"
@@ -947,25 +956,25 @@ export default function CeoFinancePage() {
                     >
                       <stop
                         offset="5%"
-                        stopColor="#ef4444"
-                        stopOpacity={0.25}
+                        stopColor="ECON_NEGATIVE"
+                        stopOpacity={0.2}
                       />
-                      <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+                      <stop offset="95%" stopColor="ECON_NEGATIVE" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
                     strokeDasharray="3 3"
                     vertical={false}
-                    stroke="rgba(78,124,255,0.06)"
+                    stroke="var(--border-secondary)"
                   />
                   <XAxis
                     dataKey="name"
-                    tick={{ fontSize: 10, fill: '#5f7ea0' }}
+                    tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: '#5f7ea0' }}
+                    tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
                     axisLine={false}
                     tickLine={false}
                     width={45}
@@ -987,16 +996,16 @@ export default function CeoFinancePage() {
                   <Area
                     type="monotone"
                     dataKey="daromad"
-                    stroke="#10b981"
-                    strokeWidth={2}
+                    stroke="ECON_POSITIVE"
+                    strokeWidth={1.9}
                     fill="url(#colorIncome)"
                     name="Daromad"
                   />
                   <Area
                     type="monotone"
                     dataKey="xarajat"
-                    stroke="#ef4444"
-                    strokeWidth={2}
+                    stroke="ECON_NEGATIVE"
+                    strokeWidth={1.9}
                     fill="url(#colorExpense)"
                     name="Xarajat"
                   />
@@ -1020,16 +1029,16 @@ export default function CeoFinancePage() {
                   <CartesianGrid
                     strokeDasharray="3 3"
                     vertical={false}
-                    stroke="rgba(78,124,255,0.06)"
+                    stroke="var(--border-secondary)"
                   />
                   <XAxis
                     dataKey="name"
-                    tick={{ fontSize: 11, fill: '#5f7ea0' }}
+                    tick={{ fontSize: 11, fill: 'var(--text-muted)' }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: '#5f7ea0' }}
+                    tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
                     axisLine={false}
                     tickLine={false}
                     width={45}
@@ -1050,14 +1059,14 @@ export default function CeoFinancePage() {
                   />
                   <Bar
                     dataKey="daromad"
-                    fill="#10b981"
-                    radius={[6, 6, 0, 0]}
+                    fill="ECON_POSITIVE"
+                    radius={[3, 3, 0, 0]}
                     name="Daromad"
                   />
                   <Bar
                     dataKey="xarajat"
-                    fill="#ef4444"
-                    radius={[6, 6, 0, 0]}
+                    fill="ECON_NEGATIVE"
+                    radius={[3, 3, 0, 0]}
                     name="Xarajat"
                   />
                   <Legend
@@ -1075,7 +1084,7 @@ export default function CeoFinancePage() {
               style={{ background: 'var(--bg-card)' }}
             >
               <div className="flex items-center gap-2 mb-3">
-                <DollarSign className="h-4 w-4 text-red-400" />
+                <DollarSign className="h-4 w-4 text-[var(--econ-negative)]" />
                 <h3 className="text-xs font-bold text-[var(--text-primary)]">
                   Xarajat taqsimoti
                 </h3>
@@ -1148,7 +1157,7 @@ export default function CeoFinancePage() {
               style={{ background: 'var(--bg-card)' }}
             >
               <div className="flex items-center gap-2 mb-3">
-                <TrendingUp className="h-4 w-4 text-emerald-400" />
+                <TrendingUp className="h-4 w-4 text-[var(--econ-positive)]" />
                 <h3 className="text-xs font-bold text-[var(--text-primary)]">
                   Daromad kategoriyalari
                 </h3>
@@ -1170,11 +1179,11 @@ export default function CeoFinancePage() {
                       <div className="flex items-center gap-2">
                         <div className="w-14 h-1.5 bg-[var(--bg-surface)] rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-emerald-500 rounded-full"
+                            className="h-full bg-[var(--econ-positive)] rounded-full"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                        <span className="text-[11px] font-bold text-emerald-400 w-14 text-right">
+                        <span className="text-[11px] font-bold text-[var(--econ-positive)] w-14 text-right">
                           {formatShortCurrency(Number(cat.total))}
                         </span>
                       </div>
@@ -1192,7 +1201,7 @@ export default function CeoFinancePage() {
               style={{ background: 'var(--bg-card)' }}
             >
               <div className="flex items-center gap-2 mb-3">
-                <TrendingDown className="h-4 w-4 text-red-400" />
+                <TrendingDown className="h-4 w-4 text-[var(--econ-negative)]" />
                 <h3 className="text-xs font-bold text-[var(--text-primary)]">
                   Xarajat kategoriyalari
                 </h3>
@@ -1214,11 +1223,11 @@ export default function CeoFinancePage() {
                       <div className="flex items-center gap-2">
                         <div className="w-14 h-1.5 bg-[var(--bg-surface)] rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-red-500 rounded-full"
+                            className="h-full bg-[var(--econ-negative)] rounded-full"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                        <span className="text-[11px] font-bold text-red-400 w-14 text-right">
+                        <span className="text-[11px] font-bold text-[var(--econ-negative)] w-14 text-right">
                           {formatShortCurrency(Number(cat.total))}
                         </span>
                       </div>
@@ -1246,27 +1255,27 @@ export default function CeoFinancePage() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => setModalType('income')}
-                className={`p-3 rounded-xl border-2 transition-all text-center ${
+                className={`p-3 rounded-xl border-2 transition text-center ${
                   modalType === 'income'
-                    ? 'border-emerald-500 bg-emerald-500/5'
-                    : 'border-[var(--border-primary)] hover:border-emerald-500/50'
+                    ? 'border-[var(--econ-positive-line)] bg-[var(--econ-positive-soft)]'
+                    : 'border-[var(--border-primary)] hover:border-[var(--econ-positive-line)]'
                 }`}
               >
                 <TrendingUp
-                  className={`h-5 w-5 mx-auto mb-1.5 ${modalType === 'income' ? 'text-emerald-500' : 'text-[var(--text-muted)]'}`}
+                  className={`h-5 w-5 mx-auto mb-1.5 ${modalType === 'income' ? 'text-[var(--econ-positive)]' : 'text-[var(--text-muted)]'}`}
                 />
                 <span className="font-medium text-sm">Daromad</span>
               </button>
               <button
                 onClick={() => setModalType('expense')}
-                className={`p-3 rounded-xl border-2 transition-all text-center ${
+                className={`p-3 rounded-xl border-2 transition text-center ${
                   modalType === 'expense'
-                    ? 'border-red-500 bg-red-500/5'
-                    : 'border-[var(--border-primary)] hover:border-red-500/50'
+                    ? 'border-[var(--econ-negative-line)] bg-[var(--econ-negative-soft)]'
+                    : 'border-[var(--border-primary)] hover:border-[var(--econ-negative-line)]'
                 }`}
               >
                 <TrendingDown
-                  className={`h-5 w-5 mx-auto mb-1.5 ${modalType === 'expense' ? 'text-red-500' : 'text-[var(--text-muted)]'}`}
+                  className={`h-5 w-5 mx-auto mb-1.5 ${modalType === 'expense' ? 'text-[var(--econ-negative)]' : 'text-[var(--text-muted)]'}`}
                 />
                 <span className="font-medium text-sm">Xarajat</span>
               </button>
@@ -1284,7 +1293,7 @@ export default function CeoFinancePage() {
                 setFormData({ ...formData, title: e.target.value })
               }
               placeholder="Masalan: Xizmat haqi"
-              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] outline-none transition-all text-sm"
+              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] outline-none transition text-sm"
             />
           </div>
 
@@ -1299,7 +1308,7 @@ export default function CeoFinancePage() {
                 setFormData({ ...formData, amount: e.target.value })
               }
               placeholder="1000000"
-              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] outline-none transition-all text-sm"
+              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] outline-none transition text-sm"
             />
           </div>
 
@@ -1313,7 +1322,7 @@ export default function CeoFinancePage() {
                 onChange={(e) =>
                   setFormData({ ...formData, category: e.target.value })
                 }
-                className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] outline-none transition-all text-sm"
+                className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] outline-none transition text-sm"
               >
                 {(modalType === 'expense'
                   ? expenseCategories
@@ -1335,7 +1344,7 @@ export default function CeoFinancePage() {
                 onChange={(e) =>
                   setFormData({ ...formData, date: e.target.value })
                 }
-                className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] outline-none transition-all text-sm"
+                className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] outline-none transition text-sm"
               />
             </div>
           </div>
@@ -1351,7 +1360,7 @@ export default function CeoFinancePage() {
                 setFormData({ ...formData, description: e.target.value })
               }
               placeholder="Qo'shimcha ma'lumot..."
-              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] outline-none transition-all text-sm"
+              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] outline-none transition text-sm"
             />
           </div>
 
@@ -1367,7 +1376,7 @@ export default function CeoFinancePage() {
                   setFormData({ ...formData, clientName: e.target.value })
                 }
                 placeholder="Mijoz ismi"
-                className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] outline-none transition-all text-sm"
+                className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] outline-none transition text-sm"
               />
             </div>
           )}

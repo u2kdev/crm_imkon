@@ -21,8 +21,9 @@ interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (identifier: string, password: string) => Promise<void>;
   userPanelLogin: (login: string, password: string) => Promise<void>;
+  telegramLogin: (initData: string) => Promise<void>;
   logout: () => void;
   checkAuth: () => Promise<void>;
   setUser: (user: User) => void;
@@ -35,9 +36,10 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       isLoading: true,
 
-      login: async (email: string, password: string) => {
+      // identifier: email yoki telefon raqam
+      login: async (identifier: string, password: string) => {
         try {
-          const response = await authApi.login({ email, password });
+          const response = await authApi.login({ login: identifier, password });
           const { accessToken, refreshToken, user } = response.data;
 
           localStorage.setItem('access_token', accessToken);
@@ -46,7 +48,7 @@ export const useAuthStore = create<AuthState>()(
           set({ user, isAuthenticated: true, isLoading: false });
         } catch (error: any) {
           const message =
-            error.response?.data?.message || "Email yoki parol noto'g'ri";
+            error.response?.data?.message || "Login yoki parol noto'g'ri";
           throw new Error(message);
         }
       },
@@ -67,16 +69,33 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      logout: () => {
-        const isImpersonate = sessionStorage.getItem('is_impersonate');
-        if (isImpersonate) {
-          sessionStorage.removeItem('access_token');
-          sessionStorage.removeItem('refresh_token');
+      telegramLogin: async (initData: string) => {
+        try {
+          const response = await authApi.telegramLogin({ initData });
+          const { accessToken, refreshToken, user } = response.data;
+
+          localStorage.setItem('access_token', accessToken);
+          localStorage.setItem('refresh_token', refreshToken);
           sessionStorage.removeItem('is_impersonate');
-        } else {
-          localStorage.removeItem('access_token');
-          localStorage.removeItem('refresh_token');
+
+          set({ user, isAuthenticated: true, isLoading: false });
+        } catch (error: any) {
+          const message =
+            error?.response?.data?.message ||
+            "Telegram orqali kirish amalga oshmadi";
+          throw new Error(
+            Array.isArray(message) ? message.join(', ') : String(message),
+          );
         }
+      },
+
+      logout: () => {
+        // BUG-10: clear tokens from both storages regardless of rememberMe
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        sessionStorage.removeItem('access_token');
+        sessionStorage.removeItem('refresh_token');
+        sessionStorage.removeItem('is_impersonate');
         set({ user: null, isAuthenticated: false, isLoading: false });
       },
 
@@ -94,14 +113,11 @@ export const useAuthStore = create<AuthState>()(
           const response = await authApi.getProfile();
           set({ user: response.data, isAuthenticated: true, isLoading: false });
         } catch {
-          if (isImpersonate) {
-            sessionStorage.removeItem('access_token');
-            sessionStorage.removeItem('refresh_token');
-            sessionStorage.removeItem('is_impersonate');
-          } else {
-            localStorage.removeItem('access_token');
-            localStorage.removeItem('refresh_token');
-          }
+          sessionStorage.removeItem('access_token');
+          sessionStorage.removeItem('refresh_token');
+          sessionStorage.removeItem('is_impersonate');
+          localStorage.removeItem('access_token');
+          localStorage.removeItem('refresh_token');
           set({ user: null, isAuthenticated: false, isLoading: false });
         }
       },

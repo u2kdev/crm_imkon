@@ -137,7 +137,7 @@ export default function OperatorKPIPage() {
         </div>
         <div className="h-3 bg-[var(--bg-surface)] rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-all duration-700"
+            className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-[width] duration-700"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -215,7 +215,7 @@ export default function OperatorKPIPage() {
             </div>
             <div className="h-2 bg-[var(--bg-surface)] rounded-full overflow-hidden">
               <div
-                className="h-full bg-emerald-500 rounded-full transition-all duration-700"
+                className="h-full bg-emerald-500 rounded-full transition-[width] duration-700"
                 style={{ width: `${kpiData?.conversionRate || 0}%` }}
               />
             </div>
@@ -239,7 +239,7 @@ export default function OperatorKPIPage() {
             </div>
             <div className="h-2 bg-[var(--bg-surface)] rounded-full overflow-hidden">
               <div
-                className="h-full bg-amber-500 rounded-full transition-all duration-700"
+                className="h-full bg-amber-500 rounded-full transition-[width] duration-700"
                 style={{
                   width: `${kpiData?.totalLeads ? (kpiData.noAnswerLeads / kpiData.totalLeads) * 100 : 0}%`,
                 }}
@@ -265,7 +265,7 @@ export default function OperatorKPIPage() {
             </div>
             <div className="h-2 bg-[var(--bg-surface)] rounded-full overflow-hidden">
               <div
-                className="h-full bg-orange-500 rounded-full transition-all duration-700"
+                className="h-full bg-orange-500 rounded-full transition-[width] duration-700"
                 style={{
                   width: `${kpiData?.totalLeads ? (kpiData.reprocessLeads / kpiData.totalLeads) * 100 : 0}%`,
                 }}
@@ -290,7 +290,7 @@ export default function OperatorKPIPage() {
             </div>
             <div className="h-2 bg-[var(--bg-surface)] rounded-full overflow-hidden">
               <div
-                className="h-full bg-red-500 rounded-full transition-all duration-700"
+                className="h-full bg-red-500 rounded-full transition-[width] duration-700"
                 style={{
                   width: `${kpiData?.totalLeads ? (kpiData.blockedLeads / kpiData.totalLeads) * 100 : 0}%`,
                 }}

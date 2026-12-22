@@ -518,7 +518,7 @@ export default function VacanciesPage() {
             return (
               <div
                 key={v.id}
-                className={`bg-[var(--bg-card)] rounded-xl border transition-all ${
+                className={`bg-[var(--bg-card)] rounded-xl border transition ${
                   v.isActive
                     ? 'border-[var(--border-primary)] hover:border-blue-500/30 hover:shadow-lg hover:shadow-blue-500/5'
                     : 'border-[var(--border-primary)] opacity-60'

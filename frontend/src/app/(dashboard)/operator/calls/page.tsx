@@ -1,8 +1,11 @@
 ﻿'use client';
+import { formatLocalDateTimeInput } from '@/lib/date';
+import toast from 'react-hot-toast';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { operatorApi, asteriskApi } from '@/lib/api';
+import { useUrlFilters, readUrlFilters, parseUrlPage } from '@/lib/use-url-filters';
 import { VoicePlayer } from '@/components/ui';
 import { PostCallLeadModal } from '@/components/ui/PostCallLeadModal';
 import { usePhoneOptional } from '@/contexts/PhoneContext';
@@ -313,6 +316,46 @@ export default function OperatorCallsPage() {
   const [postCallPhone, setPostCallPhone] = useState('');
   const [postCallDuration, setPostCallDuration] = useState(0);
   const router = useRouter();
+
+  // Stage 6.5: hydrate calls filters from the URL and mirror changes back.
+  useEffect(() => {
+    const u = readUrlFilters([
+      'tab',
+      'q',
+      'status',
+      'type',
+      'date',
+      'page',
+      'cb',
+      'mpage',
+      'lq',
+      'lpage',
+    ] as const);
+    if (u.tab === 'leads' || u.tab === 'history' || u.tab === 'missed') {
+      setActiveTab(u.tab);
+    }
+    if (u.q) setHistorySearch(u.q);
+    if (u.status) setStatusFilter(u.status);
+    if (u.type) setTypeFilter(u.type);
+    if (u.date) setDateFilter(u.date);
+    if (u.page) setCallsPage(parseUrlPage(u.page));
+    if (u.cb) setCallbackFilter(u.cb);
+    if (u.mpage) setMissedPage(parseUrlPage(u.mpage));
+    if (u.lq) setLeadSearch(u.lq);
+    if (u.lpage) setLeadsPage(parseUrlPage(u.lpage));
+  }, []);
+  useUrlFilters({
+    tab: activeTab === 'history' ? '' : activeTab,
+    q: historySearch,
+    status: statusFilter,
+    type: typeFilter,
+    date: dateFilter !== 'all' ? dateFilter : '',
+    page: callsPage > 1 ? callsPage : '',
+    cb: callbackFilter === 'pending' ? '' : callbackFilter,
+    mpage: missedPage > 1 ? missedPage : '',
+    lq: leadSearch,
+    lpage: leadsPage > 1 ? leadsPage : '',
+  });
 
   const operatorStatusOptions = [
     {
@@ -828,7 +871,7 @@ export default function OperatorCallsPage() {
 
     // Muvaffaqiyatli uchun chek rasmi majburiy
     if (leadStatusToUpdate === 'success_by_operator' && !checkImageFile) {
-      alert(
+      toast.error(
         "Muvaffaqiyatli statusga o'tkazish uchun chek rasmi yuklash shart!",
       );
       return;
@@ -836,7 +879,7 @@ export default function OperatorCallsPage() {
 
     // Qayta ishlash uchun sana majburiy
     if (leadStatusToUpdate === 'reprocess' && !reprocessDate) {
-      alert('Qayta ishlash uchun sana belgilang!');
+      toast.error('Qayta ishlash uchun sana belgilang!');
       return;
     }
 
@@ -866,7 +909,7 @@ export default function OperatorCallsPage() {
       closeDialModal();
     } catch (err: any) {
       console.error('Status yangilashda xatolik:', err);
-      alert(err.response?.data?.message || 'Xatolik yuz berdi');
+      toast.error(err.response?.data?.message || 'Xatolik yuz berdi');
     } finally {
       setIsUpdatingStatus(false);
     }
@@ -961,7 +1004,7 @@ export default function OperatorCallsPage() {
           <div className="relative">
             <button
               onClick={() => setShowSipDetails(!showSipDetails)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer transition-all hover:shadow-sm ${sipColor.bg} ${sipBorder}`}
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer transition hover:shadow-sm ${sipColor.bg} ${sipBorder}`}
             >
               {sipLoading ? (
                 <Loader2 className="w-4 h-4 text-gray-400 animate-spin" />
@@ -1074,7 +1117,7 @@ export default function OperatorCallsPage() {
       <div className="flex gap-1 bg-[var(--bg-secondary)] rounded-xl p-1">
         <button
           onClick={() => setActiveTab('leads')}
-          className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${activeTab === 'leads' ? 'bg-[var(--bg-card)] text-green-500 shadow-sm' : 'text-[var(--text-muted)] hover:text-gray-700'}`}
+          className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition ${activeTab === 'leads' ? 'bg-[var(--bg-card)] text-green-500 shadow-sm' : 'text-[var(--text-muted)] hover:text-gray-700'}`}
         >
           <Users className="w-4 h-4 flex-shrink-0" />{' '}
           <span className="hidden sm:inline">Mening</span> Lidlar
@@ -1088,7 +1131,7 @@ export default function OperatorCallsPage() {
         </button>
         <button
           onClick={() => setActiveTab('history')}
-          className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${activeTab === 'history' ? 'bg-[var(--bg-card)] text-blue-500 shadow-sm' : 'text-[var(--text-muted)] hover:text-gray-700'}`}
+          className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition ${activeTab === 'history' ? 'bg-[var(--bg-card)] text-blue-500 shadow-sm' : 'text-[var(--text-muted)] hover:text-gray-700'}`}
         >
           <PhoneForwarded className="w-4 h-4 flex-shrink-0" />{' '}
           <span className="hidden sm:inline">{"Qo'ng'iroqlar"}</span>
@@ -1096,7 +1139,7 @@ export default function OperatorCallsPage() {
         </button>
         <button
           onClick={() => setActiveTab('missed')}
-          className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${activeTab === 'missed' ? 'bg-[var(--bg-card)] text-red-500 shadow-sm' : 'text-[var(--text-muted)] hover:text-gray-700'}`}
+          className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition ${activeTab === 'missed' ? 'bg-[var(--bg-card)] text-red-500 shadow-sm' : 'text-[var(--text-muted)] hover:text-gray-700'}`}
         >
           <PhoneMissed className="w-4 h-4 flex-shrink-0" />{' '}
           <span className="hidden sm:inline">Qabul qilinmagan</span>
@@ -1133,7 +1176,7 @@ export default function OperatorCallsPage() {
                     setSelectMode(!selectMode);
                     setSelectedLeads(new Set());
                   }}
-                  className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2.5 text-xs sm:text-sm rounded-xl border transition-all ${
+                  className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2.5 text-xs sm:text-sm rounded-xl border transition ${
                     selectMode
                       ? 'bg-blue-500/10 border-blue-500/30 text-blue-500'
                       : 'border-[var(--border-primary)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'
@@ -1145,7 +1188,7 @@ export default function OperatorCallsPage() {
                 {selectMode && selectedLeads.size > 0 && (
                   <button
                     onClick={handleAddToQueue}
-                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-medium shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all"
+                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-medium shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition"
                   >
                     <Zap className="w-4 h-4" />
                     Navbatga ({selectedLeads.size})
@@ -1414,7 +1457,7 @@ export default function OperatorCallsPage() {
                                   (phone?.callState !== 'idle' &&
                                     phone?.callState !== 'ended')
                                 }
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium rounded-lg transition-all shadow-sm shadow-green-500/20"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium rounded-lg transition shadow-sm shadow-green-500/20"
                               >
                                 <Phone className="w-3.5 h-3.5" /> {"Qo'ng'iroq"}
                               </button>
@@ -1813,7 +1856,7 @@ export default function OperatorCallsPage() {
             <div className="flex bg-[var(--bg-secondary)] rounded-xl p-1 gap-1 flex-1 sm:flex-initial">
               <button
                 onClick={() => setCallbackFilter('pending')}
-                className={`relative flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 ${
+                className={`relative flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-semibold rounded-lg transition duration-200 ${
                   callbackFilter === 'pending'
                     ? 'bg-[var(--bg-card)] text-red-500 shadow-sm ring-1 ring-[var(--border-primary)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
@@ -1836,7 +1879,7 @@ export default function OperatorCallsPage() {
               </button>
               <button
                 onClick={() => setCallbackFilter('called_back')}
-                className={`relative flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 ${
+                className={`relative flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-semibold rounded-lg transition duration-200 ${
                   callbackFilter === 'called_back'
                     ? 'bg-[var(--bg-card)] text-emerald-500 shadow-sm ring-1 ring-[var(--border-primary)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
@@ -1859,7 +1902,7 @@ export default function OperatorCallsPage() {
               </button>
               <button
                 onClick={() => setCallbackFilter('')}
-                className={`relative flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-semibold rounded-lg transition-all duration-200 ${
+                className={`relative flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-semibold rounded-lg transition duration-200 ${
                   callbackFilter === ''
                     ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm ring-1 ring-[var(--border-primary)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
@@ -1875,7 +1918,7 @@ export default function OperatorCallsPage() {
                 fetchMissed();
                 fetchPendingCount();
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-all shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition shadow-sm"
             >
               <RefreshCw
                 className={`w-4 h-4 ${missedLoading ? 'animate-spin' : ''}`}
@@ -1943,8 +1986,8 @@ export default function OperatorCallsPage() {
                     key={c.id}
                     className={`group relative rounded-2xl border hover:shadow-md ${
                       isRemoving
-                        ? 'opacity-0 scale-95 -translate-x-4 transition-all duration-300 ease-in-out'
-                        : 'opacity-100 scale-100 translate-x-0 transition-all duration-200'
+                        ? 'opacity-0 scale-95 -translate-x-4 transition duration-300 ease-in-out'
+                        : 'opacity-100 scale-100 translate-x-0 transition duration-200'
                     } ${
                       isPending
                         ? 'border-amber-500/30 bg-[var(--bg-card)]'
@@ -2043,7 +2086,7 @@ export default function OperatorCallsPage() {
                           !isUnknownPhone(c.leadPhone) && (
                             <button
                               onClick={() => callBackMissed(c)}
-                              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white transition-all shadow-md shadow-emerald-500/20 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-95"
+                              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white transition shadow-md shadow-emerald-500/20 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-95"
                             >
                               <PhoneForwarded className="w-4 h-4" />{' '}
                               {"Bog'lanish"}
@@ -2053,7 +2096,7 @@ export default function OperatorCallsPage() {
                           <button
                             onClick={() => markCallbackDone(c.id)}
                             disabled={cbLoadingId === c.id}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 transition-all shadow-sm"
+                            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 transition shadow-sm"
                           >
                             {cbLoadingId === c.id ? (
                               <Loader2 className="w-4 h-4 animate-spin" />
@@ -2080,7 +2123,7 @@ export default function OperatorCallsPage() {
                     <button
                       onClick={() => setMissedPage((p) => Math.max(1, p - 1))}
                       disabled={missedPage <= 1}
-                      className="p-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] disabled:opacity-30 hover:bg-[var(--bg-hover)] transition-all shadow-sm"
+                      className="p-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] disabled:opacity-30 hover:bg-[var(--bg-hover)] transition shadow-sm"
                     >
                       <ChevronLeft className="w-4 h-4 text-[var(--text-muted)]" />
                     </button>
@@ -2094,7 +2137,7 @@ export default function OperatorCallsPage() {
                         )
                       }
                       disabled={missedPage >= Math.ceil(missedTotal / 20)}
-                      className="p-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] disabled:opacity-30 hover:bg-[var(--bg-hover)] transition-all shadow-sm"
+                      className="p-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] disabled:opacity-30 hover:bg-[var(--bg-hover)] transition shadow-sm"
                     >
                       <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
                     </button>
@@ -2239,7 +2282,7 @@ export default function OperatorCallsPage() {
                     <div className="px-5 pb-5 flex items-center justify-center gap-4">
                       <button
                         onClick={() => phone?.toggleMute()}
-                        className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${
+                        className={`w-11 h-11 rounded-full flex items-center justify-center transition ${
                           phone?.isMuted
                             ? 'bg-red-500/20 text-red-400 ring-1 ring-red-500/40'
                             : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'
@@ -2254,7 +2297,7 @@ export default function OperatorCallsPage() {
                         onClick={() => {
                           phone?.hangup();
                         }}
-                        className="w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center shadow-lg shadow-red-500/30 transition-all hover:scale-105 active:scale-95"
+                        className="w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center shadow-lg shadow-red-500/30 transition hover:scale-105 active:scale-95"
                         title="Tugatish"
                       >
                         <PhoneOff className="w-6 h-6 text-white" />
@@ -2263,7 +2306,7 @@ export default function OperatorCallsPage() {
                         onClick={() =>
                           phone?.isHeld ? phone.unholdCall() : phone?.holdCall()
                         }
-                        className={`w-11 h-11 rounded-full flex items-center justify-center transition-all ${
+                        className={`w-11 h-11 rounded-full flex items-center justify-center transition ${
                           phone?.isHeld
                             ? 'bg-amber-500/20 text-amber-400 ring-1 ring-amber-500/40'
                             : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'
@@ -2413,7 +2456,7 @@ export default function OperatorCallsPage() {
                                 onClick={() =>
                                   setLeadStatusToUpdate(active ? '' : opt.value)
                                 }
-                                className={`px-3 py-2 rounded-lg border transition-all text-left flex items-center gap-2 ${
+                                className={`px-3 py-2 rounded-lg border transition text-left flex items-center gap-2 ${
                                   active
                                     ? `border-current ${opt.color} bg-gray-800`
                                     : 'border-gray-800 text-gray-400 hover:border-gray-700 hover:bg-gray-800/50'
@@ -2438,8 +2481,8 @@ export default function OperatorCallsPage() {
                             type="datetime-local"
                             value={reprocessDate}
                             onChange={(e) => setReprocessDate(e.target.value)}
-                            min={new Date().toISOString().slice(0, 16)}
-                            className="w-full px-3 py-2.5 border border-gray-800 rounded-lg bg-gray-800/50 text-sm text-white outline-none focus:ring-1 focus:ring-amber-500/50 focus:border-amber-500/50 transition-all [color-scheme:dark]"
+                            min={formatLocalDateTimeInput(new Date())}
+                            className="w-full px-3 py-2.5 border border-gray-800 rounded-lg bg-gray-800/50 text-sm text-white outline-none focus:ring-1 focus:ring-amber-500/50 focus:border-amber-500/50 transition [color-scheme:dark]"
                           />
                         </div>
                       )}
@@ -2507,7 +2550,7 @@ export default function OperatorCallsPage() {
                           value={callComment}
                           onChange={(e) => setCallComment(e.target.value)}
                           placeholder="Qo'ng'iroq natijasi haqida..."
-                          className="w-full px-3 py-2.5 border border-gray-800 rounded-lg bg-gray-800/50 text-sm text-white placeholder-gray-600 outline-none focus:ring-1 focus:ring-blue-500/50 focus:border-blue-500/50 resize-none transition-all"
+                          className="w-full px-3 py-2.5 border border-gray-800 rounded-lg bg-gray-800/50 text-sm text-white placeholder-gray-600 outline-none focus:ring-1 focus:ring-blue-500/50 focus:border-blue-500/50 resize-none transition"
                           rows={2}
                         />
                       </div>
@@ -2523,7 +2566,7 @@ export default function OperatorCallsPage() {
                             (leadStatusToUpdate === 'reprocess' &&
                               !reprocessDate)
                           }
-                          className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-all"
+                          className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition"
                         >
                           {isUpdatingStatus ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -2535,7 +2578,7 @@ export default function OperatorCallsPage() {
                       )}
                       <button
                         onClick={() => handleWebRTCCall(selectedLead)}
-                        className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg transition-all"
+                        className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg transition"
                       >
                         <RefreshCw className="w-3.5 h-3.5" /> Qayta
                       </button>
@@ -2543,13 +2586,13 @@ export default function OperatorCallsPage() {
                         onClick={() =>
                           router.push(`/operator/leads/${selectedLead.id}`)
                         }
-                        className="flex items-center gap-1.5 px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-medium rounded-lg transition-all border border-gray-700"
+                        className="flex items-center gap-1.5 px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-medium rounded-lg transition border border-gray-700"
                       >
                         <ExternalLink className="w-3.5 h-3.5" /> Lead
                       </button>
                       <button
                         onClick={closeDialModal}
-                        className="flex items-center gap-1.5 px-3 py-2 text-gray-500 hover:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-800 transition-all"
+                        className="flex items-center gap-1.5 px-3 py-2 text-gray-500 hover:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-800 transition"
                       >
                         Yopish
                       </button>

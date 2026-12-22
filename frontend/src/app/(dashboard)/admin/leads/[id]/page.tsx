@@ -8,6 +8,7 @@ import { adminApi, getFileUrl } from '@/lib/api';
 import { formatDate } from '@/lib/utils';
 import { LEAD_STATUSES } from '@/lib/constants';
 import { useToast } from '@/components/ui/Toast';
+import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LeadSourceCard } from '@/components/ui/LeadSourceCard';
@@ -609,13 +610,13 @@ function AvatarProgress({
           r={radius}
           fill="none"
           stroke={
-            percent >= 100 ? '#10b981' : percent > 0 ? '#10b981' : 'transparent'
+            percent >= 100 ? '#2FAE6E' : percent > 0 ? '#2FAE6E' : 'transparent'
           }
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={circumference - filled}
           strokeLinecap="round"
-          className="transition-all duration-500 ease-out"
+          className="transition-[stroke-dashoffset] duration-500 ease-out"
         />
       </svg>
       <div
@@ -668,6 +669,7 @@ function LeadDetailSkeleton() {
 export default function AdminLeadDetailPage() {
   const params = useParams();
   const { success, error: toastError } = useToast();
+  const confirm = useConfirm();
   const leadId = params.id as string;
 
   const [lead, setLead] = useState<LeadDetails | null>(null);
@@ -935,7 +937,7 @@ export default function AdminLeadDetailPage() {
       const panel = response.data?.userPanel || response.data;
       setUserPanelCredentials({
         login: panel.login || lead.firstName?.toLowerCase() || '',
-        password: panel.password || lead.phone?.replace(/\D/g, '') || '',
+        password: panel.password || '',
       });
       setShowUserPanelModal(true);
       setShowDecisionModal(false);
@@ -1029,7 +1031,12 @@ export default function AdminLeadDetailPage() {
   };
 
   const handleDeleteTemplate = async (templateId: string) => {
-    if (!confirm("Namuna hujjatni o'chirmoqchimisiz?")) return;
+    const ok = await confirm({
+      title: "Namuna hujjatni o'chirish",
+      message: "Namuna hujjatni o'chirmoqchimisiz?",
+      confirmText: "O'chirish",
+    });
+    if (!ok) return;
     try {
       await adminApi.deleteLeadTemplate(leadId, templateId);
       success("Namuna o'chirildi");
@@ -1472,9 +1479,9 @@ export default function AdminLeadDetailPage() {
                           fill="none"
                           stroke={
                             paymentPercent >= 100
-                              ? '#10b981'
+                              ? '#2FAE6E'
                               : paymentPercent > 0
-                                ? '#10b981'
+                                ? '#2FAE6E'
                                 : 'var(--border-primary)'
                           }
                           strokeWidth="2.5"
@@ -1484,7 +1491,7 @@ export default function AdminLeadDetailPage() {
                             2 * Math.PI * 19 -
                             (paymentPercent / 100) * 2 * Math.PI * 19
                           }
-                          className="transition-all duration-500"
+                          className="transition-[stroke-dashoffset] duration-500"
                         />
                       </svg>
                       <span
@@ -1492,9 +1499,9 @@ export default function AdminLeadDetailPage() {
                         style={{
                           color:
                             paymentPercent >= 100
-                              ? '#10b981'
+                              ? '#2FAE6E'
                               : paymentPercent > 0
-                                ? '#10b981'
+                                ? '#2FAE6E'
                                 : 'var(--text-dim)',
                         }}
                       >
@@ -1686,12 +1693,12 @@ export default function AdminLeadDetailPage() {
                         if (e.key === 'Enter' && newNote.trim()) handleAddNote();
                       }}
                       placeholder="Izoh yozing..."
-                      className="flex-1 px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-sm text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 transition-all"
+                      className="flex-1 px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-sm text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 transition"
                     />
                     <button
                       onClick={handleAddNote}
                       disabled={!newNote.trim() || isSavingNote}
-                      className="px-3 py-2 bg-[var(--accent)] text-white rounded-lg hover:opacity-90 transition-all disabled:opacity-40 flex items-center gap-1.5"
+                      className="px-3 py-2 bg-[var(--accent)] text-white rounded-lg hover:opacity-90 transition disabled:opacity-40 flex items-center gap-1.5"
                     >
                       <Send className="w-3.5 h-3.5" />
                     </button>
@@ -1779,7 +1786,7 @@ export default function AdminLeadDetailPage() {
                         if (lead.phone) {
                           window.open(`sms:${lead.phone}`, '_blank');
                         } else {
-                          alert('Telefon raqam mavjud emas');
+                          toastError('Telefon raqam mavjud emas');
                         }
                       }}
                       className="w-full flex items-center gap-2.5 p-2.5 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]/30 transition-colors text-left"
@@ -2225,7 +2232,7 @@ export default function AdminLeadDetailPage() {
                   <button
                     key={targetSt}
                     onClick={() => handleSelectTransition(targetSt)}
-                    className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left border ${
+                    className={`w-full flex items-center gap-3 p-3 rounded-xl transition text-left border ${
                       isReject
                         ? 'bg-rose-500/10 hover:bg-rose-500/18 border-rose-500/15'
                         : `${tc.bg} hover:shadow-sm border-[var(--border-primary)]/30 hover:border-[var(--border-primary)]/60`
@@ -2668,7 +2675,8 @@ export default function AdminLeadDetailPage() {
             <div className="flex items-center gap-1.5 p-2 bg-amber-500/10 rounded-lg">
               <Key className="h-3.5 w-3.5 text-amber-400 flex-shrink-0" />
               <p className="text-[11px] text-amber-400">
-                Bu ma&apos;lumotlarni foydalanuvchiga yuboring
+                Parol endi faqat bir marta ko&apos;rsatiladi. Hozir saqlab
+                oling yoki nusxalang &mdash; yopgandan keyin qayta ko&apos;rinmaydi.
               </p>
             </div>
             <Button
@@ -2972,7 +2980,7 @@ function DetailField({
       {copyable && onCopy && (
         <button
           onClick={onCopy}
-          className="p-1 rounded opacity-0 group-hover:opacity-100 hover:bg-[var(--bg-hover)] transition-all"
+          className="p-1 rounded opacity-0 group-hover:opacity-100 hover:bg-[var(--bg-hover)] transition"
           title="Nusxalash"
         >
           {copied ? (

@@ -12,9 +12,15 @@ import {
 } from 'typeorm';
 import { Exclude } from 'class-transformer';
 import { Role } from '../../../../common/constants/roles.constant';
+import { decimalTransformer } from '../../../../common/transformers/decimal.transformer';
 
 @Entity('users')
 @Index(['role', 'isActive'])
+// BUG-12: Partial unique index on sip_extension for active, non-deleted users
+@Index(['sipExtension'], {
+  unique: true,
+  where: '"is_active" = true AND "deleted_at" IS NULL AND "sip_extension" IS NOT NULL',
+})
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -22,7 +28,7 @@ export class User {
   @Column({ unique: true })
   email: string;
 
-  @Column()
+  @Column({ select: false })
   @Exclude()
   password: string;
 
@@ -56,8 +62,19 @@ export class User {
   subordinates: User[];
 
   // Oylik (CEO belgilaydi)
-  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  @Column({
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+    nullable: true,
+    transformer: decimalTransformer,
+  })
   salary: number;
+
+  // Telegram akkaunt (xodimlar CRM Mini App orqali kirishi uchun)
+  @Column({ name: 'telegram_id', type: 'bigint', nullable: true })
+  @Exclude()
+  telegramId: string | null;
 
   // SIP extension (e.g. operator1, operator2, etc.)
   @Column({ name: 'sip_extension', nullable: true })

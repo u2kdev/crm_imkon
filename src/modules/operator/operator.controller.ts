@@ -10,11 +10,13 @@ import {
   UseGuards,
   UseInterceptors,
   UploadedFile,
-  BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
+import { memoryStorage } from 'multer';
+import {
+  SAFE_UPLOAD_PROFILES,
+  SafeUploadInterceptor,
+} from '../../common/interceptors/safe-upload.interceptor';
 import {
   ApiTags,
   ApiBearerAuth,
@@ -117,27 +119,15 @@ export class OperatorController {
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: './uploads/checks',
-        filename: (_req, file, cb) => {
-          const uniqueSuffix =
-            Date.now() + '-' + Math.round(Math.random() * 1e9);
-          cb(null, `check-${uniqueSuffix}${extname(file.originalname)}`);
-        },
-      }),
-      limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
-      fileFilter: (_req, file, cb) => {
-        if (file.mimetype.match(/\/(jpg|jpeg|png|gif|webp|pdf)$/)) {
-          cb(null, true);
-        } else {
-          cb(
-            new BadRequestException(
-              'Faqat rasm yoki PDF fayl yuklash mumkin',
-            ) as any,
-            false,
-          );
-        }
-      },
+      storage: memoryStorage(),
+      limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+    }),
+    new SafeUploadInterceptor({
+      destination: './uploads/checks',
+      allowedTypes: SAFE_UPLOAD_PROFILES.checks,
+      maxSize: 10 * 1024 * 1024,
+      required: true,
+      prefix: 'check',
     }),
   )
   async uploadCheckImage(
@@ -168,29 +158,15 @@ export class OperatorController {
   @ApiConsumes('multipart/form-data')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: './uploads/documents',
-        filename: (_req, file, cb) => {
-          const uniqueSuffix =
-            Date.now() + '-' + Math.round(Math.random() * 1e9);
-          cb(null, `doc-${uniqueSuffix}${extname(file.originalname)}`);
-        },
-      }),
-      limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
-      fileFilter: (_req, file, cb) => {
-        if (
-          file.mimetype.match(
-            /\/(jpg|jpeg|png|gif|webp|pdf|doc|docx|xls|xlsx)$/,
-          )
-        ) {
-          cb(null, true);
-        } else {
-          cb(
-            new Error('Faqat rasm, PDF yoki hujjat fayllari qabul qilinadi'),
-            false,
-          );
-        }
-      },
+      storage: memoryStorage(),
+      limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+    }),
+    new SafeUploadInterceptor({
+      destination: './uploads/documents',
+      allowedTypes: SAFE_UPLOAD_PROFILES.documents,
+      maxSize: 10 * 1024 * 1024,
+      required: true,
+      prefix: 'doc',
     }),
   )
   uploadDocument(

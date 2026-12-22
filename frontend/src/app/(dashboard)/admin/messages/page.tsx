@@ -22,7 +22,7 @@ import {
   ArrowDown,
   Trash2,
 } from 'lucide-react';
-import { io, Socket } from 'socket.io-client';
+import { useSocket } from '@/contexts/SocketContext';
 import { playMessageSound } from '@/lib/notification-sound';
 import toast from 'react-hot-toast';
 
@@ -153,7 +153,6 @@ export default function AdminMessagesPage() {
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const socketRef = useRef<Socket | null>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const selectedPanelRef = useRef<string | null>(null);
 
@@ -173,25 +172,13 @@ export default function AdminMessagesPage() {
     }
   };
 
-  // WebSocket
+  const { socket, isConnected } = useSocket();
+
+  // WebSocket (uses shared SocketContext)
   useEffect(() => {
-    const token =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('access_token')
-        : null;
-    if (!token) return;
+    if (!socket || !isConnected) return;
 
-    const wsUrl =
-      typeof window !== 'undefined'
-        ? window.location.origin.replace(/:\d+$/, ':3000')
-        : 'http://localhost:3000';
-
-    const socket = io(wsUrl, {
-      auth: { token },
-      transports: ['polling', 'websocket'],
-    });
-
-    socket.on('new-message', (message: Message) => {
+    const handleNewMessage = (message: Message) => {
       if (message.senderType === 'user') {
         const currentPanel = selectedPanelRef.current;
         const isActiveChat =
@@ -261,15 +248,15 @@ export default function AdminMessagesPage() {
           return [newConvo, ...prev];
         });
       }
-    });
+    };
 
-    socket.on('user-typing', (data: { userId: string; isTyping: boolean }) => {
+    const handleUserTyping = (data: { userId: string; isTyping: boolean }) => {
       if (data.userId === selectedPanelRef.current) {
         setIsTyping(data.isTyping);
       }
-    });
+    };
 
-    socket.on('message-read', (data: { messageId: string }) => {
+    const handleMessageRead = (data: { messageId: string }) => {
       setMessages((prev) =>
         prev.map((m) =>
           m.id === data.messageId
@@ -277,16 +264,18 @@ export default function AdminMessagesPage() {
             : m,
         ),
       );
-    });
+    };
 
-    socketRef.current = socket;
+    socket.on('new-message', handleNewMessage);
+    socket.on('user-typing', handleUserTyping);
+    socket.on('message-read', handleMessageRead);
 
     return () => {
-      socket.disconnect();
-      socketRef.current = null;
+      socket.off('new-message', handleNewMessage);
+      socket.off('user-typing', handleUserTyping);
+      socket.off('message-read', handleMessageRead);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [socket, isConnected]);
 
   const fetchConversations = useCallback(async () => {
     try {
@@ -432,14 +421,14 @@ export default function AdminMessagesPage() {
     textarea.style.height = 'auto';
     textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
 
-    if (selectedPanel && socketRef.current) {
-      socketRef.current.emit('typing', {
+    if (selectedPanel && socket) {
+      socket.emit('typing', {
         targetUserId: selectedPanel,
         isTyping: true,
       });
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
       typingTimeoutRef.current = setTimeout(() => {
-        socketRef.current?.emit('typing', {
+        socket?.emit('typing', {
           targetUserId: selectedPanel,
           isTyping: false,
         });
@@ -754,7 +743,7 @@ export default function AdminMessagesPage() {
               style={{
                 background: 'var(--bg-surface)',
                 backgroundImage:
-                  'radial-gradient(circle at 20% 50%, rgba(59,130,246,0.02) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(16,185,129,0.02) 0%, transparent 50%)',
+                  'radial-gradient(circle at 20% 50%, rgba(34,196,238,0.02) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(47,174,110,0.02) 0%, transparent 50%)',
               }}
             >
               {messagesLoading ? (
@@ -815,7 +804,7 @@ export default function AdminMessagesPage() {
                                 isAdmin
                                   ? {
                                       background:
-                                        'linear-gradient(135deg, #3b82f6, #2563eb)',
+                                        'linear-gradient(135deg, #22C4EE, #0D9DC7)',
                                     }
                                   : {
                                       background: 'var(--bg-card)',
@@ -1043,7 +1032,7 @@ export default function AdminMessagesPage() {
                     (!newMessage.trim() && !attachFile)
                   }
                   aria-label="Xabar yuborish"
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-500 hover:bg-blue-600 disabled:opacity-40 disabled:hover:bg-blue-500 flex items-center justify-center transition-all flex-shrink-0 active:scale-95"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-500 hover:bg-blue-600 disabled:opacity-40 disabled:hover:bg-blue-500 flex items-center justify-center transition flex-shrink-0 active:scale-95"
                 >
                   {isSending || isUploading ? (
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

@@ -306,7 +306,7 @@ export default function UserDocumentsPage() {
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`flex-shrink-0 flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-medium transition-all relative whitespace-nowrap ${
+              className={`flex-shrink-0 flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-3 text-xs sm:text-sm font-medium transition relative whitespace-nowrap ${
                 activeTab === tab.key
                   ? 'text-[var(--text-primary)]'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -350,7 +350,7 @@ export default function UserDocumentsPage() {
                   {requiredDocs.map((reqDoc) => (
                     <div
                       key={reqDoc.id}
-                      className={`p-3 sm:p-4 rounded-lg border transition-all ${
+                      className={`p-3 sm:p-4 rounded-lg border transition ${
                         reqDoc.isUploaded
                           ? 'border-[var(--border-primary)] bg-[var(--bg-surface)]'
                           : 'border-dashed border-[var(--text-dim)] hover:border-[var(--text-muted)]'
@@ -447,7 +447,7 @@ export default function UserDocumentsPage() {
                     <button
                       key={f.key}
                       onClick={() => setStatusFilter(f.key)}
-                      className={`px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium rounded-md transition-all whitespace-nowrap flex-shrink-0 ${
+                      className={`px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-medium rounded-md transition whitespace-nowrap flex-shrink-0 ${
                         statusFilter === f.key
                           ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm'
                           : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -677,7 +677,7 @@ export default function UserDocumentsPage() {
                 <div className="mt-3">
                   <div className="h-1 bg-[var(--bg-card)] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+                      className="h-full bg-emerald-500 rounded-full transition-[width] duration-300"
                       style={{ width: `${uploadProgress}%` }}
                     />
                   </div>
