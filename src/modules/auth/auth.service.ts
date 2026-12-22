@@ -138,7 +138,7 @@ export class AuthService {
       !EMPLOYEE_ROLES.includes(user.role as Role)
     ) {
       throw new ForbiddenException(
-        "Telegram akkaunt xodim profiliga ulanmagan. Avval CRM sozlamalarida Telegram ulash kodini oling va botga /link buyrug'ini yuboring.",
+        "Telegram akkaunt xodim profiliga ulanmagan. Rahbaringiz yuborgan taklif havolasini oching yoki CRM sozlamalarida Telegram ulash kodini olib, botga /link buyrug'ini yuboring.",
       );
     }
 
@@ -167,6 +167,18 @@ export class AuthService {
 
   async createTelegramLinkCode(userId: string) {
     return this.telegramEmployeeLink.createLinkCode(userId);
+  }
+
+  async createTelegramInvite(
+    requesterId: string,
+    requesterRole: Role,
+    targetUserId: string,
+  ) {
+    return this.telegramEmployeeLink.createInviteCode(
+      requesterId,
+      requesterRole,
+      targetUserId,
+    );
   }
 
   async unlinkTelegram(userId: string) {

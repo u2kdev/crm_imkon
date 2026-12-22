@@ -1,7 +1,12 @@
-import { ForbiddenException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { createHash } from 'crypto';
 import { Role } from '../../common/constants/roles.constant';
 import {
+  INVITE_CODE_TTL_MS,
   LINK_CODE_TTL_MS,
   TelegramEmployeeLinkService,
 } from './telegram-employee-link.service';
@@ -166,6 +171,129 @@ describe('TelegramEmployeeLinkService', () => {
       const result = await service.createLinkCode('user-1');
       expect(result.deepLink).toBeNull();
       expect(result.botUsername).toBeNull();
+    });
+  });
+
+  describe('createInviteCode', () => {
+    const managerId = 'manager-1';
+
+    it('lets CEO create a 7-day invite for any active employee', async () => {
+      const { service, linkCodeRepo } = makeService({
+        user: employee({ id: 'operator-1', role: Role.OPERATOR }),
+        botUsername: 'imkon_crm_bot',
+      });
+
+      const result = await service.createInviteCode(
+        managerId,
+        Role.CEO,
+        'operator-1',
+      );
+
+      expect(result.code).toMatch(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/);
+      expect(result.ttlSeconds).toBe(INVITE_CODE_TTL_MS / 1000);
+      expect(result.deepLink).toBe(
+        `https://t.me/imkon_crm_bot?start=invite_${result.code}`,
+      );
+      expect(result.userId).toBe('operator-1');
+      expect(result.role).toBe(Role.OPERATOR);
+      expect(result.telegramLinked).toBe(false);
+
+      expect(linkCodeRepo.delete).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: 'operator-1' }),
+      );
+      const saved = linkCodeRepo.save.mock.calls[0][0];
+      expect(saved.userId).toBe('operator-1');
+      expect(saved.codeHash).toBe(sha256(result.code));
+      expect(saved.expiresAt.getTime()).toBeGreaterThan(
+        Date.now() + INVITE_CODE_TTL_MS - 5000,
+      );
+    });
+
+    it('reports already linked employees', async () => {
+      const { service } = makeService({
+        user: employee({
+          id: 'rop-1',
+          role: Role.ROP,
+          telegramId: '777',
+        }),
+      });
+      const result = await service.createInviteCode(managerId, Role.ADMIN, 'rop-1');
+      expect(result.telegramLinked).toBe(true);
+    });
+
+    it('lets Admin invite ROP but not Operator or Admin', async () => {
+      const asRop = makeService({
+        user: employee({ id: 'rop-1', role: Role.ROP }),
+      });
+      await expect(
+        asRop.service.createInviteCode(managerId, Role.ADMIN, 'rop-1'),
+      ).resolves.toMatchObject({ role: Role.ROP });
+
+      const asOperator = makeService({
+        user: employee({ id: 'operator-1', role: Role.OPERATOR }),
+      });
+      await expect(
+        asOperator.service.createInviteCode(managerId, Role.ADMIN, 'operator-1'),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+
+      const asAdmin = makeService({
+        user: employee({ id: 'admin-1', role: Role.ADMIN }),
+      });
+      await expect(
+        asAdmin.service.createInviteCode(managerId, Role.ADMIN, 'admin-1'),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('lets ROP invite Operator only', async () => {
+      const asOperator = makeService({
+        user: employee({ id: 'operator-1', role: Role.OPERATOR }),
+      });
+      await expect(
+        asOperator.service.createInviteCode(managerId, Role.ROP, 'operator-1'),
+      ).resolves.toMatchObject({ role: Role.OPERATOR });
+
+      const asRop = makeService({
+        user: employee({ id: 'rop-1', role: Role.ROP }),
+      });
+      await expect(
+        asRop.service.createInviteCode(managerId, Role.ROP, 'rop-1'),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('does not let Operator or client create invites', async () => {
+      const { service } = makeService({ user: employee() });
+      await expect(
+        service.createInviteCode(managerId, Role.OPERATOR, 'user-1'),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+      await expect(
+        service.createInviteCode(managerId, Role.USER, 'user-1'),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('rejects self-invites, non-employees and missing users', async () => {
+      const self = makeService({ user: employee({ id: managerId }) });
+      await expect(
+        self.service.createInviteCode(managerId, Role.CEO, managerId),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      const client = makeService({
+        user: employee({ role: Role.USER }),
+      });
+      await expect(
+        client.service.createInviteCode(managerId, Role.CEO, 'user-1'),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      const inactive = makeService({
+        user: employee({ isActive: false }),
+      });
+      await expect(
+        inactive.service.createInviteCode(managerId, Role.CEO, 'user-1'),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      const missing = makeService({ user: null });
+      await expect(
+        missing.service.createInviteCode(managerId, Role.CEO, 'user-1'),
+      ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 

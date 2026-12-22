@@ -709,7 +709,7 @@ export class AdminService {
   }
 
   async getRops() {
-    return this.userRepository.find({
+    const rops = await this.userRepository.find({
       where: { role: Role.ROP },
       select: [
         'id',
@@ -720,9 +720,15 @@ export class AdminService {
         'sipExtension',
         'isActive',
         'createdAt',
+        'telegramId',
       ],
       order: { createdAt: 'DESC' },
     });
+
+    return rops.map(({ telegramId, ...rop }) => ({
+      ...rop,
+      telegramLinked: Boolean(telegramId),
+    }));
   }
 
   async createRop(dto: CreateRopDto, adminId: string) {

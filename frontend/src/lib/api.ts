@@ -245,6 +245,8 @@ export const authApi = {
     api.post('/auth/telegram-login', data),
   getTelegramLink: () => api.get('/auth/telegram/link'),
   createTelegramLinkCode: () => api.post('/auth/telegram/link-code'),
+  createTelegramInvite: (userId: string) =>
+    api.post(`/auth/telegram/invite/${userId}`),
   unlinkTelegram: () => api.delete('/auth/telegram/link'),
   logout: (refreshToken: string) => api.post('/auth/logout', { refreshToken }),
   getProfile: () => api.get('/auth/profile'),

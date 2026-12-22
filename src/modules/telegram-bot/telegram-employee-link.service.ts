@@ -21,6 +21,14 @@ export const EMPLOYEE_ROLES: Role[] = [
 ];
 
 export const LINK_CODE_TTL_MS = 10 * 60 * 1000;
+export const INVITE_CODE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Which employee roles each manager role may invite to Telegram. */
+export const INVITE_ROLE_RULES: Partial<Record<Role, Role[]>> = {
+  [Role.CEO]: EMPLOYEE_ROLES,
+  [Role.ADMIN]: [Role.ROP],
+  [Role.ROP]: [Role.OPERATOR],
+};
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CODE_LENGTH = 8;
@@ -50,6 +58,13 @@ export type LinkCodeResponse = {
   ttlSeconds: number;
   deepLink: string | null;
   botUsername: string | null;
+};
+
+export type InviteCodeResponse = LinkCodeResponse & {
+  userId: string;
+  fullName: string;
+  role: Role;
+  telegramLinked: boolean;
 };
 
 @Injectable()
@@ -152,11 +167,71 @@ export class TelegramEmployeeLinkService {
       );
     }
 
+    return this.issueCode(user.id, LINK_CODE_TTL_MS, 'link');
+  }
+
+  /** Manager-issued one-time invite link (7 days) for a specific employee. */
+  async createInviteCode(
+    requesterId: string,
+    requesterRole: Role,
+    targetUserId: string,
+  ): Promise<InviteCodeResponse> {
+    const allowedRoles = INVITE_ROLE_RULES[requesterRole];
+    if (!allowedRoles) {
+      throw new ForbiddenException(
+        "Sizda Telegram taklif havolasini yaratish huquqi yo'q",
+      );
+    }
+    if (!targetUserId || requesterId === targetUserId) {
+      throw new BadRequestException(
+        "O'zingizga taklif havolasini yarata olmaysiz",
+      );
+    }
+
+    const target = await this.userRepo.findOne({
+      where: { id: targetUserId, deletedAt: IsNull() },
+    });
+    if (!target) {
+      throw new NotFoundException('Xodim topilmadi');
+    }
+    if (!this.isEmployee(target)) {
+      throw new BadRequestException(
+        'Telegram taklif faqat faol xodimlar uchun mavjud',
+      );
+    }
+    if (!allowedRoles.includes(target.role as Role)) {
+      throw new ForbiddenException(
+        "Bu xodimga Telegram taklif havolasini yuborish huquqingiz yo'q",
+      );
+    }
+
+    const issued = await this.issueCode(
+      target.id,
+      INVITE_CODE_TTL_MS,
+      'invite',
+    );
+
+    return {
+      ...issued,
+      userId: target.id,
+      fullName:
+        `${target.firstName || ''} ${target.lastName || ''}`.trim() ||
+        target.email,
+      role: target.role,
+      telegramLinked: Boolean(target.telegramId),
+    };
+  }
+
+  private async issueCode(
+    userId: string,
+    ttlMs: number,
+    prefix: 'link' | 'invite',
+  ): Promise<LinkCodeResponse> {
     // Invalidate all previous unused codes for this user.
     await this.linkCodeRepo.delete({ userId, usedAt: IsNull() });
 
-    const ttlSeconds = Math.floor(LINK_CODE_TTL_MS / 1000);
-    const expiresAt = new Date(Date.now() + LINK_CODE_TTL_MS);
+    const ttlSeconds = Math.floor(ttlMs / 1000);
+    const expiresAt = new Date(Date.now() + ttlMs);
 
     for (let attempt = 0; attempt < 5; attempt++) {
       const code = this.generateCode();
@@ -179,7 +254,7 @@ export class TelegramEmployeeLinkService {
         ttlSeconds,
         botUsername,
         deepLink: botUsername
-          ? `https://t.me/${botUsername}?start=link_${code}`
+          ? `https://t.me/${botUsername}?start=${prefix}_${code}`
           : null,
       };
     }

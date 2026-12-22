@@ -351,8 +351,14 @@ export class CeoService {
       .take(limit)
       .getMany();
 
+    const data = employees.map((employee) => {
+      (employee as User & { telegramLinked?: boolean }).telegramLinked =
+        Boolean(employee.telegramId);
+      return employee;
+    });
+
     return {
-      data: employees,
+      data,
       meta: { total, page, limit },
     };
   }

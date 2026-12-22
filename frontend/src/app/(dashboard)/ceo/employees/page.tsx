@@ -7,6 +7,7 @@ import { ceoApi, getFileUrl } from '@/lib/api';
 import { useToast } from '@/components/ui/Toast';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { Skeleton, TableSkeleton } from '@/components/ui/Skeleton';
+import TelegramInviteButton from '@/components/telegram/TelegramInviteButton';
 import {
   Users,
   User,
@@ -45,6 +46,7 @@ interface Employee {
   salary?: number;
   kpiSettings?: { bonusPerLead?: number; [key: string]: any };
   isActive: boolean;
+  telegramLinked?: boolean;
   createdAt: string;
   avatar?: string;
   supervisor?: { id: string; firstName: string; lastName: string };
@@ -724,6 +726,12 @@ export default function CeoEmployeesPage() {
                               {emp.supervisor.lastName}
                             </p>
                           )}
+                          {emp.telegramLinked && (
+                            <span className="mt-1 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-medium bg-[var(--econ-positive-soft)] text-[var(--econ-positive)]">
+                              <span className="h-1 w-1 rounded-full bg-current" />
+                              Telegram ulangan
+                            </span>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -811,6 +819,12 @@ export default function CeoEmployeesPage() {
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex items-center justify-end gap-0.5">
+                        <TelegramInviteButton
+                          userId={emp.id}
+                          employeeName={getEmployeeName(emp)}
+                          telegramLinked={emp.telegramLinked}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-muted)] hover:text-[var(--accent-primary)]"
+                        />
                         <button
                           onClick={() =>
                             router.push(`/ceo/employees/${emp.id}`)

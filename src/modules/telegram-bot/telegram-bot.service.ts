@@ -93,21 +93,40 @@ export class TelegramBotService implements OnModuleInit {
       const telegramId = from.id;
       const startPayload = (match?.[1] || '').trim();
 
-      if (/^link_/i.test(startPayload)) {
-        const rawCode = startPayload.replace(/^link_/i, '');
+      const payloadMatch = startPayload.match(/^(link|invite)_(.+)$/i);
+      if (payloadMatch) {
+        const kind = payloadMatch[1].toLowerCase();
+        const rawCode = payloadMatch[2];
         const result = await this.employeeLinkService.linkCodeToTelegram(
           rawCode,
           this.toTelegramUserInfo(from),
         );
         if (result.ok) {
-          await this.bot.sendMessage(
-            chatId,
-            `✅ <b>Telegram akkauntingiz xodim profiliga ulandi!</b>\n\n` +
-              `Endi CRM kabinetini Telegram orqali ochishingiz mumkin.`,
-            { parse_mode: 'HTML' },
-          );
+          if (kind === 'invite') {
+            this.logger.log(
+              `Telegram ${telegramId} linked to employee ${result.user.id} via invite link`,
+            );
+            await this.bot.sendMessage(
+              chatId,
+              `✅ <b>Xush kelibsiz!</b>\n\n` +
+                `Telegram akkauntingiz xodim kabinetiga ulandi.\n` +
+                `Quyidagi <b>«💼 CRM kabinetini ochish»</b> tugmasi orqali parolsiz kiring.`,
+              { parse_mode: 'HTML' },
+            );
+          } else {
+            await this.bot.sendMessage(
+              chatId,
+              `✅ <b>Telegram akkauntingiz xodim profiliga ulandi!</b>\n\n` +
+                `Endi CRM kabinetini Telegram orqali ochishingiz mumkin.`,
+              { parse_mode: 'HTML' },
+            );
+          }
         } else {
-          await this.bot.sendMessage(chatId, this.getLinkErrorMessage(result.reason), {
+          const errorText =
+            kind === 'invite'
+              ? this.getInviteErrorMessage(result.reason)
+              : this.getLinkErrorMessage(result.reason);
+          await this.bot.sendMessage(chatId, errorText, {
             parse_mode: 'HTML',
           });
         }
@@ -345,6 +364,27 @@ export class TelegramBotService implements OnModuleInit {
     return messages[reason] || messages.invalid;
   }
 
+  private getInviteErrorMessage(reason: string): string {
+    const messages: Record<string, string> = {
+      invalid:
+        `❌ <b>Taklif havolasi noto'g'ri yoki eskirgan.</b>\n\n` +
+        `Rahbaringizdan yangi havola so'rang.`,
+      expired:
+        `⏰ <b>Taklif havolasining muddati tugagan.</b>\n\n` +
+        `Rahbaringizdan yangi havola so'rang.`,
+      used:
+        `♻️ <b>Bu taklif havolasi allaqachon ishlatilgan.</b>\n\n` +
+        `Rahbaringizdan yangi havola so'rang.`,
+      taken:
+        `⚠️ <b>Bu Telegram akkaunt boshqa xodim profiliga ulangan.</b>\n\n` +
+        `Avval o'sha profilda Telegram ulanishini uzing yoki boshqa Telegram akkauntdan foydalaning.`,
+      inactive:
+        `🚫 <b>Xodim profili faol emas.</b>\n\n` +
+        `Administrator bilan bog'laning.`,
+    };
+    return messages[reason] || messages.invalid;
+  }
+
   // ==================================================
   // MAIN MENU — SHOW WEB APP
   // ==================================================
@@ -404,9 +444,9 @@ export class TelegramBotService implements OnModuleInit {
         `🇩🇪 Germaniya Live\n` +
         `👤 Profil\n\n` +
         `👔 <b>Xodimmisiz?</b>\n` +
-        `CRM kabinetini Telegram orqali ochish uchun veb-saytda profilingizga kirib ` +
-        `<b>Sozlamalar → Telegram</b> bo'limida kod oling, so'ng shu botga ` +
-        `<code>/link KOD</code> yuboring.`;
+        `Rahbaringiz yuborgan <b>taklif havolasini</b> oching — kabinet avtomatik ulanadi.\n` +
+        `Yoki veb-saytda profilingizga kirib <b>Sozlamalar → Telegram</b> bo'limida kod oling, ` +
+        `so'ng shu botga <code>/link KOD</code> yuboring.`;
     }
 
     await this.bot.sendMessage(chatId, text, {

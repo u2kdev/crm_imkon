@@ -9,6 +9,7 @@ import {
   Req,
   HttpCode,
   HttpStatus,
+  ParseUUIDPipe,
   UseGuards,
   UseInterceptors,
   UploadedFile,
@@ -101,6 +102,27 @@ export class AuthController {
   @ApiOperation({ summary: 'Telegram ulash uchun bir martalik kod yaratish' })
   async createTelegramLinkCode(@CurrentUser('id') userId: string) {
     return this.authService.createTelegramLinkCode(userId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Roles(Role.CEO, Role.ADMIN, Role.ROP)
+  @Post('telegram/invite/:userId')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({
+    summary: 'Xodim uchun bir martalik Telegram taklif havolasini yaratish',
+  })
+  async createTelegramInvite(
+    @CurrentUser('id') requesterId: string,
+    @CurrentUser('role') requesterRole: Role,
+    @Param('userId', new ParseUUIDPipe()) userId: string,
+  ) {
+    return this.authService.createTelegramInvite(
+      requesterId,
+      requesterRole,
+      userId,
+    );
   }
 
   @UseGuards(JwtAuthGuard)

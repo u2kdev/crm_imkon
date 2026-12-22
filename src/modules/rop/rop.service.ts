@@ -1617,6 +1617,7 @@ export class RopService {
         isActive: op.isActive,
         isOnline,
         isOnCall,
+        telegramLinked: Boolean(op.telegramId),
         lastLoginAt: op.lastLoginAt,
         sipExtension: op.sipExtension,
         total,

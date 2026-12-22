@@ -5,6 +5,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Modal, ConfirmModal, Input, Button } from '@/components/ui';
+import TelegramInviteButton from '@/components/telegram/TelegramInviteButton';
 import { ropApi } from '@/lib/api';
 import {
   Search,
@@ -49,6 +50,7 @@ interface Operator {
   isActive: boolean;
   isOnline?: boolean;
   isOnCall?: boolean;
+  telegramLinked?: boolean;
   sipExtension?: string;
   avatar?: string;
   avatarUrl?: string;
@@ -725,11 +727,22 @@ export default function RopOperatorsPage() {
                               SIP: {op.sipExtension}
                             </span>
                           )}
+                          {op.telegramLinked && (
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--econ-positive-soft)] text-[var(--econ-positive)]">
+                              Telegram ulangan
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>
                     {/* Action icons */}
                     <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+                      <TelegramInviteButton
+                        userId={op.id}
+                        employeeName={op.fullName || op.email}
+                        telegramLinked={op.telegramLinked}
+                        className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition"
+                      />
                       <button
                         onClick={() => openTaskModal(op)}
                         className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition"

@@ -252,9 +252,13 @@ export default function TelegramLoginPage() {
                   className="mt-2 space-y-1.5 text-[12.5px] leading-relaxed"
                   style={{ color: 'var(--text-secondary)' }}
                 >
-                  <li>1. CRM'ga email va parol orqali kiring.</li>
                   <li>
-                    2. Sozlamalar → Telegram bo'limida bir martalik kod oling.
+                    1. Rahbaringiz yuborgan <b>taklif havolasini</b> Telegramda
+                    oching.
+                  </li>
+                  <li>
+                    2. Yoki CRM&apos;ga email va parol orqali kirib, Sozlamalar →
+                    Telegram bo&apos;limida bir martalik kod oling.
                   </li>
                   <li>
                     3. Botga <code className="font-mono">/link KOD</code> ni

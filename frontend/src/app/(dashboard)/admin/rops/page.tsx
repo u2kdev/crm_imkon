@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button, Modal, ConfirmModal } from '@/components/ui';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { TableSkeleton } from '@/components/ui/Skeleton';
+import TelegramInviteButton from '@/components/telegram/TelegramInviteButton';
 import { useToast } from '@/components/ui/Toast';
 import { adminApi } from '@/lib/api';
 import { validators, validateField, formatPhone } from '@/lib/validators';
@@ -33,6 +34,7 @@ interface ROP {
   email: string;
   phone: string;
   isActive: boolean;
+  telegramLinked?: boolean;
   createdAt: string;
 }
 
@@ -89,6 +91,7 @@ export default function AdminROPsPage() {
         email: u.email || '',
         phone: u.phone || '',
         isActive: u.isActive ?? true,
+        telegramLinked: Boolean(u.telegramLinked),
         createdAt: u.createdAt,
       }));
       setRops(ropUsers);
@@ -405,6 +408,12 @@ export default function AdminROPsPage() {
                         <p className="text-xs text-[var(--text-muted)]">
                           {rop.email}
                         </p>
+                        {rop.telegramLinked && (
+                          <span className="mt-1 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-medium bg-[var(--econ-positive-soft)] text-[var(--econ-positive)]">
+                            <span className="h-1 w-1 rounded-full bg-current" />
+                            Telegram ulangan
+                          </span>
+                        )}
                       </div>
                     </div>
                   </td>
@@ -432,6 +441,12 @@ export default function AdminROPsPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
+                      <TelegramInviteButton
+                        userId={rop.id}
+                        employeeName={rop.fullName}
+                        telegramLinked={rop.telegramLinked}
+                        className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-sky-400 hover:bg-sky-500/10 transition-colors"
+                      />
                       <button
                         onClick={() => router.push(`/admin/rops/${rop.id}`)}
                         className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition-colors"
