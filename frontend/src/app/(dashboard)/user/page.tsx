@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import axios from 'axios';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
@@ -135,11 +136,23 @@ export default function UserDashboardPage() {
         token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
         retries++;
       }
-      const res = await userApi.getDashboard();
+      // Use axios directly with explicit token to bypass any interceptor issues
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
+      const res = await axios.get(`${API_URL}/user-panel/dashboard`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
       setData(res.data);
       setLastUpdated(new Date());
     } catch (err) {
       console.error('User dashboard yuklashda xatolik:', err);
+      // If 401, redirect to login
+      if (err?.response?.status === 401 && typeof window !== 'undefined') {
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        sessionStorage.removeItem('access_token');
+        sessionStorage.removeItem('refresh_token');
+        window.location.href = '/user-login';
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
