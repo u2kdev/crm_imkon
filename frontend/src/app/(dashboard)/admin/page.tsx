@@ -19,6 +19,11 @@ import {
   MessageSquare,
   UserCog,
   DollarSign,
+  RefreshCw,
+  User,
+  ClipboardList,
+  Target,
+  Phone,
 } from 'lucide-react';
 import { adminApi } from '@/lib/api';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -46,7 +51,6 @@ import {
   MobileRecentList,
   MobileWelcomeStrip,
 } from '@/components/mobile';
-import { ClipboardList, Phone, Target } from 'lucide-react';
 
 interface DashboardData {
   stats: {

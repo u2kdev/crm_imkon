@@ -19,6 +19,9 @@ import {
   Users,
   DollarSign,
   FileText,
+  RefreshCw,
+  ClipboardList,
+  User,
 } from 'lucide-react';
 import { operatorApi } from '@/lib/api';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -46,7 +49,6 @@ import {
   MobileRecentList,
   MobileWelcomeStrip,
 } from '@/components/mobile';
-import { ClipboardList, PhoneCall as PhoneCallIcon } from 'lucide-react';
 
 interface DashboardStats {
   totalLeads: number;
@@ -175,7 +177,7 @@ export default function OperatorDashboardPage() {
     const quickActions = [
       { label: 'Mening lidlar', href: '/operator/leads', icon: Target, tone: 'accent' as const },
       { label: 'Zavqlar', href: '/operator/calls', icon: Phone, tone: 'neutral' as const },
-      { label: 'Kolbэклар', href: '/operator/callbacks', icon: PhoneCallIcon, tone: 'neutral' as const },
+      { label: 'Kolbэклар', href: '/operator/callbacks', icon: PhoneCall, tone: 'neutral' as const },
       { label: 'Hujjatlar', href: '/operator/documents', icon: FileText, tone: 'neutral' as const },
     ];
 
@@ -202,7 +204,7 @@ export default function OperatorDashboardPage() {
       subtitle: cb.phone,
       meta: cb.scheduledAt,
       href: `/operator/callbacks/${cb.id}`,
-      icon: PhoneCallIcon,
+      icon: PhoneCall,
       tone: 'neutral' as const,
     }));
 
@@ -257,7 +259,7 @@ export default function OperatorDashboardPage() {
           title="Kolbэklar"
           items={callbackItems}
           action={{ label: 'Barchasi', href: '/operator/callbacks' }}
-          icon={PhoneCallIcon}
+          icon={PhoneCall}
           maxItems={4}
         />
       </div>
@@ -359,7 +361,7 @@ export default function OperatorDashboardPage() {
         </ChartCard>
 
         <div className="space-y-3 sm:space-y-4 xl:col-span-2">
-          <ChartCard title="Kolbэklar" subtitle={`${callbacks.length} ta yozuv`} icon={PhoneCallIcon} actions={<Link href="/operator/callbacks" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>} bodyClassName="p-0">
+          <ChartCard title="Kolbэklar" subtitle={`${callbacks.length} ta yozuv`} icon={PhoneCall} actions={<Link href="/operator/callbacks" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>} bodyClassName="p-0">
             {callbacks.length > 0 ? (
               <div className="divide-y divide-[var(--border-primary)]">
                 {callbacks.map((cb) => (
@@ -374,7 +376,7 @@ export default function OperatorDashboardPage() {
                 ))}
               </div>
             ) : (
-              <EmptyState icon={PhoneCallIcon} title="Kolbэklar yo'q" compact />
+              <EmptyState icon={PhoneCall} title="Kolbэklar yo'q" compact />
             )}
           </ChartCard>
 

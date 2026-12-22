@@ -17,6 +17,8 @@ import {
   Target,
   TrendingUp,
   Users,
+  RefreshCw,
+  ClipboardList,
 } from 'lucide-react';
 import { ropApi } from '@/lib/api';
 import { FlagIcon } from '@/components/ui/FlagIcon';

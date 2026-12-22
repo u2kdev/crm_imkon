@@ -25,6 +25,8 @@ import {
   Zap,
   DollarSign,
   ClipboardList,
+  User,
+  Calendar,
 } from 'lucide-react';
 import { userApi } from '@/lib/api';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -96,8 +98,6 @@ const VISA_STATUS_MAP: Record<string, StatusData> = {
   rejected: { status: 'rejected', label: 'Rad etilgan', color: '#FF3B30', icon: <XCircle className="h-4 w-4" /> },
   problematic: { status: 'problematic', label: 'Muammoli', color: '#FF9500', icon: <AlertCircle className="h-4 w-4" /> },
 };
-
-import { Calendar } from 'lucide-react';
 
 function UserSkeleton() {
   return (
