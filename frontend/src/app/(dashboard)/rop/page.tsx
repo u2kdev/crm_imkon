@@ -114,8 +114,35 @@ export default function RopDashboardPage() {
         ropApi.getLeads({ limit: 5 }).catch(() => null),
         ropApi.getTasks({ limit: 5 }).catch(() => null),
       ]);
-      setStats(statsRes.data);
-      if (leadsRes?.data) setLeads(leadsRes.data);
+      const rawDashboard = statsRes.data || {};
+      const dashboardStats = rawDashboard.stats || rawDashboard;
+      setStats({
+        newLeadsToday: 0,
+        unassignedLeads: 0,
+        successByOperator: 0,
+        assignedToAdmin: 0,
+        assignedToOperator: 0,
+        reprocessLeads: 0,
+        totalOperators: 0,
+        totalActiveLinks: 0,
+        topOperators: [],
+        ...dashboardStats,
+        topOperators: Array.isArray(dashboardStats.topOperators)
+          ? dashboardStats.topOperators
+          : [],
+      });
+      const rawLeads = leadsRes?.data;
+      const leadList = Array.isArray(rawLeads?.data)
+        ? rawLeads.data
+        : Array.isArray(rawLeads)
+          ? rawLeads
+          : [];
+      setLeads({
+        recent: leadList.slice(0, 5),
+        ropLeads: [],
+        adminLeads: [],
+        total: rawLeads?.meta?.total ?? leadList.length,
+      });
       const taskRaw = tasksRes?.data;
       const taskItems = Array.isArray(taskRaw) ? taskRaw : taskRaw?.data;
       setTasks(Array.isArray(taskItems) ? taskItems.slice(0, 5) : []);

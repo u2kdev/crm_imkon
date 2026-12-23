@@ -26,7 +26,8 @@ export default function OperatorDocumentsPage() {
   const fetchDocuments = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await operatorApi.getLeads({ status: 'all' });
+      // Backend expects a valid lead status (or none) — do not send status=all
+      const response = await operatorApi.getLeads({ limit: 5000 });
       // Extract documents from leads
       const docs: Document[] = [];
       (response.data.data || response.data || []).forEach((lead: any) => {

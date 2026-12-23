@@ -129,10 +129,59 @@ export default function OperatorDashboardPage() {
         operatorApi.getLeads({ limit: 5 }).catch(() => ({ data: [] })),
         operatorApi.getCallbacks({ limit: 5 }).catch(() => ({ data: [] })),
       ]);
-      setStats(statsRes.data);
-      setWeeklyChart([]);
-      setRecentLeads(leadsRes.data?.data || leadsRes.data || []);
-      setCallbacks(callbacksRes.data?.data || callbacksRes.data || []);
+      const rawDashboard = statsRes.data || {};
+      const dashboardStats = rawDashboard.stats || rawDashboard;
+      setStats({
+        totalLeads: 0,
+        newAssigned: 0,
+        reprocessDue: 0,
+        reprocessPending: 0,
+        processedToday: 0,
+        successCount: 0,
+        blockedCount: 0,
+        noAnswerCount: 0,
+        kpi: 0,
+        unreadNotifications: 0,
+        totalCalls: 0,
+        answeredCalls: 0,
+        missedCalls: 0,
+        incomingCalls: 0,
+        outgoingCalls: 0,
+        avgCallDuration: 0,
+        totalCallDuration: 0,
+        ...dashboardStats,
+      });
+      setWeeklyChart(
+        (Array.isArray(rawDashboard.weeklyChart) ? rawDashboard.weeklyChart : []).map(
+          (d: any) => ({
+            name: d?.day || d?.name || '',
+            calls: Number(d?.calls ?? 0),
+            answered: Number(d?.answered ?? d?.successful ?? 0),
+            success: Number(d?.success ?? d?.successful ?? 0),
+          }),
+        ),
+      );
+      const rawLeads = leadsRes.data?.data || leadsRes.data || [];
+      const leadItems = (Array.isArray(rawLeads) ? rawLeads : []).map((lead: any) => ({
+        ...lead,
+        fullName:
+          lead.fullName ||
+          `${lead.firstName || ''} ${lead.lastName || ''}`.trim() ||
+          lead.phone ||
+          '',
+      }));
+      const rawCallbacks = callbacksRes.data?.data || callbacksRes.data || [];
+      const callbackItems = (Array.isArray(rawCallbacks) ? rawCallbacks : []).map((cb: any) => ({
+        ...cb,
+        fullName:
+          cb.fullName ||
+          `${cb.firstName || ''} ${cb.lastName || ''}`.trim() ||
+          cb.phone ||
+          '',
+        scheduledAt: cb.scheduledAt || cb.nextContactDate || '',
+      }));
+      setRecentLeads(leadItems);
+      setCallbacks(callbackItems);
       setLastUpdated(new Date());
     } catch (err) {
       console.error('Operator dashboard yuklashda xatolik:', err);

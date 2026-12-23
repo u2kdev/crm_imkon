@@ -67,8 +67,17 @@ export const MobileKpiTile = forwardRef<HTMLAnchorElement, MobileKpiTileProps>(
           </span>
         </div>
 
-        <div className="mt-1 flex items-end gap-2 w-full">
-          <p className="text-[22px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-[var(--ios-text-primary)]">
+        <div className="mt-1 flex items-end gap-2 w-full min-w-0">
+          <p
+            className={cn(
+              'font-semibold leading-none tracking-[-0.02em] tabular-nums text-[var(--ios-text-primary)]',
+              typeof value === 'string' && value.length > 8
+                ? 'text-[14px] leading-tight break-words'
+                : typeof value === 'string' && value.length > 5
+                  ? 'text-[17px] leading-tight'
+                  : 'text-[22px]'
+            )}
+          >
             {value}
           </p>
         </div>
