@@ -551,7 +551,7 @@ export default function CeoDashboardPage() {
         <MobileQuickActions items={quickActions} />
 
         {/* KPI Grid */}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           {kpiTiles.map((tile, idx) => (
             <MobileKpiTile key={tile.label + idx} {...tile} />
           ))}

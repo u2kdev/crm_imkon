@@ -44,14 +44,14 @@ export const MobileKpiTile = forwardRef<HTMLAnchorElement, MobileKpiTileProps>(
       <Wrapper
         {...wrapperProps}
         className={cn(
-          'group flex flex-col items-start gap-2 rounded-2xl border p-3.5 transition-colors',
+          'group flex flex-col items-start gap-2 overflow-hidden rounded-2xl border p-3.5 transition-colors',
           'border-[var(--ios-border-card)] hover:border-[var(--ios-border-hover)]',
           href && 'cursor-pointer active:bg-[var(--ios-bg-card-hover)]',
           'bg-[var(--ios-bg-card)]'
         )}
       >
         <div className="flex w-full items-start justify-between gap-1.5">
-          <p className="min-w-0 flex-1 break-words text-[12px] font-medium leading-[1.25] text-[var(--ios-text-secondary)]">
+          <p className="min-w-0 flex-1 break-words text-[13px] font-medium leading-[1.25] text-[var(--ios-text-secondary)]">
             {label}
           </p>
           <span
@@ -65,12 +65,12 @@ export const MobileKpiTile = forwardRef<HTMLAnchorElement, MobileKpiTileProps>(
         <div className="mt-0.5 flex items-end gap-2 w-full min-w-0">
           <p
             className={cn(
-              'font-semibold leading-none tracking-[-0.025em] tabular-nums text-[var(--ios-text-primary)]',
+              'max-w-full font-semibold leading-none tracking-[-0.025em] tabular-nums text-[var(--ios-text-primary)]',
               typeof value === 'string' && value.length > 8
                 ? 'text-[15px] leading-tight break-words'
                 : typeof value === 'string' && value.length > 5
                   ? 'text-[18px] leading-tight'
-                  : 'text-[24px]'
+                  : 'text-[26px]'
             )}
           >
             {value}
@@ -86,7 +86,7 @@ export const MobileKpiTile = forwardRef<HTMLAnchorElement, MobileKpiTileProps>(
           </div>
         )}
         {hint && (
-          <p className="mt-0.5 truncate text-[11px] text-[var(--ios-text-muted)]">{hint}</p>
+          <p className="mt-0.5 w-full truncate text-[11px] text-[var(--ios-text-muted)]">{hint}</p>
         )}
       </Wrapper>
     );

@@ -222,7 +222,7 @@ export default function AdminDashboardPage() {
 
         <MobileQuickActions items={quickActions} />
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           {kpiTiles.map((tile, idx) => (
             <MobileKpiTile key={tile.label + idx} {...tile} />
           ))}
