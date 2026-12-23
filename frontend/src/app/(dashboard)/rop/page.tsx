@@ -127,9 +127,11 @@ export default function RopDashboardPage() {
         totalActiveLinks: 0,
         topOperators: [],
         ...dashboardStats,
-        topOperators: Array.isArray(dashboardStats.topOperators)
-          ? dashboardStats.topOperators
-          : [],
+        topOperators: Array.isArray(rawDashboard.topOperators)
+          ? rawDashboard.topOperators
+          : Array.isArray(dashboardStats.topOperators)
+            ? dashboardStats.topOperators
+            : [],
       });
       const rawLeads = leadsRes?.data;
       const leadList = Array.isArray(rawLeads?.data)

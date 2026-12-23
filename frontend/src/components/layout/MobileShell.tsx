@@ -168,7 +168,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
               className="flex items-center justify-center w-11 h-11 -ml-2 rounded-full text-[var(--ios-text-secondary)] hover:bg-[var(--ios-bg-hover)] transition-colors"
               aria-label={t('common_back') || 'Orqaga'}
             >
-              <ChevronLeft className="h-5 w-5" strokeWidth={2.5} />
+              <ChevronLeft className="h-[22px] w-[22px]" strokeWidth={2} />
             </button>
           )}
 
@@ -185,10 +185,10 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
             {!showBackButton && (
               <button
                 onClick={() => setShowAvatarSheet(true)}
-                className="flex items-center justify-center w-11 h-11 rounded-full bg-[var(--ios-bg-surface)] text-[var(--ios-text-secondary)] hover:bg-[var(--ios-bg-hover)] transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--ios-bg-surface)] text-[var(--ios-text-secondary)] transition-colors hover:text-[var(--ios-text-primary)] active:bg-[var(--ios-bg-hover)]"
                 aria-label={t('common_profile') || 'Profil'}
               >
-                <User className="h-5 w-5" />
+                <User className="h-5 w-5" strokeWidth={1.8} />
               </button>
             )}
           </div>
@@ -217,7 +217,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
             key={tab.href}
             href={tab.href}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 px-2 py-1.5 min-w-[60px] transition-colors',
+              'flex flex-col items-center justify-center gap-[3px] px-2 py-1.5 min-w-[60px] transition-colors',
               isActiveTab(tab.href)
                 ? 'text-[var(--ios-accent-primary)]'
                 : 'text-[var(--ios-text-muted)]'
@@ -225,7 +225,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
             aria-current={isActiveTab(tab.href) ? 'page' : undefined}
             onClick={() => setShowLargeTitle(true)}
           >
-            <tab.icon className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+            <tab.icon className="h-[23px] w-[23px]" strokeWidth={isActiveTab(tab.href) ? 2.05 : 1.75} aria-hidden="true" />
             <span className="text-[10px] font-medium leading-none">{t(tab.labelKey)}</span>
             {tab.badge && tab.badge > 0 && (
               <span className="absolute -top-1 -right-1 min-w-[16px] h-4 rounded-full bg-[var(--ios-error)] text-white text-[10px] font-semibold flex items-center justify-center px-1.5">
@@ -239,12 +239,12 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
         <button
           onClick={() => setShowMoreSheet(true)}
           className={cn(
-            'flex flex-col items-center justify-center gap-1 px-2 py-1.5 min-w-[60px] transition-colors',
+            'flex flex-col items-center justify-center gap-[3px] px-2 py-1.5 min-w-[60px] transition-colors',
             'text-[var(--ios-text-muted)]'
           )}
           aria-label={t('common_more') || 'Yana'}
         >
-          <MoreHorizontal className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+          <MoreHorizontal className="h-[23px] w-[23px]" strokeWidth={1.75} aria-hidden="true" />
           <span className="text-[10px] font-medium leading-none">{t('common_more') || 'Yana'}</span>
         </button>
       </nav>
@@ -266,14 +266,14 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setShowMoreSheet(false)}
                 aria-label={t('common_close') || 'Yopish'}
               >
-                <X className="h-5 w-5" strokeWidth={2.5} />
+                <X className="h-[18px] w-[18px]" strokeWidth={2} />
               </button>
             </div>
             <div className="ios-sheet-content">
               {/* Profile section */}
               <div className="flex items-center gap-4 p-4 border-b border-[var(--ios-border-card)]">
-                <div className="w-12 h-12 rounded-xl bg-[var(--ios-bg-surface)] flex items-center justify-center">
-                  <User className="h-6 w-6 text-[var(--ios-text-muted)]" />
+                <div className="w-12 h-12 rounded-2xl bg-[var(--ios-bg-surface)] flex items-center justify-center">
+                  <User className="h-[22px] w-[22px] text-[var(--ios-text-muted)]" strokeWidth={1.7} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-[var(--ios-text-primary)] truncate">{user?.fullName || t('common_user') || 'Foydalanuvchi'}</p>
@@ -284,7 +284,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
               {/* Additional tabs */}
               {moreTabs.length > 0 && (
                 <>
-                  <div className="ios-inset-group-header">{t('common_main') || 'Asosiy'}</div>
+                  <div className="ios-inset-group-header">{t('nav_group_main') || 'Asosiy'}</div>
                   {moreTabs.map((tab) => (
                     <Link
                       key={tab.href}
@@ -295,8 +295,8 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                       <div className="ios-inset-row-content">
                         <p className="ios-inset-row-title">{t(tab.labelKey)}</p>
                       </div>
-                      <tab.icon className="h-5 w-5 text-[var(--ios-text-muted)]" strokeWidth={2} aria-hidden="true" />
-                      <ChevronRight className="h-4 w-4 text-[var(--ios-text-dim)]" strokeWidth={2.5} />
+                      <tab.icon className="h-[19px] w-[19px] text-[var(--ios-text-secondary)]" strokeWidth={1.8} aria-hidden="true" />
+                      <ChevronRight className="h-[14px] w-[14px] text-[var(--ios-text-dim)]" strokeWidth={2.2} />
                     </Link>
                   ))}
                 </>
@@ -317,8 +317,8 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                         <div className="ios-inset-row-content">
                           <p className="ios-inset-row-title">{t(item.labelKey)}</p>
                         </div>
-                        <item.icon className="h-5 w-5 text-[var(--ios-text-muted)]" strokeWidth={2} aria-hidden="true" />
-                        <ChevronRight className="h-4 w-4 text-[var(--ios-text-dim)]" strokeWidth={2.5} />
+                        <item.icon className="h-[19px] w-[19px] text-[var(--ios-text-secondary)]" strokeWidth={1.8} aria-hidden="true" />
+                        <ChevronRight className="h-[14px] w-[14px] text-[var(--ios-text-dim)]" strokeWidth={2.2} />
                       </Link>
                     ))}
                   </div>
@@ -331,7 +331,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                   onClick={handleLogout}
                   className="ios-btn ios-btn-destructive w-full"
                 >
-                  <LogOut className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+                  <LogOut className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden="true" />
                   {t('common_logout') || 'Chiqish'}
                 </button>
               </div>
@@ -357,13 +357,13 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                 onClick={() => setShowAvatarSheet(false)}
                 aria-label={t('common_close') || 'Yopish'}
               >
-                <X className="h-5 w-5" strokeWidth={2.5} />
+                <X className="h-[18px] w-[18px]" strokeWidth={2} />
               </button>
             </div>
             <div className="ios-sheet-content">
               <div className="flex flex-col items-center gap-4 p-4 border-b border-[var(--ios-border-card)]">
                 <div className="w-24 h-24 rounded-2xl bg-[var(--ios-bg-surface)] flex items-center justify-center">
-                  <User className="h-12 w-12 text-[var(--ios-text-muted)]" />
+                  <User className="h-11 w-11 text-[var(--ios-text-muted)]" strokeWidth={1.5} />
                 </div>
                 <div>
                   <p className="font-semibold text-[var(--ios-text-primary)] text-lg">{user?.fullName || t('common_user') || 'Foydalanuvchi'}</p>
@@ -381,8 +381,8 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                   <div className="ios-inset-row-content">
                     <p className="ios-inset-row-title">{t('nav_settings') || 'Sozlamalar'}</p>
                   </div>
-                  <Settings className="h-5 w-5 text-[var(--ios-text-muted)]" strokeWidth={2} aria-hidden="true" />
-                  <ChevronRight className="h-4 w-4 text-[var(--ios-text-dim)]" strokeWidth={2.5} />
+                  <Settings className="h-[19px] w-[19px] text-[var(--ios-text-secondary)]" strokeWidth={1.8} aria-hidden="true" />
+                  <ChevronRight className="h-[14px] w-[14px] text-[var(--ios-text-dim)]" strokeWidth={2.2} />
                 </Link>
                 <Link
                   href={`${visibleTabs[0]?.href || '/operator'}/notifications`}
@@ -392,8 +392,8 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                   <div className="ios-inset-row-content">
                     <p className="ios-inset-row-title">{t('nav_notifications') || 'Bildirishnomalar'}</p>
                   </div>
-                  <Bell className="h-5 w-5 text-[var(--ios-text-muted)]" strokeWidth={2} aria-hidden="true" />
-                  <ChevronRight className="h-4 w-4 text-[var(--ios-text-dim)]" strokeWidth={2.5} />
+                  <Bell className="h-[19px] w-[19px] text-[var(--ios-text-secondary)]" strokeWidth={1.8} aria-hidden="true" />
+                  <ChevronRight className="h-[14px] w-[14px] text-[var(--ios-text-dim)]" strokeWidth={2.2} />
                 </Link>
               </div>
 
@@ -423,7 +423,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
                   onClick={handleLogout}
                   className="ios-btn ios-btn-destructive w-full"
                 >
-                  <LogOut className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+                  <LogOut className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden="true" />
                   {t('common_logout') || 'Chiqish'}
                 </button>
               </div>

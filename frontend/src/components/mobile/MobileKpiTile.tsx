@@ -15,25 +15,21 @@ export interface MobileKpiTileProps {
   progress?: number; // 0..100
 }
 
-const TONE_STYLES: Record<string, { bg: string; border: string; color: string }> = {
+const TONE_STYLES: Record<string, { bg: string; color: string }> = {
   accent: {
     bg: 'var(--ios-accent-muted)',
-    border: 'var(--ios-border-primary)',
     color: 'var(--ios-accent-primary)',
   },
   neutral: {
     bg: 'var(--ios-bg-surface)',
-    border: 'var(--ios-border-card)',
     color: 'var(--ios-text-secondary)',
   },
   positive: {
     bg: 'rgba(61,214,110,0.15)',
-    border: 'rgba(61,214,110,0.3)',
     color: 'var(--ios-success)',
   },
   negative: {
     bg: 'rgba(255,90,79,0.15)',
-    border: 'rgba(255,90,79,0.3)',
     color: 'var(--ios-error)',
   },
 };
@@ -48,34 +44,33 @@ export const MobileKpiTile = forwardRef<HTMLAnchorElement, MobileKpiTileProps>(
       <Wrapper
         {...wrapperProps}
         className={cn(
-          'group flex flex-col items-start gap-2 rounded-xl border p-3 transition-colors',
-          'hover:border-[var(--ios-border-hover)]',
-          href && 'cursor-pointer',
+          'group flex flex-col items-start gap-2 rounded-2xl border p-3.5 transition-colors',
+          'border-[var(--ios-border-card)] hover:border-[var(--ios-border-hover)]',
+          href && 'cursor-pointer active:bg-[var(--ios-bg-card-hover)]',
           'bg-[var(--ios-bg-card)]'
         )}
-        style={{ borderColor: style.border }}
       >
         <div className="flex items-start justify-between gap-2 w-full">
-          <p className="text-[11px] font-medium leading-snug text-[var(--ios-text-muted)]">
+          <p className="text-[12px] font-medium leading-snug text-[var(--ios-text-secondary)]">
             {label}
           </p>
           <span
-            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border"
-            style={{ background: style.bg, color: style.color, borderColor: style.border }}
+            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px]"
+            style={{ background: style.bg, color: style.color }}
           >
-            <Icon className="h-[15px] w-[15px]" />
+            <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} />
           </span>
         </div>
 
-        <div className="mt-1 flex items-end gap-2 w-full min-w-0">
+        <div className="mt-0.5 flex items-end gap-2 w-full min-w-0">
           <p
             className={cn(
-              'font-semibold leading-none tracking-[-0.02em] tabular-nums text-[var(--ios-text-primary)]',
+              'font-semibold leading-none tracking-[-0.025em] tabular-nums text-[var(--ios-text-primary)]',
               typeof value === 'string' && value.length > 8
-                ? 'text-[14px] leading-tight break-words'
+                ? 'text-[15px] leading-tight break-words'
                 : typeof value === 'string' && value.length > 5
-                  ? 'text-[17px] leading-tight'
-                  : 'text-[22px]'
+                  ? 'text-[18px] leading-tight'
+                  : 'text-[24px]'
             )}
           >
             {value}
@@ -91,7 +86,7 @@ export const MobileKpiTile = forwardRef<HTMLAnchorElement, MobileKpiTileProps>(
           </div>
         )}
         {hint && (
-          <p className="mt-1 truncate text-[11px] text-[var(--ios-text-muted)]">{hint}</p>
+          <p className="mt-0.5 truncate text-[11px] text-[var(--ios-text-muted)]">{hint}</p>
         )}
       </Wrapper>
     );

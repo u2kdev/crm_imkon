@@ -26,22 +26,29 @@ export default function OperatorDocumentsPage() {
   const fetchDocuments = useCallback(async () => {
     setIsLoading(true);
     try {
-      // Backend expects a valid lead status (or none) — do not send status=all
-      const response = await operatorApi.getLeads({ limit: 5000 });
-      // Extract documents from leads
-      const docs: Document[] = [];
-      (response.data.data || response.data || []).forEach((lead: any) => {
-        if (lead.documents) {
-          lead.documents.forEach((doc: any) => {
-            docs.push({
-              ...doc,
-              leadId: lead.id,
-              leadName: lead.fullName,
-              leadPhone: lead.phone,
-            });
-          });
-        }
-      });
+      const response = await operatorApi.getDocuments({ limit: 200 });
+      const rawDocs = response.data?.data || response.data || [];
+      const docs: Document[] = (Array.isArray(rawDocs) ? rawDocs : []).map(
+        (doc: any) => {
+          const lead = doc.lead || {};
+          const leadName =
+            [lead.firstName, lead.lastName].filter(Boolean).join(' ').trim() ||
+            lead.fullName ||
+            lead.phone ||
+            'Lid';
+          return {
+            id: doc.id,
+            leadId: doc.leadId || lead.id || '',
+            leadName,
+            leadPhone: lead.phone || doc.leadPhone || '',
+            type: doc.documentType || doc.type || doc.name || '-',
+            fileName: doc.fileName || doc.name || '-',
+            fileUrl: doc.fileUrl || doc.filePath || '#',
+            status: (doc.status || 'pending') as Document['status'],
+            uploadedAt: doc.uploadedAt || doc.createdAt || '',
+          };
+        },
+      );
       setDocuments(docs);
     } catch (err) {
       console.error('Error loading documents:', err);
@@ -125,6 +132,12 @@ export default function OperatorDocumentsPage() {
         </div>
       </div>
       <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-primary)] overflow-hidden">
+        {filteredDocuments.length === 0 ? (
+          <div className="px-5 py-12 text-center">
+            <FileText className="h-12 w-12 text-[var(--text-dim)] mx-auto mb-3" />
+            <p className="text-[var(--text-muted)]">Hujjatlar topilmadi</p>
+          </div>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
@@ -214,19 +227,10 @@ export default function OperatorDocumentsPage() {
                   </td>
                 </tr>
               ))}
-              {filteredDocuments.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center">
-                    <FileText className="h-12 w-12 text-[var(--text-dim)] mx-auto mb-3" />
-                    <p className="text-[var(--text-muted)]">
-                      Hujjatlar topilmadi
-                    </p>
-                  </td>
-                </tr>
-              )}
             </tbody>
           </table>
         </div>
+        )}
       </div>
     </div>
   );

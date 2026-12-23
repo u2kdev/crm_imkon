@@ -28,15 +28,22 @@ export function MobileQuickActions({ items, className }: MobileQuickActionsProps
             key={item.href}
             href={item.href}
             className={cn(
-              'flex flex-col items-center gap-1.5 min-w-[72px] px-3 py-2.5 rounded-xl border transition-colors',
-              'bg-[var(--ios-bg-card)]',
-              isAccent
-                ? 'border-[var(--ios-accent-muted)] text-[var(--ios-accent-primary)]'
-                : 'border-[var(--ios-border-card)] text-[var(--ios-text-secondary)] hover:border-[var(--ios-border-hover)] hover:text-[var(--ios-text-primary)]'
+              'flex flex-col items-center gap-2 min-w-[78px] px-3 py-3 rounded-2xl border transition-colors',
+              'bg-[var(--ios-bg-card)] border-[var(--ios-border-card)]',
+              'hover:bg-[var(--ios-bg-card-hover)] hover:border-[var(--ios-border-hover)] active:bg-[var(--ios-bg-card-hover)]'
             )}
           >
-            <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-            <span className="text-[11px] font-medium leading-tight text-center whitespace-nowrap">
+            <span
+              className={cn(
+                'flex h-9 w-9 items-center justify-center rounded-[11px]',
+                isAccent
+                  ? 'bg-[var(--ios-accent-muted)] text-[var(--ios-accent-primary)]'
+                  : 'bg-[var(--ios-bg-surface)] text-[var(--ios-text-secondary)]'
+              )}
+            >
+              <Icon className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden="true" />
+            </span>
+            <span className="text-[11px] font-medium leading-tight text-center whitespace-nowrap text-[var(--ios-text-primary)]">
               {item.label}
             </span>
           </Link>

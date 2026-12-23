@@ -43,13 +43,7 @@ export default function RootLayout({
           strategy="beforeInteractive"
         />
       </head>
-      <body
-        className="page-bg"
-        style={{
-          fontFamily:
-            "'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-        }}
-      >
+      <body className="page-bg">
         <LangProvider>
           <ToastProvider>
             <ConfirmProvider>
