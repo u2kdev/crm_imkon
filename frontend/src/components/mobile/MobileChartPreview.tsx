@@ -47,7 +47,7 @@ export function MobileChartPreview({
           </Link>
         )}
       </div>
-      <div className="h-[200px]">{children}</div>
+      <div className="min-h-[160px] w-full">{children}</div>
     </div>
   );
 }

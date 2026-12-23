@@ -1069,7 +1069,62 @@ export default function CEOLeadsPage() {
         className="rounded-xl border border-[var(--border-primary)] overflow-hidden"
         style={{ background: 'var(--bg-card)' }}
       >
-        <div className="overflow-x-auto">
+        <div className="sm:hidden divide-y divide-[var(--border-primary)]">
+          {sortedLeads.length === 0 ? (
+            <div className="text-center py-16">
+              <FileText className="h-10 w-10 text-[var(--text-dim)] mx-auto mb-2 opacity-30" />
+              <p className="text-sm text-[var(--text-dim)]">Natija topilmadi</p>
+            </div>
+          ) : (
+            sortedLeads.map((lead) => {
+              const sc = statusConfig[lead.status];
+              const country = lead.targetCountry || lead.vacancy?.country?.name;
+              const countryCode = lead.vacancy?.country?.code;
+              const iso = getCountryIso(country, countryCode);
+              return (
+                <Link
+                  key={lead.id}
+                  href={`/ceo/leads/${lead.id}`}
+                  className="block p-3 active:bg-[var(--bg-surface)]"
+                >
+                  <div className="flex items-start gap-3">
+                    <img
+                      src="/default-avatar.svg"
+                      alt=""
+                      className="w-10 h-10 rounded-full flex-shrink-0 ring-1 ring-[var(--border-primary)] object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                          {getDisplayName(lead)}
+                        </p>
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium flex-shrink-0 ${sc?.bg || 'bg-gray-500/15 text-gray-400'}`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${sc?.dot || 'bg-gray-500'}`} />
+                          {sc?.label || lead.status}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-[var(--text-secondary)] font-mono truncate">
+                        {lead.phone || '-'}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--text-dim)]">
+                        {country && (
+                          <span className="inline-flex items-center gap-1">
+                            {iso ? <FlagIcon code={iso} size={12} /> : <Globe className="w-3 h-3" />}
+                            {country}
+                          </span>
+                        )}
+                        <span>{new Date(lead.createdAt).toLocaleDateString('uz-UZ')}</span>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })
+          )}
+        </div>
+        <div className="hidden sm:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr
