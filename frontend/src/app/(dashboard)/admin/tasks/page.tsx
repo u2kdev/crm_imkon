@@ -524,7 +524,7 @@ export default function AdminTasksPage() {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           {
             label: 'Jami',
@@ -573,8 +573,8 @@ export default function AdminTasksPage() {
           </div>
         ))}
       </div>
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1 max-w-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="relative flex-1 w-full sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-dim)]" />
           <input
             type="text"
@@ -584,7 +584,7 @@ export default function AdminTasksPage() {
             className="w-full pl-10 pr-4 py-2 bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-lg text-sm text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-pink-500/40"
           />
         </div>
-        <div className="flex gap-1.5 bg-[var(--bg-card)] p-1 rounded-lg border border-[var(--border-primary)]">
+        <div className="flex gap-1.5 bg-[var(--bg-card)] p-1 rounded-lg border border-[var(--border-primary)] overflow-x-auto max-w-full">
           {[
             { key: 'all', label: 'Barchasi' },
             { key: 'task', label: 'Yangi' },
@@ -594,7 +594,7 @@ export default function AdminTasksPage() {
             <button
               key={f.key}
               onClick={() => setFilterStatus(f.key)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+              className={`flex-shrink-0 whitespace-nowrap px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
                 filterStatus === f.key
                   ? 'bg-pink-500/20 text-pink-400'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -617,7 +617,7 @@ export default function AdminTasksPage() {
           </p>
         </div>
       ) : (
-        <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-primary)] overflow-hidden">
+        <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-primary)] overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b border-[var(--border-primary)]">
