@@ -26,7 +26,7 @@ export default function OperatorDocumentsPage() {
   const fetchDocuments = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await operatorApi.getDocuments({ limit: 200 });
+      const response = await operatorApi.getDocuments({ limit: 100 });
       const rawDocs = response.data?.data || response.data || [];
       const docs: Document[] = (Array.isArray(rawDocs) ? rawDocs : []).map(
         (doc: any) => {

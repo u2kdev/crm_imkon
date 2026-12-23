@@ -50,15 +50,15 @@ export const MobileKpiTile = forwardRef<HTMLAnchorElement, MobileKpiTileProps>(
           'bg-[var(--ios-bg-card)]'
         )}
       >
-        <div className="flex items-start justify-between gap-2 w-full">
-          <p className="text-[12px] font-medium leading-snug text-[var(--ios-text-secondary)]">
+        <div className="flex w-full items-start justify-between gap-1.5">
+          <p className="min-w-0 flex-1 break-words text-[12px] font-medium leading-[1.25] text-[var(--ios-text-secondary)]">
             {label}
           </p>
           <span
-            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px]"
+            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-[9px]"
             style={{ background: style.bg, color: style.color }}
           >
-            <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} />
+            <Icon className="h-4 w-4" strokeWidth={1.8} />
           </span>
         </div>
 

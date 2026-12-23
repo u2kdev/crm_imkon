@@ -677,6 +677,13 @@ button, input, select, textarea {
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* iOS-style icons: consistent thinner stroke for all content icons on mobile */
+  main svg.lucide {
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   /* Even code / phone / log text follows the same iOS typeface */
   .font-mono,
   code,

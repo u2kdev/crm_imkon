@@ -43,7 +43,7 @@ export function MobileQuickActions({ items, className }: MobileQuickActionsProps
             >
               <Icon className="h-[19px] w-[19px]" strokeWidth={1.8} aria-hidden="true" />
             </span>
-            <span className="text-[11px] font-medium leading-tight text-center whitespace-nowrap text-[var(--ios-text-primary)]">
+            <span className="text-[12px] font-medium leading-tight text-center whitespace-nowrap text-[var(--ios-text-primary)]">
               {item.label}
             </span>
           </Link>
