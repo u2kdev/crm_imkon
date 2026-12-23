@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* ============================================================
    IMKON — STRICT MONOCHROME + SINGLE-ACCENT DESIGN SYSTEM
    Palette: ink neutrals + one signal accent (cyan-blue family)
