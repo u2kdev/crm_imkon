@@ -128,7 +128,34 @@ export default function UserDashboardPage() {
     else setLoading(true);
     try {
       const res = await userApi.getDashboard();
-      setData(res.data);
+      const raw = res.data || {};
+      setData({
+        profile: {
+          fullName: raw.profile?.fullName || '',
+          email: raw.profile?.email || '',
+          phone: raw.profile?.phone || '',
+        },
+        visa: {
+          status: raw.visa?.status || 'pending',
+          updatedAt: raw.visa?.updatedAt ?? null,
+          targetCountry: raw.visa?.targetCountry || '',
+          targetJob: raw.visa?.targetJob || '',
+        },
+        documents: {
+          total: raw.documents?.total ?? 0,
+          pending: raw.documents?.pending ?? 0,
+          approved: raw.documents?.approved ?? 0,
+          rejected: raw.documents?.rejected ?? 0,
+          templates: raw.documents?.templates ?? 0,
+        },
+        unreadMessages: raw.unreadMessages ?? 0,
+        payments: {
+          totalPaid: raw.payments?.totalPaid ?? 0,
+          totalDue: raw.payments?.totalDue ?? 0,
+          nextPayment: raw.payments?.nextPayment ?? null,
+        },
+        tasks: Array.isArray(raw.tasks) ? raw.tasks : [],
+      });
       setLastUpdated(new Date());
     } catch (err) {
       console.error('User dashboard yuklashda xatolik:', err);
