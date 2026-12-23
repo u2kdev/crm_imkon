@@ -383,13 +383,13 @@ export default function CeoTasksPage() {
               }}
             />
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
             {['', 'pending', 'in_progress', 'completed', 'cancelled'].map(
               (s) => (
                 <button
                   key={s}
                   onClick={() => setStatusFilter(s)}
-                  className={`px-3 py-2 rounded-xl text-xs font-medium transition ${statusFilter === s ? 'bg-violet-600 text-white shadow-md' : 'border border-[var(--border-primary)] hover:bg-[var(--bg-hover)]'}`}
+                  className={`flex-shrink-0 whitespace-nowrap px-3 py-2 rounded-xl text-xs font-medium transition ${statusFilter === s ? 'bg-violet-600 text-white shadow-md' : 'border border-[var(--border-primary)] hover:bg-[var(--bg-hover)]'}`}
                   style={
                     statusFilter === s
                       ? {}

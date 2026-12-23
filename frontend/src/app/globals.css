@@ -1007,6 +1007,11 @@ body {
   }
   .ios-content { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0)); }
 
+  /* Mobile table safety: scroll instead of squeezing columns */
+  .overflow-x-auto > table {
+    min-width: max(100%, 640px);
+  }
+
   /* Animations */
   @keyframes slide-up {
     from { transform: translateY(100%); opacity: 0; }
