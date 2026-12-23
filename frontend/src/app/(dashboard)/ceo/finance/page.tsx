@@ -675,24 +675,24 @@ export default function CeoFinancePage() {
 
           {/* Table */}
           <div
-            className="rounded-xl border border-[var(--border-primary)] overflow-hidden"
+            className="rounded-xl border border-[var(--border-primary)] overflow-x-auto"
             style={{ background: 'var(--bg-card)' }}
           >
             {/* Table Header */}
-            <div className="grid grid-cols-12 gap-2 px-4 py-2.5 border-b border-[var(--border-primary)] bg-[var(--bg-surface)]/50">
-              <span className="col-span-4 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+            <div className="grid grid-cols-12 gap-2 px-4 py-2.5 min-w-[640px] border-b border-[var(--border-primary)] bg-[var(--bg-surface)]/50">
+              <span className="col-span-4 truncate text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wide">
                 Sarlavha
               </span>
-              <span className="col-span-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+              <span className="col-span-2 truncate text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wide">
                 Kategoriya
               </span>
               <span className="col-span-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
                 Sana
               </span>
-              <span className="col-span-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider text-right">
+              <span className="col-span-2 truncate text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wide text-right">
                 Summa
               </span>
-              <span className="col-span-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider text-right">
+              <span className="col-span-2 truncate text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wide text-right">
                 Amallar
               </span>
             </div>
@@ -731,7 +731,7 @@ export default function CeoFinancePage() {
                       return (
                         <div
                           key={exp.id}
-                          className="grid grid-cols-12 gap-2 px-4 py-3 items-center hover:bg-[var(--bg-surface)]/30 transition-colors"
+                          className="grid grid-cols-12 gap-2 px-4 py-3 items-center hover:bg-[var(--bg-surface)]/30 transition-colors min-w-[640px]"
                         >
                           <div className="col-span-4 flex items-center gap-2.5 min-w-0">
                             <div
@@ -810,7 +810,7 @@ export default function CeoFinancePage() {
                     return (
                       <div
                         key={inc.id}
-                        className="grid grid-cols-12 gap-2 px-4 py-3 items-center hover:bg-[var(--bg-surface)]/30 transition-colors"
+                        className="grid grid-cols-12 gap-2 px-4 py-3 items-center hover:bg-[var(--bg-surface)]/30 transition-colors min-w-[640px]"
                       >
                         <div className="col-span-4 flex items-center gap-2.5 min-w-0">
                           <div
@@ -862,7 +862,7 @@ export default function CeoFinancePage() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="px-4 py-3 border-t border-[var(--border-primary)] flex items-center justify-between bg-[var(--bg-surface)]/30">
+              <div className="px-4 py-3 border-t border-[var(--border-primary)] flex items-center justify-between bg-[var(--bg-surface)]/30 min-w-[640px]">
                 <p className="text-[11px] text-[var(--text-muted)]">
                   {(currentMeta.page - 1) * limit + 1}–
                   {Math.min(currentMeta.page * limit, currentMeta.total)} /{' '}
