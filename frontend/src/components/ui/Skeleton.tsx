@@ -2,40 +2,60 @@
 
 import { cn } from '@/lib/utils';
 
-interface SkeletonProps {
+export interface SkeletonProps {
   className?: string;
+  variant?: 'rect' | 'circle' | 'text';
+  lines?: number;
 }
 
-export function Skeleton({ className }: SkeletonProps) {
+export function Skeleton({ className, variant = 'rect', lines = 1 }: SkeletonProps) {
+  if (variant === 'text') {
+    return (
+      <div className={cn('space-y-2', className)}>
+        {Array.from({ length: lines }).map((_, i) => (
+          <div
+            key={i}
+            className={cn(
+              'h-4 rounded-md skeleton',
+              i === lines - 1 && 'w-3/4',
+            )}
+          />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div
-      className={cn('skeleton', className)}
+      className={cn(
+        'skeleton rounded-xl',
+        variant === 'circle' && 'rounded-full',
+        className,
+      )}
     />
   );
 }
 
 export function StatCardSkeleton() {
   return (
-    <div className="card p-6">
-      <div className="flex items-center justify-between mb-4">
+    <div className="card p-4">
+      <div className="flex items-center justify-between mb-3">
         <Skeleton className="h-3 w-24" />
-        <Skeleton className="h-4 w-4 rounded-md" />
+        <Skeleton className="h-8 w-8 rounded-xl" variant="circle" />
       </div>
-      <Skeleton className="h-10 w-20 mb-4" />
-      <div className="h-px" style={{ background: 'var(--border-primary)' }} />
-      <Skeleton className="h-3 w-16 mt-2.5" />
+      <Skeleton className="h-10 w-24 mb-3" />
+      <div className="h-px bg-[var(--border-primary)]" />
+      <Skeleton className="h-3 w-20 mt-2.5" />
     </div>
   );
 }
 
 export function TableRowSkeleton({ columns = 5 }: { columns?: number }) {
   return (
-    <tr style={{ borderBottom: '1px solid var(--border-secondary)' }}>
+    <tr className="border-b border-[var(--border-secondary)]">
       {Array.from({ length: columns }).map((_, i) => (
-        <td key={i} className="px-4 py-4">
-          <Skeleton
-            className={`h-4 ${i === 0 ? 'w-32' : i === columns - 1 ? 'w-16' : 'w-24'}`}
-          />
+        <td key={i} className="px-4 py-3">
+          <Skeleton className={cn('h-4', i === 0 ? 'w-32' : i === columns - 1 ? 'w-16' : 'w-24')} />
         </td>
       ))}
     </tr>
@@ -53,9 +73,9 @@ export function TableSkeleton({
     <div className="card overflow-hidden">
       <table className="w-full">
         <thead>
-          <tr style={{ background: 'var(--bg-surface)', borderBottom: '1px solid var(--border-primary)' }}>
+          <tr className="bg-[var(--bg-surface)] border-b border-[var(--border-primary)]">
             {Array.from({ length: columns }).map((_, i) => (
-              <th key={i} className="px-4 py-3">
+              <th key={i} className="px-4 py-3 text-left">
                 <Skeleton className="h-3 w-16" />
               </th>
             ))}
@@ -75,9 +95,9 @@ export function CardGridSkeleton({ count = 6 }: { count?: number }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="card p-5">
-          <div className="flex items-center gap-3 mb-4">
-            <Skeleton className="w-10 h-10 rounded-xl" />
+        <div key={i} className="card p-4">
+          <div className="flex items-center gap-3 mb-3">
+            <Skeleton className="h-10 w-10 rounded-xl" variant="circle" />
             <div className="flex-1">
               <Skeleton className="h-4 w-24 mb-2" />
               <Skeleton className="h-3 w-16" />
@@ -117,7 +137,7 @@ export function KanbanSkeleton() {
 
 export function DashboardSkeleton() {
   return (
-    <div className="space-y-6 p-5 lg:p-7">
+    <div className="space-y-6 p-4 lg:p-6">
       <div className="flex items-center justify-between">
         <Skeleton className="h-10 w-64 rounded-xl" />
         <div className="flex gap-2">
@@ -125,26 +145,43 @@ export function DashboardSkeleton() {
           <Skeleton className="h-9 w-24 rounded-xl" />
         </div>
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <StatCardSkeleton key={i} />
         ))}
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <StatCardSkeleton key={i} />
         ))}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="card p-6">
-          <Skeleton className="h-5 w-40 mb-5" />
-          <Skeleton className="h-[200px] w-full rounded-lg" />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="card p-4">
+          <Skeleton className="h-5 w-40 mb-4" />
+          <Skeleton className="h-[200px] w-full rounded-xl" />
         </div>
-        <div className="card p-6">
-          <Skeleton className="h-5 w-40 mb-5" />
-          <Skeleton className="h-[200px] w-full rounded-lg" />
+        <div className="card p-4">
+          <Skeleton className="h-5 w-40 mb-4" />
+          <Skeleton className="h-[200px] w-full rounded-xl" />
         </div>
       </div>
+    </div>
+  );
+}
+
+export function ListSkeleton({ count = 5 }: { count?: number }) {
+  return (
+    <div className="space-y-0">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border-secondary)]">
+          <Skeleton className="h-10 w-10 rounded-xl" variant="circle" />
+          <div className="flex-1 space-y-1.5">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-3 w-24" />
+          </div>
+          <Skeleton className="h-6 w-20 rounded-full" />
+        </div>
+      ))}
     </div>
   );
 }

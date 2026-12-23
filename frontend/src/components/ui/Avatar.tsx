@@ -1,95 +1,192 @@
 'use client';
 
+import { ReactNode, forwardRef, ImgHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
+import { User } from 'lucide-react';
 
-const gradients = [
-  'from-blue-500 to-indigo-600',
-  'from-emerald-500 to-teal-600',
-  'from-violet-500 to-purple-600',
-  'from-amber-500 to-orange-600',
-  'from-rose-500 to-pink-600',
-  'from-cyan-500 to-sky-600',
-];
-
-interface AvatarProps {
+export interface AvatarProps extends ImgHTMLAttributes<HTMLImageElement> {
+  src?: string | null;
+  alt?: string;
   name?: string;
-  src?: string;
-  size?: 'xs' | 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  shape?: 'circle' | 'square';
+  status?: 'online' | 'offline' | 'busy' | 'away';
   className?: string;
-  showStatus?: boolean;
-  isOnline?: boolean;
 }
 
-const sizes = {
-  xs: 'w-6 h-6 text-[10px]',
-  sm: 'w-8 h-8 text-xs',
-  md: 'w-10 h-10 text-sm',
-  lg: 'w-12 h-12 text-base',
+const sizeClasses = {
+  xs: 'h-6 w-6 text-[10px]',
+  sm: 'h-8 w-8 text-[11px]',
+  md: 'h-10 w-10 text-[13px]',
+  lg: 'h-12 w-12 text-[15px]',
+  xl: 'h-16 w-16 text-[18px]',
+  '2xl': 'h-24 w-24 text-[24px]',
 };
 
-const statusSizes = {
-  xs: 'w-1.5 h-1.5',
-  sm: 'w-2 h-2',
-  md: 'w-2.5 h-2.5',
-  lg: 'w-3 h-3',
+const statusSizeClasses = {
+  xs: 'h-1.5 w-1.5',
+  sm: 'h-2 w-2',
+  md: 'h-2.5 w-2.5',
+  lg: 'h-3 w-3',
+  xl: 'h-3.5 w-3.5',
+  '2xl': 'h-4 w-4',
 };
 
-function getGradient(name: string): string {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return gradients[Math.abs(hash) % gradients.length];
-}
+const statusColors = {
+  online: 'bg-[var(--success)]',
+  offline: 'bg-[var(--text-tertiary)]',
+  busy: 'bg-[var(--error)]',
+  away: 'bg-[var(--warning)]',
+};
 
 function getInitials(name: string): string {
   return name
     .split(' ')
-    .map((n) => n.charAt(0))
-    .slice(0, 2)
+    .map((n) => n[0])
     .join('')
-    .toUpperCase();
+    .toUpperCase()
+    .slice(0, 2);
 }
 
-export function Avatar({
-  name = '',
-  src,
-  size = 'md',
-  className,
-  showStatus,
-  isOnline,
-}: AvatarProps) {
-  const gradient = getGradient(name);
-  const initials = getInitials(name);
+function getColorFromName(name: string): string {
+  const colors = [
+    'bg-[var(--accent-primary)]',
+    'bg-[var(--success)]',
+    'bg-[var(--warning)]',
+    'bg-[var(--error)]',
+    'bg-[#8B5CF6]',
+    'bg-[#EC4899]',
+    'bg-[#06B6D4]',
+    'bg-[#F97316]',
+  ];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return colors[Math.abs(hash) % colors.length];
+}
+
+const Avatar = forwardRef<HTMLImageElement, AvatarProps>(
+  (
+    {
+      src,
+      alt,
+      name,
+      size = 'md',
+      shape = 'circle',
+      status,
+      className,
+      ...props
+    },
+    ref,
+  ) => {
+    const showFallback = !src || src === '';
+    const initials = name ? getInitials(name) : '?';
+    const bgColor = name ? getColorFromName(name) : 'bg-[var(--bg-surface)]';
+
+    return (
+      <span
+        className={cn(
+          'inline-flex items-center justify-center overflow-hidden',
+          'flex-shrink-0',
+          sizeClasses[size],
+          shape === 'circle' ? 'rounded-full' : 'rounded-xl',
+          className,
+        )}
+        style={{ position: 'relative' }}
+      >
+        {showFallback ? (
+          <>
+            <span
+              className={cn(
+                'w-full h-full flex items-center justify-center font-medium text-white',
+                bgColor,
+              )}
+              aria-hidden="true"
+            >
+              {initials}
+            </span>
+            {src && (
+              <img
+                ref={ref}
+                src={src}
+                alt={alt || name || 'Avatar'}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+                {...props}
+              />
+            )}
+          </>
+        ) : (
+          <img
+            ref={ref}
+            src={src}
+            alt={alt || name || 'Avatar'}
+            className="w-full h-full object-cover"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+            {...props}
+          />
+        )}
+        {status && (
+          <span
+            className={cn(
+              'absolute bottom-0 right-0 border-2 border-[var(--bg-primary)]',
+              'rounded-full',
+              statusColors[status],
+              statusSizeClasses[size],
+            )}
+            aria-label={status}
+          />
+        )}
+      </span>
+    );
+  },
+);
+
+Avatar.displayName = 'Avatar';
+export { Avatar };
+
+// AvatarGroup for stacked avatars
+export interface AvatarGroupProps {
+  avatars: Array<{ src?: string; name?: string; alt?: string }>;
+  max?: number;
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  className?: string;
+}
+
+export function AvatarGroup({ avatars, max = 5, size = 'md', className }: AvatarGroupProps) {
+  const visible = avatars.slice(0, max);
+  const remaining = avatars.length - max;
 
   return (
-    <div className={cn('relative inline-flex flex-shrink-0', className)}>
-      {src ? (
-        <img
-          src={src}
-          alt={name}
-          className={cn('rounded-xl object-cover', sizes[size])}
+    <div className={cn('flex -space-x-2', className)} aria-label={`${avatars.length} users`}>
+      {visible.map((avatar, index) => (
+        <Avatar
+          key={index}
+          src={avatar.src}
+          name={avatar.name}
+          alt={avatar.alt}
+          size={size}
+          className="border-2 border-[var(--bg-primary)] shadow-sm"
         />
-      ) : (
-        <img
-          src="/default-avatar.svg"
-          alt={name || 'avatar'}
-          className={cn('rounded-xl object-cover', sizes[size])}
-        />
-      )}
-      {showStatus && (
-        <div
+      ))}
+      {remaining > 0 && (
+        <span
           className={cn(
-            'absolute -bottom-0.5 -right-0.5 rounded-full shadow-sm',
-            statusSizes[size],
-            isOnline ? 'bg-emerald-400 shadow-emerald-400/40' : 'bg-gray-400',
+            'inline-flex items-center justify-center',
+            'border-2 border-[var(--bg-primary)]',
+            sizeClasses[size],
+            'rounded-full',
+            'bg-[var(--bg-surface)] text-[var(--text-secondary)] font-medium',
+            'shadow-sm',
           )}
-          style={{
-            borderWidth: '1.5px',
-            borderStyle: 'solid',
-            borderColor: 'var(--bg-card)',
-          }}
-        />
+        >
+          +{remaining}
+        </span>
       )}
     </div>
   );

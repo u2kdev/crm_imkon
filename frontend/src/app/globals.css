@@ -3,237 +3,237 @@
 @tailwind utilities;
 
 /* ============================================================
-   IMKON � STRICT MONOCHROME + SINGLE-ACCENT DESIGN SYSTEM
-   Palette: ink neutrals + one signal accent (cyan-blue family)
-   Red / green are reserved exclusively for economics (econ-*).
+   IMKON DESIGN SYSTEM — Apple-inspired
+   Semantic tokens, components, and utilities
    ============================================================ */
+
+/* ---- CSS Custom Properties (Design Tokens) ---- */
 
 :root {
   color-scheme: dark;
 
-  /* === INK NEUTRALS === */
-  --ink-950: #060a0f;
-  --ink-900: #0a1017;
-  --ink-850: #0e161e;
-  --ink-800: #131c26;
-  --ink-700: #1b2733;
-  --ink-600: #293846;
-  --ink-500: #435568;
-  --ink-400: #63778c;
-  --ink-300: #8fa1b3;
-  --ink-200: #c4cfd9;
-  --ink-100: #e5ebf0;
-  --ink-50:  #f4f7fa;
+  /* === DARK MODE (Default) — Soft Graphite === */
 
-  /* === SINGLE ACCENT FAMILY (signal azure) === */
-  --cyan-950: #052838;
-  --cyan-900: #083d54;
-  --cyan-800: #095570;
-  --cyan-700: #0a6b8d;
-  --cyan-600: #0a7c9f;
-  --cyan-500: #0d9dc7;
-  --cyan-400: #22c4ee;
-  --cyan-300: #55d4f6;
-  --cyan-200: #a3e8fb;
-  --cyan-100: #d6f5fd;
-  --cyan-50:  #effbff;
+  /* Backgrounds — Layered surfaces */
+  --bg-primary: #10161E;
+  --bg-secondary: #18212C;
+  --bg-tertiary: #1E2A38;
+  --bg-quaternary: #243242;
+  --bg-card: #18212C;
+  --bg-card-hover: #1E2A38;
+  --bg-elevated: #18212C;
+  --bg-input: #141D27;
+  --bg-surface: #141D27;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-muted: var(--bg-surface);
+  --bg-sidebar: #0C131A;
+  --bg-glass: rgba(16, 22, 30, 0.88);
+  --bg-glass-strong: rgba(16, 22, 30, 0.96);
+  --bg-header: rgba(16, 22, 30, 0.92);
 
-  /* === STEEL / SECONDARY (blue-slate support) === */
-  --blue-950: #111c26;
-  --blue-900: #1c2c3b;
-  --blue-800: #2c4257;
-  --blue-700: #3a5670;
-  --blue-600: #466987;
-  --blue-500: #5a80a0;
-  --blue-400: #7094b8;
-  --blue-300: #9bb8d2;
-  --blue-200: #c2d5e6;
-  --blue-100: #dfeaf4;
-  --blue-50:  #f0f6fb;
+  /* Borders */
+  --border-primary: rgba(147, 163, 181, 0.18);
+  --border-secondary: rgba(147, 163, 181, 0.08);
+  --border-hover: rgba(147, 163, 181, 0.35);
+  --border-active: rgba(77, 182, 255, 0.6);
+  --border-card: rgba(147, 163, 181, 0.12);
 
-  --white: #ffffff;
-  --black: #000000;
+  /* Text */
+  --text-primary: #EEF3FA;
+  --text-secondary: #93A3B5;
+  --text-tertiary: #6D7D8E;
+  --text-muted: #6D7D8E;
+  --text-dim: #536273;
+  --text-inverse: #10161E;
 
-  /* === SEMANTIC TOKENS (DARK DEFAULT) === */
-  --bg-primary:    var(--ink-950);
-  --bg-secondary:  var(--ink-900);
-  --bg-tertiary:   var(--ink-800);
-  --bg-card:       #0c141d;
-  --bg-card-hover: #101a24;
-  --bg-elevated:   #101923;
-  --bg-input:      #080e15;
-  --bg-surface:    #121c27;
-  --bg-hover:      rgba(148, 197, 235, 0.07);
-  --bg-muted:      var(--bg-surface);
-  --bg-sidebar:    #080d13;
-  --bg-glass:      rgba(8, 13, 19, 0.84);
-  --bg-glass-strong: rgba(8, 13, 19, 0.95);
-  --bg-header:     rgba(7, 12, 18, 0.86);
+  /* Accent — Apple Blue (optimized for dark) */
+  --accent-primary: #4DB6FF;
+  --accent-primary-hover: #6DC6FF;
+  --accent-secondary: #4DB6FF;
+  --accent-secondary-hover: #6DC6FF;
+  --accent-solid: #3A9EE0;
+  --accent-solid-hover: #2A8ACC;
+  --accent-muted: rgba(77, 182, 255, 0.14);
+  --accent-subtle: rgba(77, 182, 255, 0.06);
+  --accent: var(--accent-primary);
+  --accent-hover: var(--accent-primary-hover);
 
-  --border-primary:   rgba(160, 203, 240, 0.11);
-  --border-secondary: rgba(160, 203, 240, 0.06);
-  --border-hover:     rgba(160, 203, 240, 0.22);
-  --border-active:    rgba(34, 196, 238, 0.60);
-  --border-card:      rgba(160, 203, 240, 0.09);
+  /* Semantic colors */
+  --success: #3DD66E;
+  --success-dark: #2EB85A;
+  --success-soft: rgba(61, 214, 110, 0.14);
+  --warning: #FFB340;
+  --warning-dark: #E69E00;
+  --warning-soft: rgba(255, 179, 64, 0.14);
+  --error: #FF5A4F;
+  --error-dark: #E04A3F;
+  --error-soft: rgba(255, 90, 79, 0.14);
 
-  --text-primary:   #f2f6fa;
-  --text-secondary: #bcc9d6;
-  --text-muted:     #8595a6;
-  --text-dim:       #5d6c7c;
-  --text-inverse:   var(--ink-950);
+  /* Economics only (red/green) */
+  --econ-positive: #3DD66E;
+  --econ-positive-soft: rgba(61, 214, 110, 0.14);
+  --econ-positive-line: rgba(61, 214, 110, 0.32);
+  --econ-negative: #FF5A4F;
+  --econ-negative-soft: rgba(255, 90, 79, 0.14);
+  --econ-negative-line: rgba(255, 90, 79, 0.32);
 
-  --accent-primary:       var(--cyan-400);
-  --accent-primary-hover: #52d6f7;
-  --accent-secondary:     #0d9dc7;
-  --accent-secondary-hover: #12b3e0;
-  --accent-solid:         #0a7c9f;
-  --accent-solid-hover:   #0c90b8;
-  --accent-muted:         rgba(34, 196, 238, 0.13);
-  --accent-subtle:        rgba(34, 196, 238, 0.06);
-  --accent:               var(--accent-primary);
-  --accent-hover:         var(--accent-primary-hover);
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, #4DB6FF 0%, #3A9EE0 100%);
+  --gradient-primary-reverse: linear-gradient(135deg, #3A9EE0 0%, #4DB6FF 100%);
+  --gradient-subtle: linear-gradient(180deg, rgba(77, 182, 255, 0.06) 0%, transparent 100%);
+  --gradient-glass: linear-gradient(180deg, rgba(16, 22, 30, 0.9) 0%, rgba(16, 22, 30, 0.7) 100%);
+  --gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%);
+  --gradient-hero: linear-gradient(135deg, #4DB6FF 0%, #3A9EE0 55%, #6D6AFC 100%);
 
-  /* === ECONOMICS ONLY (red / green allowed here) === */
-  --econ-positive:      #2fae6e;
-  --econ-positive-soft: rgba(47, 174, 110, 0.13);
-  --econ-positive-line: rgba(47, 174, 110, 0.32);
-  --econ-negative:      #e25b55;
-  --econ-negative-soft: rgba(226, 91, 85, 0.13);
-  --econ-negative-line: rgba(226, 91, 85, 0.32);
-
-  /* Non-economics semantics stay neutral / accent */
-  --success:      var(--accent-primary);
-  --success-dark: var(--cyan-500);
-  --warning:      #9aa6b2;
-  --warning-dark: #7d8894;
-  --error:        #d7dde3;
-  --error-dark:   #aab3bc;
-
-  /* === GRADIENTS (single-hue accent, subtle depth) === */
-  --gradient-primary: linear-gradient(135deg, #0d96c0 0%, #0a7090 100%);
-  --gradient-primary-reverse: linear-gradient(135deg, #0a7090 0%, #0d96c0 100%);
-  --gradient-subtle: linear-gradient(180deg, rgba(160,203,240,0.04) 0%, rgba(160,203,240,0) 100%);
-  --gradient-glass: linear-gradient(180deg, rgba(160,203,240,0.06) 0%, rgba(160,203,240,0.02) 100%);
-  --gradient-card: linear-gradient(180deg, rgba(160,203,240,0.035) 0%, rgba(160,203,240,0) 100%);
-  --gradient-hero: linear-gradient(135deg, #22c4ee 0%, #0d86ab 55%, #7094b8 100%);
-  --gradient-mesh: none;
-
-  /* === SHADOWS (restrained depth) === */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.30), 0 0 0 1px rgba(160, 203, 240, 0.03);
-  --shadow-md: 0 6px 18px -6px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 14px 34px -10px rgba(0, 0, 0, 0.55);
-  --shadow-xl: 0 24px 60px -14px rgba(0, 0, 0, 0.65);
+  /* Shadows — Restrained, layered */
+  --shadow-xs: 0 0.5px 1px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.6);
   --shadow-glow: 0 0 0 1px var(--border-active);
-  --shadow-glow-strong: 0 0 0 1px var(--accent-primary);
+  --shadow-sheet: 0 -4px 24px rgba(0, 0, 0, 0.4);
 
-  /* === RADII (strict, compact) === */
-  --radius-xs:  4px;
-  --radius-sm:  6px;
-  --radius-md:  8px;
-  --radius-lg:  10px;
-  --radius-xl:  12px;
-  --radius-2xl: 16px;
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-4xl: 28px;
   --radius-full: 9999px;
 
-  /* === SPACING === */
+  /* Spacing (4px base) */
+  --space-0: 0;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
+  --space-7: 28px;
   --space-8: 32px;
+  --space-9: 36px;
   --space-10: 40px;
+  --space-11: 44px;
   --space-12: 48px;
+  --space-14: 56px;
   --space-16: 64px;
   --space-20: 80px;
+  --space-24: 96px;
 
-  /* === TRANSITIONS === */
-  --transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-base: 180ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 280ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-spring: 320ms cubic-bezier(0.34, 1.3, 0.64, 1);
+  /* Transitions */
+  --transition-instant: 0ms;
+  --transition-fast: 120ms cubic-bezier(0.32, 0.72, 0, 1);
+  --transition-base: 180ms cubic-bezier(0.32, 0.72, 0, 1);
+  --transition-slow: 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  --transition-spring: 420ms cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* === Z-INDEX === */
+  /* Z-index */
+  --z-base: 0;
   --z-dropdown: 100;
-  --z-sticky:   200;
-  --z-modal:    300;
-  --z-popover:  400;
-  --z-tooltip:  500;
+  --z-sticky: 200;
+  --z-modal-backdrop: 300;
+  --z-modal: 400;
+  --z-popover: 500;
+  --z-tooltip: 600;
+  --z-toast: 700;
+  --z-navbar: 1000;
+  --z-tabbar: 1001;
+  --z-sheet: 1100;
+  --z-alert: 1200;
+  --z-call: 2000;
 }
 
 /* === LIGHT MODE === */
 .light {
   color-scheme: light;
 
-  --bg-primary:    #eef3f8;
-  --bg-secondary:  #ffffff;
-  --bg-tertiary:   #e4ebf2;
-  --bg-card:       #ffffff;
-  --bg-card-hover: #f7fafc;
-  --bg-elevated:   #ffffff;
-  --bg-input:      #ffffff;
-  --bg-surface:    #edf3f8;
-  --bg-hover:      rgba(10, 32, 51, 0.055);
-  --bg-muted:      var(--bg-surface);
-  --bg-sidebar:    #f9fbfd;
-  --bg-glass:      rgba(255, 255, 255, 0.88);
-  --bg-glass-strong: rgba(255, 255, 255, 0.97);
-  --bg-header:     rgba(255, 255, 255, 0.9);
+  /* Backgrounds — Layered surfaces */
+  --bg-primary: #F5F5F7;
+  --bg-secondary: #FFFFFF;
+  --bg-tertiary: #F2F2F7;
+  --bg-quaternary: #E5E5EA;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F9F9FC;
+  --bg-elevated: #FFFFFF;
+  --bg-input: #FFFFFF;
+  --bg-surface: #F2F2F7;
+  --bg-hover: rgba(0, 0, 0, 0.04);
+  --bg-muted: var(--bg-surface);
+  --bg-sidebar: #F0F0F5;
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --bg-glass-strong: rgba(255, 255, 255, 0.95);
+  --bg-header: rgba(255, 255, 255, 0.9);
 
-  --border-primary:   rgba(10, 32, 51, 0.11);
-  --border-secondary: rgba(10, 32, 51, 0.06);
-  --border-hover:     rgba(10, 32, 51, 0.22);
-  --border-active:    rgba(10, 124, 159, 0.55);
-  --border-card:      rgba(10, 32, 51, 0.095);
+  /* Borders */
+  --border-primary: rgba(0, 0, 0, 0.10);
+  --border-secondary: rgba(0, 0, 0, 0.06);
+  --border-hover: rgba(0, 0, 0, 0.15);
+  --border-active: rgba(0, 122, 255, 0.5);
+  --border-card: rgba(0, 0, 0, 0.08);
 
-  --text-primary:   #0a121a;
-  --text-secondary: #364657;
-  --text-muted:     #5f7082;
-  --text-dim:       #8b9aab;
-  --text-inverse:   #ffffff;
+  /* Text */
+  --text-primary: #1D1D1F;
+  --text-secondary: #86868B;
+  --text-tertiary: #C7C7CC;
+  --text-muted: #8E8E93;
+  --text-dim: #AEAEB2;
+  --text-inverse: #FFFFFF;
 
-  --accent-primary:       #0a7c9f;
-  --accent-primary-hover: #086584;
-  --accent-secondary:     #0d7fa6;
-  --accent-secondary-hover: #0a6686;
-  --accent-solid:         #0a6f90;
-  --accent-solid-hover:   #085d79;
-  --accent-muted:         rgba(10, 124, 159, 0.10);
-  --accent-subtle:        rgba(10, 124, 159, 0.05);
-  --accent:               var(--accent-primary);
-  --accent-hover:         var(--accent-primary-hover);
+  /* Accent — Apple Blue */
+  --accent-primary: #007AFF;
+  --accent-primary-hover: #0062CC;
+  --accent-secondary: #007AFF;
+  --accent-secondary-hover: #0062CC;
+  --accent-solid: #0062CC;
+  --accent-solid-hover: #0051A8;
+  --accent-muted: rgba(0, 122, 255, 0.12);
+  --accent-subtle: rgba(0, 122, 255, 0.06);
+  --accent: var(--accent-primary);
+  --accent-hover: var(--accent-primary-hover);
 
-  --econ-positive:      #15803d;
-  --econ-positive-soft: rgba(21, 128, 61, 0.10);
-  --econ-positive-line: rgba(21, 128, 61, 0.28);
-  --econ-negative:      #c0392b;
-  --econ-negative-soft: rgba(192, 57, 43, 0.10);
-  --econ-negative-line: rgba(192, 57, 43, 0.28);
+  /* Semantic colors */
+  --success: #30B56B;
+  --success-dark: #289556;
+  --success-soft: rgba(48, 181, 107, 0.12);
+  --warning: #F5A623;
+  --warning-dark: #D48A1A;
+  --warning-soft: rgba(245, 166, 35, 0.12);
+  --error: #FF453A;
+  --error-dark: #D73027;
+  --error-soft: rgba(255, 69, 58, 0.12);
 
-  --success:      var(--accent-primary);
-  --success-dark: #0c6a89;
-  --warning:      #6b7681;
-  --warning-dark: #4d5760;
-  --error:        #3f4a54;
-  --error-dark:   #252d34;
+  /* Economics only */
+  --econ-positive: #30B56B;
+  --econ-positive-soft: rgba(48, 181, 107, 0.12);
+  --econ-positive-line: rgba(48, 181, 107, 0.28);
+  --econ-negative: #FF453A;
+  --econ-negative-soft: rgba(255, 69, 58, 0.12);
+  --econ-negative-line: rgba(255, 69, 58, 0.28);
 
-  --gradient-primary: linear-gradient(135deg, #0c8bb2 0%, #0a6f90 100%);
-  --gradient-primary-reverse: linear-gradient(135deg, #0a6f90 0%, #0c8bb2 100%);
-  --gradient-subtle: linear-gradient(180deg, rgba(10,32,51,0.025) 0%, rgba(10,32,51,0) 100%);
-  --gradient-glass: linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.65) 100%);
-  --gradient-card: linear-gradient(180deg, rgba(10,70,100,0.015) 0%, rgba(10,70,100,0) 100%);
-  --gradient-hero: linear-gradient(135deg, #0a7c9f 0%, #0d6f95 55%, #5a80a0 100%);
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, #007AFF 0%, #0051A8 100%);
+  --gradient-primary-reverse: linear-gradient(135deg, #0051A8 0%, #007AFF 100%);
+  --gradient-subtle: linear-gradient(180deg, rgba(0, 122, 255, 0.04) 0%, transparent 100%);
+  --gradient-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.55) 100%);
+  --gradient-card: linear-gradient(180deg, rgba(0, 0, 0, 0.015) 0%, transparent 100%);
+  --gradient-hero: linear-gradient(135deg, #007AFF 0%, #0051A8 55%, #5E5CE6 100%);
 
-  --shadow-xs: 0 1px 2px rgba(10, 14, 18, 0.05);
-  --shadow-sm: 0 1px 2px rgba(10, 14, 18, 0.06);
-  --shadow-md: 0 4px 12px -4px rgba(10, 14, 18, 0.09);
-  --shadow-lg: 0 10px 28px -8px rgba(10, 14, 18, 0.12);
-  --shadow-xl: 0 20px 46px -12px rgba(10, 14, 18, 0.16);
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 4px 12px -4px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 12px 28px -8px rgba(0, 0, 0, 0.10);
+  --shadow-xl: 0 20px 48px -12px rgba(0, 0, 0, 0.14);
+  --shadow-glow: 0 0 0 1px var(--border-active);
+  --shadow-sheet: 0 -4px 24px rgba(0, 0, 0, 0.08);
 }
 
-/* === BASE === */
+/* ---- BASE STYLES ---- */
+
 *,
 *::before,
 *::after {
@@ -284,15 +284,20 @@ button, input, select, textarea {
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
 
-/* === COMPONENT CLASSES === */
+/* ============================================================
+   SEMANTIC UTILITY CLASSES
+   ============================================================ */
+
+/* Page background */
 .page-bg {
   background: var(--bg-primary);
   min-height: 100vh;
 }
 
+/* Card */
 .card {
   background: var(--bg-card);
-  border: 1px solid var(--border-primary);
+  border: 1px solid var(--border-card);
   border-radius: var(--radius-xl);
 }
 
@@ -301,46 +306,95 @@ button, input, select, textarea {
   border-color: var(--border-hover);
 }
 
+/* Elevated card (modals, sheets) */
+.card-elevated {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Input */
 .input {
   width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-size: 17px;
+  color: var(--text-primary);
   background: var(--bg-input);
   border: 1px solid var(--border-primary);
-  border-radius: var(--radius-lg);
-  padding: var(--space-3) var(--space-4);
-  font-size: 15px;
-  color: var(--text-primary);
+  border-radius: var(--radius-md);
+  outline: none;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
+.input::placeholder { color: var(--text-muted); }
 .input:focus {
   border-color: var(--border-active);
   box-shadow: 0 0 0 3px var(--accent-muted);
 }
-.input::placeholder { color: var(--text-muted); }
 .input:disabled { opacity: 0.5; cursor: not-allowed; }
+.input-error { border-color: var(--error); }
+.input-error:focus { box-shadow: 0 0 0 3px var(--error-soft); }
 
+/* Button base */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-lg);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
   font-size: 15px;
   font-weight: 600;
   line-height: 1;
   border: none;
   cursor: pointer;
-  transition: background var(--transition-fast), opacity var(--transition-fast);
+  transition: background var(--transition-fast), opacity var(--transition-fast), box-shadow var(--transition-fast);
 }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-primary { background: var(--accent-primary); color: var(--text-inverse); }
-.btn-primary:active { background: var(--accent-primary-hover); }
-.btn-secondary { background: var(--bg-surface); color: var(--accent-primary); border: 1px solid var(--border-primary); }
-.btn-secondary:active { background: var(--bg-hover); }
-.btn-destructive { background: var(--error); color: var(--text-inverse); }
+
+/* Button variants */
+.btn-primary {
+  background: var(--accent-primary);
+  color: var(--text-inverse);
+}
+.btn-primary:hover { background: var(--accent-primary-hover); }
+.btn-primary:active { background: var(--accent-solid); }
+
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-primary);
+}
+.btn-secondary:hover { background: var(--bg-hover); }
+.btn-secondary:active { background: var(--bg-tertiary); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--accent-primary);
+}
+.btn-ghost:hover { background: var(--bg-hover); }
+.btn-ghost:active { background: var(--bg-tertiary); }
+
+.btn-destructive {
+  background: var(--error);
+  color: var(--text-inverse);
+}
+.btn-destructive:hover { background: var(--error-dark); }
 .btn-destructive:active { background: var(--error-dark); }
-.btn-ghost { background: transparent; color: var(--accent-primary); }
-.btn-ghost:active { background: var(--bg-hover); }
+
+.btn-success {
+  background: var(--success);
+  color: var(--text-inverse);
+}
+.btn-success:hover { background: var(--success-dark); }
+.btn-success:active { background: var(--success-dark); }
+
+/* Button sizes */
+.btn-sm { min-height: 36px; padding: 0 var(--space-3); font-size: 13px; border-radius: var(--radius-sm); }
+.btn-md { min-height: 44px; padding: 0 var(--space-4); font-size: 15px; border-radius: var(--radius-md); }
+.btn-lg { min-height: 50px; padding: 0 var(--space-6); font-size: 17px; border-radius: var(--radius-lg); }
 
 /* Badge */
 .badge {
@@ -353,13 +407,69 @@ button, input, select, textarea {
   line-height: 1;
 }
 .badge-primary { background: var(--accent-muted); color: var(--accent-primary); }
-.badge-success { background: var(--econ-positive-soft); color: var(--econ-positive); }
-.badge-warning { background: rgba(154, 166, 178, 0.2); color: var(--warning); }
-.badge-error { background: rgba(215, 221, 227, 0.2); color: var(--error); }
+.badge-success { background: var(--success-soft); color: var(--success); }
+.badge-warning { background: var(--warning-soft); color: var(--warning); }
+.badge-error { background: var(--error-soft); color: var(--error); }
 .badge-neutral { background: var(--bg-surface); color: var(--text-secondary); }
+.badge-econ-positive { background: var(--econ-positive-soft); color: var(--econ-positive); }
+.badge-econ-negative { background: var(--econ-negative-soft); color: var(--econ-negative); }
 
-/* === LEGACY COMPATIBILITY LAYER === */
-/* Deprecated class names that still appear in some components. */
+/* Divider */
+.divider {
+  height: 1px;
+  background: var(--border-secondary);
+  border: none;
+}
+.divider-vertical {
+  width: 1px;
+  height: 100%;
+  background: var(--border-secondary);
+  border: none;
+}
+
+/* Skeleton */
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-surface) 25%, var(--bg-hover) 50%, var(--bg-surface) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: var(--radius-md);
+}
+@keyframes skeleton-pulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Empty state */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16) var(--space-8);
+  text-align: center;
+}
+.empty-state-icon {
+  width: 64px;
+  height: 64px;
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-4);
+}
+.empty-state-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+.empty-state-message {
+  font-size: 15px;
+  color: var(--text-secondary);
+  max-width: 280px;
+  margin-bottom: var(--space-6);
+}
+
+/* ============================================================
+   LEGACY COMPATIBILITY LAYER
+   ============================================================ */
 .bg-primary { background: var(--bg-primary) !important; }
 .bg-secondary { background: var(--bg-secondary) !important; }
 .bg-card { background: var(--bg-card) !important; }
@@ -372,301 +482,11 @@ button, input, select, textarea {
 .accent-text { color: var(--accent-primary) !important; }
 
 /* ============================================================
-   MOBILE TOKENS & SHELL (max-width: 767px)
-   Soft graphite dark / light themes � readable, calm, dense.
-   Designed for Telegram WebApp and mobile browser.
+   MOBILE SHELL (max-width: 767px)
    ============================================================ */
+
 @media (max-width: 767px) {
-  :root {
-    /* === DARK (default) � Soft graphite === */
-    --ios-bg-primary:          #10161e;   /* app background */
-    --ios-bg-secondary:        #18212c;   /* card / sheet */
-    --ios-bg-tertiary:         #1e2a38;   /* nested */
-    --ios-bg-card:             #18212c;
-    --ios-bg-card-hover:       #1e2a38;
-    --ios-bg-elevated:         #18212c;
-    --ios-bg-input:            #141d27;
-    --ios-bg-surface:          #141d27;
-    --ios-bg-hover:            rgba(255,255,255,0.04);
-    --ios-bg-muted:            var(--ios-bg-surface);
-    --ios-bg-sidebar:          #0c131a;
-    --ios-bg-glass:            rgba(16,22,30,0.88);
-    --ios-bg-glass-strong:     rgba(16,22,30,0.96);
-    --ios-bg-header:           rgba(16,22,30,0.92);
-
-    --ios-border-primary:      rgba(147,163,181,0.18);
-    --ios-border-secondary:    rgba(147,163,181,0.08);
-    --ios-border-hover:        rgba(147,163,181,0.35);
-    --ios-border-active:       #4db6ff;
-    --ios-border-card:         rgba(147,163,181,0.12);
-
-    --ios-text-primary:        #eef3fa;
-    --ios-text-secondary:      #93a3b5;
-    --ios-text-muted:          #6d7d8e;
-    --ios-text-dim:            #536273;
-    --ios-text-inverse:        #10161e;
-
-    --ios-accent-primary:      #4db6ff;
-    --ios-accent-primary-hover: #6dc6ff;
-    --ios-accent-secondary:    #4db6ff;
-    --ios-accent-secondary-hover: #6dc6ff;
-    --ios-accent-solid:        #3a9ee0;
-    --ios-accent-solid-hover:  #2a8acc;
-    --ios-accent-muted:        rgba(77,182,255,0.14);
-    --ios-accent-subtle:       rgba(77,182,255,0.06);
-    --ios-accent:              var(--ios-accent-primary);
-    --ios-accent-hover:        var(--ios-accent-primary-hover);
-
-    --ios-success:             #3dd66e;
-    --ios-success-dark:        #2eb85a;
-    --ios-warning:             #ffb340;
-    --ios-warning-dark:        #e69e00;
-    --ios-error:               #ff5a4f;
-    --ios-error-dark:          #e04a3f;
-
-    --ios-gradient-primary:    linear-gradient(135deg, #4db6ff 0%, #3a9ee0 100%);
-    --ios-gradient-subtle:     linear-gradient(180deg, rgba(77,182,255,0.06) 0%, transparent 100%);
-    --ios-gradient-glass:      linear-gradient(180deg, rgba(16,22,30,0.9) 0%, rgba(16,22,30,0.7) 100%);
-    --ios-gradient-card:       linear-gradient(180deg, rgba(255,255,255,0.02) 0%, transparent 100%);
-
-    --ios-shadow-xs:           0 0.5px 1px rgba(0,0,0,0.3);
-    --ios-shadow-sm:           0 1px 2px rgba(0,0,0,0.35);
-    --ios-shadow-md:           0 4px 16px rgba(0,0,0,0.4);
-    --ios-shadow-lg:           0 12px 40px rgba(0,0,0,0.5);
-    --ios-shadow-xl:           0 20px 60px rgba(0,0,0,0.6);
-    --ios-shadow-glow:         0 0 0 1px var(--ios-border-active);
-    --ios-shadow-sheet:        0 -4px 24px rgba(0,0,0,0.4);
-
-    --ios-radius-xs:           4px;
-    --ios-radius-sm:           8px;
-    --ios-radius-md:           10px;
-    --ios-radius-lg:           12px;
-    --ios-radius-xl:           16px;
-    --ios-radius-2xl:          20px;
-    --ios-radius-full:         9999px;
-
-    --ios-space-1:             4px;
-    --ios-space-2:             8px;
-    --ios-space-3:             12px;
-    --ios-space-4:             16px;
-    --ios-space-5:             20px;
-    --ios-space-6:             24px;
-    --ios-space-8:             32px;
-    --ios-space-10:            40px;
-    --ios-space-12:            48px;
-    --ios-space-16:            64px;
-
-    --ios-transition-fast:     120ms cubic-bezier(0.32, 0.72, 0, 1);
-    --ios-transition-base:     200ms cubic-bezier(0.32, 0.72, 0, 1);
-    --ios-transition-slow:     320ms cubic-bezier(0.32, 0.72, 0, 1);
-    --ios-transition-spring:   420ms cubic-bezier(0.32, 0.72, 0, 1);
-
-    --ios-z-navbar:            1000;
-    --ios-z-tabbar:            1001;
-    --ios-z-sheet:             1100;
-    --ios-z-alert:             1200;
-    --ios-z-toast:             1300;
-    --ios-z-call:              2000;
-
-    /* Remap existing semantic tokens to mobile values for auto-styling */
-    --bg-primary:        var(--ios-bg-primary);
-    --bg-secondary:      var(--ios-bg-secondary);
-    --bg-tertiary:       var(--ios-bg-tertiary);
-    --bg-card:           var(--ios-bg-card);
-    --bg-card-hover:     var(--ios-bg-card-hover);
-    --bg-elevated:       var(--ios-bg-elevated);
-    --bg-input:          var(--ios-bg-input);
-    --bg-surface:        var(--ios-bg-surface);
-    --bg-hover:          var(--ios-bg-hover);
-    --bg-muted:          var(--ios-bg-muted);
-    --bg-sidebar:        var(--ios-bg-sidebar);
-    --bg-glass:          var(--ios-bg-glass);
-    --bg-glass-strong:   var(--ios-bg-glass-strong);
-    --bg-header:         var(--ios-bg-header);
-
-    --border-primary:    var(--ios-border-primary);
-    --border-secondary:  var(--ios-border-secondary);
-    --border-hover:      var(--ios-border-hover);
-    --border-active:     var(--ios-border-active);
-    --border-card:       var(--ios-border-card);
-
-    --text-primary:      var(--ios-text-primary);
-    --text-secondary:    var(--ios-text-secondary);
-    --text-muted:        var(--ios-text-muted);
-    --text-dim:          var(--ios-text-dim);
-    --text-inverse:      var(--ios-text-inverse);
-
-    --accent-primary:       var(--ios-accent-primary);
-    --accent-primary-hover: var(--ios-accent-primary-hover);
-    --accent-secondary:     var(--ios-accent-secondary);
-    --accent-secondary-hover: var(--ios-accent-secondary-hover);
-    --accent-solid:         var(--ios-accent-solid);
-    --accent-solid-hover:   var(--ios-accent-solid-hover);
-    --accent-muted:         var(--ios-accent-muted);
-    --accent-subtle:        var(--ios-accent-subtle);
-    --accent:               var(--ios-accent);
-    --accent-hover:         var(--ios-accent-hover);
-
-    --success:      var(--ios-success);
-    --success-dark: var(--ios-success-dark);
-    --warning:      var(--ios-warning);
-    --warning-dark: var(--ios-warning-dark);
-    --error:        var(--ios-error);
-    --error-dark:   var(--ios-error-dark);
-
-    --shadow-xs:           var(--ios-shadow-xs);
-    --shadow-sm:           var(--ios-shadow-sm);
-    --shadow-md:           var(--ios-shadow-md);
-    --shadow-lg:           var(--ios-shadow-lg);
-    --shadow-xl:           var(--ios-shadow-xl);
-    --shadow-glow:         var(--ios-shadow-glow);
-
-    --radius-xs:           var(--ios-radius-xs);
-    --radius-sm:           var(--ios-radius-sm);
-    --radius-md:           var(--ios-radius-md);
-    --radius-lg:           var(--ios-radius-lg);
-    --radius-xl:           var(--ios-radius-xl);
-    --radius-2xl:          var(--ios-radius-2xl);
-    --radius-full:         var(--ios-radius-full);
-
-    --space-1:             var(--ios-space-1);
-    --space-2:             var(--ios-space-2);
-    --space-3:             var(--ios-space-3);
-    --space-4:             var(--ios-space-4);
-    --space-5:             var(--ios-space-5);
-    --space-6:             var(--ios-space-6);
-    --space-8:             var(--ios-space-8);
-    --space-10:            var(--ios-space-10);
-    --space-12:            var(--ios-space-12);
-    --space-16:            var(--ios-space-16);
-
-    --transition-fast:     var(--ios-transition-fast);
-    --transition-base:     var(--ios-transition-base);
-    --transition-slow:     var(--ios-transition-slow);
-    --transition-spring:   var(--ios-transition-spring);
-
-    --z-dropdown:          var(--ios-z-navbar);
-    --z-sticky:            var(--ios-z-tabbar);
-    --z-modal:             var(--ios-z-sheet);
-    --z-popover:           var(--ios-z-sheet);
-    --z-tooltip:           var(--ios-z-toast);
-  }
-
-  /* === LIGHT � Clean paper === */
-  .light {
-    --ios-bg-primary:          #f0f4f9;
-    --ios-bg-secondary:        #ffffff;
-    --ios-bg-tertiary:         #e6edf4;
-    --ios-bg-card:             #ffffff;
-    --ios-bg-card-hover:       #f0f4f9;
-    --ios-bg-elevated:         #ffffff;
-    --ios-bg-input:            #ffffff;
-    --ios-bg-surface:          #eef2f7;
-    --ios-bg-hover:            rgba(16,22,30,0.04);
-    --ios-bg-muted:            var(--ios-bg-surface);
-    --ios-bg-sidebar:          #eef2f7;
-    --ios-bg-glass:            rgba(255,255,255,0.92);
-    --ios-bg-glass-strong:     rgba(255,255,255,0.98);
-    --ios-bg-header:           rgba(255,255,255,0.94);
-
-    --ios-border-primary:      rgba(16,22,30,0.14);
-    --ios-border-secondary:    rgba(16,22,30,0.07);
-    --ios-border-hover:        rgba(16,22,30,0.22);
-    --ios-border-active:       #0066d6;
-    --ios-border-card:         rgba(16,22,30,0.10);
-
-    --ios-text-primary:        #10161e;
-    --ios-text-secondary:      #4b5a6b;
-    --ios-text-muted:          #718091;
-    --ios-text-dim:            #8a98a9;
-    --ios-text-inverse:        #ffffff;
-
-    --ios-accent-primary:      #0066d6;
-    --ios-accent-primary-hover: #0055b3;
-    --ios-accent-secondary:    #0066d6;
-    --ios-accent-secondary-hover: #0055b3;
-    --ios-accent-solid:        #0058b8;
-    --ios-accent-solid-hover:  #004a9c;
-    --ios-accent-muted:        rgba(0,102,214,0.10);
-    --ios-accent-subtle:       rgba(0,102,214,0.05);
-    --ios-accent:              var(--ios-accent-primary);
-    --ios-accent-hover:        var(--ios-accent-primary-hover);
-
-    --ios-success:             #28a745;
-    --ios-success-dark:        #1e7a32;
-    --ios-warning:             #cc7700;
-    --ios-warning-dark:        #a35f00;
-    --ios-error:               #cc2d24;
-    --ios-error-dark:          #a0231b;
-
-    --ios-shadow-xs:           0 0.5px 1px rgba(16,22,30,0.05);
-    --ios-shadow-sm:           0 1px 2px rgba(16,22,30,0.06);
-    --ios-shadow-md:           0 4px 16px rgba(16,22,30,0.08);
-    --ios-shadow-lg:           0 12px 40px rgba(16,22,30,0.12);
-    --ios-shadow-xl:           0 20px 60px rgba(16,22,30,0.15);
-    --ios-shadow-glow:         0 0 0 1px var(--ios-border-active);
-    --ios-shadow-sheet:        0 -4px 24px rgba(16,22,30,0.08);
-
-    /* Remap for .light */
-    --bg-primary:        var(--ios-bg-primary);
-    --bg-secondary:      var(--ios-bg-secondary);
-    --bg-tertiary:       var(--ios-bg-tertiary);
-    --bg-card:           var(--ios-bg-card);
-    --bg-card-hover:     var(--ios-bg-card-hover);
-    --bg-elevated:       var(--ios-bg-elevated);
-    --bg-input:          var(--ios-bg-input);
-    --bg-surface:        var(--ios-bg-surface);
-    --bg-hover:          var(--ios-bg-hover);
-    --bg-muted:          var(--ios-bg-muted);
-    --bg-sidebar:        var(--ios-bg-sidebar);
-    --bg-glass:          var(--ios-bg-glass);
-    --bg-glass-strong:   var(--ios-bg-glass-strong);
-    --bg-header:         var(--ios-bg-header);
-
-    --border-primary:    var(--ios-border-primary);
-    --border-secondary:  var(--ios-border-secondary);
-    --border-hover:      var(--ios-border-hover);
-    --border-active:     var(--ios-border-active);
-    --border-card:       var(--ios-border-card);
-
-    --text-primary:      var(--ios-text-primary);
-    --text-secondary:    var(--ios-text-secondary);
-    --text-muted:        var(--ios-text-muted);
-    --text-dim:          var(--ios-text-dim);
-    --text-inverse:      var(--ios-text-inverse);
-
-    --accent-primary:       var(--ios-accent-primary);
-    --accent-primary-hover: var(--ios-accent-primary-hover);
-    --accent-secondary:     var(--ios-accent-secondary);
-    --accent-secondary-hover: var(--ios-accent-secondary-hover);
-    --accent-solid:         var(--ios-accent-solid);
-    --accent-solid-hover:   var(--ios-accent-solid-hover);
-    --accent-muted:         var(--ios-accent-muted);
-    --accent-subtle:        var(--ios-accent-subtle);
-    --accent:               var(--ios-accent);
-    --accent-hover:         var(--ios-accent-hover);
-
-    --success:      var(--ios-success);
-    --success-dark: var(--ios-success-dark);
-    --warning:      var(--ios-warning);
-    --warning-dark: var(--ios-warning-dark);
-    --error:        var(--ios-error);
-    --error-dark:   var(--ios-error-dark);
-
-    --shadow-xs:           var(--ios-shadow-xs);
-    --shadow-sm:           var(--ios-shadow-sm);
-    --shadow-md:           var(--ios-shadow-md);
-    --shadow-lg:           var(--ios-shadow-lg);
-    --shadow-xl:           var(--ios-shadow-xl);
-    --shadow-glow:         var(--ios-shadow-glow);
-  }
-
-  /* === DARK explicit (when .light not present) === */
-  :root:not(.light) {
-    /* Already defined in :root above � kept for clarity */
-  }
-
-  /* iOS Typography — one unified system stack everywhere on mobile */
+  /* iOS Typography — unified system stack */
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -677,48 +497,36 @@ button, input, select, textarea {
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* iOS-style icons: consistent thinner stroke for all content icons on mobile */
+  /* iOS-style icons: consistent stroke */
   main svg.lucide {
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  /* Even code / phone / log text follows the same iOS typeface */
-  .font-mono,
-  code,
-  pre,
-  kbd,
-  samp {
+  /* Code / mono follows same typeface */
+  .font-mono, code, pre, kbd, samp {
     font-family: inherit !important;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.005em;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    letter-spacing: -0.02em;
-  }
+  h1, h2, h3, h4, h5, h6 { letter-spacing: -0.02em; }
 
-  button, a, input, select, textarea {
-    -webkit-tap-highlight-color: transparent;
-  }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 
-  /* iOS style selection */
+  /* Selection */
   ::selection {
     background: var(--ios-accent-primary);
     color: var(--ios-text-inverse);
   }
 
-  /* iOS hairline divider utility */
-  .ios-hairline {
-    position: relative;
-  }
-  .ios-hairline::before,
-  .ios-hairline::after {
+  /* Hairline divider */
+  .ios-hairline { position: relative; }
+  .ios-hairline::before, .ios-hairline::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
+    left: 0; right: 0;
     height: 0.5px;
     background: var(--ios-border-primary);
     pointer-events: none;
@@ -726,7 +534,7 @@ button, input, select, textarea {
   .ios-hairline::before { top: 0; }
   .ios-hairline::after { bottom: 0; }
 
-  /* iOS inset group (card/list) */
+  /* Inset group (Settings-style list) */
   .ios-inset-group {
     background: var(--ios-bg-card);
     border-radius: var(--ios-radius-xl);
@@ -756,10 +564,7 @@ button, input, select, textarea {
   }
   .ios-inset-row:first-child { border-top: none; }
   .ios-inset-row:active { background: var(--ios-bg-hover); }
-  .ios-inset-row-content {
-    flex: 1;
-    min-width: 0;
-  }
+  .ios-inset-row-content { flex: 1; min-width: 0; }
   .ios-inset-row-title {
     font-size: 16px;
     font-weight: 400;
@@ -778,13 +583,8 @@ button, input, select, textarea {
     white-space: nowrap;
     margin-left: var(--ios-space-3);
   }
-  .ios-inset-row-action {
-    color: var(--ios-accent-primary);
-    font-size: 17px;
-    font-weight: 400;
-  }
 
-  /* iOS segmented control */
+  /* Segmented control */
   .ios-segmented {
     display: inline-flex;
     background: var(--ios-bg-surface);
@@ -815,9 +615,9 @@ button, input, select, textarea {
     background: var(--ios-bg-secondary);
     color: var(--ios-accent-primary);
   }
-  .ios-segmented-item:active:not(.active) {
-    background: var(--ios-bg-hover);
-  }
+  .ios-segmented-item:active:not(.active) { background: var(--ios-bg-hover); }
+
+  /* Buttons */
   .ios-btn {
     display: inline-flex;
     align-items: center;
@@ -843,7 +643,7 @@ button, input, select, textarea {
   .ios-btn-ghost { background: transparent; color: var(--ios-accent-primary); }
   .ios-btn-ghost:active { background: var(--ios-bg-hover); }
 
-  /* iOS input */
+  /* Input */
   .ios-input {
     width: 100%;
     min-height: 44px;
@@ -861,32 +661,23 @@ button, input, select, textarea {
   .ios-input:focus { border-color: var(--ios-border-active); box-shadow: 0 0 0 3px var(--ios-accent-muted); }
   .ios-input:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  /* iOS switch */
+  /* Switch */
   .ios-switch {
     position: relative;
     width: 52px;
     height: 32px;
     flex-shrink: 0;
   }
-  .ios-switch input {
-    opacity: 0;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
-  }
+  .ios-switch input { opacity: 0; width: 100%; height: 100%; cursor: pointer; }
   .ios-switch-track {
-    position: absolute;
-    inset: 0;
+    position: absolute; inset: 0;
     background: rgba(84, 84, 88, 0.3);
     border-radius: 16px;
     transition: background var(--ios-transition-fast);
   }
   .ios-switch-thumb {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 28px;
-    height: 28px;
+    position: absolute; top: 2px; left: 2px;
+    width: 28px; height: 28px;
     background: #fff;
     border-radius: 14px;
     box-shadow: 0 2px 4px rgba(0,0,0,0.2), 0 1px 2px rgba(0,0,0,0.1);
@@ -896,12 +687,10 @@ button, input, select, textarea {
   .ios-switch input:checked + .ios-switch-track + .ios-switch-thumb { transform: translateX(20px); }
   .ios-switch input:focus-visible + .ios-switch-track { box-shadow: 0 0 0 3px var(--ios-accent-muted); }
 
-  /* iOS sheet (bottom sheet) */
+  /* Sheet (Bottom Sheet) */
   .ios-sheet {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 0; right: 0; bottom: 0;
     z-index: var(--ios-z-sheet);
     background: var(--ios-bg-secondary);
     border-radius: var(--ios-radius-2xl) var(--ios-radius-2xl) 0 0;
@@ -911,13 +700,9 @@ button, input, select, textarea {
     flex-direction: column;
     animation: ios-sheet-enter var(--ios-transition-spring);
   }
-  @keyframes ios-sheet-enter {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
+  @keyframes ios-sheet-enter { from { transform: translateY(100%); } to { transform: translateY(0); } }
   .ios-sheet-backdrop {
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     z-index: calc(var(--ios-z-sheet) - 1);
     background: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(8px);
@@ -925,20 +710,16 @@ button, input, select, textarea {
   }
   @keyframes ios-fade-in { from { opacity: 0; } to { opacity: 1; } }
   .ios-sheet-handle {
-    width: 36px;
-    height: 5px;
+    width: 36px; height: 5px;
     margin: 10px auto 6px;
     background: var(--ios-border-hover);
     border-radius: 2.5px;
   }
   .ios-sheet-content { flex: 1; overflow-y: auto; padding: 0 var(--ios-space-4) var(--ios-space-6); }
   .ios-sheet-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between;
     padding: var(--ios-space-4) var(--ios-space-4) var(--ios-space-2);
-    position: sticky;
-    top: 0;
+    position: sticky; top: 0;
     background: var(--ios-bg-secondary);
     z-index: 1;
     border-bottom: 1px solid transparent;
@@ -948,14 +729,11 @@ button, input, select, textarea {
   .ios-sheet-close { padding: var(--ios-space-2); color: var(--ios-text-secondary); border-radius: var(--ios-radius-full); }
   .ios-sheet-close:active { background: var(--ios-bg-hover); color: var(--ios-text-primary); }
 
-  /* iOS alert (centered) */
+  /* Alert (Centered) */
   .ios-alert {
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     z-index: var(--ios-z-alert);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     padding: var(--ios-space-4);
     background: rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(12px);
@@ -965,8 +743,7 @@ button, input, select, textarea {
     background: var(--ios-bg-secondary);
     border-radius: var(--ios-radius-2xl);
     padding: var(--ios-space-6);
-    max-width: 290px;
-    width: 100%;
+    max-width: 290px; width: 100%;
     box-shadow: var(--ios-shadow-xl);
     animation: ios-alert-pop var(--ios-transition-spring);
   }
@@ -977,11 +754,10 @@ button, input, select, textarea {
   .ios-alert-actions .ios-btn { flex: 1; }
   .ios-alert-actions.stacked { flex-direction: column; }
 
-  /* iOS toast/banner */
+  /* Toast/Banner */
   .ios-toast {
     position: fixed;
-    left: var(--ios-space-4);
-    right: var(--ios-space-4);
+    left: var(--ios-space-4); right: var(--ios-space-4);
     top: calc(var(--ios-space-4) + env(safe-area-inset-top, 0));
     z-index: var(--ios-z-toast);
     background: var(--ios-bg-glass-strong);
@@ -991,9 +767,7 @@ button, input, select, textarea {
     padding: var(--ios-space-3) var(--ios-space-4);
     box-shadow: var(--ios-shadow-lg);
     animation: ios-toast-enter var(--ios-transition-spring);
-    display: flex;
-    align-items: center;
-    gap: var(--ios-space-3);
+    display: flex; align-items: center; gap: var(--ios-space-3);
   }
   @keyframes ios-toast-enter { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   .ios-toast-icon { flex-shrink: 0; width: 24px; height: 24px; }
@@ -1003,7 +777,7 @@ button, input, select, textarea {
   .ios-toast-warning { border-left: 4px solid var(--ios-warning); }
   .ios-toast-info { border-left: 4px solid var(--ios-accent-primary); }
 
-  /* iOS navbar blur */
+  /* Navbar / Tabbar blur */
   .ios-navbar-blur {
     background: var(--ios-bg-glass-strong);
     backdrop-filter: saturate(180%) blur(20px);
@@ -1015,42 +789,43 @@ button, input, select, textarea {
     border-top: 1px solid var(--ios-border-primary);
   }
 
-  /* Safe area utilities */
+  /* Safe area */
   .ios-safe-top { padding-top: env(safe-area-inset-top, 0); }
   .ios-safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0); }
   .ios-safe-left { padding-left: env(safe-area-inset-left, 0); }
   .ios-safe-right { padding-right: env(safe-area-inset-right, 0); }
 
-  /* Hide desktop-only widgets on mobile */
+  /* Display control */
   .desktop-only { display: none !important; }
   .mobile-only { display: inherit !important; }
 
-  /* iOS large title collapse helper */
+  /* Large title */
   .ios-large-title {
-    font-size: 34px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: 34px; font-weight: 700; letter-spacing: -0.02em;
     color: var(--ios-text-primary);
     padding: var(--ios-space-4) var(--ios-space-4) var(--ios-space-2);
     margin: 0;
   }
-  .ios-nav-title {
-    font-size: 17px;
-    font-weight: 600;
-    color: var(--ios-text-primary);
-  }
+  .ios-nav-title { font-size: 17px; font-weight: 600; color: var(--ios-text-primary); }
   .ios-content { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0)); }
 
-  /* Mobile table safety: scroll instead of squeezing columns */
-  .overflow-x-auto > table {
-    min-width: max(100%, 640px);
-  }
+  /* Table safety: horizontal scroll */
+  .overflow-x-auto > table { min-width: max(100%, 640px); }
 
   /* Animations */
-  @keyframes slide-up {
-    from { transform: translateY(100%); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-  }
+  @keyframes slide-up { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   .animate-slide-up { animation: slide-up 0.3s var(--ios-transition-spring); }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  .animate-fade-in { animation: fade-in var(--ios-transition-base); }
+  @keyframes scale-in { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .animate-scale-in { animation: scale-in var(--ios-transition-spring); }
 
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

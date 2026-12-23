@@ -5,17 +5,12 @@ import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?:
-    | 'primary'
-    | 'secondary'
-    | 'outline'
-    | 'ghost'
-    | 'danger'
-    | 'success';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'destructive' | 'success';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
+  fullWidth?: boolean;
 }
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -29,35 +24,30 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       rightIcon,
       children,
       disabled,
+      fullWidth = false,
       ...props
     },
     ref,
   ) => {
-    const variants = {
-      primary: 'btn btn-primary',
-      secondary: 'btn btn-secondary',
-      outline: 'btn btn-outline',
-      ghost: 'btn btn-ghost',
-      danger: 'btn btn-primary', // Use primary with danger color
-      success: 'btn btn-primary', // Use primary with success color
+    const variantClasses = {
+      primary: 'btn-primary',
+      secondary: 'btn-secondary',
+      ghost: 'btn-ghost',
+      destructive: 'btn-destructive',
+      success: 'btn-success',
     };
 
-    const sizes = {
-      sm: 'min-h-9 px-3 py-1.5 text-xs',
-      md: 'min-h-11 px-4 py-2 text-sm',
-      lg: 'min-h-12 px-6 py-3 text-base',
-    };
-
-    const variantStyles = {
-      danger: 'bg-rose-600 hover:bg-rose-500',
-      success: 'bg-emerald-600 hover:bg-emerald-500',
+    const sizeClasses = {
+      sm: 'btn-sm',
+      md: 'btn-md',
+      lg: 'btn-lg',
     };
 
     const baseStyles = cn(
-      'inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-[var(--transition-fast)] focus-visible:outline-[2px] focus-visible:outline-[var(--accent-primary)] focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed',
-      variants[variant],
-      sizes[size],
-      variantStyles[variant as keyof typeof variantStyles] || '',
+      'btn',
+      variantClasses[variant],
+      sizeClasses[size],
+      fullWidth && 'w-full',
       className,
     );
 
@@ -66,17 +56,16 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         className={baseStyles}
         disabled={disabled || isLoading}
+        aria-busy={isLoading}
         {...props}
       >
         {isLoading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : (
-          leftIcon && <span className="shrink-0">{leftIcon}</span>
+          leftIcon && <span className="shrink-0" aria-hidden="true">{leftIcon}</span>
         )}
-        {children}
-        {!isLoading && rightIcon && (
-          <span className="shrink-0">{rightIcon}</span>
-        )}
+        <span>{children}</span>
+        {!isLoading && rightIcon && <span className="shrink-0" aria-hidden="true">{rightIcon}</span>}
       </button>
     );
   },

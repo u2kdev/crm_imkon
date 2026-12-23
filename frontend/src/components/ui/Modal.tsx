@@ -1,16 +1,11 @@
 'use client';
 
-import { ReactNode } from 'react';
-import {
-  Dialog,
-  DialogBackdrop,
-  DialogPanel,
-  DialogTitle,
-  Description,
-} from '@headlessui/react';
+import { ReactNode, Fragment, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
 import { Button } from './Button';
+import { ModalPortal } from './Portal';
 
 export interface ModalProps {
   isOpen: boolean;
@@ -19,84 +14,136 @@ export interface ModalProps {
   description?: string;
   children: ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
-  maxWidth?: string;
   showCloseButton?: boolean;
+  closeOnOverlayClick?: boolean;
+  closeOnEscape?: boolean;
   className?: string;
+  footer?: ReactNode;
 }
 
-const Modal = ({
+const sizeClasses = {
+  sm: 'max-w-sm',
+  md: 'max-w-md',
+  lg: 'max-w-lg',
+  xl: 'max-w-xl',
+  full: 'max-w-4xl w-full mx-4',
+};
+
+export function Modal({
   isOpen,
   onClose,
   title,
   description,
   children,
   size = 'md',
-  maxWidth,
   showCloseButton = true,
+  closeOnOverlayClick = true,
+  closeOnEscape = true,
   className,
-}: ModalProps) => {
-  const sizes = {
-    sm: 'max-w-sm',
-    md: 'max-w-md',
-    lg: 'max-w-lg',
-    xl: 'max-w-xl',
-    full: 'max-w-4xl',
-  };
+  footer,
+}: ModalProps) {
+  const handleEscape = useCallback(
+    (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && closeOnEscape) {
+        onClose();
+      }
+    },
+    [closeOnEscape, onClose],
+  );
 
-  return (
-    <Dialog open={isOpen} onClose={onClose} className="relative z-50">
-      <DialogBackdrop
-        transition
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 data-[closed]:opacity-0"
-      />
+  useEffect(() => {
+    if (isOpen) {
+      document.addEventListener('keydown', handleEscape);
+      document.body.style.overflow = 'hidden';
+    }
+    return () => {
+      document.removeEventListener('keydown', handleEscape);
+      document.body.style.overflow = '';
+    };
+  }, [isOpen, handleEscape]);
 
-      <div className="fixed inset-0 overflow-y-auto">
-        <div className="flex min-h-full items-center justify-center p-3 sm:p-4 text-center">
-          <DialogPanel
-            transition
-            className={cn(
-              'w-full transform overflow-x-hidden rounded-2xl p-4 sm:p-6 text-left align-middle transition duration-300 data-[closed]:opacity-0 data-[closed]:scale-95',
-              'dialog-content',
-              sizes[size],
-              maxWidth,
-              className,
-            )}
-          >
-            {(title || showCloseButton) && (
-              <div className="dialog-header">
-                <div>
-                  {title && (
-                    <DialogTitle
-                      as="h3"
-                      className="dialog-title"
-                    >
-                      {title}
-                    </DialogTitle>
-                  )}
-                  {description && (
-                    <Description className="dialog-description">
-                      {description}
-                    </Description>
-                  )}
-                </div>
-                {showCloseButton && (
-                  <button
-                    onClick={onClose}
-                    aria-label="Yopish"
-                    className="dialog-close"
+  if (!isOpen) return null;
+
+  const modalId = `modal-${title?.replace(/\s+/g, '-').toLowerCase() || 'unnamed'}`;
+
+  return createPortal(
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? `${modalId}-title` : undefined}
+        aria-describedby={description ? `${modalId}-description` : undefined}
+      >
+        {/* Backdrop */}
+        <div
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm animate-fade-in"
+          aria-hidden="true"
+          onClick={closeOnOverlayClick ? onClose : undefined}
+        />
+
+        {/* Panel */}
+        <div
+          className={cn(
+            'w-full',
+            'bg-[var(--bg-elevated)] border border-[var(--border-card)] rounded-3xl',
+            'shadow-[var(--shadow-xl)]',
+            'animate-scale-in',
+            'overflow-hidden',
+            sizeClasses[size],
+            className,
+          )}
+        >
+          {(title || showCloseButton) && (
+            <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[var(--border-secondary)]">
+              <div>
+                {title && (
+                  <h2
+                    id={`${modalId}-title`}
+                    className="text-heading-lg text-[var(--text-primary)]"
                   >
-                    <X className="h-5 w-5" />
-                  </button>
+                    {title}
+                  </h2>
+                )}
+                {description && (
+                  <p
+                    id={`${modalId}-description`}
+                    className="text-body-sm text-[var(--text-secondary)] mt-1"
+                  >
+                    {description}
+                  </p>
                 )}
               </div>
-            )}
-            {isOpen ? children : null}
-          </DialogPanel>
+              {showCloseButton && (
+                <button
+                  onClick={onClose}
+                  aria-label="Yopish"
+                  className={cn(
+                    'flex-shrink-0 p-1.5 rounded-xl',
+                    'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                    'hover:bg-[var(--bg-hover)] transition-colors',
+                    'focus-visible:outline-[2px] focus-visible:outline-[var(--accent-primary)]',
+                  )}
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="px-6 py-4">{children}</div>
+
+          {footer && (
+            <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[var(--border-secondary)] bg-[var(--bg-surface)/50]">
+              {footer}
+            </div>
+          )}
         </div>
       </div>
-    </Dialog>
+    </ModalPortal>,
+    document.body,
   );
-};
+}
 
 export interface ConfirmModalProps {
   isOpen: boolean;
@@ -110,7 +157,7 @@ export interface ConfirmModalProps {
   isLoading?: boolean;
 }
 
-const ConfirmModal = ({
+export function ConfirmModal({
   isOpen,
   onClose,
   onConfirm,
@@ -120,30 +167,29 @@ const ConfirmModal = ({
   cancelText = 'Bekor qilish',
   variant = 'danger',
   isLoading = false,
-}: ConfirmModalProps) => {
+}: ConfirmModalProps) {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
-      <p className="text-[var(--text-muted)] mb-6">{message}</p>
-      <div className="dialog-footer">
-        <Button variant="ghost" onClick={onClose} disabled={isLoading}>
-          {cancelText}
-        </Button>
-        <Button
-          variant={
-            variant === 'danger'
-              ? 'danger'
-              : variant === 'warning'
-              ? 'secondary'
-              : 'primary'
-          }
-          onClick={onConfirm}
-          isLoading={isLoading}
-        >
-          {confirmText}
-        </Button>
-      </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={title}
+      size="sm"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose} disabled={isLoading}>
+            {cancelText}
+          </Button>
+          <Button
+            variant={variant === 'danger' ? 'destructive' : variant === 'warning' ? 'secondary' : 'primary'}
+            onClick={onConfirm}
+            isLoading={isLoading}
+          >
+            {confirmText}
+          </Button>
+        </>
+      }
+    >
+      <p className="text-body text-[var(--text-secondary)]">{message}</p>
     </Modal>
   );
-};
-
-export { Modal, ConfirmModal };
+}
