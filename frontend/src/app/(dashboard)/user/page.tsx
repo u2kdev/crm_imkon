@@ -127,31 +127,11 @@ export default function UserDashboardPage() {
     if (showRefresh) setRefreshing(true);
     else setLoading(true);
     try {
-      // Ensure token is available before making the request
-      let token = typeof window !== 'undefined' ? (localStorage.getItem('access_token') || sessionStorage.getItem('access_token')) : null;
-      let retries = 0;
-      while (!token && retries < 10) {
-        await new Promise(r => setTimeout(r, 100));
-        token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
-        retries++;
-      }
-      // Use the shared api instance with explicit token header to bypass interceptor issues
-      const { api } = await import('@/lib/api');
-      const res = await api.get('/user-panel/dashboard', {
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-      });
+      const res = await userApi.getDashboard();
       setData(res.data);
       setLastUpdated(new Date());
     } catch (err) {
       console.error('User dashboard yuklashda xatolik:', err);
-      // If 401, redirect to login
-      if (err?.response?.status === 401 && typeof window !== 'undefined') {
-        localStorage.removeItem('access_token');
-        localStorage.removeItem('refresh_token');
-        sessionStorage.removeItem('access_token');
-        sessionStorage.removeItem('refresh_token');
-        window.location.href = '/user-login';
-      }
     } finally {
       setLoading(false);
       setRefreshing(false);
