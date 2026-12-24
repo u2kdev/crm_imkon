@@ -140,8 +140,10 @@ const categoryColors: Record<string, string> = {
   service: 'text-[var(--accent-primary)] bg-[var(--accent-muted)]',
   lead: 'text-[var(--accent-primary)] bg-[var(--accent-muted)]',
   bonus: 'text-[var(--accent-primary)] bg-[var(--accent-muted)]',
-  other: 'text-[var(--text-muted)] bg-[var(--bg-surface)]',
+  other: 'text-[var(--text-secondary)] bg-[var(--bg-surface)]',
 };
+
+const CATEGORY_FALLBACK = 'text-[var(--text-secondary)] bg-[var(--bg-surface)]';
 
 function FinancePageSkeleton() {
   return (
@@ -673,9 +675,9 @@ export default function CeoFinancePage() {
             </div>
           </div>
 
-          {/* Table */}
+          {/* Table (desktop) */}
           <div
-            className="rounded-xl border border-[var(--border-primary)] overflow-x-auto"
+            className="hidden md:block rounded-xl border border-[var(--border-primary)] overflow-x-auto"
             style={{ background: 'var(--bg-card)' }}
           >
             {/* Table Header */}
@@ -735,7 +737,7 @@ export default function CeoFinancePage() {
                         >
                           <div className="col-span-4 flex items-center gap-2.5 min-w-0">
                             <div
-                              className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${categoryColors[exp.category] || 'text-gray-400 bg-gray-500/10'}`}
+                              className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${categoryColors[exp.category] || CATEGORY_FALLBACK}`}
                             >
                               <CatIcon className="h-4 w-4" />
                             </div>
@@ -769,7 +771,7 @@ export default function CeoFinancePage() {
                             </span>
                           </div>
                           <div className="col-span-2 flex items-center justify-end gap-1">
-                            <button onClick={() => openEditModal('expense', exp)} className="p-1.5 rounded-lg hover:bg-blue-500/10 text-[var(--text-dim)] hover:text-blue-400 transition-colors">
+                            <button onClick={() => openEditModal('expense', exp)} className="p-1.5 rounded-lg hover:bg-[var(--accent-muted)] text-[var(--text-dim)] hover:text-[var(--accent-primary)] transition-colors">
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
                             <button onClick={() => handleDelete('expense', exp.id)} className="p-1.5 rounded-lg hover:bg-[var(--econ-negative)]/10 text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors">
@@ -814,7 +816,7 @@ export default function CeoFinancePage() {
                       >
                         <div className="col-span-4 flex items-center gap-2.5 min-w-0">
                           <div
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${categoryColors[inc.category] || 'text-gray-400 bg-gray-500/10'}`}
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${categoryColors[inc.category] || CATEGORY_FALLBACK}`}
                           >
                             <CatIcon className="h-4 w-4" />
                           </div>
@@ -847,7 +849,7 @@ export default function CeoFinancePage() {
                           </span>
                         </div>
                         <div className="col-span-2 flex items-center justify-end gap-1">
-                          <button onClick={() => openEditModal('income', inc)} className="p-1.5 rounded-lg hover:bg-blue-500/10 text-[var(--text-dim)] hover:text-blue-400 transition-colors">
+                          <button onClick={() => openEditModal('income', inc)} className="p-1.5 rounded-lg hover:bg-[var(--accent-muted)] text-[var(--text-dim)] hover:text-[var(--accent-primary)] transition-colors">
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
                           <button onClick={() => handleDelete('income', inc.id)} className="p-1.5 rounded-lg hover:bg-[var(--econ-negative)]/10 text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors">
@@ -914,6 +916,179 @@ export default function CeoFinancePage() {
               </div>
             )}
           </div>
+
+          {/* Transactions (mobile cards) */}
+          <div className="md:hidden space-y-2">
+            {activeTab === 'expenses' ? (
+              expenses.length === 0 ? (
+                <div className="rounded-xl border border-[var(--border-primary)] p-8 text-center" style={{ background: 'var(--bg-card)' }}>
+                  <TrendingDown className="h-8 w-8 text-[var(--text-dim)] mx-auto mb-2 opacity-30" />
+                  <p className="text-sm text-[var(--text-muted)] mb-3">Xarajatlar topilmadi</p>
+                  <Button onClick={() => openModal('expense')} className="text-xs">
+                    <Plus className="h-3.5 w-3.5 mr-1.5" /> Birinchi xarajat
+                  </Button>
+                </div>
+              ) : (
+                expenses
+                  .filter(
+                    (e) =>
+                      !searchQuery ||
+                      e.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                      (categoryLabels[e.category] || e.category)
+                        .toLowerCase()
+                        .includes(searchQuery.toLowerCase()),
+                  )
+                  .map((exp) => {
+                    const CatIcon = categoryIcons[exp.category] || MoreHorizontal;
+                    return (
+                      <div
+                        key={exp.id}
+                        className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-3.5"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${categoryColors[exp.category] || CATEGORY_FALLBACK}`}>
+                            <CatIcon className="h-4 w-4" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-[var(--text-primary)] truncate">{exp.title}</p>
+                            <div className="flex items-center gap-2 mt-1 flex-wrap">
+                              <span className="text-[10.5px] px-1.5 py-0.5 rounded-md bg-[var(--bg-surface)] text-[var(--text-secondary)]">
+                                {categoryLabels[exp.category] || exp.category}
+                              </span>
+                              <span className="text-[10.5px] text-[var(--text-dim)]">
+                                {new Date(exp.expenseDate).toLocaleDateString('uz-UZ')}
+                              </span>
+                              {exp.relatedUser && (
+                                <span className="text-[10.5px] text-[var(--text-dim)] truncate">
+                                  {exp.relatedUser.firstName} {exp.relatedUser.lastName}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
+                            <span className="text-sm font-bold text-[var(--econ-negative)] tabular-nums">
+                              -{formatCurrency(exp.amount)}
+                            </span>
+                            <div className="flex gap-0.5">
+                              <button onClick={() => openEditModal('expense', exp)} className="p-1.5 rounded-lg hover:bg-[var(--accent-muted)] text-[var(--text-dim)] hover:text-[var(--accent-primary)] transition-colors" aria-label="Tahrirlash">
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button onClick={() => handleDelete('expense', exp.id)} className="p-1.5 rounded-lg hover:bg-[var(--econ-negative)]/10 text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors" aria-label="O'chirish">
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+              )
+            ) : incomes.length === 0 ? (
+              <div className="rounded-xl border border-[var(--border-primary)] p-8 text-center" style={{ background: 'var(--bg-card)' }}>
+                <TrendingUp className="h-8 w-8 text-[var(--text-dim)] mx-auto mb-2 opacity-30" />
+                <p className="text-sm text-[var(--text-muted)] mb-3">Daromadlar topilmadi</p>
+                <Button onClick={() => openModal('income')} className="text-xs">
+                  <Plus className="h-3.5 w-3.5 mr-1.5" /> Birinchi daromad
+                </Button>
+              </div>
+            ) : (
+              incomes
+                .filter(
+                  (i) =>
+                    !searchQuery ||
+                    i.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    (categoryLabels[i.category] || i.category)
+                      .toLowerCase()
+                      .includes(searchQuery.toLowerCase()),
+                )
+                .map((inc) => {
+                  const CatIcon = categoryIcons[inc.category] || MoreHorizontal;
+                  return (
+                    <div
+                      key={inc.id}
+                      className="rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-3.5"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${categoryColors[inc.category] || CATEGORY_FALLBACK}`}>
+                          <CatIcon className="h-4 w-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-[var(--text-primary)] truncate">{inc.title}</p>
+                          <div className="flex items-center gap-2 mt-1 flex-wrap">
+                            <span className="text-[10.5px] px-1.5 py-0.5 rounded-md bg-[var(--bg-surface)] text-[var(--text-secondary)]">
+                              {categoryLabels[inc.category] || inc.category}
+                            </span>
+                            <span className="text-[10.5px] text-[var(--text-dim)]">
+                              {new Date(inc.incomeDate).toLocaleDateString('uz-UZ')}
+                            </span>
+                            {inc.clientName && (
+                              <span className="text-[10.5px] text-[var(--text-dim)] truncate">
+                                {inc.clientName}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
+                          <span className="text-sm font-bold text-[var(--econ-positive)] tabular-nums">
+                            +{formatCurrency(inc.amount)}
+                          </span>
+                          <div className="flex gap-0.5">
+                            <button onClick={() => openEditModal('income', inc)} className="p-1.5 rounded-lg hover:bg-[var(--accent-muted)] text-[var(--text-dim)] hover:text-[var(--accent-primary)] transition-colors" aria-label="Tahrirlash">
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button onClick={() => handleDelete('income', inc.id)} className="p-1.5 rounded-lg hover:bg-[var(--econ-negative)]/10 text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors" aria-label="O'chirish">
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+            )}
+
+            {/* Mobile pagination */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between px-1 pt-1">
+                <p className="text-[11px] text-[var(--text-muted)] tabular-nums">
+                  {(currentMeta.page - 1) * limit + 1}–
+                  {Math.min(currentMeta.page * limit, currentMeta.total)} /{' '}
+                  {currentMeta.total}
+                </p>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      if (activeTab === 'expenses')
+                        setExpenseMeta((m) => ({ ...m, page: Math.max(1, m.page - 1) }));
+                      else
+                        setIncomeMeta((m) => ({ ...m, page: Math.max(1, m.page - 1) }));
+                    }}
+                    disabled={currentMeta.page === 1}
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <span className="text-xs text-[var(--text-muted)] px-2 tabular-nums">
+                    {currentMeta.page} / {totalPages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      if (activeTab === 'expenses')
+                        setExpenseMeta((m) => ({ ...m, page: Math.min(totalPages, m.page + 1) }));
+                      else
+                        setIncomeMeta((m) => ({ ...m, page: Math.min(totalPages, m.page + 1) }));
+                    }}
+                    disabled={currentMeta.page === totalPages}
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Right: Charts (1 col) */}
@@ -924,7 +1099,7 @@ export default function CeoFinancePage() {
             style={{ background: 'var(--bg-card)' }}
           >
             <div className="flex items-center gap-2 mb-4">
-              <BarChart3 className="h-4 w-4 text-blue-400" />
+              <BarChart3 className="h-4 w-4 text-[var(--accent-primary)]" />
               <h3 className="text-xs font-bold text-[var(--text-primary)]">
                 Oylik trend
               </h3>
@@ -942,10 +1117,10 @@ export default function CeoFinancePage() {
                     >
                       <stop
                         offset="5%"
-                        stopColor="ECON_POSITIVE"
+                        stopColor={ECON_POSITIVE}
                         stopOpacity={0.2}
                       />
-                      <stop offset="95%" stopColor="ECON_POSITIVE" stopOpacity={0} />
+                      <stop offset="95%" stopColor={ECON_POSITIVE} stopOpacity={0} />
                     </linearGradient>
                     <linearGradient
                       id="colorExpense"
@@ -956,10 +1131,10 @@ export default function CeoFinancePage() {
                     >
                       <stop
                         offset="5%"
-                        stopColor="ECON_NEGATIVE"
+                        stopColor={ECON_NEGATIVE}
                         stopOpacity={0.2}
                       />
-                      <stop offset="95%" stopColor="ECON_NEGATIVE" stopOpacity={0} />
+                      <stop offset="95%" stopColor={ECON_NEGATIVE} stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
@@ -996,7 +1171,7 @@ export default function CeoFinancePage() {
                   <Area
                     type="monotone"
                     dataKey="daromad"
-                    stroke="ECON_POSITIVE"
+                    stroke={ECON_POSITIVE}
                     strokeWidth={1.9}
                     fill="url(#colorIncome)"
                     name="Daromad"
@@ -1004,7 +1179,7 @@ export default function CeoFinancePage() {
                   <Area
                     type="monotone"
                     dataKey="xarajat"
-                    stroke="ECON_NEGATIVE"
+                    stroke={ECON_NEGATIVE}
                     strokeWidth={1.9}
                     fill="url(#colorExpense)"
                     name="Xarajat"
@@ -1059,13 +1234,13 @@ export default function CeoFinancePage() {
                   />
                   <Bar
                     dataKey="daromad"
-                    fill="ECON_POSITIVE"
+                    fill={ECON_POSITIVE}
                     radius={[3, 3, 0, 0]}
                     name="Daromad"
                   />
                   <Bar
                     dataKey="xarajat"
-                    fill="ECON_NEGATIVE"
+                    fill={ECON_NEGATIVE}
                     radius={[3, 3, 0, 0]}
                     name="Xarajat"
                   />
