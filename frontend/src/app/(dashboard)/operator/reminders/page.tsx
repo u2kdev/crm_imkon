@@ -92,32 +92,32 @@ const getTimeStatus = (dateStr: string, isCompleted: boolean) => {
   if (isCompleted)
     return {
       labelKey: 'reminder_done',
-      color: '#2FAE6E',
-      bgClass: 'bg-emerald-500/10',
+      color: 'var(--success)',
+      bgClass: 'bg-[var(--success-soft)]',
     };
   const diff = new Date(dateStr).getTime() - Date.now();
   if (diff < 0)
     return {
       labelKey: 'reminder_expired',
-      color: '#E25B55',
-      bgClass: 'bg-rose-500/10',
+      color: 'var(--error)',
+      bgClass: 'bg-[var(--error-soft)]',
     };
   if (diff < 3600000)
     return {
       labelKey: 'reminder_less_hour',
-      color: '#8FA1B3',
-      bgClass: 'bg-amber-500/10',
+      color: 'var(--warning)',
+      bgClass: 'bg-[var(--warning-soft)]',
     };
   if (diff < 86400000)
     return {
       labelKey: 'reminder_today_label',
-      color: '#22C4EE',
-      bgClass: 'bg-blue-500/10',
+      color: 'var(--accent-primary)',
+      bgClass: 'bg-[var(--accent-muted)]',
     };
   return {
     labelKey: 'reminder_scheduled',
-    color: '#0D9DC7',
-    bgClass: 'bg-indigo-500/10',
+    color: 'var(--text-secondary)',
+    bgClass: 'bg-[var(--bg-surface)]',
   };
 };
 
@@ -383,109 +383,92 @@ export default function OperatorRemindersPage() {
     );
   }
 
+  const statTiles = [
+    { label: t('reminder_stat_all'), value: stats.total, icon: Bell, tone: 'neutral', filterKey: 'all' as const },
+    { label: t('reminder_pending'), value: stats.pending, icon: Timer, tone: 'accent', filterKey: 'pending' as const },
+    { label: t('reminder_completed'), value: stats.completed, icon: CheckCircle2, tone: 'positive', filterKey: 'completed' as const },
+    { label: t('reminder_overdue'), value: stats.overdue, icon: AlertTriangle, tone: 'negative', filterKey: 'overdue' as const },
+    { label: t('reminder_stat_urgent'), value: stats.urgent, icon: Clock, tone: 'negative', filterKey: 'urgent' as const },
+  ];
+
+  const toneStyles: Record<string, { fg: string; bg: string }> = {
+    accent: { fg: 'text-[var(--accent-primary)]', bg: 'bg-[var(--accent-muted)]' },
+    neutral: { fg: 'text-[var(--text-secondary)]', bg: 'bg-[var(--bg-surface)]' },
+    positive: { fg: 'text-[var(--success)]', bg: 'bg-[var(--success-soft)]' },
+    negative: { fg: 'text-[var(--error)]', bg: 'bg-[var(--error-soft)]' },
+  };
+
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
-            <Bell className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-[var(--text-primary)]">
-              {t('reminder_title')}
-            </h1>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              {t('reminder_subtitle')}
-            </p>
-          </div>
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
+            {t('reminder_title')}
+          </h1>
+          <p className="text-[12px] sm:text-[13px] text-[var(--text-muted)] mt-0.5">
+            {t('reminder_subtitle')}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             onClick={() => fetchReminders()}
-            className="h-8 text-xs rounded-lg"
+            className="min-h-[40px] px-3"
+            aria-label="Yangilash"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
+            <RefreshCw className="h-4 w-4" />
           </Button>
           <Button
             onClick={() => {
               resetForm();
               setShowModal(true);
             }}
-            className="bg-gradient-to-r from-amber-500 to-orange-600 text-white hover:from-amber-600 hover:to-orange-700 rounded-lg h-8 text-xs shadow-md shadow-amber-500/20"
+            className="min-h-[40px]"
           >
-            <Plus className="h-3.5 w-3.5 mr-1" /> {t('reminder_new_btn')}
+            <Plus className="h-4 w-4 mr-1" /> {t('reminder_new_btn')}
           </Button>
         </div>
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        {[
-          {
-            label: t('reminder_stat_all'),
-            value: stats.total,
-            color: '#0D9DC7',
-            icon: Bell,
-            filterKey: 'all' as const,
-          },
-          {
-            label: t('reminder_pending'),
-            value: stats.pending,
-            color: '#8FA1B3',
-            icon: Timer,
-            filterKey: 'pending' as const,
-          },
-          {
-            label: t('reminder_completed'),
-            value: stats.completed,
-            color: '#2FAE6E',
-            icon: CheckCircle2,
-            filterKey: 'completed' as const,
-          },
-          {
-            label: t('reminder_overdue'),
-            value: stats.overdue,
-            color: '#E25B55',
-            icon: AlertTriangle,
-            filterKey: 'overdue' as const,
-          },
-          {
-            label: t('reminder_stat_urgent'),
-            value: stats.urgent,
-            color: '#E25B55',
-            icon: Clock,
-            filterKey: 'urgent' as const,
-          },
-        ].map((s) => (
-          <button
-            key={s.label}
-            onClick={() => setFilter(s.filterKey)}
-            className={`crm-card rounded-xl p-3 flex items-center gap-3 text-left transition hover:ring-1 ${filter === s.filterKey ? 'ring-1' : ''}`}
-            style={{
-              borderColor: filter === s.filterKey ? s.color + '60' : undefined,
-            }}
-          >
-            <div
-              className="w-9 h-9 rounded-lg flex items-center justify-center"
-              style={{ backgroundColor: s.color + '18' }}
+
+      {/* Stat filter tiles */}
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
+        {statTiles.map((s) => {
+          const tone = toneStyles[s.tone];
+          const active = filter === s.filterKey;
+          return (
+            <button
+              key={s.filterKey}
+              onClick={() => setFilter(s.filterKey)}
+              aria-pressed={active}
+              className={`rounded-2xl border p-3 text-left transition-colors ${
+                active
+                  ? 'border-[var(--accent-primary)]/50 bg-[var(--accent-subtle)]'
+                  : 'border-[var(--border-card)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)]'
+              }`}
             >
-              <s.icon className="w-4 h-4" style={{ color: s.color }} />
-            </div>
-            <div>
-              <p className="text-[11px] text-[var(--text-muted)]">{s.label}</p>
-              <p className="text-lg font-bold" style={{ color: s.color }}>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] text-[var(--text-muted)] truncate">{s.label}</p>
+                <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg ${tone.bg}`}>
+                  <s.icon className={`h-3.5 w-3.5 ${tone.fg}`} />
+                </span>
+              </div>
+              <p className="mt-1 text-[20px] font-semibold leading-none tracking-[-0.02em] text-[var(--text-primary)] tabular-nums">
                 {s.value}
               </p>
-            </div>
-          </button>
-        ))}
+            </button>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="crm-card rounded-xl p-4">
+        {/* Calendar */}
+        <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4 self-start">
           <div className="flex items-center justify-between mb-3">
             <button
               onClick={() => navigateMonth(-1)}
-              className="p-1 rounded-md hover:bg-[var(--bg-hover)] text-[var(--text-muted)]"
+              className="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] transition-colors"
+              aria-label="Oldingi oy"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -495,17 +478,18 @@ export default function OperatorRemindersPage() {
             </h3>
             <button
               onClick={() => navigateMonth(1)}
-              className="p-1 rounded-md hover:bg-[var(--bg-hover)] text-[var(--text-muted)]"
+              className="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] transition-colors"
+              aria-label="Keyingi oy"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-px">
+          <div className="grid grid-cols-7 gap-y-1">
             {DAY_NAMES_SHORT.map((d) => (
               <div
                 key={d}
-                className="text-center text-[10px] font-bold text-[var(--text-dim)] py-1"
+                className="text-center text-[10px] font-semibold text-[var(--text-dim)] py-1 uppercase tracking-wide"
               >
                 {d}
               </div>
@@ -533,23 +517,25 @@ export default function OperatorRemindersPage() {
                     if (isSelected) setSelectedCalendarDate(null);
                     else setSelectedCalendarDate(new Date(day.date));
                   }}
-                  className={`text-center py-1.5 text-xs rounded-md relative transition-colors ${
+                  className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-full text-[12.5px] transition-colors ${
                     !day.isCurrentMonth
-                      ? 'text-[var(--text-dim)]/30 cursor-default'
+                      ? 'text-[var(--text-dim)]/40 cursor-default'
                       : isSelected
-                        ? 'bg-amber-500 text-white font-bold ring-2 ring-amber-500/40'
+                        ? 'bg-[var(--accent-primary)] text-white font-bold'
                         : td
-                          ? 'bg-amber-500/80 text-white font-bold'
+                          ? 'text-[var(--accent-primary)] font-bold ring-1 ring-inset ring-[var(--accent-primary)]'
                           : hasReminders
-                            ? 'hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] font-medium'
-                            : 'hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]'
+                            ? 'text-[var(--text-primary)] font-semibold hover:bg-[var(--bg-hover)]'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
                   }`}
                 >
                   {day.date.getDate()}
                   {hasReminders && day.isCurrentMonth && (
                     <span
-                      className={`absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full ${
-                        hasOverdue || hasUrgent ? 'bg-rose-500' : 'bg-amber-500'
+                      className={`absolute bottom-[3px] left-1/2 -translate-x-1/2 h-[4px] w-[4px] rounded-full ${
+                        hasOverdue || hasUrgent
+                          ? 'bg-[var(--error)]'
+                          : 'bg-[var(--accent-primary)]'
                       } ${td || isSelected ? '!bg-white' : ''}`}
                     />
                   )}
@@ -563,11 +549,13 @@ export default function OperatorRemindersPage() {
               setSelectedDate(new Date());
               setSelectedCalendarDate(null);
             }}
-            className="w-full mt-3 px-3 py-1.5 text-[11px] font-medium text-amber-600 bg-amber-500/10 rounded-md hover:bg-amber-500/20 transition-colors"
+            className="w-full mt-3 px-3 py-1.5 text-[11.5px] font-medium text-[var(--accent-primary)] bg-[var(--accent-muted)] rounded-lg hover:bg-[var(--accent-muted)]/70 transition-colors"
           >
             {t('reminder_today_btn')}
           </button>
         </div>
+
+        {/* List */}
         <div className="lg:col-span-2 space-y-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
@@ -576,12 +564,12 @@ export default function OperatorRemindersPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('reminder_search_placeholder')}
-              className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+              className="input w-full pl-9 pr-4"
             />
           </div>
           {selectedCalendarDate && (
-            <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
-              <span className="text-xs font-medium text-amber-600">
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[var(--accent-muted)] border border-[var(--border-card)]">
+              <span className="text-xs font-medium text-[var(--accent-primary)]">
                 {selectedCalendarDate.toLocaleDateString('uz-UZ', {
                   day: 'numeric',
                   month: 'long',
@@ -590,21 +578,23 @@ export default function OperatorRemindersPage() {
               </span>
               <button
                 onClick={() => setSelectedCalendarDate(null)}
-                className="text-[10px] font-medium text-[var(--text-muted)] hover:text-amber-600 transition-colors"
+                className="text-[10.5px] font-medium text-[var(--text-muted)] hover:text-[var(--accent-primary)] transition-colors"
               >
                 {t('reminder_show_all')}
               </button>
             </div>
           )}
           {filteredReminders.length === 0 ? (
-            <div className="crm-card rounded-xl p-10 text-center">
-              <Bell className="h-8 w-8 text-[var(--text-dim)] mx-auto mb-3 opacity-40" />
-              <p className="text-sm text-[var(--text-muted)] mb-1">
+            <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] flex flex-col items-center justify-center px-6 py-12 text-center">
+              <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] text-[var(--text-muted)]">
+                <Bell className="h-5 w-5" />
+              </span>
+              <p className="text-[13.5px] font-medium text-[var(--text-secondary)] mb-0.5">
                 {selectedCalendarDate
                   ? t('reminder_no_day')
                   : t('reminder_no_data')}
               </p>
-              <p className="text-xs text-[var(--text-dim)]">
+              <p className="text-[12px] text-[var(--text-muted)]">
                 {searchQuery
                   ? t('reminder_no_search')
                   : selectedCalendarDate
@@ -630,46 +620,37 @@ export default function OperatorRemindersPage() {
                 return (
                   <div
                     key={reminder.id}
-                    className={`crm-card rounded-xl p-3.5 transition ${
+                    className={`rounded-2xl border bg-[var(--bg-card)] p-3.5 transition-colors ${
                       reminder.isCompleted
-                        ? 'opacity-50'
+                        ? 'opacity-55 border-[var(--border-card)]'
                         : urgent
-                          ? '!border-red-500/40 bg-red-500/5 ring-1 ring-red-500/20 shadow-sm shadow-red-500/10'
+                          ? 'border-[var(--error)]/40 ring-1 ring-[var(--error)]/20'
                           : isOverdue
-                            ? '!border-rose-500/20'
-                            : 'hover:!border-amber-500/20'
+                            ? 'border-[var(--error)]/25'
+                            : 'border-[var(--border-card)] hover:border-[var(--border-hover)]'
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       <div
                         className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ${
                           urgent && !reminder.isCompleted
-                            ? 'bg-red-500/15 animate-pulse'
+                            ? 'bg-[var(--error-soft)] animate-pulse'
                             : status.bgClass
                         }`}
                       >
                         {reminder.isCompleted ? (
-                          <CheckCircle2
-                            className="w-4 h-4"
-                            style={{ color: status.color }}
-                          />
+                          <CheckCircle2 className="w-4 h-4" style={{ color: status.color }} />
                         ) : isOverdue || urgent ? (
-                          <AlertTriangle
-                            className="w-4 h-4"
-                            style={{ color: '#E25B55' }}
-                          />
+                          <AlertTriangle className="w-4 h-4 text-[var(--error)]" />
                         ) : (
-                          <Clock
-                            className="w-4 h-4"
-                            style={{ color: status.color }}
-                          />
+                          <Clock className="w-4 h-4" style={{ color: status.color }} />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <h4
-                              className={`text-sm font-medium text-[var(--text-primary)] ${reminder.isCompleted ? 'line-through' : ''} ${urgent && !reminder.isCompleted ? 'text-red-500 font-semibold' : ''}`}
+                              className={`text-sm font-medium text-[var(--text-primary)] break-words ${reminder.isCompleted ? 'line-through' : ''} ${urgent && !reminder.isCompleted ? 'text-[var(--error)] font-semibold' : ''}`}
                             >
                               {reminder.title}
                             </h4>
@@ -679,11 +660,11 @@ export default function OperatorRemindersPage() {
                               </p>
                             )}
                             {reminder.lead && (
-                              <p className="text-[10px] text-blue-500 mt-0.5 font-medium">
+                              <p className="text-[10px] text-[var(--accent-primary)] mt-0.5 font-medium truncate">
                                 Lead: {reminder.lead.fullName}
                               </p>
                             )}
-                            <div className="flex items-center gap-3 mt-1.5">
+                            <div className="flex items-center gap-3 mt-1.5 flex-wrap">
                               <span className="text-[11px] text-[var(--text-dim)] flex items-center gap-1">
                                 <Calendar className="w-3 h-3" />{' '}
                                 {formatFullDate(
@@ -691,17 +672,17 @@ export default function OperatorRemindersPage() {
                                   MONTH_NAMES,
                                 )}
                               </span>
-                              <span className="text-[11px] text-[var(--text-dim)] flex items-center gap-1">
+                              <span className="text-[11px] text-[var(--text-dim)] flex items-center gap-1 tabular-nums">
                                 <Clock className="w-3 h-3" />{' '}
                                 {formatTime(reminder.reminderDate)}
                               </span>
                               <span
-                                className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${urgent && !reminder.isCompleted ? 'bg-red-500/15 text-red-600 font-bold animate-pulse' : ''}`}
+                                className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${urgent && !reminder.isCompleted ? 'bg-[var(--error-soft)] text-[var(--error)] font-bold animate-pulse' : ''}`}
                                 style={
                                   !urgent || reminder.isCompleted
                                     ? {
                                         color: status.color,
-                                        backgroundColor: status.color + '15',
+                                        backgroundColor: 'var(--bg-surface)',
                                       }
                                     : undefined
                                 }
@@ -718,12 +699,13 @@ export default function OperatorRemindersPage() {
                               </span>
                             </div>
                           </div>
-                          <div className="flex items-center gap-1 flex-shrink-0">
+                          <div className="flex items-center gap-0.5 flex-shrink-0">
                             {!reminder.isCompleted && (
                               <button
                                 onClick={() => handleComplete(reminder.id)}
-                                className="p-1.5 rounded-md hover:bg-emerald-500/10 text-[var(--text-dim)] hover:text-emerald-500 transition-colors"
+                                className="p-1.5 rounded-md hover:bg-[var(--success-soft)] text-[var(--text-dim)] hover:text-[var(--success)] transition-colors"
                                 title={t('reminder_done')}
+                                aria-label={t('reminder_done')}
                               >
                                 <Check className="h-3.5 w-3.5" />
                               </button>
@@ -735,8 +717,9 @@ export default function OperatorRemindersPage() {
                                   title: reminder.title,
                                 })
                               }
-                              className="p-1.5 rounded-md hover:bg-rose-500/10 text-[var(--text-dim)] hover:text-rose-500 transition-colors"
+                              className="p-1.5 rounded-md hover:bg-[var(--error-soft)] text-[var(--text-dim)] hover:text-[var(--error)] transition-colors"
                               title={t('reminder_delete')}
+                              aria-label={t('reminder_delete')}
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -751,6 +734,7 @@ export default function OperatorRemindersPage() {
           )}
         </div>
       </div>
+
       <ConfirmModal
         isOpen={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
@@ -760,6 +744,7 @@ export default function OperatorRemindersPage() {
         confirmText={t('reminder_delete')}
         variant="danger"
       />
+
       <Modal
         isOpen={showModal}
         onClose={() => {
@@ -785,11 +770,11 @@ export default function OperatorRemindersPage() {
                 if (formErrors.title)
                   setFormErrors((prev) => ({ ...prev, title: undefined }));
               }}
-              className={`w-full px-3 py-2 rounded-lg border bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-amber-500/40 ${formErrors.title ? 'border-rose-500' : 'border-[var(--border-primary)]'}`}
+              className={`input w-full ${formErrors.title ? 'input-error' : ''}`}
               placeholder={t('reminder_title_placeholder')}
             />
             {formErrors.title && (
-              <p className="text-xs text-rose-400 mt-1">{formErrors.title}</p>
+              <p className="text-xs text-[var(--error)] mt-1">{formErrors.title}</p>
             )}
           </div>
 
@@ -806,7 +791,7 @@ export default function OperatorRemindersPage() {
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-              className="w-full px-3 py-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-amber-500/40 resize-none"
+              className="input w-full resize-none"
               rows={3}
               placeholder={t('reminder_desc_placeholder')}
             />
@@ -831,18 +816,18 @@ export default function OperatorRemindersPage() {
                     reminderDate: undefined,
                   }));
               }}
-              className={`w-full px-3 py-2 rounded-lg border bg-[var(--bg-surface)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-amber-500/40 ${formErrors.reminderDate ? 'border-rose-500' : 'border-[var(--border-primary)]'}`}
+              className={`input w-full ${formErrors.reminderDate ? 'input-error' : ''}`}
             />
             {formErrors.reminderDate && (
-              <p className="text-xs text-rose-400 mt-1">
+              <p className="text-xs text-[var(--error)] mt-1">
                 {formErrors.reminderDate}
               </p>
             )}
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-primary)]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-card)]">
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 setShowModal(false);
                 setFormErrors({});
@@ -850,16 +835,8 @@ export default function OperatorRemindersPage() {
             >
               {t('reminder_cancel')}
             </Button>
-            <Button
-              onClick={handleCreate}
-              disabled={isSubmitting}
-              className="bg-gradient-to-r from-amber-500 to-orange-600 text-white hover:from-amber-600 hover:to-orange-700"
-            >
-              {isSubmitting ? (
-                <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-              ) : (
-                <Plus className="h-4 w-4 mr-2" />
-              )}
+            <Button onClick={handleCreate} isLoading={isSubmitting}>
+              {!isSubmitting && <Plus className="h-4 w-4 mr-2" />}
               {t('reminder_create_btn')}
             </Button>
           </div>

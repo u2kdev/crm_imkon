@@ -17,12 +17,9 @@ import {
   CheckCircle2,
   AlertTriangle,
   Timer,
-  XCircle,
-  FileText,
   ChevronLeft,
   ChevronRight,
   Search,
-  Filter,
 } from 'lucide-react';
 
 interface Reminder {
@@ -91,28 +88,32 @@ const getTimeStatus = (dateStr: string, isCompleted: boolean) => {
   if (isCompleted)
     return {
       label: 'Bajarildi',
-      color: '#2FAE6E',
-      bgClass: 'bg-emerald-500/10',
+      color: 'var(--success)',
+      bgClass: 'bg-[var(--success-soft)]',
     };
   const diff = new Date(dateStr).getTime() - Date.now();
   if (diff < 0)
     return {
       label: "Muddati o'tdi",
-      color: '#E25B55',
-      bgClass: 'bg-rose-500/10',
+      color: 'var(--error)',
+      bgClass: 'bg-[var(--error-soft)]',
     };
   if (diff < 3600000)
     return {
       label: '1 soatdan kam',
-      color: '#8FA1B3',
-      bgClass: 'bg-amber-500/10',
+      color: 'var(--warning)',
+      bgClass: 'bg-[var(--warning-soft)]',
     };
   if (diff < 86400000)
-    return { label: 'Bugun', color: '#22C4EE', bgClass: 'bg-blue-500/10' };
+    return {
+      label: 'Bugun',
+      color: 'var(--accent-primary)',
+      bgClass: 'bg-[var(--accent-muted)]',
+    };
   return {
     label: 'Rejalashtirilgan',
-    color: '#0D9DC7',
-    bgClass: 'bg-indigo-500/10',
+    color: 'var(--text-secondary)',
+    bgClass: 'bg-[var(--bg-surface)]',
   };
 };
 
@@ -349,15 +350,31 @@ export default function AdminRemindersPage() {
     );
   }
 
+  const statTiles = [
+    { label: 'Jami', value: stats.total, icon: Bell, tone: 'neutral', key: 'all' as const },
+    { label: 'Kutilmoqda', value: stats.pending, icon: Timer, tone: 'accent', key: 'pending' as const },
+    { label: 'Bajarilgan', value: stats.completed, icon: CheckCircle2, tone: 'positive', key: 'completed' as const },
+    { label: "Muddati o'tgan", value: stats.overdue, icon: AlertTriangle, tone: 'negative', key: 'overdue' as const },
+  ];
+
+  const toneStyles: Record<string, { fg: string; bg: string }> = {
+    accent: { fg: 'text-[var(--accent-primary)]', bg: 'bg-[var(--accent-muted)]' },
+    neutral: { fg: 'text-[var(--text-secondary)]', bg: 'bg-[var(--bg-surface)]' },
+    positive: { fg: 'text-[var(--success)]', bg: 'bg-[var(--success-soft)]' },
+    negative: { fg: 'text-[var(--error)]', bg: 'bg-[var(--error-soft)]' },
+  };
+
   return (
     <div className="space-y-4">
       <Breadcrumb items={breadcrumbItems} />
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-[var(--text-primary)]">
+
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
             Eslatmalar
           </h1>
-          <p className="text-xs text-[var(--text-muted)] mt-0.5">
+          <p className="text-[12px] sm:text-[13px] text-[var(--text-muted)] mt-0.5">
             Rejalar va eslatmalarni boshqaring
           </p>
         </div>
@@ -365,96 +382,61 @@ export default function AdminRemindersPage() {
           <Button
             variant="outline"
             onClick={() => fetchReminders()}
-            className="h-8 text-xs rounded-lg"
+            className="min-h-[40px] px-3"
+            aria-label="Yangilash"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
+            <RefreshCw className="h-4 w-4" />
           </Button>
           <Button
             onClick={() => {
               resetForm();
               setShowModal(true);
             }}
-            className="bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] rounded-lg h-8 text-xs"
+            className="min-h-[40px]"
           >
-            <Plus className="h-3.5 w-3.5 mr-1" /> Yangi eslatma
+            <Plus className="h-4 w-4 mr-1" /> Yangi eslatma
           </Button>
         </div>
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {[
-          { label: 'Jami', value: stats.total, color: '#0D9DC7', icon: Bell },
-          {
-            label: 'Kutilmoqda',
-            value: stats.pending,
-            color: '#8FA1B3',
-            icon: Timer,
-          },
-          {
-            label: 'Bajarilgan',
-            value: stats.completed,
-            color: '#2FAE6E',
-            icon: CheckCircle2,
-          },
-          {
-            label: "Muddati o'tgan",
-            value: stats.overdue,
-            color: '#E25B55',
-            icon: AlertTriangle,
-          },
-        ].map((s) => (
-          <button
-            key={s.label}
-            onClick={() =>
-              setFilter(
-                s.label === 'Jami'
-                  ? 'all'
-                  : s.label === 'Kutilmoqda'
-                    ? 'pending'
-                    : s.label === 'Bajarilgan'
-                      ? 'completed'
-                      : 'overdue',
-              )
-            }
-            className={`crm-card rounded-xl p-3 flex items-center gap-3 text-left transition hover:ring-1 ${
-              (filter === 'all' && s.label === 'Jami') ||
-              (filter === 'pending' && s.label === 'Kutilmoqda') ||
-              (filter === 'completed' && s.label === 'Bajarilgan') ||
-              (filter === 'overdue' && s.label === "Muddati o'tgan")
-                ? 'ring-1'
-                : ''
-            }`}
-            style={{
-              borderColor:
-                (filter === 'all' && s.label === 'Jami') ||
-                (filter === 'pending' && s.label === 'Kutilmoqda') ||
-                (filter === 'completed' && s.label === 'Bajarilgan') ||
-                (filter === 'overdue' && s.label === "Muddati o'tgan")
-                  ? s.color + '60'
-                  : undefined,
-            }}
-          >
-            <div
-              className="w-9 h-9 rounded-lg flex items-center justify-center"
-              style={{ backgroundColor: s.color + '18' }}
+
+      {/* Stat filter tiles */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        {statTiles.map((s) => {
+          const tone = toneStyles[s.tone];
+          const active = filter === s.key;
+          return (
+            <button
+              key={s.key}
+              onClick={() => setFilter(s.key)}
+              aria-pressed={active}
+              className={`rounded-2xl border p-3 text-left transition-colors ${
+                active
+                  ? 'border-[var(--accent-primary)]/50 bg-[var(--accent-subtle)]'
+                  : 'border-[var(--border-card)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)]'
+              }`}
             >
-              <s.icon className="w-4 h-4" style={{ color: s.color }} />
-            </div>
-            <div>
-              <p className="text-[11px] text-[var(--text-muted)]">{s.label}</p>
-              <p className="text-lg font-bold" style={{ color: s.color }}>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] text-[var(--text-muted)] truncate">{s.label}</p>
+                <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg ${tone.bg}`}>
+                  <s.icon className={`h-3.5 w-3.5 ${tone.fg}`} />
+                </span>
+              </div>
+              <p className="mt-1 text-[20px] font-semibold leading-none tracking-[-0.02em] text-[var(--text-primary)] tabular-nums">
                 {s.value}
               </p>
-            </div>
-          </button>
-        ))}
+            </button>
+          );
+        })}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="crm-card rounded-xl p-4">
+        {/* Calendar */}
+        <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4 self-start">
           <div className="flex items-center justify-between mb-3">
             <button
               onClick={() => navigateMonth(-1)}
-              className="p-1 rounded-md hover:bg-[var(--bg-hover)] text-[var(--text-muted)]"
+              className="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] transition-colors"
+              aria-label="Oldingi oy"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -464,17 +446,18 @@ export default function AdminRemindersPage() {
             </h3>
             <button
               onClick={() => navigateMonth(1)}
-              className="p-1 rounded-md hover:bg-[var(--bg-hover)] text-[var(--text-muted)]"
+              className="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] transition-colors"
+              aria-label="Keyingi oy"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-px">
+          <div className="grid grid-cols-7 gap-y-1">
             {DAY_NAMES_SHORT.map((d) => (
               <div
                 key={d}
-                className="text-center text-[10px] font-bold text-[var(--text-dim)] py-1"
+                className="text-center text-[10px] font-semibold text-[var(--text-dim)] py-1 uppercase tracking-wide"
               >
                 {d}
               </div>
@@ -502,23 +485,25 @@ export default function AdminRemindersPage() {
                       setSelectedCalendarDate(new Date(day.date));
                     }
                   }}
-                  className={`text-center py-1.5 text-xs rounded-md relative transition-colors ${
+                  className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-full text-[12.5px] transition-colors ${
                     !day.isCurrentMonth
-                      ? 'text-[var(--text-dim)]/30 cursor-default'
+                      ? 'text-[var(--text-dim)]/40 cursor-default'
                       : isSelected
-                        ? 'bg-[var(--accent)] text-white font-bold ring-2 ring-[var(--accent)]/40'
+                        ? 'bg-[var(--accent-primary)] text-white font-bold'
                         : td
-                          ? 'bg-[var(--accent)]/80 text-white font-bold'
+                          ? 'text-[var(--accent-primary)] font-bold ring-1 ring-inset ring-[var(--accent-primary)]'
                           : hasReminders
-                            ? 'hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] font-medium'
-                            : 'hover:bg-[var(--bg-hover)] text-[var(--text-secondary)]'
+                            ? 'text-[var(--text-primary)] font-semibold hover:bg-[var(--bg-hover)]'
+                            : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
                   }`}
                 >
                   {day.date.getDate()}
                   {hasReminders && day.isCurrentMonth && (
                     <span
-                      className={`absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full ${
-                        hasOverdue ? 'bg-rose-500' : 'bg-[var(--accent)]'
+                      className={`absolute bottom-[3px] left-1/2 -translate-x-1/2 h-[4px] w-[4px] rounded-full ${
+                        hasOverdue
+                          ? 'bg-[var(--error)]'
+                          : 'bg-[var(--accent-primary)]'
                       } ${td || isSelected ? '!bg-white' : ''}`}
                     />
                   )}
@@ -532,11 +517,13 @@ export default function AdminRemindersPage() {
               setSelectedDate(new Date());
               setSelectedCalendarDate(null);
             }}
-            className="w-full mt-3 px-3 py-1.5 text-[11px] font-medium text-[var(--accent)] bg-[var(--accent-muted)] rounded-md hover:bg-[var(--accent)]/20 transition-colors"
+            className="w-full mt-3 px-3 py-1.5 text-[11.5px] font-medium text-[var(--accent-primary)] bg-[var(--accent-muted)] rounded-lg hover:bg-[var(--accent-muted)]/70 transition-colors"
           >
             Bugun
           </button>
         </div>
+
+        {/* List */}
         <div className="lg:col-span-2 space-y-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
@@ -545,12 +532,12 @@ export default function AdminRemindersPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Eslatma qidirish..."
-              className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/30"
+              className="input w-full pl-9 pr-4"
             />
           </div>
           {selectedCalendarDate && (
-            <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[var(--accent-muted)] border border-[var(--accent)]/20">
-              <span className="text-xs font-medium text-[var(--accent)]">
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[var(--accent-muted)] border border-[var(--border-card)]">
+              <span className="text-xs font-medium text-[var(--accent-primary)]">
                 {selectedCalendarDate.toLocaleDateString('uz-UZ', {
                   day: 'numeric',
                   month: 'long',
@@ -559,21 +546,23 @@ export default function AdminRemindersPage() {
               </span>
               <button
                 onClick={() => setSelectedCalendarDate(null)}
-                className="text-[10px] font-medium text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
+                className="text-[10.5px] font-medium text-[var(--text-muted)] hover:text-[var(--accent-primary)] transition-colors"
               >
-                Barchasini ko'rsatish
+                Barchasini ko&apos;rsatish
               </button>
             </div>
           )}
           {filteredReminders.length === 0 ? (
-            <div className="crm-card rounded-xl p-10 text-center">
-              <Bell className="h-8 w-8 text-[var(--text-dim)] mx-auto mb-3 opacity-40" />
-              <p className="text-sm text-[var(--text-muted)] mb-1">
+            <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] flex flex-col items-center justify-center px-6 py-12 text-center">
+              <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] text-[var(--text-muted)]">
+                <Bell className="h-5 w-5" />
+              </span>
+              <p className="text-[13.5px] font-medium text-[var(--text-secondary)] mb-0.5">
                 {selectedCalendarDate
                   ? "Ushbu kun uchun eslatmalar yo'q"
                   : 'Eslatmalar topilmadi'}
               </p>
-              <p className="text-xs text-[var(--text-dim)]">
+              <p className="text-[12px] text-[var(--text-muted)]">
                 {searchQuery
                   ? "Qidiruv natijasi yo'q"
                   : selectedCalendarDate
@@ -595,12 +584,12 @@ export default function AdminRemindersPage() {
                 return (
                   <div
                     key={reminder.id}
-                    className={`crm-card rounded-xl p-3.5 transition ${
+                    className={`rounded-2xl border bg-[var(--bg-card)] p-3.5 transition-colors ${
                       reminder.isCompleted
-                        ? 'opacity-50'
+                        ? 'opacity-55 border-[var(--border-card)]'
                         : isOverdue
-                          ? '!border-rose-500/20'
-                          : 'hover:!border-[var(--accent)]/20'
+                          ? 'border-[var(--error)]/25'
+                          : 'border-[var(--border-card)] hover:border-[var(--border-hover)]'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -608,27 +597,18 @@ export default function AdminRemindersPage() {
                         className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ${status.bgClass}`}
                       >
                         {reminder.isCompleted ? (
-                          <CheckCircle2
-                            className="w-4 h-4"
-                            style={{ color: status.color }}
-                          />
+                          <CheckCircle2 className="w-4 h-4" style={{ color: status.color }} />
                         ) : isOverdue ? (
-                          <AlertTriangle
-                            className="w-4 h-4"
-                            style={{ color: status.color }}
-                          />
+                          <AlertTriangle className="w-4 h-4" style={{ color: status.color }} />
                         ) : (
-                          <Clock
-                            className="w-4 h-4"
-                            style={{ color: status.color }}
-                          />
+                          <Clock className="w-4 h-4" style={{ color: status.color }} />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <h4
-                              className={`text-sm font-medium text-[var(--text-primary)] ${reminder.isCompleted ? 'line-through' : ''}`}
+                              className={`text-sm font-medium text-[var(--text-primary)] break-words ${reminder.isCompleted ? 'line-through' : ''}`}
                             >
                               {reminder.title}
                             </h4>
@@ -637,12 +617,12 @@ export default function AdminRemindersPage() {
                                 {reminder.description}
                               </p>
                             )}
-                            <div className="flex items-center gap-3 mt-1.5">
+                            <div className="flex items-center gap-3 mt-1.5 flex-wrap">
                               <span className="text-[11px] text-[var(--text-dim)] flex items-center gap-1">
                                 <Calendar className="w-3 h-3" />{' '}
                                 {formatFullDate(reminder.reminderDate)}
                               </span>
-                              <span className="text-[11px] text-[var(--text-dim)] flex items-center gap-1">
+                              <span className="text-[11px] text-[var(--text-dim)] flex items-center gap-1 tabular-nums">
                                 <Clock className="w-3 h-3" />{' '}
                                 {formatTime(reminder.reminderDate)}
                               </span>
@@ -650,19 +630,20 @@ export default function AdminRemindersPage() {
                                 className="text-[10px] font-medium px-1.5 py-0.5 rounded"
                                 style={{
                                   color: status.color,
-                                  backgroundColor: status.color + '15',
+                                  backgroundColor: 'var(--bg-surface)',
                                 }}
                               >
                                 {status.label}
                               </span>
                             </div>
                           </div>
-                          <div className="flex items-center gap-1 flex-shrink-0">
+                          <div className="flex items-center gap-0.5 flex-shrink-0">
                             {!reminder.isCompleted && (
                               <button
                                 onClick={() => handleComplete(reminder.id)}
-                                className="p-1.5 rounded-md hover:bg-emerald-500/10 text-[var(--text-dim)] hover:text-emerald-500 transition-colors"
+                                className="p-1.5 rounded-md hover:bg-[var(--success-soft)] text-[var(--text-dim)] hover:text-[var(--success)] transition-colors"
                                 title="Bajarildi"
+                                aria-label="Bajarildi"
                               >
                                 <Check className="h-3.5 w-3.5" />
                               </button>
@@ -674,8 +655,9 @@ export default function AdminRemindersPage() {
                                   title: reminder.title,
                                 })
                               }
-                              className="p-1.5 rounded-md hover:bg-rose-500/10 text-[var(--text-dim)] hover:text-rose-500 transition-colors"
+                              className="p-1.5 rounded-md hover:bg-[var(--error-soft)] text-[var(--text-dim)] hover:text-[var(--error)] transition-colors"
                               title="O'chirish"
+                              aria-label="O'chirish"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -690,6 +672,7 @@ export default function AdminRemindersPage() {
           )}
         </div>
       </div>
+
       <ConfirmModal
         isOpen={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}
@@ -699,6 +682,7 @@ export default function AdminRemindersPage() {
         confirmText="O'chirish"
         variant="danger"
       />
+
       <Modal
         isOpen={showModal}
         onClose={() => {
@@ -724,11 +708,11 @@ export default function AdminRemindersPage() {
                 if (formErrors.title)
                   setFormErrors((prev) => ({ ...prev, title: undefined }));
               }}
-              className={`w-full px-3 py-2 rounded-lg border bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 ${formErrors.title ? 'border-rose-500' : 'border-[var(--border-primary)]'}`}
+              className={`input w-full ${formErrors.title ? 'input-error' : ''}`}
               placeholder="Eslatma sarlavhasi"
             />
             {formErrors.title && (
-              <p className="text-xs text-rose-400 mt-1">{formErrors.title}</p>
+              <p className="text-xs text-[var(--error)] mt-1">{formErrors.title}</p>
             )}
           </div>
 
@@ -745,7 +729,7 @@ export default function AdminRemindersPage() {
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-              className="w-full px-3 py-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 resize-none"
+              className="input w-full resize-none"
               rows={3}
               placeholder="Qo'shimcha ma'lumot..."
             />
@@ -770,18 +754,18 @@ export default function AdminRemindersPage() {
                     reminderDate: undefined,
                   }));
               }}
-              className={`w-full px-3 py-2 rounded-lg border bg-[var(--bg-surface)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 ${formErrors.reminderDate ? 'border-rose-500' : 'border-[var(--border-primary)]'}`}
+              className={`input w-full ${formErrors.reminderDate ? 'input-error' : ''}`}
             />
             {formErrors.reminderDate && (
-              <p className="text-xs text-rose-400 mt-1">
+              <p className="text-xs text-[var(--error)] mt-1">
                 {formErrors.reminderDate}
               </p>
             )}
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-primary)]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-card)]">
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 setShowModal(false);
                 setFormErrors({});
@@ -789,16 +773,8 @@ export default function AdminRemindersPage() {
             >
               Bekor qilish
             </Button>
-            <Button
-              onClick={handleCreate}
-              disabled={isSubmitting}
-              className="bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
-            >
-              {isSubmitting ? (
-                <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-              ) : (
-                <Plus className="h-4 w-4 mr-2" />
-              )}
+            <Button onClick={handleCreate} isLoading={isSubmitting}>
+              {!isSubmitting && <Plus className="h-4 w-4 mr-2" />}
               Yaratish
             </Button>
           </div>
