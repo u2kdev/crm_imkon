@@ -510,7 +510,7 @@ export default function CeoOperatorsPage() {
                     setTaskForm({ ...taskForm, title: e.target.value })
                   }
                   placeholder="Masalan: 50 ta qo'ng'iroq qiling"
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-[var(--border-primary)] focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm border border-[var(--border-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
                   style={{
                     background: 'var(--bg-surface)',
                     color: 'var(--text-primary)',

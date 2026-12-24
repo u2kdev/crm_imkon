@@ -64,32 +64,32 @@ const visaStatusConfig: Record<
 > = {
   pending: {
     label: 'Kutilmoqda',
-    color: 'text-slate-400',
-    bg: 'bg-slate-500/10',
+    color: 'text-[var(--text-secondary)]',
+    bg: 'bg-[var(--bg-surface)]',
     icon: Clock,
   },
   processing: {
     label: 'Jarayonda',
-    color: 'text-amber-400',
-    bg: 'bg-amber-500/10',
+    color: 'text-[var(--warning)]',
+    bg: 'bg-[var(--warning-soft)]',
     icon: Clock,
   },
   approved: {
     label: 'Tasdiqlangan',
-    color: 'text-emerald-400',
-    bg: 'bg-emerald-500/10',
+    color: 'text-[var(--econ-positive)]',
+    bg: 'bg-[var(--success-soft)]',
     icon: CheckCircle2,
   },
   rejected: {
     label: 'Rad etilgan',
-    color: 'text-rose-400',
-    bg: 'bg-rose-500/10',
+    color: 'text-[var(--econ-negative)]',
+    bg: 'bg-[var(--error-soft)]',
     icon: XCircle,
   },
   completed: {
     label: 'Yakunlangan',
-    color: 'text-blue-400',
-    bg: 'bg-blue-500/10',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
     icon: CheckCircle2,
   },
 };
@@ -291,15 +291,15 @@ export default function RopUserPanelsPage() {
           {
             label: 'Faol',
             value: stats.active,
-            color: 'text-emerald-400',
-            bg: 'bg-emerald-500/10',
+            color: 'text-[var(--econ-positive)]',
+            bg: 'bg-[var(--success-soft)]',
             icon: CheckCircle2,
           },
           {
             label: 'Jarayonda',
             value: stats.processing,
-            color: 'text-amber-400',
-            bg: 'bg-amber-500/10',
+            color: 'text-[var(--warning)]',
+            bg: 'bg-[var(--warning-soft)]',
             icon: Clock,
           },
         ].map((stat) => (
@@ -479,13 +479,13 @@ export default function RopUserPanelsPage() {
                             <button
                               onClick={() => handleImpersonate(panel)}
                               disabled={impersonatingId === panel.id}
-                              className="p-1.5 rounded-lg hover:bg-purple-500/10 transition-colors group/imp relative"
+                              className="p-1.5 rounded-lg hover:bg-[var(--accent-muted)] transition-colors group/imp relative"
                               title="Panelga kirish"
                             >
                               {impersonatingId === panel.id ? (
-                                <RefreshCw className="h-3.5 w-3.5 text-purple-400 animate-spin" />
+                                <RefreshCw className="h-3.5 w-3.5 text-[var(--accent-primary)] animate-spin" />
                               ) : (
-                                <LogIn className="h-3.5 w-3.5 text-purple-400" />
+                                <LogIn className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                               )}
                             </button>
                           </div>
@@ -532,12 +532,12 @@ export default function RopUserPanelsPage() {
                         <button
                           onClick={() => handleImpersonate(panel)}
                           disabled={impersonatingId === panel.id}
-                          className="p-1.5 rounded-lg hover:bg-purple-500/10"
+                          className="p-1.5 rounded-lg hover:bg-[var(--accent-muted)]"
                         >
                           {impersonatingId === panel.id ? (
-                            <RefreshCw className="h-3.5 w-3.5 text-purple-400 animate-spin" />
+                            <RefreshCw className="h-3.5 w-3.5 text-[var(--accent-primary)] animate-spin" />
                           ) : (
-                            <LogIn className="h-3.5 w-3.5 text-purple-400" />
+                            <LogIn className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                           )}
                         </button>
                       </div>
@@ -683,7 +683,7 @@ export default function RopUserPanelsPage() {
                       className="p-1 rounded hover:bg-[var(--bg-hover)] transition-colors"
                     >
                       {copiedField === `modal-${item.label}` ? (
-                        <Check className="h-3 w-3 text-emerald-400" />
+                        <Check className="h-3 w-3 text-[var(--econ-positive)]" />
                       ) : (
                         <Copy className="h-3 w-3 text-[var(--text-dim)]" />
                       )}
@@ -738,14 +738,14 @@ export default function RopUserPanelsPage() {
                   setShowViewModal(false);
                 }}
                 disabled={impersonatingId === viewingPanel.id}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/20 transition-colors"
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] border border-[var(--accent-primary)]/40 transition-colors"
               >
                 {impersonatingId === viewingPanel.id ? (
-                  <RefreshCw className="h-4 w-4 text-purple-400 animate-spin" />
+                  <RefreshCw className="h-4 w-4 text-[var(--accent-primary)] animate-spin" />
                 ) : (
-                  <LogIn className="h-4 w-4 text-purple-400" />
+                  <LogIn className="h-4 w-4 text-[var(--accent-primary)]" />
                 )}
-                <span className="text-sm font-semibold text-purple-400">
+                <span className="text-sm font-semibold text-[var(--accent-primary)]">
                   Panelga kirish
                 </span>
               </button>

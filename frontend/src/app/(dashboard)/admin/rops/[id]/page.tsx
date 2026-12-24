@@ -84,29 +84,29 @@ const STATUS_LABELS: Record<
   string,
   { label: string; color: string; bg: string }
 > = {
-  new: { label: 'Yangi', color: '#0D9DC7', bg: '#0D9DC715' },
+  new: { label: 'Yangi', color: 'var(--accent-primary)', bg: 'var(--accent-primary)15' },
   assigned_to_operator: {
     label: 'Operatorga',
-    color: '#22C4EE',
-    bg: '#22C4EE15',
+    color: 'var(--accent-primary)',
+    bg: 'var(--accent-primary)15',
   },
-  no_answer: { label: "Javob yo'q", color: '#8FA1B3', bg: '#8FA1B315' },
-  reprocess: { label: 'Qayta ishlash', color: '#7094B8', bg: '#7094B815' },
-  blocked: { label: 'Bloklangan', color: '#E25B55', bg: '#E25B5515' },
+  no_answer: { label: "Javob yo'q", color: 'var(--text-muted)', bg: 'var(--text-muted)15' },
+  reprocess: { label: 'Qayta ishlash', color: 'var(--text-secondary)', bg: 'var(--text-secondary)15' },
+  blocked: { label: 'Bloklangan', color: 'var(--econ-negative)', bg: 'var(--econ-negative)15' },
   success_by_operator: {
     label: 'Operator muvaffaq',
-    color: '#2FAE6E',
-    bg: '#2FAE6E15',
+    color: 'var(--econ-positive)',
+    bg: 'var(--econ-positive)15',
   },
-  assigned_to_admin: { label: 'Adminga', color: '#22C4EE', bg: '#22C4EE15' },
-  in_progress: { label: 'Jarayonda', color: '#7094B8', bg: '#7094B815' },
+  assigned_to_admin: { label: 'Adminga', color: 'var(--accent-primary)', bg: 'var(--accent-primary)15' },
+  in_progress: { label: 'Jarayonda', color: 'var(--text-secondary)', bg: 'var(--text-secondary)15' },
   waiting_documents: {
     label: 'Hujjat kutilmoqda',
-    color: '#8FA1B3',
-    bg: '#8FA1B315',
+    color: 'var(--text-muted)',
+    bg: 'var(--text-muted)15',
   },
-  reject_by_admin: { label: 'Rad etilgan', color: '#E25B55', bg: '#E25B5515' },
-  successfully: { label: 'Muvaffaqiyatli', color: '#2FAE6E', bg: '#2FAE6E15' },
+  reject_by_admin: { label: 'Rad etilgan', color: 'var(--econ-negative)', bg: 'var(--econ-negative)15' },
+  successfully: { label: 'Muvaffaqiyatli', color: 'var(--econ-positive)', bg: 'var(--econ-positive)15' },
 };
 
 function formatDate(d: string) {
@@ -301,29 +301,29 @@ export default function RopDetailPage() {
       label: 'Jami lidlar',
       value: stats?.totalLeads ?? 0,
       icon: Target,
-      color: 'text-blue-500',
-      bg: 'bg-blue-500/10',
+      color: 'text-[var(--accent-primary)]',
+      bg: 'bg-[var(--accent-muted)]',
     },
     {
       label: 'Muvaffaqiyatli',
       value: stats?.successfulLeads ?? 0,
       icon: CheckCircle2,
-      color: 'text-emerald-500',
-      bg: 'bg-emerald-500/10',
+      color: 'text-[var(--econ-positive)]',
+      bg: 'bg-[var(--success-soft)]',
     },
     {
       label: 'Faol lidlar',
       value: stats?.activeLeads ?? 0,
       icon: Activity,
-      color: 'text-amber-500',
-      bg: 'bg-amber-500/10',
+      color: 'text-[var(--warning)]',
+      bg: 'bg-[var(--warning-soft)]',
     },
     {
       label: 'Konversiya',
       value: `${stats?.conversionRate ?? 0}%`,
       icon: TrendingUp,
-      color: 'text-violet-500',
-      bg: 'bg-violet-500/10',
+      color: 'text-[var(--accent-primary)]',
+      bg: 'bg-[var(--accent-muted)]',
     },
   ];
 
@@ -373,7 +373,7 @@ export default function RopDetailPage() {
               )}
               <div
                 className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full border-2 border-[var(--bg-card)] ${
-                  rop.isActive ? 'bg-emerald-500' : 'bg-gray-400'
+                  rop.isActive ? 'bg-[var(--success-soft)]' : 'bg-[var(--bg-elevated)]'
                 }`}
               />
             </div>
@@ -390,8 +390,8 @@ export default function RopDetailPage() {
             {/* Contact Info */}
             <div className="w-full space-y-2.5 text-left">
               <div className="flex items-center gap-2.5 text-sm">
-                <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
-                  <Mail className="w-3.5 h-3.5 text-blue-500" />
+                <div className="w-8 h-8 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center flex-shrink-0">
+                  <Mail className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                 </div>
                 <span className="text-[var(--text-muted)] truncate text-xs">
                   {rop.email}
@@ -399,8 +399,8 @@ export default function RopDetailPage() {
               </div>
               {rop.phone && (
                 <div className="flex items-center gap-2.5 text-sm">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
-                    <Phone className="w-3.5 h-3.5 text-emerald-500" />
+                  <div className="w-8 h-8 rounded-lg bg-[var(--success-soft)] flex items-center justify-center flex-shrink-0">
+                    <Phone className="w-3.5 h-3.5 text-[var(--econ-positive)]" />
                   </div>
                   <span className="text-[var(--text-muted)] text-xs">
                     {rop.phone}
@@ -408,16 +408,16 @@ export default function RopDetailPage() {
                 </div>
               )}
               <div className="flex items-center gap-2.5 text-sm">
-                <div className="w-8 h-8 rounded-lg bg-violet-500/10 flex items-center justify-center flex-shrink-0">
-                  <Calendar className="w-3.5 h-3.5 text-violet-500" />
+                <div className="w-8 h-8 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center flex-shrink-0">
+                  <Calendar className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                 </div>
                 <span className="text-[var(--text-muted)] text-xs">
                   Ro&apos;yxatdan: {formatDate(rop.createdAt)}
                 </span>
               </div>
               <div className="flex items-center gap-2.5 text-sm">
-                <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0">
-                  <Clock className="w-3.5 h-3.5 text-amber-500" />
+                <div className="w-8 h-8 rounded-lg bg-[var(--warning-soft)] flex items-center justify-center flex-shrink-0">
+                  <Clock className="w-3.5 h-3.5 text-[var(--warning)]" />
                 </div>
                 <span className="text-[var(--text-muted)] text-xs">
                   Oxirgi kirish: {timeAgo(rop.lastLoginAt || '')}
@@ -437,7 +437,7 @@ export default function RopDetailPage() {
                   </div>
                 </div>
                 <div className="text-center p-2.5 rounded-xl bg-[var(--bg-surface)]">
-                  <div className="text-lg font-bold text-emerald-500">
+                  <div className="text-lg font-bold text-[var(--econ-positive)]">
                     {rop.activeOperators}
                   </div>
                   <div className="text-[10px] text-[var(--text-dim)] font-medium">
@@ -558,8 +558,8 @@ export default function RopDetailPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between py-2 border-b border-[var(--border-primary)]/50">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-red-500/10 flex items-center justify-center">
-                    <XCircle className="w-3.5 h-3.5 text-red-500" />
+                  <div className="w-7 h-7 rounded-lg bg-[var(--error-soft)] flex items-center justify-center">
+                    <XCircle className="w-3.5 h-3.5 text-[var(--econ-negative)]" />
                   </div>
                   <span className="text-xs text-[var(--text-muted)]">
                     Bloklangan
@@ -571,8 +571,8 @@ export default function RopDetailPage() {
               </div>
               <div className="flex items-center justify-between py-2 border-b border-[var(--border-primary)]/50">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-rose-500/10 flex items-center justify-center">
-                    <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
+                  <div className="w-7 h-7 rounded-lg bg-[var(--error-soft)] flex items-center justify-center">
+                    <AlertTriangle className="w-3.5 h-3.5 text-[var(--econ-negative)]" />
                   </div>
                   <span className="text-xs text-[var(--text-muted)]">
                     Rad etilgan
@@ -584,8 +584,8 @@ export default function RopDetailPage() {
               </div>
               <div className="flex items-center justify-between py-2 border-b border-[var(--border-primary)]/50">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                    <Users className="w-3.5 h-3.5 text-blue-500" />
+                  <div className="w-7 h-7 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center">
+                    <Users className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                   </div>
                   <span className="text-xs text-[var(--text-muted)]">
                     Jami operatorlar
@@ -597,14 +597,14 @@ export default function RopDetailPage() {
               </div>
               <div className="flex items-center justify-between py-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                    <UserCheck className="w-3.5 h-3.5 text-emerald-500" />
+                  <div className="w-7 h-7 rounded-lg bg-[var(--success-soft)] flex items-center justify-center">
+                    <UserCheck className="w-3.5 h-3.5 text-[var(--econ-positive)]" />
                   </div>
                   <span className="text-xs text-[var(--text-muted)]">
                     Faol operatorlar
                   </span>
                 </div>
-                <span className="text-sm font-semibold text-emerald-500">
+                <span className="text-sm font-semibold text-[var(--econ-positive)]">
                   {rop.activeOperators}
                 </span>
               </div>
@@ -616,7 +616,7 @@ export default function RopDetailPage() {
             <div className="lg:col-span-2 crm-card rounded-xl p-5">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-amber-500" />
+                  <Zap className="w-4 h-4 text-[var(--warning)]" />
                   <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     Top operatorlar
                   </h3>
@@ -652,7 +652,7 @@ export default function RopDetailPage() {
                           )}
                           <div className="absolute -top-1 -left-1 w-5 h-5 rounded-full bg-[var(--bg-card)] border-2 border-[var(--bg-card)] flex items-center justify-center">
                             <span
-                              className={`text-[10px] font-bold ${i === 0 ? 'text-amber-500' : i === 1 ? 'text-gray-400' : 'text-amber-700'}`}
+                              className={`text-[10px] font-bold ${i === 0 ? 'text-[var(--warning)]' : i === 1 ? 'text-[var(--text-secondary)]' : 'text-[var(--warning)]'}`}
                             >
                               {i + 1}
                             </span>
@@ -677,7 +677,7 @@ export default function RopDetailPage() {
                           </div>
                         </div>
                         <div>
-                          <div className="text-sm font-bold text-emerald-500">
+                          <div className="text-sm font-bold text-[var(--econ-positive)]">
                             {op.successLeads}
                           </div>
                           <div className="text-[9px] text-[var(--text-dim)]">
@@ -745,12 +745,12 @@ export default function RopDetailPage() {
                           <span
                             className={`flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full ${
                               op.isActive
-                                ? 'bg-emerald-500/10 text-emerald-500'
-                                : 'bg-gray-500/10 text-gray-400'
+                                ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]'
+                                : 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'
                             }`}
                           >
                             <span
-                              className={`w-1 h-1 rounded-full ${op.isActive ? 'bg-emerald-500' : 'bg-gray-400'}`}
+                              className={`w-1 h-1 rounded-full ${op.isActive ? 'bg-[var(--success-soft)]' : 'bg-[var(--bg-elevated)]'}`}
                             />
                             {op.isActive ? 'Faol' : 'Nofaol'}
                           </span>
@@ -778,7 +778,7 @@ export default function RopDetailPage() {
                             </div>
                           </div>
                           <div className="text-center p-2 rounded-lg bg-[var(--bg-surface)]">
-                            <div className="text-sm font-bold text-emerald-500">
+                            <div className="text-sm font-bold text-[var(--econ-positive)]">
                               {op.successLeads}
                             </div>
                             <div className="text-[9px] text-[var(--text-dim)]">
@@ -786,7 +786,7 @@ export default function RopDetailPage() {
                             </div>
                           </div>
                           <div className="text-center p-2 rounded-lg bg-[var(--bg-surface)]">
-                            <div className="text-sm font-bold text-amber-500">
+                            <div className="text-sm font-bold text-[var(--warning)]">
                               {op.activeLeads}
                             </div>
                             <div className="text-[9px] text-[var(--text-dim)]">

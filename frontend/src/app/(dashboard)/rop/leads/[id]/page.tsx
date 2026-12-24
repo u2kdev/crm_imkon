@@ -149,68 +149,68 @@ const statusConfig: Record<
 > = {
   new: {
     label: 'Yangi',
-    bg: 'bg-blue-500/20',
-    text: 'text-blue-300',
+    bg: 'bg-[var(--accent-muted)]',
+    text: 'text-[var(--accent-primary)]',
     icon: Target,
   },
   assigned_to_operator: {
     label: 'Operatorga tayinlangan',
-    bg: 'bg-amber-500/20',
-    text: 'text-amber-300',
+    bg: 'bg-[var(--warning-soft)]',
+    text: 'text-[var(--warning)]',
     icon: Clock,
   },
   no_answer: {
     label: "Javob yo'q",
-    bg: 'bg-orange-500/20',
-    text: 'text-orange-300',
+    bg: 'bg-[var(--warning-soft)]',
+    text: 'text-[var(--warning)]',
     icon: AlertCircle,
   },
   reprocess: {
     label: 'Qayta ishlash',
-    bg: 'bg-orange-500/20',
-    text: 'text-orange-300',
+    bg: 'bg-[var(--warning-soft)]',
+    text: 'text-[var(--warning)]',
     icon: AlertCircle,
   },
   success_by_operator: {
     label: 'Operator tasdiqladi',
-    bg: 'bg-emerald-500/20',
-    text: 'text-emerald-300',
+    bg: 'bg-[var(--success-soft)]',
+    text: 'text-[var(--econ-positive)]',
     icon: CheckCircle2,
   },
   assigned_to_admin: {
     label: 'Adminga tayinlangan',
-    bg: 'bg-violet-500/20',
-    text: 'text-violet-300',
+    bg: 'bg-[var(--accent-muted)]',
+    text: 'text-[var(--accent-primary)]',
     icon: Send,
   },
   in_progress: {
     label: 'Jarayonda',
-    bg: 'bg-violet-500/20',
-    text: 'text-violet-300',
+    bg: 'bg-[var(--accent-muted)]',
+    text: 'text-[var(--accent-primary)]',
     icon: TrendingUp,
   },
   waiting_documents: {
     label: 'Hujjatlar kutilmoqda',
-    bg: 'bg-amber-500/20',
-    text: 'text-amber-300',
+    bg: 'bg-[var(--warning-soft)]',
+    text: 'text-[var(--warning)]',
     icon: FileText,
   },
   successfully: {
     label: 'Yakunlangan',
-    bg: 'bg-emerald-500/20',
-    text: 'text-emerald-300',
+    bg: 'bg-[var(--success-soft)]',
+    text: 'text-[var(--econ-positive)]',
     icon: CheckCircle2,
   },
   blocked: {
     label: 'Bloklangan',
-    bg: 'bg-rose-500/20',
-    text: 'text-rose-300',
+    bg: 'bg-[var(--error-soft)]',
+    text: 'text-[var(--econ-negative)]',
     icon: XCircle,
   },
   reject_by_admin: {
     label: 'Rad etilgan',
-    bg: 'bg-rose-500/20',
-    text: 'text-rose-300',
+    bg: 'bg-[var(--error-soft)]',
+    text: 'text-[var(--econ-negative)]',
     icon: XCircle,
   },
 };
@@ -399,8 +399,8 @@ export default function RopLeadDetailPage() {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="text-center max-w-md">
-          <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-rose-500/20 flex items-center justify-center">
-            <XCircle className="h-10 w-10 text-rose-500" />
+          <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-[var(--error-soft)] flex items-center justify-center">
+            <XCircle className="h-10 w-10 text-[var(--econ-negative)]" />
           </div>
           <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-2">
             {error || 'Lead topilmadi'}
@@ -441,7 +441,7 @@ export default function RopLeadDetailPage() {
             {/* Lead Info */}
             <div className="flex items-start gap-5">
               <div className="relative">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 via-blue-600 to-sky-500 flex items-center justify-center text-white text-2xl font-bold shadow-xl shadow-blue-500/30">
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)] via-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center text-white text-2xl font-bold shadow-xl ">
                   {fullName.charAt(0).toUpperCase()}
                 </div>
               </div>
@@ -478,18 +478,18 @@ export default function RopLeadDetailPage() {
                     </div>
                   )}
                   {lead.job && (
-                    <div className="flex items-center gap-2 px-3 py-1.5 bg-blue-500/10 rounded-lg">
-                      <Briefcase className="h-4 w-4 text-blue-400" />
-                      <span className="text-sm font-medium text-blue-300">
+                    <div className="flex items-center gap-2 px-3 py-1.5 bg-[var(--accent-muted)] rounded-lg">
+                      <Briefcase className="h-4 w-4 text-[var(--accent-primary)]" />
+                      <span className="text-sm font-medium text-[var(--accent-primary)]">
                         {lead.job.title}
                       </span>
                     </div>
                   )}
                   {lead.selectedJobTypes &&
                     lead.selectedJobTypes.length > 0 && (
-                      <div className="flex items-center gap-2 px-3 py-1.5 bg-violet-500/10 rounded-lg">
+                      <div className="flex items-center gap-2 px-3 py-1.5 bg-[var(--accent-muted)] rounded-lg">
                         <svg
-                          className="h-4 w-4 text-violet-400"
+                          className="h-4 w-4 text-[var(--accent-primary)]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -506,7 +506,7 @@ export default function RopLeadDetailPage() {
                             d="M6 6h.008v.008H6V6z"
                           />
                         </svg>
-                        <span className="text-sm font-medium text-violet-300">
+                        <span className="text-sm font-medium text-[var(--accent-primary)]">
                           {lead.selectedJobTypes.join(', ')}
                         </span>
                       </div>
@@ -529,7 +529,7 @@ export default function RopLeadDetailPage() {
                 {canAssignOperator && (
                   <Button
                     onClick={() => openAssignModal('operator')}
-                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                    className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
                   >
                     <UserPlus className="h-4 w-4 mr-2" />
                     Operatorga tayinlash
@@ -538,7 +538,7 @@ export default function RopLeadDetailPage() {
                 {canAssignAdmin && (
                   <Button
                     onClick={() => openAssignModal('admin')}
-                    className="bg-violet-600 hover:bg-violet-700 text-white"
+                    className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
                   >
                     <Send className="h-4 w-4 mr-2" />
                     Adminga yuborish
@@ -581,14 +581,14 @@ export default function RopLeadDetailPage() {
                 aria-selected={activeTab === tab.key}
                 className={`flex items-center gap-2 px-6 py-4 text-sm font-medium border-b-2 transition-colors ${
                   activeTab === tab.key
-                    ? 'border-blue-600 text-blue-400 bg-blue-500/5'
+                    ? 'border-[var(--accent-primary)]/40 text-[var(--accent-primary)] bg-[var(--accent-muted)]'
                     : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                 }`}
               >
                 <tab.icon className="h-4 w-4" />
                 {tab.label}
                 {tab.badge && tab.badge > 0 && (
-                  <span className="ml-1 px-2 py-0.5 text-xs bg-blue-500/20 text-blue-400 rounded-full">
+                  <span className="ml-1 px-2 py-0.5 text-xs bg-[var(--accent-muted)] text-[var(--accent-primary)] rounded-full">
                     {tab.badge}
                   </span>
                 )}
@@ -610,7 +610,7 @@ export default function RopLeadDetailPage() {
             >
               <div className="crm-card rounded-2xl p-6">
                 <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-5 flex items-center gap-2">
-                  <User className="h-5 w-5 text-blue-600" />
+                  <User className="h-5 w-5 text-[var(--accent-primary)]" />
                   Shaxsiy ma&apos;lumotlar
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -643,17 +643,17 @@ export default function RopLeadDetailPage() {
               {/* Ish ma'lumotlari with FLAG */}
               <div className="crm-card rounded-2xl p-6 flex-1">
                 <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-5 flex items-center gap-2">
-                  <Briefcase className="h-5 w-5 text-blue-600" />
+                  <Briefcase className="h-5 w-5 text-[var(--accent-primary)]" />
                   Ish ma&apos;lumotlari
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {(lead.targetCountry || lead.country) && (
                     <div className="flex items-start gap-4">
-                      <div className="w-11 h-11 rounded-xl bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-[var(--success-soft)] flex items-center justify-center flex-shrink-0">
                         {lead.country?.code ? (
                           <FlagIcon code={lead.country.code} size={24} />
                         ) : (
-                          <MapPin className="h-5 w-5 text-emerald-400" />
+                          <MapPin className="h-5 w-5 text-[var(--econ-positive)]" />
                         )}
                       </div>
                       <div>
@@ -668,8 +668,8 @@ export default function RopLeadDetailPage() {
                   )}
                   {(lead.targetJob || lead.job) && (
                     <div className="flex items-start gap-4">
-                      <div className="w-11 h-11 rounded-xl bg-blue-500/20 flex items-center justify-center flex-shrink-0">
-                        <Briefcase className="h-5 w-5 text-blue-400" />
+                      <div className="w-11 h-11 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center flex-shrink-0">
+                        <Briefcase className="h-5 w-5 text-[var(--accent-primary)]" />
                       </div>
                       <div>
                         <p className="text-sm text-[var(--text-muted)]">
@@ -684,9 +684,9 @@ export default function RopLeadDetailPage() {
                   {lead.selectedJobTypes &&
                     lead.selectedJobTypes.length > 0 && (
                       <div className="flex items-start gap-4">
-                        <div className="w-11 h-11 rounded-xl bg-violet-500/20 flex items-center justify-center flex-shrink-0">
+                        <div className="w-11 h-11 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center flex-shrink-0">
                           <svg
-                            className="h-5 w-5 text-violet-400"
+                            className="h-5 w-5 text-[var(--accent-primary)]"
                             fill="none"
                             stroke="currentColor"
                             strokeWidth={2}
@@ -721,7 +721,7 @@ export default function RopLeadDetailPage() {
               {lead.notes && lead.notes.length > 0 && (
                 <div className="crm-card rounded-2xl p-6">
                   <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-5 flex items-center gap-2">
-                    <MessageSquare className="h-5 w-5 text-blue-600" />
+                    <MessageSquare className="h-5 w-5 text-[var(--accent-primary)]" />
                     Izohlar
                   </h2>
                   <div className="space-y-4">
@@ -753,14 +753,14 @@ export default function RopLeadDetailPage() {
               role="tabpanel"
             >
               <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-5 flex items-center gap-2">
-                <FileText className="h-5 w-5 text-blue-600" />
+                <FileText className="h-5 w-5 text-[var(--accent-primary)]" />
                 Anketa javoblari
               </h2>
 
               {/* Chek rasmi */}
               {lead.checkImagePath && (
-                <div className="mb-6 p-4 bg-[var(--bg-surface)] rounded-xl border border-emerald-500/20">
-                  <p className="text-sm font-semibold text-emerald-400 mb-3 flex items-center gap-2">
+                <div className="mb-6 p-4 bg-[var(--bg-surface)] rounded-xl border border-[var(--success)]/40">
+                  <p className="text-sm font-semibold text-[var(--econ-positive)] mb-3 flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4" />
                     To&apos;lov cheki
                   </p>
@@ -784,7 +784,7 @@ export default function RopLeadDetailPage() {
                             if (link) link.classList.remove('hidden');
                           }}
                         />
-                        <span className="hidden text-sm text-blue-400 hover:underline flex items-center gap-1 mt-1">
+                        <span className="hidden text-sm text-[var(--accent-primary)] hover:underline flex items-center gap-1 mt-1">
                           <ExternalLink className="w-3.5 h-3.5" />
                           Chekni ko&apos;rish
                         </span>
@@ -804,7 +804,7 @@ export default function RopLeadDetailPage() {
                         className="p-4 bg-[var(--bg-surface)] rounded-xl"
                       >
                         <div className="flex items-start gap-3">
-                          <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-blue-500/20 flex items-center justify-center text-sm font-semibold text-blue-400">
+                          <span className="flex-shrink-0 w-7 h-7 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center text-sm font-semibold text-[var(--accent-primary)]">
                             {index + 1}
                           </span>
                           <div className="flex-1">
@@ -837,10 +837,10 @@ export default function RopLeadDetailPage() {
               {/* Call Records */}
               <div className="crm-card rounded-2xl p-6">
                 <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-5 flex items-center gap-2">
-                  <Phone className="h-5 w-5 text-blue-600" />
+                  <Phone className="h-5 w-5 text-[var(--accent-primary)]" />
                   Qo&apos;ng&apos;iroqlar tarixi
                   {callRecords.length > 0 && (
-                    <span className="ml-1 px-2 py-0.5 text-xs bg-blue-500/20 text-blue-400 rounded-full">
+                    <span className="ml-1 px-2 py-0.5 text-xs bg-[var(--accent-muted)] text-[var(--accent-primary)] rounded-full">
                       {callRecords.length}
                     </span>
                   )}
@@ -877,11 +877,11 @@ export default function RopLeadDetailPage() {
                         ringing: 'Jiringlamoqda',
                       };
                       const statusColor: Record<string, string> = {
-                        answered: 'text-emerald-400 bg-emerald-500/10',
-                        no_answer: 'text-orange-400 bg-orange-500/10',
-                        busy: 'text-amber-400 bg-amber-500/10',
-                        failed: 'text-red-400 bg-red-500/10',
-                        ringing: 'text-blue-400 bg-blue-500/10',
+                        answered: 'text-[var(--econ-positive)] bg-[var(--success-soft)]',
+                        no_answer: 'text-[var(--warning)] bg-[var(--warning-soft)]',
+                        busy: 'text-[var(--warning)] bg-[var(--warning-soft)]',
+                        failed: 'text-[var(--econ-negative)] bg-[var(--error-soft)]',
+                        ringing: 'text-[var(--accent-primary)] bg-[var(--accent-muted)]',
                       };
 
                       return (
@@ -894,19 +894,19 @@ export default function RopLeadDetailPage() {
                               className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
                                 cr.type === 'incoming'
                                   ? cr.status === 'answered'
-                                    ? 'bg-emerald-500/20'
-                                    : 'bg-red-500/20'
-                                  : 'bg-blue-500/20'
+                                    ? 'bg-[var(--success-soft)]'
+                                    : 'bg-[var(--error-soft)]'
+                                  : 'bg-[var(--accent-muted)]'
                               }`}
                             >
                               {cr.type === 'incoming' ? (
                                 cr.status === 'answered' ? (
-                                  <PhoneIncoming className="w-5 h-5 text-emerald-400" />
+                                  <PhoneIncoming className="w-5 h-5 text-[var(--econ-positive)]" />
                                 ) : (
-                                  <PhoneMissed className="w-5 h-5 text-red-400" />
+                                  <PhoneMissed className="w-5 h-5 text-[var(--econ-negative)]" />
                                 )
                               ) : (
-                                <PhoneOutgoing className="w-5 h-5 text-blue-400" />
+                                <PhoneOutgoing className="w-5 h-5 text-[var(--accent-primary)]" />
                               )}
                             </div>
 
@@ -917,7 +917,7 @@ export default function RopLeadDetailPage() {
                                   {opName}
                                 </span>
                                 <span
-                                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${statusColor[cr.status] || 'text-gray-400 bg-gray-500/10'}`}
+                                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${statusColor[cr.status] || 'text-[var(--text-secondary)] bg-[var(--bg-surface)]'}`}
                                 >
                                   {statusLabel[cr.status] || cr.status}
                                 </span>
@@ -974,7 +974,7 @@ export default function RopLeadDetailPage() {
               {/* Status History */}
               <div className="crm-card rounded-2xl p-6">
                 <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-5 flex items-center gap-2">
-                  <History className="h-5 w-5 text-blue-600" />
+                  <History className="h-5 w-5 text-[var(--accent-primary)]" />
                   Status tarixi
                 </h2>
                 {lead.history && lead.history.length > 0 ? (
@@ -988,8 +988,8 @@ export default function RopLeadDetailPage() {
                           statusConfig[item.toStatus] || defaultStatusConfig;
                         return (
                           <div key={item.id} className="relative pl-12">
-                            <div className="absolute left-3 top-2 w-5 h-5 rounded-full bg-[var(--bg-surface)] border-2 border-blue-500 flex items-center justify-center">
-                              <div className="w-2 h-2 rounded-full bg-blue-500" />
+                            <div className="absolute left-3 top-2 w-5 h-5 rounded-full bg-[var(--bg-surface)] border-2 border-[var(--accent-primary)]/40 flex items-center justify-center">
+                              <div className="w-2 h-2 rounded-full bg-[var(--accent-muted)]" />
                             </div>
                             <div className="bg-[var(--bg-surface)] rounded-xl p-4">
                               <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -1040,7 +1040,7 @@ export default function RopLeadDetailPage() {
             {/* Qo'shimcha ma'lumot */}
             <div className="p-6 flex-1">
               <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-5 flex items-center gap-2">
-                <Clock className="h-5 w-5 text-blue-600" />
+                <Clock className="h-5 w-5 text-[var(--accent-primary)]" />
                 Qo&apos;shimcha ma&apos;lumot
               </h2>
               <div className="space-y-4">
@@ -1079,9 +1079,9 @@ export default function RopLeadDetailPage() {
             </div>
 
             {/* Tez amallar — bitta card ichida */}
-            <div className="border-t border-[var(--border-primary)] bg-gradient-to-br from-blue-500/5 to-sky-500/5 p-6 mt-auto">
+            <div className="border-t border-[var(--border-primary)] bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] p-6 mt-auto">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center">
                   <Sparkles className="h-5 w-5 text-white" />
                 </div>
                 <div>
@@ -1176,13 +1176,13 @@ export default function RopLeadDetailPage() {
               <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
                 To&apos;lov cheki{' '}
                 {!lead.checkImagePath && (
-                  <span className="text-rose-400">*</span>
+                  <span className="text-[var(--econ-negative)]">*</span>
                 )}
               </label>
               {lead.checkImagePath ? (
-                <div className="flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                  <span className="text-sm text-emerald-400">
+                <div className="flex items-center gap-2 p-3 bg-[var(--success-soft)] border border-[var(--success)]/40 rounded-lg">
+                  <CheckCircle2 className="h-4 w-4 text-[var(--econ-positive)] shrink-0" />
+                  <span className="text-sm text-[var(--econ-positive)]">
                     Chek rasmi allaqachon yuklangan
                   </span>
                 </div>
@@ -1195,7 +1195,7 @@ export default function RopLeadDetailPage() {
                   />
                   <button
                     onClick={clearCheckImage}
-                    className="absolute top-2 right-2 w-7 h-7 bg-rose-500 rounded-full flex items-center justify-center hover:bg-rose-600 transition-colors"
+                    className="absolute top-2 right-2 w-7 h-7 bg-[var(--error-soft)] rounded-full flex items-center justify-center hover:bg-[var(--error-soft)] transition-colors"
                     aria-label="Rasmni olib tashlash"
                   >
                     <X className="h-4 w-4 text-white" />
@@ -1204,7 +1204,7 @@ export default function RopLeadDetailPage() {
               ) : (
                 <button
                   onClick={() => checkInputRef.current?.click()}
-                  className="w-full flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-[var(--border-primary)] rounded-xl hover:border-blue-500/50 hover:bg-blue-500/5 transition-colors"
+                  className="w-full flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-[var(--border-primary)] rounded-xl hover:border-[var(--accent-primary)]/40 hover:bg-[var(--accent-muted)] transition-colors"
                 >
                   <Upload className="h-6 w-6 text-[var(--text-dim)]" />
                   <span className="text-sm text-[var(--text-muted)]">

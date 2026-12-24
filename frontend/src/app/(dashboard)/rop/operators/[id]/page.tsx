@@ -115,21 +115,21 @@ interface CallRecord {
 
 /** KPI rang — 0-25 qizil, 25-35 sariq, 35+ yashil */
 function getKpiColor(kpi: number): string {
-  if (kpi >= 35) return 'text-green-500';
-  if (kpi >= 25) return 'text-amber-500';
-  return 'text-red-500';
+  if (kpi >= 35) return 'text-[var(--econ-positive)]';
+  if (kpi >= 25) return 'text-[var(--warning)]';
+  return 'text-[var(--econ-negative)]';
 }
 
 function getKpiBgColor(kpi: number): string {
-  if (kpi >= 35) return 'bg-green-500';
-  if (kpi >= 25) return 'bg-amber-500';
-  return 'bg-red-500';
+  if (kpi >= 35) return 'bg-[var(--success-soft)]';
+  if (kpi >= 25) return 'bg-[var(--warning-soft)]';
+  return 'bg-[var(--error-soft)]';
 }
 
 function getKpiDotColor(kpi: number): string {
-  if (kpi >= 35) return 'bg-green-400';
-  if (kpi >= 25) return 'bg-amber-400';
-  return 'bg-red-400';
+  if (kpi >= 35) return 'bg-[var(--success-soft)]';
+  if (kpi >= 25) return 'bg-[var(--warning-soft)]';
+  return 'bg-[var(--error-soft)]';
 }
 
 function formatDuration(seconds: number): string {
@@ -285,7 +285,7 @@ function CalendarPopup({
         {value && (
           <button
             onClick={() => { onChange(''); onClose(); }}
-            className="flex-1 text-xs py-1.5 rounded-lg bg-red-500/10 text-red-500 font-medium hover:bg-red-500/20 transition"
+            className="flex-1 text-xs py-1.5 rounded-lg bg-[var(--error-soft)] text-[var(--econ-negative)] font-medium hover:bg-[var(--error-soft)] transition"
           >
             Tozalash
           </button>
@@ -589,15 +589,15 @@ export default function OperatorDetailPage() {
           {/* KPI ranglar uchun izoh */}
           <div className="flex justify-between text-xs text-text-muted">
             <div className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-red-500 inline-block" />
+              <span className="w-2 h-2 rounded-full bg-[var(--error-soft)] inline-block" />
               0-25%
             </div>
             <div className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
+              <span className="w-2 h-2 rounded-full bg-[var(--warning-soft)] inline-block" />
               25-35%
             </div>
             <div className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-green-500 inline-block" />
+              <span className="w-2 h-2 rounded-full bg-[var(--success-soft)] inline-block" />
               35%+
             </div>
           </div>
@@ -610,32 +610,32 @@ export default function OperatorDetailPage() {
             Statistika
           </h3>
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-blue-500/10 rounded-xl p-3 text-center">
-              <div className="text-2xl font-bold text-blue-500">
+            <div className="bg-[var(--accent-muted)] rounded-xl p-3 text-center">
+              <div className="text-2xl font-bold text-[var(--accent-primary)]">
                 {operator.assigned}
               </div>
               <div className="text-xs text-text-muted">Tayinlangan</div>
             </div>
-            <div className="bg-green-500/10 rounded-xl p-3 text-center">
-              <div className="text-2xl font-bold text-green-500">
+            <div className="bg-[var(--success-soft)] rounded-xl p-3 text-center">
+              <div className="text-2xl font-bold text-[var(--econ-positive)]">
                 {operator.success}
               </div>
               <div className="text-xs text-text-muted">Muvaffaqiyatli</div>
             </div>
-            <div className="bg-red-500/10 rounded-xl p-3 text-center">
-              <div className="text-2xl font-bold text-red-500">
+            <div className="bg-[var(--error-soft)] rounded-xl p-3 text-center">
+              <div className="text-2xl font-bold text-[var(--econ-negative)]">
                 {operator.blocked}
               </div>
               <div className="text-xs text-text-muted">Bloklangan</div>
             </div>
-            <div className="bg-amber-500/10 rounded-xl p-3 text-center">
-              <div className="text-2xl font-bold text-amber-500">
+            <div className="bg-[var(--warning-soft)] rounded-xl p-3 text-center">
+              <div className="text-2xl font-bold text-[var(--warning)]">
                 {operator.noAnswer}
               </div>
               <div className="text-xs text-text-muted">Javob bermadi</div>
             </div>
-            <div className="col-span-2 bg-purple-500/10 rounded-xl p-3 text-center">
-              <div className="text-2xl font-bold text-purple-500">
+            <div className="col-span-2 bg-[var(--accent-muted)] rounded-xl p-3 text-center">
+              <div className="text-2xl font-bold text-[var(--accent-primary)]">
                 {operator.total}
               </div>
               <div className="text-xs text-text-muted">Jami leadlar</div>
@@ -649,7 +649,7 @@ export default function OperatorDetailPage() {
         <Card className="p-0">
           <div className="p-6 border-b border-border">
             <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
-              <Wallet className="w-5 h-5 text-violet-500" />
+              <Wallet className="w-5 h-5 text-[var(--accent-primary)]" />
               Oylik maosh
             </h2>
             <p className="text-sm text-text-muted mt-1">
@@ -661,8 +661,8 @@ export default function OperatorDetailPage() {
               {/* Fiksa maosh */}
               <div className="p-5 rounded-xl bg-[var(--bg-surface)] border border-border">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="p-2 rounded-lg bg-violet-500/10">
-                    <DollarSign className="w-5 h-5 text-violet-500" />
+                  <div className="p-2 rounded-lg bg-[var(--accent-muted)]">
+                    <DollarSign className="w-5 h-5 text-[var(--accent-primary)]" />
                   </div>
                   <span className="text-sm font-medium text-text-muted">
                     Fiksa maosh
@@ -679,8 +679,8 @@ export default function OperatorDetailPage() {
               {/* KPI bonus */}
               <div className="p-5 rounded-xl bg-[var(--bg-surface)] border border-border">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="p-2 rounded-lg bg-orange-500/10">
-                    <TrendingUp className="w-5 h-5 text-orange-500" />
+                  <div className="p-2 rounded-lg bg-[var(--warning-soft)]">
+                    <TrendingUp className="w-5 h-5 text-[var(--warning)]" />
                   </div>
                   <div>
                     <span className="text-sm font-medium text-text-muted">
@@ -699,11 +699,11 @@ export default function OperatorDetailPage() {
                 </p>
                 <p className="text-xs text-text-muted mt-2">
                   Muvaffaqiyatli lidlar:{' '}
-                  <span className="font-bold text-green-500">{salaryData.successLeads}</span>
+                  <span className="font-bold text-[var(--econ-positive)]">{salaryData.successLeads}</span>
                   {salaryData.bonusPerLead > 0 && salaryData.successLeads > 0 && (
                     <>
                       {' '}={' '}
-                      <span className="font-bold text-orange-500">
+                      <span className="font-bold text-[var(--warning)]">
                         {(salaryData.bonusPerLead * salaryData.successLeads).toLocaleString('uz-UZ')} so&apos;m
                       </span>
                     </>
@@ -712,10 +712,10 @@ export default function OperatorDetailPage() {
               </div>
 
               {/* Jami oylik */}
-              <div className="p-5 rounded-xl bg-gradient-to-br from-green-500/10 to-emerald-500/5 border border-green-500/20">
+              <div className="p-5 rounded-xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] border border-[var(--success)]/40">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="p-2 rounded-lg bg-green-500/10">
-                    <Award className="w-5 h-5 text-green-500" />
+                  <div className="p-2 rounded-lg bg-[var(--success-soft)]">
+                    <Award className="w-5 h-5 text-[var(--econ-positive)]" />
                   </div>
                   <span className="text-sm font-medium text-text-muted">
                     Jami oylik
@@ -724,9 +724,9 @@ export default function OperatorDetailPage() {
                     ({MONTH_NAMES[new Date().getMonth()]})
                   </span>
                 </div>
-                <p className="text-2xl font-bold text-green-500 tabular-nums">
+                <p className="text-2xl font-bold text-[var(--econ-positive)] tabular-nums">
                   {salaryData.total.toLocaleString('uz-UZ')}
-                  <span className="text-sm text-green-500/70 font-normal ml-1">
+                  <span className="text-sm text-[var(--econ-positive)] font-normal ml-1">
                     so&apos;m
                   </span>
                 </p>
@@ -750,8 +750,8 @@ export default function OperatorDetailPage() {
                       className="flex items-center justify-between p-4 rounded-xl bg-[var(--bg-surface)] border border-border"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-orange-500/10">
-                          <TrendingUp className="w-4 h-4 text-orange-500" />
+                        <div className="p-2 rounded-lg bg-[var(--warning-soft)]">
+                          <TrendingUp className="w-4 h-4 text-[var(--warning)]" />
                         </div>
                         <div>
                           <p className="text-sm font-medium text-text-primary">
@@ -759,14 +759,14 @@ export default function OperatorDetailPage() {
                           </p>
                           <p className="text-xs text-text-muted">
                             Muvaffaqiyatli lidlar:{' '}
-                            <span className="font-bold text-green-500">{m.count}</span>
+                            <span className="font-bold text-[var(--econ-positive)]">{m.count}</span>
                           </p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-lg font-bold text-green-500 tabular-nums">
+                        <p className="text-lg font-bold text-[var(--econ-positive)] tabular-nums">
                           {m.total.toLocaleString('uz-UZ')}
-                          <span className="text-[10px] text-green-500/70 font-normal ml-1">so&apos;m</span>
+                          <span className="text-[10px] text-[var(--econ-positive)] font-normal ml-1">so&apos;m</span>
                         </p>
                         <p className="text-[10px] text-text-muted">
                           {m.salary.toLocaleString('uz-UZ')} + {m.count} × {m.bonusPerLead.toLocaleString('uz-UZ')}
@@ -811,7 +811,7 @@ export default function OperatorDetailPage() {
             <div className="flex items-center justify-center gap-2">
               <PhoneCall className="h-4 w-4" />
               Gaplashilgan
-              <span className="bg-green-500/15 text-green-500 text-xs px-2 py-0.5 rounded-full">
+              <span className="bg-[var(--success-soft)] text-[var(--econ-positive)] text-xs px-2 py-0.5 rounded-full">
                 {talkedCount}
               </span>
             </div>
@@ -827,7 +827,7 @@ export default function OperatorDetailPage() {
             <div className="flex items-center justify-center gap-2">
               <PhoneOff className="h-4 w-4" />
               Javob bermadi
-              <span className="bg-red-500/15 text-red-500 text-xs px-2 py-0.5 rounded-full">
+              <span className="bg-[var(--error-soft)] text-[var(--econ-negative)] text-xs px-2 py-0.5 rounded-full">
                 {noAnswerCount}
               </span>
             </div>
@@ -844,7 +844,7 @@ export default function OperatorDetailPage() {
               <Phone className="h-4 w-4" />
               Qo&apos;ng&apos;iroqlar tarixi
               {callsTotal > 0 && (
-                <span className="bg-blue-500/15 text-blue-500 text-xs px-2 py-0.5 rounded-full">
+                <span className="bg-[var(--accent-muted)] text-[var(--accent-primary)] text-xs px-2 py-0.5 rounded-full">
                   {callsTotal}
                 </span>
               )}
@@ -906,13 +906,13 @@ export default function OperatorDetailPage() {
                         {lead.notes.some(
                           (n) => n.noteType === 'call' || n.callDuration,
                         ) && (
-                          <span className="text-xs bg-green-500/15 text-green-500 px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <span className="text-xs bg-[var(--success-soft)] text-[var(--econ-positive)] px-2 py-0.5 rounded-full flex items-center gap-1">
                             <PhoneCall className="h-3 w-3" />
                             Gaplashilgan
                           </span>
                         )}
                         {lead.notes.length > 0 && (
-                          <span className="text-xs bg-blue-500/15 text-blue-500 px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <span className="text-xs bg-[var(--accent-muted)] text-[var(--accent-primary)] px-2 py-0.5 rounded-full flex items-center gap-1">
                             <MessageSquare className="h-3 w-3" />
                             {lead.notes.length}
                           </span>
@@ -1024,11 +1024,11 @@ export default function OperatorDetailPage() {
                                     <div className="flex items-center gap-2">
                                       {note.noteType === 'call' ||
                                       note.callDuration ? (
-                                        <PhoneCall className="h-4 w-4 text-green-500" />
+                                        <PhoneCall className="h-4 w-4 text-[var(--econ-positive)]" />
                                       ) : note.noteType === 'payment' ? (
-                                        <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                                        <CheckCircle2 className="h-4 w-4 text-[var(--econ-positive)]" />
                                       ) : note.noteType === 'status_change' ? (
-                                        <Activity className="h-4 w-4 text-blue-500" />
+                                        <Activity className="h-4 w-4 text-[var(--accent-primary)]" />
                                       ) : (
                                         <MessageSquare className="h-4 w-4 text-text-muted" />
                                       )}
@@ -1043,13 +1043,13 @@ export default function OperatorDetailPage() {
                                       </span>
                                       {note.callDuration != null &&
                                         note.callDuration > 0 && (
-                                          <span className="text-xs bg-green-500/15 text-green-500 px-1.5 py-0.5 rounded">
+                                          <span className="text-xs bg-[var(--success-soft)] text-[var(--econ-positive)] px-1.5 py-0.5 rounded">
                                             <Clock className="h-3 w-3 inline mr-1" />
                                             {formatDuration(note.callDuration)}
                                           </span>
                                         )}
                                       {note.callResult && (
-                                        <span className="text-xs bg-blue-500/15 text-blue-500 px-1.5 py-0.5 rounded">
+                                        <span className="text-xs bg-[var(--accent-muted)] text-[var(--accent-primary)] px-1.5 py-0.5 rounded">
                                           {note.callResult}
                                         </span>
                                       )}
@@ -1189,13 +1189,13 @@ export default function OperatorDetailPage() {
           <div className="p-4 space-y-4">
             {/* Search */}
             <div className="relative max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" />
               <input
                 type="text"
                 placeholder="Ism, telefon..."
                 value={callSearch}
                 onChange={(e) => setCallSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-10 pr-4 py-2 text-sm rounded-lg border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-white dark:bg-[var(--bg-surface)] text-[var(--text-secondary)] dark:text-white placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
               />
             </div>
 
@@ -1210,26 +1210,26 @@ export default function OperatorDetailPage() {
               </div>
             ) : (
               <>
-                <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
+                <div className="overflow-x-auto rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)]">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="bg-gray-50 dark:bg-gray-800 text-left">
-                        <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+                      <tr className="bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] text-left">
+                        <th className="px-4 py-3 font-medium text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
                           Vaqt
                         </th>
-                        <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+                        <th className="px-4 py-3 font-medium text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
                           Tur
                         </th>
-                        <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+                        <th className="px-4 py-3 font-medium text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
                           Status
                         </th>
-                        <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+                        <th className="px-4 py-3 font-medium text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
                           Telefon / Lead
                         </th>
-                        <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+                        <th className="px-4 py-3 font-medium text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
                           Davomiylik
                         </th>
-                        <th className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
+                        <th className="px-4 py-3 font-medium text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
                           Yozuv
                         </th>
                       </tr>
@@ -1258,63 +1258,63 @@ export default function OperatorDetailPage() {
                         return (
                           <tr
                             key={c.id}
-                            className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition"
+                            className="hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--bg-surface)] transition"
                           >
                             <td className="px-4 py-3">
-                              <div className="text-gray-900 dark:text-white text-xs font-medium">
+                              <div className="text-[var(--text-secondary)] dark:text-white text-xs font-medium">
                                 {dateStr}
                               </div>
-                              <div className="text-gray-500 text-xs">
+                              <div className="text-[var(--text-secondary)] text-xs">
                                 {timeStr}
                               </div>
                             </td>
                             <td className="px-4 py-3">
                               {c.type === 'incoming' ? (
-                                <span className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400">
+                                <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] dark:text-[var(--accent-primary)]">
                                   <ArrowDownLeft className="w-3 h-3" /> Kiruvchi
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--econ-positive)] dark:text-[var(--econ-positive)]">
                                   <ArrowUpRight className="w-3 h-3" /> Chiquvchi
                                 </span>
                               )}
                             </td>
                             <td className="px-4 py-3">
                               {c.status === 'answered' ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--success-soft)] dark:bg-[var(--success-soft)] text-[var(--econ-positive)] dark:text-[var(--econ-positive)]">
                                   <PhoneCall className="w-3 h-3" /> Javob
                                   berildi
                                 </span>
                               ) : c.status === 'missed' ||
                                 c.status === 'no_answer' ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--error-soft)] dark:bg-[var(--error-soft)] text-[var(--econ-negative)] dark:text-[var(--econ-negative)]">
                                   <PhoneMissed className="w-3 h-3" />{' '}
                                   {c.status === 'missed'
                                     ? "O'tkazib yuborildi"
                                     : 'Javob bermadi'}
                                 </span>
                               ) : c.status === 'busy' ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--warning-soft)] dark:bg-[var(--warning-soft)] text-[var(--warning)] dark:text-[var(--warning)]">
                                   <PhoneOff className="w-3 h-3" /> Band
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
                                   {c.status}
                                 </span>
                               )}
                             </td>
                             <td className="px-4 py-3">
-                              <div className="text-gray-900 dark:text-white font-medium">
+                              <div className="text-[var(--text-secondary)] dark:text-white font-medium">
                                 {phone}
                               </div>
                               {name && (
-                                <div className="text-xs text-gray-500 truncate max-w-[160px]">
+                                <div className="text-xs text-[var(--text-secondary)] truncate max-w-[160px]">
                                   {name}
                                 </div>
                               )}
                             </td>
                             <td className="px-4 py-3">
-                              <span className="inline-flex items-center gap-1 text-gray-700 dark:text-gray-300">
+                              <span className="inline-flex items-center gap-1 text-[var(--text-secondary)] dark:text-[var(--text-primary)]">
                                 <Timer className="w-3 h-3" /> {durStr}
                               </span>
                             </td>
@@ -1329,7 +1329,7 @@ export default function OperatorDetailPage() {
                                   />
                                 </div>
                               ) : (
-                                <span className="text-xs text-gray-400">—</span>
+                                <span className="text-xs text-[var(--text-secondary)]">—</span>
                               )}
                             </td>
                           </tr>
@@ -1342,18 +1342,18 @@ export default function OperatorDetailPage() {
                 {/* Pagination */}
                 {callsTotal > callsLimit && (
                   <div className="flex items-center justify-between pt-2">
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                    <span className="text-sm text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
                       {callsTotal} ta qo&apos;ng&apos;iroq
                     </span>
                     <div className="flex items-center gap-2">
                       <button
                         disabled={callsPage <= 1}
                         onClick={() => setCallsPage((p) => p - 1)}
-                        className="p-2 rounded-lg border border-gray-300 dark:border-gray-600 disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+                        className="p-2 rounded-lg border border-[var(--border-primary)] dark:border-[var(--border-primary)] disabled:opacity-40 hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--bg-surface)] transition"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
-                      <span className="text-sm text-gray-700 dark:text-gray-300">
+                      <span className="text-sm text-[var(--text-secondary)] dark:text-[var(--text-primary)]">
                         {callsPage} / {Math.ceil(callsTotal / callsLimit)}
                       </span>
                       <button
@@ -1361,7 +1361,7 @@ export default function OperatorDetailPage() {
                           callsPage >= Math.ceil(callsTotal / callsLimit)
                         }
                         onClick={() => setCallsPage((p) => p + 1)}
-                        className="p-2 rounded-lg border border-gray-300 dark:border-gray-600 disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+                        className="p-2 rounded-lg border border-[var(--border-primary)] dark:border-[var(--border-primary)] disabled:opacity-40 hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--bg-surface)] transition"
                       >
                         <ChevronRight className="w-4 h-4" />
                       </button>

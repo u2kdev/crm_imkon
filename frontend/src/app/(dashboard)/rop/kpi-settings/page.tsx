@@ -236,7 +236,7 @@ export default function KPISettingsPage() {
         </div>
         <div className="flex items-center gap-3">
           {saveMsg && (
-            <span className={`text-sm font-medium ${saveMsg.startsWith('✓') ? 'text-emerald-400' : 'text-red-400'}`}>
+            <span className={`text-sm font-medium ${saveMsg.startsWith('✓') ? 'text-[var(--econ-positive)]' : 'text-[var(--econ-negative)]'}`}>
               {saveMsg}
             </span>
           )}
@@ -280,7 +280,7 @@ export default function KPISettingsPage() {
                     type="checkbox"
                     checked={settings[key]}
                     onChange={(e) => setSettings({ ...settings, [key]: e.target.checked })}
-                    className="rounded border-[var(--border-primary)] text-blue-600 focus:ring-blue-500"
+                    className="rounded border-[var(--border-primary)] text-[var(--accent-primary)] focus:ring-[var(--accent-primary)]/40"
                   />
                   <span className="text-sm text-[var(--text-secondary)]">{label}</span>
                 </label>
@@ -294,12 +294,12 @@ export default function KPISettingsPage() {
               </p>
             </div>
           </div>
-          <div className="mt-5 bg-blue-500/10 rounded-xl p-4 border border-blue-500/20">
+          <div className="mt-5 bg-[var(--accent-muted)] rounded-xl p-4 border border-[var(--accent-primary)]/40">
             <div className="flex items-start gap-3">
-              <TrendingUp className="h-5 w-5 text-blue-400 mt-0.5" />
+              <TrendingUp className="h-5 w-5 text-[var(--accent-primary)] mt-0.5" />
               <div>
-                <p className="text-sm font-medium text-blue-300">KPI hisoblash</p>
-                <p className="text-xs text-blue-400 mt-1">
+                <p className="text-sm font-medium text-[var(--accent-primary)]">KPI hisoblash</p>
+                <p className="text-xs text-[var(--accent-primary)] mt-1">
                   KPI = (Muvaffaqiyatli sotuvlar / Jami lidlar) × 100
                 </p>
               </div>
@@ -309,7 +309,7 @@ export default function KPISettingsPage() {
         <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-primary)]">
           <div className="px-5 py-4 border-b border-[var(--border-primary)] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <DollarSign className="h-5 w-5 text-emerald-400" />
+              <DollarSign className="h-5 w-5 text-[var(--econ-positive)]" />
               <div>
                 <h3 className="text-sm font-medium text-[var(--text-primary)]">Oylik to'lov sozlamalari</h3>
                 <p className="text-[11px] text-[var(--text-dim)] mt-0.5">{salaryLabel}</p>
@@ -319,7 +319,7 @@ export default function KPISettingsPage() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => resetToGlobal(editingSalaryOp)}
-                  className="text-xs text-amber-400 hover:text-amber-300 flex items-center gap-1"
+                  className="text-xs text-[var(--warning)] hover:text-[var(--warning)] flex items-center gap-1"
                 >
                   <RefreshCw className="h-3 w-3" /> Umumiyga qaytarish
                 </button>
@@ -352,7 +352,7 @@ export default function KPISettingsPage() {
                 <span className="text-xs text-[var(--text-dim)] min-w-[40px]">so'm</span>
                 <button
                   onClick={() => removeRule(salaryTarget, rule.id)}
-                  className="p-1 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded"
+                  className="p-1 text-[var(--econ-negative)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] rounded"
                   title="O'chirish"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -384,7 +384,7 @@ export default function KPISettingsPage() {
               <span className="text-xs text-[var(--text-dim)] min-w-[40px]">so'm</span>
               <button
                 onClick={() => addRule(salaryTarget)}
-                className="p-1.5 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 rounded-lg border border-emerald-500/30"
+                className="p-1.5 text-[var(--econ-positive)] hover:text-[var(--econ-positive)] hover:bg-[var(--success-soft)] rounded-lg border border-[var(--success)]/40"
                 title="Qo'shish"
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -434,15 +434,15 @@ export default function KPISettingsPage() {
                 const kpi = op.kpi;
                 const kpiColor =
                   kpi >= settings.bonusThreshold
-                    ? 'text-emerald-400'
+                    ? 'text-[var(--econ-positive)]'
                     : kpi <= settings.penaltyThreshold
-                      ? 'text-red-400'
+                      ? 'text-[var(--econ-negative)]'
                       : 'text-[var(--text-muted)]';
                 const kpiBg =
                   kpi >= settings.bonusThreshold
-                    ? 'bg-emerald-500/15'
+                    ? 'bg-[var(--success-soft)]'
                     : kpi <= settings.penaltyThreshold
-                      ? 'bg-red-500/15'
+                      ? 'bg-[var(--error-soft)]'
                       : 'bg-[var(--bg-surface)]';
 
                 const opRules = getRulesFor(op.id);
@@ -456,13 +456,13 @@ export default function KPISettingsPage() {
                   .toUpperCase();
 
                 const rankColors = [
-                  'bg-amber-500/20 text-amber-400 ring-amber-500/30',
-                  'bg-gray-400/20 text-gray-300 ring-gray-400/30',
-                  'bg-orange-500/20 text-orange-400 ring-orange-500/30',
+                  'bg-[var(--warning-soft)] text-[var(--warning)] ring-[var(--warning)]/40',
+                  'bg-[var(--bg-surface)] text-[var(--text-primary)] ring-gray-400/30',
+                  'bg-[var(--warning-soft)] text-[var(--warning)] ring-[var(--warning)]/40',
                 ];
 
                 return (
-                  <tr key={op.id} className={`border-b border-[var(--border-primary)]/50 transition ${isEditing ? 'bg-blue-500/5' : 'hover:bg-[var(--bg-surface)]/50'}`}>
+                  <tr key={op.id} className={`border-b border-[var(--border-primary)]/50 transition ${isEditing ? 'bg-[var(--accent-muted)]' : 'hover:bg-[var(--bg-surface)]/50'}`}>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2.5">
                         <div
@@ -472,7 +472,7 @@ export default function KPISettingsPage() {
                         >
                           {idx + 1}
                         </div>
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center ring-2 ring-blue-500/20">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center ring-2 ring-[var(--accent-primary)]/40">
                           <Headphones className="h-3.5 w-3.5 text-white" />
                         </div>
                       </div>
@@ -481,7 +481,7 @@ export default function KPISettingsPage() {
                     <td className="px-5 py-3">
                       <div>
                         <p className="text-sm font-medium text-[var(--text-primary)]">{op.fullName}</p>
-                        {hasCustom && <span className="text-[10px] text-amber-400">Maxsus to'lov</span>}
+                        {hasCustom && <span className="text-[10px] text-[var(--warning)]">Maxsus to'lov</span>}
                       </div>
                     </td>
 
@@ -490,11 +490,11 @@ export default function KPISettingsPage() {
                     </td>
 
                     <td className="px-5 py-3 text-center">
-                      <span className="text-sm font-medium text-emerald-400">{op.success}</span>
+                      <span className="text-sm font-medium text-[var(--econ-positive)]">{op.success}</span>
                     </td>
 
                     <td className="px-5 py-3 text-center">
-                      <span className="text-sm text-red-400">{op.blocked + op.noAnswer}</span>
+                      <span className="text-sm text-[var(--econ-negative)]">{op.blocked + op.noAnswer}</span>
                     </td>
 
                     <td className="px-5 py-3 text-center">
@@ -517,12 +517,12 @@ export default function KPISettingsPage() {
                                 type="number"
                                 value={r.amount}
                                 onChange={(e) => updateAmount(op.id, r.id, Number(e.target.value))}
-                                className="w-24 px-2 py-1 rounded border border-blue-500/30 bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs text-center focus:ring-1 focus:ring-blue-500"
+                                className="w-24 px-2 py-1 rounded border border-[var(--accent-primary)]/40 bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs text-center focus:ring-1 focus:ring-[var(--accent-primary)]/40"
                                 title={`${r.months} oy summa`}
                               />
                               <button
                                 onClick={() => removeRule(op.id, r.id)}
-                                className="p-0.5 text-red-400/60 hover:text-red-400 transition"
+                                className="p-0.5 text-[var(--econ-negative)] hover:text-[var(--econ-negative)] transition"
                                 title="O'chirish"
                               >
                                 <X className="h-3 w-3" />
@@ -549,7 +549,7 @@ export default function KPISettingsPage() {
                             />
                             <button
                               onClick={() => addRule(op.id)}
-                              className="p-0.5 text-emerald-400 hover:text-emerald-300 transition"
+                              className="p-0.5 text-[var(--econ-positive)] hover:text-[var(--econ-positive)] transition"
                               title="Qo'shish"
                             >
                               <Plus className="h-3 w-3" />
@@ -575,7 +575,7 @@ export default function KPISettingsPage() {
                         {isEditing && hasCustom && (
                           <button
                             onClick={() => resetToGlobal(op.id)}
-                            className="p-1 text-amber-400/70 hover:text-amber-400 transition"
+                            className="p-1 text-[var(--warning)] hover:text-[var(--warning)] transition"
                             title="Umumiyga qaytarish"
                           >
                             <RefreshCw className="h-3 w-3" />
@@ -585,8 +585,8 @@ export default function KPISettingsPage() {
                           onClick={() => (isEditing ? setEditingSalaryOp(null) : customizeOp(op.id))}
                           className={`p-1.5 rounded-lg transition ${
                             isEditing
-                              ? 'bg-blue-500/20 text-blue-400'
-                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-blue-400 hover:bg-blue-500/10'
+                              ? 'bg-[var(--accent-muted)] text-[var(--accent-primary)]'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)]'
                           }`}
                           title={isEditing ? 'Yopish' : "To'lovni sozlash"}
                         >

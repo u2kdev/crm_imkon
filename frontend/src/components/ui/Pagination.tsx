@@ -47,7 +47,7 @@ const Pagination = ({
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
         aria-label="Oldingi sahifa"
-        className="p-2 rounded-xl text-text-muted hover:text-text-primary hover:bg-blue-500/[0.06] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="p-2 rounded-xl text-text-muted hover:text-text-primary hover:bg-[var(--accent-muted)]/[0.06] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         <ChevronLeft className="h-4 w-4" />
       </button>
@@ -70,8 +70,8 @@ const Pagination = ({
             className={cn(
               'w-10 h-10 rounded-xl text-sm font-medium transition',
               currentPage === page
-                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20'
-                : 'text-text-muted hover:text-text-primary hover:bg-blue-500/[0.06]',
+                ? 'bg-[var(--accent-muted)] text-white shadow-md '
+                : 'text-text-muted hover:text-text-primary hover:bg-[var(--accent-muted)]/[0.06]',
             )}
           >
             {page}
@@ -83,7 +83,7 @@ const Pagination = ({
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
         aria-label="Keyingi sahifa"
-        className="p-2 rounded-xl text-text-muted hover:text-text-primary hover:bg-blue-500/[0.06] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="p-2 rounded-xl text-text-muted hover:text-text-primary hover:bg-[var(--accent-muted)]/[0.06] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         <ChevronRight className="h-4 w-4" />
       </button>

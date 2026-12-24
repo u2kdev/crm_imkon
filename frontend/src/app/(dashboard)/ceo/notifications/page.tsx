@@ -44,28 +44,28 @@ const TYPE_CONFIG: Record<
 > = {
   info: {
     icon: <Info className="w-4 h-4" />,
-    color: 'text-blue-500',
-    bg: 'bg-blue-500/10',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
   },
   success: {
     icon: <CheckCircle2 className="w-4 h-4" />,
-    color: 'text-green-500',
-    bg: 'bg-green-500/10',
+    color: 'text-[var(--econ-positive)]',
+    bg: 'bg-[var(--success-soft)]',
   },
   warning: {
     icon: <AlertTriangle className="w-4 h-4" />,
-    color: 'text-amber-500',
-    bg: 'bg-amber-500/10',
+    color: 'text-[var(--warning)]',
+    bg: 'bg-[var(--warning-soft)]',
   },
   error: {
     icon: <XCircle className="w-4 h-4" />,
-    color: 'text-red-500',
-    bg: 'bg-red-500/10',
+    color: 'text-[var(--econ-negative)]',
+    bg: 'bg-[var(--error-soft)]',
   },
   notification: {
     icon: <Bell className="w-4 h-4" />,
-    color: 'text-violet-500',
-    bg: 'bg-violet-500/10',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
   },
 };
 
@@ -141,7 +141,7 @@ export default function CeoNotificationsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[var(--warning)] to-[var(--warning)] flex items-center justify-center shadow-lg ">
             <Bell className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -153,7 +153,7 @@ export default function CeoNotificationsPage() {
                 {t('ceo_notif_title')}
               </h1>
               {unreadCount > 0 && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-500 text-white">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--error-soft)] text-white">
                   {unreadCount}
                 </span>
               )}
@@ -171,7 +171,7 @@ export default function CeoNotificationsPage() {
             <button
               onClick={handleMarkAllRead}
               disabled={markingAllRead}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-amber-600 hover:bg-amber-700 text-white shadow-md shadow-amber-500/20 transition disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-[var(--warning-soft)] hover:bg-[var(--warning-soft)] text-white shadow-md  transition disabled:opacity-50"
             >
               <CheckCheck className="w-4 h-4" /> {t('ceo_notif_mark_all_read')}
             </button>
@@ -196,8 +196,8 @@ export default function CeoNotificationsPage() {
           style={{ background: 'var(--bg-card)' }}
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
-              <Bell className="w-5 h-5 text-violet-500" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center">
+              <Bell className="w-5 h-5 text-[var(--accent-primary)]" />
             </div>
             <div>
               <p
@@ -217,8 +217,8 @@ export default function CeoNotificationsPage() {
           style={{ background: 'var(--bg-card)' }}
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center">
-              <Clock className="w-5 h-5 text-red-500" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--error-soft)] flex items-center justify-center">
+              <Clock className="w-5 h-5 text-[var(--econ-negative)]" />
             </div>
             <div>
               <p
@@ -238,8 +238,8 @@ export default function CeoNotificationsPage() {
           style={{ background: 'var(--bg-card)' }}
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5 text-green-500" />
+            <div className="w-10 h-10 rounded-xl bg-[var(--success-soft)] flex items-center justify-center">
+              <CheckCircle2 className="w-5 h-5 text-[var(--econ-positive)]" />
             </div>
             <div>
               <p
@@ -272,7 +272,7 @@ export default function CeoNotificationsPage() {
               placeholder={t('ceo_notif_search')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+              className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--warning)]/40"
               style={{
                 background: 'var(--bg-surface)',
                 color: 'var(--text-primary)',
@@ -288,7 +288,7 @@ export default function CeoNotificationsPage() {
               <button
                 key={f.value}
                 onClick={() => setShowRead(f.value)}
-                className={`px-3 py-2 rounded-xl text-xs font-medium transition ${showRead === f.value ? 'bg-amber-600 text-white shadow-md' : 'border border-[var(--border-primary)] hover:bg-[var(--bg-hover)]'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-medium transition ${showRead === f.value ? 'bg-[var(--warning-soft)] text-white shadow-md' : 'border border-[var(--border-primary)] hover:bg-[var(--bg-hover)]'}`}
                 style={
                   showRead === f.value
                     ? {}
@@ -308,7 +308,7 @@ export default function CeoNotificationsPage() {
       {/* Notification List */}
       {loading ? (
         <div className="flex justify-center py-20">
-          <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-[var(--warning)]/40 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : notifications.length === 0 ? (
         <div
@@ -333,7 +333,7 @@ export default function CeoNotificationsPage() {
             return (
               <div
                 key={notif.id}
-                className={`rounded-2xl border p-4 transition hover:shadow-md ${!notif.isRead ? 'border-amber-500/30' : 'border-[var(--border-primary)]'}`}
+                className={`rounded-2xl border p-4 transition hover:shadow-md ${!notif.isRead ? 'border-[var(--warning)]/40' : 'border-[var(--border-primary)]'}`}
                 style={{
                   background: !notif.isRead
                     ? 'var(--bg-surface)'
@@ -357,7 +357,7 @@ export default function CeoNotificationsPage() {
                             {notif.title}
                           </h3>
                           {!notif.isRead && (
-                            <span className="w-2 h-2 rounded-full bg-amber-500 flex-shrink-0" />
+                            <span className="w-2 h-2 rounded-full bg-[var(--warning-soft)] flex-shrink-0" />
                           )}
                         </div>
                         {notif.message && (
@@ -392,10 +392,10 @@ export default function CeoNotificationsPage() {
                       {!notif.isRead && (
                         <button
                           onClick={() => handleMarkRead(notif.id)}
-                          className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition hover:bg-green-500/10"
+                          className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition hover:bg-[var(--success-soft)]"
                           title={t('ceo_notif_mark_read')}
                         >
-                          <CheckCheck className="w-4 h-4 text-green-500" />
+                          <CheckCheck className="w-4 h-4 text-[var(--econ-positive)]" />
                         </button>
                       )}
                     </div>

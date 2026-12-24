@@ -99,7 +99,7 @@ export default function TelegramLoginPage() {
         className="pointer-events-none absolute bottom-[-180px] right-[-120px] h-[420px] w-[420px] rounded-full opacity-20 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, var(--steel-400, #7094b8) 0%, transparent 68%)',
+            'radial-gradient(circle, var(--steel-400, var(--text-secondary)) 0%, transparent 68%)',
         }}
       />
 

@@ -94,10 +94,10 @@ export function PostCallLeadModal({
             }}
           >
             <div className="relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-blue-500/5 to-indigo-500/5" />
+              <div className="absolute inset-0 bg-gradient-to-br from-[var(--success)] via-[var(--accent-primary)] to-[var(--accent-primary)]" />
               <div className="relative px-6 pt-5 pb-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25">
+                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center shadow-lg ">
                     <UserPlus className="w-5 h-5 text-white" />
                   </div>
                   <DialogTitle
@@ -123,8 +123,8 @@ export function PostCallLeadModal({
                   border: '1px solid var(--border-secondary)',
                 }}
               >
-                <div className="w-10 h-10 rounded-full bg-blue-500/15 flex items-center justify-center">
-                  <Phone className="w-4.5 h-4.5 text-blue-400" />
+                <div className="w-10 h-10 rounded-full bg-[var(--accent-muted)] flex items-center justify-center">
+                  <Phone className="w-4.5 h-4.5 text-[var(--accent-primary)]" />
                 </div>
                 <div className="flex-1">
                   <p
@@ -135,7 +135,7 @@ export function PostCallLeadModal({
                   </p>
                   <div className="flex items-center gap-3 mt-0.5">
                     {callDuration > 0 ? (
-                      <span className="flex items-center gap-1 text-xs text-emerald-400">
+                      <span className="flex items-center gap-1 text-xs text-[var(--econ-positive)]">
                         <CheckCircle className="w-3 h-3" />
                         {formatDuration(callDuration)} suhbat
                       </span>
@@ -164,7 +164,7 @@ export function PostCallLeadModal({
                 </button>
                 <button
                   onClick={handleYes}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-lg shadow-emerald-500/20 transition"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[var(--success)] to-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] shadow-lg  transition"
                 >
                   <UserPlus className="w-4 h-4" />
                   Ha, qo'shish

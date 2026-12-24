@@ -140,12 +140,12 @@ export default function UserSettingsPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-blue-500/[0.04] to-sky-500/[0.02]" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-sky-500/[0.03] to-blue-500/[0.01]" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-[var(--accent-primary)]/[0.04] to-[var(--accent-primary)]/[0.02]" />
+        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-[var(--accent-primary)]/[0.03] to-[var(--accent-primary)]/[0.01]" />
 
         <div className="relative px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex items-center gap-3 sm:gap-3.5">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-blue-500 to-sky-600 flex items-center justify-center shadow-lg shadow-blue-500/20 ring-2 ring-blue-500/10 flex-shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40 flex-shrink-0">
               <User className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-white" />
             </div>
             <div className="min-w-0">
@@ -177,17 +177,17 @@ export default function UserSettingsPage() {
         </div>
         <form onSubmit={handleProfileUpdate} className="p-4 sm:p-5 space-y-4">
           {saveSuccess && (
-            <div className="flex items-center gap-2 p-3 bg-emerald-500/5 border border-emerald-500/15 rounded-lg">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-              <span className="text-sm text-emerald-500">
+            <div className="flex items-center gap-2 p-3 bg-[var(--success-soft)] border border-[var(--success)]/40 rounded-lg">
+              <CheckCircle2 className="h-4 w-4 text-[var(--econ-positive)]" />
+              <span className="text-sm text-[var(--econ-positive)]">
                 Profil muvaffaqiyatli yangilandi
               </span>
             </div>
           )}
           {error && (
-            <div className="flex items-center gap-2 p-3 bg-red-500/5 border border-red-500/15 rounded-lg">
-              <AlertCircle className="h-4 w-4 text-red-500" />
-              <span className="text-sm text-red-500">{error}</span>
+            <div className="flex items-center gap-2 p-3 bg-[var(--error-soft)] border border-[var(--error)]/40 rounded-lg">
+              <AlertCircle className="h-4 w-4 text-[var(--econ-negative)]" />
+              <span className="text-sm text-[var(--econ-negative)]">{error}</span>
             </div>
           )}
 
@@ -358,17 +358,17 @@ export default function UserSettingsPage() {
       >
         <div className="space-y-4">
           {passwordSuccess && (
-            <div className="flex items-center gap-2 p-3 bg-emerald-500/5 border border-emerald-500/15 rounded-lg">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-              <span className="text-sm text-emerald-500">
+            <div className="flex items-center gap-2 p-3 bg-[var(--success-soft)] border border-[var(--success)]/40 rounded-lg">
+              <CheckCircle2 className="h-4 w-4 text-[var(--econ-positive)]" />
+              <span className="text-sm text-[var(--econ-positive)]">
                 Parol muvaffaqiyatli o&apos;zgartirildi!
               </span>
             </div>
           )}
           {passwordError && (
-            <div className="flex items-center gap-2 p-3 bg-red-500/5 border border-red-500/15 rounded-lg">
-              <AlertCircle className="h-4 w-4 text-red-500" />
-              <span className="text-sm text-red-500">{passwordError}</span>
+            <div className="flex items-center gap-2 p-3 bg-[var(--error-soft)] border border-[var(--error)]/40 rounded-lg">
+              <AlertCircle className="h-4 w-4 text-[var(--econ-negative)]" />
+              <span className="text-sm text-[var(--econ-negative)]">{passwordError}</span>
             </div>
           )}
 
@@ -441,7 +441,7 @@ export default function UserSettingsPage() {
           {passwordData.newPassword &&
             passwordData.confirmPassword &&
             passwordData.newPassword !== passwordData.confirmPassword && (
-              <p className="text-[11px] text-red-500">Parollar mos kelmadi</p>
+              <p className="text-[11px] text-[var(--econ-negative)]">Parollar mos kelmadi</p>
             )}
 
           <div className="flex gap-3 pt-2">

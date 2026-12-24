@@ -47,33 +47,33 @@ const categoryConfig: Record<
 > = {
   lead: {
     icon: FileText,
-    color: 'text-blue-400',
-    bg: 'bg-blue-500/10',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
   },
   user: {
     icon: User,
-    color: 'text-emerald-400',
-    bg: 'bg-emerald-500/10',
+    color: 'text-[var(--econ-positive)]',
+    bg: 'bg-[var(--success-soft)]',
   },
   system: {
     icon: Shield,
-    color: 'text-amber-400',
-    bg: 'bg-amber-500/10',
+    color: 'text-[var(--warning)]',
+    bg: 'bg-[var(--warning-soft)]',
   },
   document: {
     icon: FileText,
-    color: 'text-purple-400',
-    bg: 'bg-purple-500/10',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
   },
   payment: {
     icon: DollarSign,
-    color: 'text-emerald-400',
-    bg: 'bg-emerald-500/10',
+    color: 'text-[var(--econ-positive)]',
+    bg: 'bg-[var(--success-soft)]',
   },
   message: {
     icon: MessageCircle,
-    color: 'text-cyan-400',
-    bg: 'bg-cyan-500/10',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
     label: 'CEO xabari',
   },
 };
@@ -85,11 +85,11 @@ const defaultCategoryConfig = {
 };
 
 const typeIndicator: Record<string, string> = {
-  warning: 'bg-amber-400',
-  error: 'bg-rose-400',
-  success: 'bg-emerald-400',
-  notification: 'bg-blue-400',
-  ceo_message: 'bg-cyan-400',
+  warning: 'bg-[var(--warning-soft)]',
+  error: 'bg-[var(--error-soft)]',
+  success: 'bg-[var(--success-soft)]',
+  notification: 'bg-[var(--accent-muted)]',
+  ceo_message: 'bg-[var(--accent-muted)]',
 };
 
 // TIME AGO HELPER
@@ -249,7 +249,7 @@ export default function AdminNotificationsPage() {
             disabled={
               notifications.length === 0 || actionLoading === 'delete-all'
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--error-soft)] text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {actionLoading === 'delete-all' ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -367,7 +367,7 @@ export default function AdminNotificationsPage() {
                                 &middot;
                               </span>
                               {notification.type === 'ceo_message' ? (
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-cyan-500/10 text-[10px] font-semibold text-cyan-400">
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[var(--accent-muted)] text-[10px] font-semibold text-[var(--accent-primary)]">
                                   CEO xabari
                                 </span>
                               ) : (
@@ -397,10 +397,10 @@ export default function AdminNotificationsPage() {
                         <button
                           onClick={() => deleteNotification(notification.id)}
                           disabled={actionLoading === notification.id}
-                          className="p-1.5 rounded-lg hover:bg-rose-500/10 transition-colors"
+                          className="p-1.5 rounded-lg hover:bg-[var(--error-soft)] transition-colors"
                           title="O'chirish"
                         >
-                          <Trash2 className="h-3.5 w-3.5 text-[var(--text-dim)] hover:text-rose-400" />
+                          <Trash2 className="h-3.5 w-3.5 text-[var(--text-dim)] hover:text-[var(--econ-negative)]" />
                         </button>
                       </div>
                     </div>

@@ -156,7 +156,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 const CHART_RAMP = [
-  '#4DB6FF', '#007AFF', '#93A3B5', '#6DC6FF', '#5E8FBF', '#B8C7D9', '#2E7DC4', '#6D7D8E',
+  'var(--accent-primary)', '#007AFF', 'var(--text-secondary)', 'var(--accent-primary-hover)', '#5E8FBF', '#B8C7D9', 'var(--accent-solid)', 'var(--text-muted)',
 ];
 
 const MONTHS_SHORT = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'];
@@ -167,16 +167,16 @@ const MONTHS_FULL = [
 const QUARTERS = ['I chorak', 'II chorak', 'III chorak', 'IV chorak'];
 
 const TASK_STATUS: Record<string, { label: string; color: string }> = {
-  pending: { label: 'Kutilmoqda', color: '#8FA1B3' },
-  in_progress: { label: 'Jarayonda', color: '#4DB6FF' },
-  completed: { label: 'Bajarildi', color: '#3DD66E' },
-  done: { label: 'Bajarildi', color: '#3DD66E' },
+  pending: { label: 'Kutilmoqda', color: 'var(--text-muted)' },
+  in_progress: { label: 'Jarayonda', color: 'var(--accent-primary)' },
+  completed: { label: 'Bajarildi', color: 'var(--econ-positive)' },
+  done: { label: 'Bajarildi', color: 'var(--econ-positive)' },
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
-  high: '#FF5A4F',
-  medium: '#FFB340',
-  low: '#4DB6FF',
+  high: 'var(--econ-negative)',
+  medium: 'var(--warning)',
+  low: 'var(--accent-primary)',
 };
 
 const PERF_OPTIONS = [
@@ -1104,7 +1104,7 @@ export default function CeoDashboardPage() {
                   const sl = TASK_STATUS[taskStatus] || TASK_STATUS.pending;
                   return (
                     <div key={task.id} className="flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-[var(--bg-surface)]">
-                      <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: PRIORITY_COLORS[priority] || '#8FA1B3' }} />
+                      <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: PRIORITY_COLORS[priority] || 'var(--text-muted)' }} />
                       <CheckSquare className="h-4 w-4 flex-shrink-0 text-[var(--text-muted)]" />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-semibold text-[var(--text-primary)]">{task.title || task.message || 'Vazifa'}</p>

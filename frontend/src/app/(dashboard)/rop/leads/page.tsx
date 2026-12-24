@@ -106,16 +106,16 @@ const CATEGORY_ICONS: Record<string, React.ElementType> = {
 const ICON_OPTIONS = Object.keys(CATEGORY_ICONS) as string[];
 
 const COLOR_OPTIONS = [
-  '#22C4EE',
-  '#E25B55',
-  '#2FAE6E',
-  '#8FA1B3',
-  '#7094B8',
-  '#7094B8',
-  '#55D4F6',
-  '#7094B8',
-  '#0D9DC7',
-  '#22C4EE',
+  'var(--accent-primary)',
+  'var(--econ-negative)',
+  'var(--econ-positive)',
+  'var(--text-muted)',
+  'var(--text-secondary)',
+  'var(--text-secondary)',
+  'var(--accent-primary-hover)',
+  'var(--text-secondary)',
+  'var(--accent-primary)',
+  'var(--accent-primary)',
 ];
 
 const COUNTRY_TO_ISO: Record<string, string> = {
@@ -567,7 +567,7 @@ const LeadCard = memo(function LeadCard({
       data-lead-id={lead.id}
       className={`group relative rounded-xl bg-[var(--bg-primary)] border transition duration-200 select-none ${
         isSelected
-          ? 'ring-2 ring-blue-500 bg-blue-500/5 border-blue-500/50'
+          ? 'ring-2 ring-[var(--accent-primary)]/40 bg-[var(--accent-muted)] border-[var(--accent-primary)]/40'
           : isDragging
             ? 'opacity-25 scale-[0.97] border-dashed border-[var(--text-dim)] shadow-none'
             : canDrag
@@ -617,10 +617,10 @@ const LeadCard = memo(function LeadCard({
           </Link>
           <div className="flex-1 min-w-0">
             <Link href={`/rop/leads/${lead.id}`} draggable={false}>
-              <p className="text-[13px] font-semibold text-[var(--text-primary)] truncate leading-tight hover:text-blue-400 transition-colors">
+              <p className="text-[13px] font-semibold text-[var(--text-primary)] truncate leading-tight hover:text-[var(--accent-primary)] transition-colors">
                 {lead.firstName || name.split(' ')[0] || name}
                 {computedAge != null && computedAge > 0 && (
-                  <span className="text-red-500 font-bold ml-1.5 text-[12px]">
+                  <span className="text-[var(--econ-negative)] font-bold ml-1.5 text-[12px]">
                     {computedAge} yosh
                   </span>
                 )}
@@ -664,7 +664,7 @@ const LeadCard = memo(function LeadCard({
                         onAssignOperator(lead);
                         setShowMenu(false);
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-blue-400 hover:bg-blue-500/10 text-[12px] text-left"
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] text-[12px] text-left"
                       role="menuitem"
                     >
                       <UserPlus className="w-3.5 h-3.5" />
@@ -678,7 +678,7 @@ const LeadCard = memo(function LeadCard({
                         onAssignAdmin(lead);
                         setShowMenu(false);
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-violet-400 hover:bg-violet-500/10 text-[12px] text-left"
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] text-[12px] text-left"
                       role="menuitem"
                     >
                       <Send className="w-3.5 h-3.5" />
@@ -706,7 +706,7 @@ const LeadCard = memo(function LeadCard({
                             }}
                             className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[12px] text-left transition-colors ${
                               isActive
-                                ? 'bg-emerald-500/10 text-emerald-400'
+                                ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]'
                                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]'
                             }`}
                             role="menuitem"
@@ -728,7 +728,7 @@ const LeadCard = memo(function LeadCard({
                             onAssignCategory(lead.id, null);
                             setShowMenu(false);
                           }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-red-400 hover:bg-red-500/10 text-[12px] text-left"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[var(--econ-negative)] hover:bg-[var(--error-soft)] text-[12px] text-left"
                           role="menuitem"
                         >
                           <XCircle className="w-3.5 h-3.5" />
@@ -747,7 +747,7 @@ const LeadCard = memo(function LeadCard({
                             onDeleteRejected(lead);
                             setShowMenu(false);
                           }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 text-[12px] text-left"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[var(--econ-negative)] hover:bg-[var(--error-soft)] text-[12px] text-left"
                           role="menuitem"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -761,7 +761,7 @@ const LeadCard = memo(function LeadCard({
           </div>
         </div>
         <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] mb-1">
-          <Phone className="w-3 h-3 text-blue-400 flex-shrink-0" />
+          <Phone className="w-3 h-3 text-[var(--accent-primary)] flex-shrink-0" />
           <span className="font-medium">{lead.phone}</span>
         </div>
         {(flagSrc || country) && (
@@ -782,11 +782,11 @@ const LeadCard = memo(function LeadCard({
         )}
         {jobTitle && (
           <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-            <Briefcase className="w-3 h-3 text-amber-400 flex-shrink-0" />
+            <Briefcase className="w-3 h-3 text-[var(--warning)] flex-shrink-0" />
             <span className="truncate">
               ({jobTitle})
               {lead.selectedJobTypes && lead.selectedJobTypes.length > 0 && (
-                <span className="text-[10px] text-blue-400 ml-1">
+                <span className="text-[10px] text-[var(--accent-primary)] ml-1">
                   ({lead.selectedJobTypes.join(', ')})
                 </span>
               )}
@@ -797,8 +797,8 @@ const LeadCard = memo(function LeadCard({
           lead.selectedJobTypes &&
           lead.selectedJobTypes.length > 0 && (
             <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-              <Briefcase className="w-3 h-3 text-amber-400 flex-shrink-0" />
-              <span className="truncate text-blue-400">
+              <Briefcase className="w-3 h-3 text-[var(--warning)] flex-shrink-0" />
+              <span className="truncate text-[var(--accent-primary)]">
                 ({lead.selectedJobTypes.join(', ')})
               </span>
             </div>
@@ -937,7 +937,7 @@ export default function RopLeadsPage() {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [categoryForm, setCategoryForm] = useState({
     name: '',
-    color: '#22C4EE',
+    color: 'var(--accent-primary)',
     icon: 'folder',
   });
   const fetchLeads = useCallback(
@@ -1020,7 +1020,7 @@ export default function RopLeadsPage() {
   // Category CRUD
   const openCreateCategoryModal = () => {
     setEditingCategory(null);
-    setCategoryForm({ name: '', color: '#22C4EE', icon: 'folder' });
+    setCategoryForm({ name: '', color: 'var(--accent-primary)', icon: 'folder' });
     setShowCategoryModal(true);
   };
 
@@ -1967,12 +1967,12 @@ export default function RopLeadsPage() {
   return (
     <div className="space-y-4">
       {error && (
-        <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 text-red-400 text-sm">
+        <div className="bg-[var(--error-soft)] border border-[var(--error)]/40 rounded-lg p-4 text-[var(--econ-negative)] text-sm">
           <p className="font-medium">Leadlarni yuklashda xatolik!</p>
-          <p className="mt-1 text-red-400/80">{error}</p>
+          <p className="mt-1 text-[var(--econ-negative)]">{error}</p>
           <button
             onClick={() => fetchLeads()}
-            className="mt-2 text-xs underline hover:text-red-300"
+            className="mt-2 text-xs underline hover:text-[var(--econ-negative)]"
           >
             Qayta urinish
           </button>
@@ -1989,7 +1989,7 @@ export default function RopLeadsPage() {
         <div className="relative px-5 py-4 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20 ring-2 ring-blue-500/10">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
                 <Target className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -2001,10 +2001,10 @@ export default function RopLeadsPage() {
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums"
                     style={{
                       background: 'var(--accent-muted)',
-                      color: '#0D9DC7',
+                      color: 'var(--accent-primary)',
                     }}
                   >
-                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-[var(--success-soft)] animate-pulse" />
                     {hasActiveFilters ? (
                       <>
                         {filteredCount}
@@ -2050,7 +2050,7 @@ export default function RopLeadsPage() {
               <div className="hidden lg:block w-px h-7 bg-[var(--border-primary)]" />
               <button
                 onClick={openCreateCategoryModal}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 rounded-lg transition"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[var(--econ-positive)] bg-[var(--success-soft)] hover:bg-[var(--success-soft)] border border-[var(--success)]/40 rounded-lg transition"
                 title={t('rop_leads_category_create_hint')}
               >
                 <FolderPlus className="h-3.5 w-3.5" />
@@ -2059,12 +2059,12 @@ export default function RopLeadsPage() {
               {rejectedLeads.length > 0 && (
                 <button
                   onClick={() => setShowRejectedModal(true)}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 rounded-lg transition"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[var(--econ-negative)] bg-[var(--error-soft)] hover:bg-[var(--error-soft)] border border-[var(--error)]/40 rounded-lg transition"
                   title={t('rop_leads_delete_rejected_title')}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   {t('rop_leads_delete_rejected')}
-                  <span className="ml-0.5 px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[10px] font-bold tabular-nums">
+                  <span className="ml-0.5 px-1.5 py-0.5 rounded-md bg-[var(--error-soft)] text-[var(--econ-negative)] text-[10px] font-bold tabular-nums">
                     {rejectedLeads.length}
                   </span>
                 </button>
@@ -2074,7 +2074,7 @@ export default function RopLeadsPage() {
                 size="sm"
                 onClick={handleAutoDistribute}
                 disabled={isAutoDistributing}
-                className="text-emerald-400 h-8 text-xs border-emerald-500/30 hover:bg-emerald-500/10"
+                className="text-[var(--econ-positive)] h-8 text-xs border-[var(--success)]/40 hover:bg-[var(--success-soft)]"
                 aria-label="Yangi lidlarni avtomatik taqsimlash"
                 title="Yangi (NEW) lidlarni eng kam yuklangan operatorlarga avtomatik tayinlash"
               >
@@ -2101,7 +2101,7 @@ export default function RopLeadsPage() {
                   onClick={() => setViewMode('kanban')}
                   className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
                     viewMode === 'kanban'
-                      ? 'bg-[var(--accent-muted)] text-[#0D9DC7] shadow-sm'
+                      ? 'bg-[var(--accent-muted)] text-[var(--accent-primary)] shadow-sm'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                   }`}
                   aria-label={t('rop_leads_kanban_view')}
@@ -2113,7 +2113,7 @@ export default function RopLeadsPage() {
                   onClick={() => setViewMode('table')}
                   className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
                     viewMode === 'table'
-                      ? 'bg-[var(--accent-muted)] text-[#0D9DC7] shadow-sm'
+                      ? 'bg-[var(--accent-muted)] text-[var(--accent-primary)] shadow-sm'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                   }`}
                   aria-label={t('rop_leads_table_view')}
@@ -2138,7 +2138,7 @@ export default function RopLeadsPage() {
                 onKeyDown={handleSearchKeyDown}
                 placeholder={t('rop_leads_search_ph')}
                 aria-label={t('rop_leads_search_label')}
-                className="w-full pl-9 pr-8 py-[7px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-[12px] focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/30 transition"
+                className="w-full pl-9 pr-8 py-[7px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-[12px] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
               />
               {searchQuery && (
                 <button
@@ -2160,7 +2160,7 @@ export default function RopLeadsPage() {
                 onClick={() => setCountryDropdownOpen((prev) => !prev)}
                 className={`flex items-center gap-1.5 px-2.5 py-[5px] rounded-lg text-[11px] font-medium border transition ${
                   filterCountry
-                    ? 'bg-blue-500/10 border-blue-500/30 text-blue-400'
+                    ? 'bg-[var(--accent-muted)] border-[var(--accent-primary)]/40 text-[var(--accent-primary)]'
                     : 'bg-[var(--bg-surface)] border-[var(--border-primary)] text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
                 }`}
               >
@@ -2179,7 +2179,7 @@ export default function RopLeadsPage() {
                       setCountryDropdownOpen(false);
                       setTablePage(1);
                     }}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-[12px] hover:bg-[var(--bg-surface)] transition-colors text-left ${!filterCountry ? 'text-blue-400 bg-blue-500/10' : 'text-[var(--text-primary)]'}`}
+                    className={`w-full flex items-center gap-2 px-3 py-2 text-[12px] hover:bg-[var(--bg-surface)] transition-colors text-left ${!filterCountry ? 'text-[var(--accent-primary)] bg-[var(--accent-muted)]' : 'text-[var(--text-primary)]'}`}
                   >
                     <Globe className="h-3.5 w-3.5 text-[var(--text-dim)]" />
                     {t('rop_leads_country_all')}
@@ -2193,7 +2193,7 @@ export default function RopLeadsPage() {
                         setCountryDropdownOpen(false);
                         setTablePage(1);
                       }}
-                      className={`w-full flex items-center gap-2 px-3 py-2 text-[12px] hover:bg-[var(--bg-surface)] transition-colors text-left ${filterCountry === country.name ? 'text-blue-400 bg-blue-500/10' : 'text-[var(--text-primary)]'}`}
+                      className={`w-full flex items-center gap-2 px-3 py-2 text-[12px] hover:bg-[var(--bg-surface)] transition-colors text-left ${filterCountry === country.name ? 'text-[var(--accent-primary)] bg-[var(--accent-muted)]' : 'text-[var(--text-primary)]'}`}
                     >
                       {country.flagUrl ? (
                         <img
@@ -2223,7 +2223,7 @@ export default function RopLeadsPage() {
               aria-label="Yosh bo'yicha filter"
               className={`px-2.5 py-[5px] rounded-lg text-[11px] font-medium border transition appearance-none cursor-pointer ${
                 filterAge
-                  ? 'bg-blue-500/10 border-blue-500/30 text-blue-400'
+                  ? 'bg-[var(--accent-muted)] border-[var(--accent-primary)]/40 text-[var(--accent-primary)]'
                   : 'bg-[var(--bg-surface)] border-[var(--border-primary)] text-[var(--text-muted)]'
               }`}
             >
@@ -2284,7 +2284,7 @@ export default function RopLeadsPage() {
               {hasActiveFilters && (
                 <button
                   onClick={clearAllFilters}
-                  className="inline-flex items-center gap-0.5 px-2 py-[4px] rounded-md text-[10px] font-semibold text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition"
+                  className="inline-flex items-center gap-0.5 px-2 py-[4px] rounded-md text-[10px] font-semibold text-[var(--text-muted)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] border border-transparent hover:border-[var(--error)]/40 transition"
                   title={t('rop_leads_clear_filters')}
                 >
                   <X className="w-2.5 h-2.5" />
@@ -2307,7 +2307,7 @@ export default function RopLeadsPage() {
         >
           {selectionRect && (
             <div
-              className="absolute border-2 border-blue-500 bg-blue-500/10 rounded-lg pointer-events-none z-40"
+              className="absolute border-2 border-[var(--accent-primary)]/40 bg-[var(--accent-muted)] rounded-lg pointer-events-none z-40"
               style={{
                 left: selectionRect.left,
                 top: selectionRect.top,
@@ -2341,11 +2341,11 @@ export default function RopLeadsPage() {
                 <div
                   className={`flex flex-col rounded-2xl overflow-hidden bg-[var(--bg-surface)] border-2 transition duration-200 min-w-[280px] w-[280px] flex-shrink-0 ${
                     isDragOver && canDrop
-                      ? 'border-blue-500 bg-blue-500/5 scale-[1.01] shadow-lg shadow-blue-500/10'
+                      ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-muted)] scale-[1.01] shadow-lg '
                       : isDragOver && !canDrop && !isSource
-                        ? 'border-rose-500/50 bg-rose-500/5'
+                        ? 'border-[var(--error)]/40 bg-[var(--error-soft)]'
                         : dragSourceColumn && canDrop
-                          ? 'border-blue-500/30 border-dashed'
+                          ? 'border-[var(--accent-primary)]/40 border-dashed'
                           : 'border-[var(--border-primary)]'
                   }`}
                   onDragOver={(e) => handleDragOver(e, column.id)}
@@ -2445,11 +2445,11 @@ export default function RopLeadsPage() {
                         key={`cat-${cat.id}`}
                         className={`flex flex-col rounded-2xl overflow-hidden bg-[var(--bg-surface)] border-2 transition duration-200 min-w-[280px] w-[280px] flex-shrink-0 ${
                           isCatDragOver && isCatDropTarget
-                            ? 'border-emerald-500 bg-emerald-500/5 scale-[1.01] shadow-lg shadow-emerald-500/10'
+                            ? 'border-[var(--success)]/40 bg-[var(--success-soft)] scale-[1.01] shadow-lg '
                             : isCatDragOver && !isCatDropTarget
-                              ? 'border-rose-500/50 bg-rose-500/5'
+                              ? 'border-[var(--error)]/40 bg-[var(--error-soft)]'
                               : draggedLead && isCatDropTarget
-                                ? 'border-emerald-500/30 border-dashed'
+                                ? 'border-[var(--success)]/40 border-dashed'
                                 : ''
                         }`}
                         style={{
@@ -2501,11 +2501,11 @@ export default function RopLeadsPage() {
                               </button>
                               <button
                                 onClick={() => handleDeleteCategory(cat.id)}
-                                className="p-1 rounded-lg hover:bg-red-500/10 transition-colors"
+                                className="p-1 rounded-lg hover:bg-[var(--error-soft)] transition-colors"
                                 title={t('rop_ops_delete')}
                                 aria-label={t('rop_ops_delete')}
                               >
-                                <Trash2 className="h-3 w-3 text-red-400" />
+                                <Trash2 className="h-3 w-3 text-[var(--econ-negative)]" />
                               </button>
                             </div>
                           </div>
@@ -2685,7 +2685,7 @@ export default function RopLeadsPage() {
                           >
                             <div
                               className="w-8 h-8 rounded-full p-[2px] flex-shrink-0"
-                              style={{ background: col?.color || '#0D9DC7' }}
+                              style={{ background: col?.color || 'var(--accent-primary)' }}
                             >
                               <div className="w-full h-full rounded-full overflow-hidden bg-[var(--bg-card)] flex items-center justify-center">
                                 <img
@@ -2696,7 +2696,7 @@ export default function RopLeadsPage() {
                               </div>
                             </div>
                             <div className="min-w-0">
-                              <p className="text-[13px] font-semibold text-[var(--text-primary)] truncate leading-tight hover:text-blue-400 transition-colors">
+                              <p className="text-[13px] font-semibold text-[var(--text-primary)] truncate leading-tight hover:text-[var(--accent-primary)] transition-colors">
                                 {firstName}
                               </p>
                               <p className="text-[10px] text-[var(--text-dim)] truncate">
@@ -2730,7 +2730,7 @@ export default function RopLeadsPage() {
                         </td>
                         <td className="px-4 py-2.5 text-center">
                           {tblAge != null && tblAge > 0 ? (
-                            <span className="text-[13px] text-red-500 font-bold">
+                            <span className="text-[13px] text-[var(--econ-negative)] font-bold">
                               {tblAge}
                             </span>
                           ) : (
@@ -2767,7 +2767,7 @@ export default function RopLeadsPage() {
                           <div className="flex items-center justify-center">
                             <Link
                               href={`/rop/leads/${lead.id}`}
-                              className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-500 hover:bg-blue-500/10 transition opacity-0 group-hover:opacity-100"
+                              className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition opacity-0 group-hover:opacity-100"
                               title={t('rop_leads_detail')}
                               aria-label={t('rop_leads_detail')}
                             >
@@ -2833,7 +2833,7 @@ export default function RopLeadsPage() {
                           onClick={() => setTablePage(p)}
                           className={`min-w-[28px] h-7 rounded-lg text-xs font-medium transition ${
                             tablePage === p
-                              ? 'bg-[#0D9DC7] text-white shadow-sm'
+                              ? 'bg-[var(--accent-primary)] text-white shadow-sm'
                               : 'text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'
                           }`}
                         >
@@ -2866,8 +2866,8 @@ export default function RopLeadsPage() {
         </div>
       )}
       {selectedLeadIds.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 bg-[var(--bg-primary)] border border-blue-500/30 rounded-2xl shadow-2xl shadow-black/40">
-          <span className="text-sm font-semibold text-blue-400">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 bg-[var(--bg-primary)] border border-[var(--accent-primary)]/40 rounded-2xl shadow-2xl shadow-black/40">
+          <span className="text-sm font-semibold text-[var(--accent-primary)]">
             {selectedLeadIds.size} ta lid tanlandi
           </span>
 
@@ -2880,7 +2880,7 @@ export default function RopLeadsPage() {
                 setShowBulkAssignModal(true);
                 setBulkAssignOperatorId('');
               }}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
             >
               <UserPlus className="w-4 h-4 mr-1.5" />
               Operatorga ({selectedNewLeadIds.size})
@@ -2896,7 +2896,7 @@ export default function RopLeadsPage() {
                 setShowBulkAssignModal(true);
                 setBulkAssignAdminId('');
               }}
-              className="bg-violet-600 hover:bg-violet-700 text-white"
+              className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
             >
               <Send className="w-4 h-4 mr-1.5" />
               {t('rop_leads_send_admin')} ({selectedSuccessLeadIds.size})
@@ -2907,7 +2907,7 @@ export default function RopLeadsPage() {
             onClick={() => {
               setSelectedLeadIds(new Set());
             }}
-            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-red-400 hover:bg-red-500/10 transition-colors"
+            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition-colors"
             title={t('rop_leads_cancel_selection')}
             aria-label={t('rop_leads_cancel_selection')}
           >
@@ -2927,7 +2927,7 @@ export default function RopLeadsPage() {
         <div className="space-y-4">
           <p className="text-sm text-[var(--text-muted)]">
             <span
-              className={`font-bold ${bulkAssignType === 'operator' ? 'text-blue-400' : 'text-violet-400'}`}
+              className={`font-bold ${bulkAssignType === 'operator' ? 'text-[var(--accent-primary)]' : 'text-[var(--accent-primary)]'}`}
             >
               {bulkAssignType === 'operator'
                 ? selectedNewLeadIds.size
@@ -2950,29 +2950,29 @@ export default function RopLeadsPage() {
                   const kpi = op.kpi || 0;
                   const kpiColor =
                     kpi >= 35
-                      ? 'text-green-500'
+                      ? 'text-[var(--econ-positive)]'
                       : kpi >= 25
-                        ? 'text-amber-500'
-                        : 'text-red-500';
+                        ? 'text-[var(--warning)]'
+                        : 'text-[var(--econ-negative)]';
                   const kpiBg =
                     kpi >= 35
-                      ? 'bg-green-500'
+                      ? 'bg-[var(--success-soft)]'
                       : kpi >= 25
-                        ? 'bg-amber-500'
-                        : 'bg-red-500';
+                        ? 'bg-[var(--warning-soft)]'
+                        : 'bg-[var(--error-soft)]';
                   const isSelected = bulkAssignOperatorId === op.id;
                   return (
                     <div
                       key={op.id}
                       className={`flex items-center justify-between p-3 cursor-pointer transition-colors ${
                         isSelected
-                          ? 'bg-blue-500/10 border-l-2 border-l-blue-500'
+                          ? 'bg-[var(--accent-muted)] border-l-2 border-l-blue-500'
                           : 'hover:bg-[var(--bg-surface)] border-l-2 border-l-transparent'
                       }`}
                       onClick={() => setBulkAssignOperatorId(op.id)}
                     >
                       <span
-                        className={`text-sm font-medium ${isSelected ? 'text-blue-400' : 'text-[var(--text-primary)]'}`}
+                        className={`text-sm font-medium ${isSelected ? 'text-[var(--accent-primary)]' : 'text-[var(--text-primary)]'}`}
                       >
                         {op.fullName}
                       </span>
@@ -2998,13 +2998,13 @@ export default function RopLeadsPage() {
                     key={admin.id}
                     className={`flex items-center justify-between p-3 cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-violet-500/10 border-l-2 border-l-violet-500'
+                        ? 'bg-[var(--accent-muted)] border-l-2 border-l-violet-500'
                         : 'hover:bg-[var(--bg-surface)] border-l-2 border-l-transparent'
                     }`}
                     onClick={() => setBulkAssignAdminId(admin.id)}
                   >
                     <span
-                      className={`text-sm font-medium ${isSelected ? 'text-violet-400' : 'text-[var(--text-primary)]'}`}
+                      className={`text-sm font-medium ${isSelected ? 'text-[var(--accent-primary)]' : 'text-[var(--text-primary)]'}`}
                     >
                       {admin.fullName}
                     </span>
@@ -3060,7 +3060,7 @@ export default function RopLeadsPage() {
                 setCategoryForm((f) => ({ ...f, name: e.target.value }))
               }
               placeholder={t('rop_leads_cat_name_ph')}
-              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition"
+              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 transition"
             />
           </div>
           <div>
@@ -3109,7 +3109,7 @@ export default function RopLeadsPage() {
                     }
                     className={`w-8 h-8 rounded-lg flex items-center justify-center border-2 transition ${
                       categoryForm.icon === iconName
-                        ? 'border-blue-500 bg-blue-500/15 text-blue-500 shadow-sm'
+                        ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-muted)] text-[var(--accent-primary)] shadow-sm'
                         : 'border-transparent bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
                     }`}
                     title={iconName}
@@ -3167,7 +3167,7 @@ export default function RopLeadsPage() {
             <button
               onClick={handleSaveCategory}
               disabled={!categoryForm.name.trim()}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
             >
               <CheckCircle2 className="h-4 w-4" />
               {editingCategory ? t('rop_ops_save') : t('rop_vac_create_btn')}
@@ -3187,7 +3187,7 @@ export default function RopLeadsPage() {
         <div className="space-y-4">
           {selectedLead && (
             <div className="flex items-center gap-3 p-3 bg-[var(--bg-surface)] rounded-xl">
-              <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-sm font-bold text-gray-500 dark:text-gray-300">
+              <div className="w-10 h-10 rounded-full bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] flex items-center justify-center text-sm font-bold text-[var(--text-secondary)] dark:text-[var(--text-primary)]">
                 {getInitials(getDisplayName(selectedLead))}
               </div>
               <div>
@@ -3218,16 +3218,16 @@ export default function RopLeadsPage() {
                     const kpi = op.kpi || 0;
                     const kpiColor =
                       kpi >= 35
-                        ? 'text-green-500'
+                        ? 'text-[var(--econ-positive)]'
                         : kpi >= 25
-                          ? 'text-amber-500'
-                          : 'text-red-500';
+                          ? 'text-[var(--warning)]'
+                          : 'text-[var(--econ-negative)]';
                     const kpiBg =
                       kpi >= 35
-                        ? 'bg-green-500'
+                        ? 'bg-[var(--success-soft)]'
                         : kpi >= 25
-                          ? 'bg-amber-500'
-                          : 'bg-red-500';
+                          ? 'bg-[var(--warning-soft)]'
+                          : 'bg-[var(--error-soft)]';
                     const isSelected = selectedAssignee === op.id;
                     return (
                       <div
@@ -3298,9 +3298,9 @@ export default function RopLeadsPage() {
         title={t('rop_leads_delete_rejected_title')}
       >
         <div className="space-y-4">
-          <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/20">
-            <Trash2 className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
-            <p className="text-[12px] text-rose-300 leading-relaxed">
+          <div className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--error-soft)] border border-[var(--error)]/40">
+            <Trash2 className="w-4 h-4 text-[var(--econ-negative)] flex-shrink-0 mt-0.5" />
+            <p className="text-[12px] text-[var(--econ-negative)] leading-relaxed">
               {t('rop_leads_delete_rejected_desc')}
             </p>
           </div>
@@ -3317,7 +3317,7 @@ export default function RopLeadsPage() {
                     );
                   }
                 }}
-                className="text-[12px] font-medium text-blue-400 hover:text-blue-300"
+                className="text-[12px] font-medium text-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
               >
                 {selectedRejectedIds.size === rejectedLeads.length
                   ? t('rop_leads_delete_deselect_all')
@@ -3357,13 +3357,13 @@ export default function RopLeadsPage() {
                         {lead.phone}
                       </p>
                     </div>
-                    <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-gray-500/15 text-gray-400 flex-shrink-0">
+                    <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--bg-surface)] text-[var(--text-secondary)] flex-shrink-0">
                       {statusLabel}
                     </span>
                     <button
                       onClick={() => confirmAndDeleteRejected([lead.id])}
                       disabled={isDeletingRejected}
-                      className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 disabled:opacity-40 transition-colors flex-shrink-0"
+                      className="p-1.5 rounded-lg text-[var(--econ-negative)] hover:bg-[var(--error-soft)] disabled:opacity-40 transition-colors flex-shrink-0"
                       title={t('rop_leads_delete_one')}
                       aria-label={t('rop_leads_delete_one')}
                     >

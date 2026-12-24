@@ -152,10 +152,10 @@ export function ForceLeadCreationModal({
             }}
           >
             <div className="relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-amber-500/20 via-orange-500/10 to-red-500/10" />
+              <div className="absolute inset-0 bg-gradient-to-br from-[var(--warning)] via-[var(--warning)] to-[var(--error)]" />
               <div className="relative px-6 pt-6 pb-4">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/30">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--warning)] to-[var(--warning)] flex items-center justify-center shadow-lg ">
                     <Lock className="w-6 h-6 text-white" />
                   </div>
                   <div>
@@ -181,7 +181,7 @@ export function ForceLeadCreationModal({
                   }}
                 >
                   <div className="flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-emerald-400" />
+                    <Phone className="w-4 h-4 text-[var(--econ-positive)]" />
                     <span
                       className="text-sm font-medium"
                       style={{ color: 'var(--text-primary)' }}
@@ -191,7 +191,7 @@ export function ForceLeadCreationModal({
                   </div>
                   {pending.callDuration > 0 && (
                     <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-blue-400" />
+                      <Clock className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
                       <span
                         className="text-xs"
                         style={{ color: 'var(--text-secondary)' }}
@@ -201,8 +201,8 @@ export function ForceLeadCreationModal({
                     </div>
                   )}
                   <div className="flex items-center gap-1.5 ml-auto">
-                    <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-                    <span className="text-xs font-medium text-amber-400">
+                    <AlertTriangle className="w-3.5 h-3.5 text-[var(--warning)]" />
+                    <span className="text-xs font-medium text-[var(--warning)]">
                       Noma&apos;lum raqam
                     </span>
                   </div>
@@ -212,8 +212,8 @@ export function ForceLeadCreationModal({
             {success ? (
               <div className="px-6 pb-8 pt-4">
                 <div className="flex flex-col items-center gap-3 py-8">
-                  <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                    <CheckCircle className="w-8 h-8 text-emerald-400" />
+                  <div className="w-16 h-16 rounded-full bg-[var(--success-soft)] flex items-center justify-center">
+                    <CheckCircle className="w-8 h-8 text-[var(--econ-positive)]" />
                   </div>
                   <p
                     className="text-lg font-semibold"
@@ -233,9 +233,9 @@ export function ForceLeadCreationModal({
               /* Form */
               <form onSubmit={handleSubmit} className="px-6 pb-6 pt-2">
                 {error && (
-                  <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-red-400 mt-0.5 flex-shrink-0" />
-                    <p className="text-sm text-red-400">{error}</p>
+                  <div className="mb-4 p-3 rounded-xl bg-[var(--error-soft)] border border-[var(--error)]/40 flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-[var(--econ-negative)] mt-0.5 flex-shrink-0" />
+                    <p className="text-sm text-[var(--econ-negative)]">{error}</p>
                   </div>
                 )}
 
@@ -248,7 +248,7 @@ export function ForceLeadCreationModal({
                       >
                         <span className="flex items-center gap-1">
                           <User className="w-3 h-3" />
-                          Ism <span className="text-red-400">*</span>
+                          Ism <span className="text-[var(--econ-negative)]">*</span>
                         </span>
                       </label>
                       <input
@@ -278,7 +278,7 @@ export function ForceLeadCreationModal({
                       >
                         <span className="flex items-center gap-1">
                           <User className="w-3 h-3" />
-                          Familiya <span className="text-red-400">*</span>
+                          Familiya <span className="text-[var(--econ-negative)]">*</span>
                         </span>
                       </label>
                       <input
@@ -430,7 +430,7 @@ export function ForceLeadCreationModal({
                     background:
                       isSubmitting || !firstName.trim() || !lastName.trim()
                         ? 'var(--text-dim)'
-                        : 'linear-gradient(135deg, #22C4EE, #0D9DC7)',
+                        : 'linear-gradient(135deg, var(--accent-primary), var(--accent-primary))',
                     boxShadow:
                       firstName.trim() && lastName.trim() && !isSubmitting
                         ? '0 4px 14px -2px rgba(59, 130, 246, 0.4)'
@@ -450,8 +450,8 @@ export function ForceLeadCreationModal({
                   )}
                 </button>
                 <div className="mt-3 flex items-center justify-center gap-1.5">
-                  <Lock className="w-3 h-3 text-amber-400" />
-                  <p className="text-[11px] text-amber-400/80">
+                  <Lock className="w-3 h-3 text-[var(--warning)]" />
+                  <p className="text-[11px] text-[var(--warning)]">
                     Lead bazaga qo&apos;shilmaguncha CRM bloklangan
                   </p>
                 </div>

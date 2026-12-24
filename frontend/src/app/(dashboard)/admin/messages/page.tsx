@@ -113,17 +113,17 @@ function groupMessagesByDate(messages: Message[]) {
 }
 
 const statusColors: Record<string, string> = {
-  new: 'bg-blue-500',
-  contacted: 'bg-yellow-500',
-  qualified: 'bg-emerald-500',
-  negotiation: 'bg-purple-500',
-  won: 'bg-green-600',
-  lost: 'bg-red-500',
-  processing: 'bg-cyan-500',
-  documents_collected: 'bg-teal-500',
-  visa_applied: 'bg-indigo-500',
-  visa_approved: 'bg-green-500',
-  departed: 'bg-emerald-600',
+  new: 'bg-[var(--accent-muted)]',
+  contacted: 'bg-[var(--warning-soft)]',
+  qualified: 'bg-[var(--success-soft)]',
+  negotiation: 'bg-[var(--accent-muted)]',
+  won: 'bg-[var(--success-soft)]',
+  lost: 'bg-[var(--error-soft)]',
+  processing: 'bg-[var(--accent-muted)]',
+  documents_collected: 'bg-[var(--success-soft)]',
+  visa_applied: 'bg-[var(--accent-muted)]',
+  visa_approved: 'bg-[var(--success-soft)]',
+  departed: 'bg-[var(--success-soft)]',
 };
 
 export default function AdminMessagesPage() {
@@ -524,7 +524,7 @@ export default function AdminMessagesPage() {
         <div className="px-4 py-3 border-b border-[var(--border-primary)]">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-sky-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg ">
                 <MessageSquare className="h-4 w-4 text-white" />
               </div>
               <div>
@@ -546,7 +546,7 @@ export default function AdminMessagesPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Qidirish..."
               aria-label="Suhbatlarni qidirish"
-              className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-xs text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:border-blue-500/30 transition-colors"
+              className="w-full pl-8 pr-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-xs text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:border-[var(--accent-primary)]/40 transition-colors"
             />
           </div>
         </div>
@@ -565,16 +565,16 @@ export default function AdminMessagesPage() {
                 onClick={() => setSelectedPanel(conv.userPanelId)}
                 className={`group/conv w-full px-4 py-3 flex items-start gap-3 transition-colors text-left border-b border-[var(--border-primary)] hover:bg-[var(--bg-surface)] cursor-pointer ${
                   selectedPanel === conv.userPanelId
-                    ? 'bg-blue-500/5 border-l-2 border-l-blue-500'
+                    ? 'bg-[var(--accent-muted)] border-l-2 border-l-blue-500'
                     : ''
                 }`}
               >
                 <div className="relative flex-shrink-0">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-600 dark:to-slate-700 flex items-center justify-center text-sm font-bold text-slate-600 dark:text-slate-300">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-600 dark:to-slate-700 flex items-center justify-center text-sm font-bold text-[var(--text-secondary)] dark:text-[var(--text-primary)]">
                     {conv.fullName?.charAt(0)?.toUpperCase() || 'U'}
                   </div>
                   {conv.unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-blue-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-[var(--accent-muted)] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                       {conv.unreadCount > 9 ? '9+' : conv.unreadCount}
                     </span>
                   )}
@@ -596,7 +596,7 @@ export default function AdminMessagesPage() {
                           e.stopPropagation();
                           setDeleteTarget(conv);
                         }}
-                        className="p-1 rounded-md text-[var(--text-dim)] hover:text-red-500 hover:bg-red-500/10 transition-colors opacity-0 group-hover/conv:opacity-100"
+                        className="p-1 rounded-md text-[var(--text-dim)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition-colors opacity-0 group-hover/conv:opacity-100"
                         title="Suhbatni o'chirish"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -606,7 +606,7 @@ export default function AdminMessagesPage() {
                   <div className="flex items-center gap-1 mt-0.5">
                     {conv.status && (
                       <span
-                        className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${statusColors[conv.status] || 'bg-gray-400'}`}
+                        className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${statusColors[conv.status] || 'bg-[var(--bg-elevated)]'}`}
                       />
                     )}
                     {conv.lastMessage ? (
@@ -668,7 +668,7 @@ export default function AdminMessagesPage() {
               </button>
               {userPanelInfo && (
                 <>
-                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-600 dark:to-slate-700 flex items-center justify-center text-sm font-bold text-slate-600 dark:text-slate-300">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-600 dark:to-slate-700 flex items-center justify-center text-sm font-bold text-[var(--text-secondary)] dark:text-[var(--text-primary)]">
                     {userPanelInfo.fullName?.charAt(0)?.toUpperCase() || 'U'}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -677,7 +677,7 @@ export default function AdminMessagesPage() {
                     </h2>
                     <div className="flex items-center gap-2 text-[10px] text-[var(--text-dim)]">
                       {isTyping ? (
-                        <span className="text-blue-500 font-medium animate-pulse">
+                        <span className="text-[var(--accent-primary)] font-medium animate-pulse">
                           Yozmoqda...
                         </span>
                       ) : (
@@ -706,7 +706,7 @@ export default function AdminMessagesPage() {
                   </div>
                   {userPanelInfo.status && (
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-medium text-white hidden sm:inline-block ${statusColors[userPanelInfo.status] || 'bg-gray-400'}`}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-medium text-white hidden sm:inline-block ${statusColors[userPanelInfo.status] || 'bg-[var(--bg-elevated)]'}`}
                     >
                       {userPanelInfo.status}
                     </span>
@@ -716,7 +716,7 @@ export default function AdminMessagesPage() {
                       if (selectedPanel) setClearHistoryTarget(selectedPanel);
                     }}
                     aria-label="Tarixni tozalash"
-                    className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-orange-500 hover:bg-orange-500/10 transition-colors"
+                    className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--warning)] hover:bg-[var(--warning-soft)] transition-colors"
                     title="Tarixni tozalash"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -729,7 +729,7 @@ export default function AdminMessagesPage() {
                       if (conv) setDeleteTarget(conv);
                     }}
                     aria-label="Suhbatni o'chirish"
-                    className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                    className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition-colors"
                     title="Suhbatni o'chirish"
                   >
                     <X className="h-4 w-4" />
@@ -752,7 +752,7 @@ export default function AdminMessagesPage() {
                 </div>
               ) : messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center py-12">
-                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500/10 to-emerald-500/10 flex items-center justify-center mb-3">
+                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--success)] flex items-center justify-center mb-3">
                     <MessageSquare className="h-6 w-6 text-[var(--text-dim)]" />
                   </div>
                   <p className="text-sm font-medium text-[var(--text-muted)]">
@@ -804,7 +804,7 @@ export default function AdminMessagesPage() {
                                 isAdmin
                                   ? {
                                       background:
-                                        'linear-gradient(135deg, #22C4EE, #0D9DC7)',
+                                        'linear-gradient(135deg, var(--accent-primary), var(--accent-primary))',
                                     }
                                   : {
                                       background: 'var(--bg-card)',
@@ -834,7 +834,7 @@ export default function AdminMessagesPage() {
                                 className={`px-3 py-2 ${hasImage ? 'pt-1.5' : ''}`}
                               >
                                 {!isConsecutive && !isAdmin && (
-                                  <p className="text-[10px] font-bold text-emerald-500 mb-0.5">
+                                  <p className="text-[10px] font-bold text-[var(--econ-positive)] mb-0.5">
                                     {userPanelInfo?.fullName || 'Mijoz'}
                                   </p>
                                 )}
@@ -866,14 +866,14 @@ export default function AdminMessagesPage() {
                                       className={`w-8 h-8 rounded-lg flex items-center justify-center ${
                                         isAdmin
                                           ? 'bg-white/20'
-                                          : 'bg-blue-500/10'
+                                          : 'bg-[var(--accent-muted)]'
                                       }`}
                                     >
                                       <File
                                         className={`h-4 w-4 ${
                                           isAdmin
                                             ? 'text-white'
-                                            : 'text-blue-500'
+                                            : 'text-[var(--accent-primary)]'
                                         }`}
                                       />
                                     </div>
@@ -891,7 +891,7 @@ export default function AdminMessagesPage() {
                                     <Download
                                       className={`h-3.5 w-3.5 flex-shrink-0 ${
                                         isAdmin
-                                          ? 'text-blue-200'
+                                          ? 'text-[var(--accent-primary)]'
                                           : 'text-[var(--text-dim)]'
                                       }`}
                                     />
@@ -906,7 +906,7 @@ export default function AdminMessagesPage() {
                                   <span
                                     className={`text-[10px] ${
                                       isAdmin
-                                        ? 'text-blue-200'
+                                        ? 'text-[var(--accent-primary)]'
                                         : 'text-[var(--text-dim)]'
                                     }`}
                                   >
@@ -914,9 +914,9 @@ export default function AdminMessagesPage() {
                                   </span>
                                   {isAdmin &&
                                     (msg.isRead ? (
-                                      <CheckCheck className="h-3 w-3 text-blue-100" />
+                                      <CheckCheck className="h-3 w-3 text-[var(--accent-primary)]" />
                                     ) : (
-                                      <Check className="h-3 w-3 text-blue-300/60" />
+                                      <Check className="h-3 w-3 text-[var(--accent-primary)]" />
                                     ))}
                                 </div>
                               </div>
@@ -938,7 +938,7 @@ export default function AdminMessagesPage() {
                       border: '1px solid var(--border-primary)',
                     }}
                   >
-                    <span className="text-[10px] text-emerald-500 font-bold mr-1">
+                    <span className="text-[10px] text-[var(--econ-positive)] font-bold mr-1">
                       {userPanelInfo?.fullName || 'Mijoz'}
                     </span>
                     <span
@@ -971,8 +971,8 @@ export default function AdminMessagesPage() {
                       className="w-12 h-12 rounded-lg object-cover border border-[var(--border-primary)]"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-lg bg-blue-500/10 flex items-center justify-center border border-[var(--border-primary)]">
-                      <File className="h-5 w-5 text-blue-500" />
+                    <div className="w-12 h-12 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center border border-[var(--border-primary)]">
+                      <File className="h-5 w-5 text-[var(--accent-primary)]" />
                     </div>
                   )}
                   <div className="min-w-0">
@@ -987,7 +987,7 @@ export default function AdminMessagesPage() {
                 <button
                   onClick={removeAttachment}
                   aria-label="Faylni olib tashlash"
-                  className="p-1.5 rounded-lg hover:bg-[var(--bg-surface)] text-[var(--text-dim)] hover:text-red-500 transition-colors"
+                  className="p-1.5 rounded-lg hover:bg-[var(--bg-surface)] text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1021,7 +1021,7 @@ export default function AdminMessagesPage() {
                   placeholder="Xabar yozing..."
                   aria-label="Xabar matni"
                   rows={1}
-                  className="flex-1 resize-none px-3.5 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:border-blue-500/30 transition-colors"
+                  className="flex-1 resize-none px-3.5 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:border-[var(--accent-primary)]/40 transition-colors"
                   style={{ minHeight: '40px', maxHeight: '120px' }}
                 />
                 <button
@@ -1032,7 +1032,7 @@ export default function AdminMessagesPage() {
                     (!newMessage.trim() && !attachFile)
                   }
                   aria-label="Xabar yuborish"
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-500 hover:bg-blue-600 disabled:opacity-40 disabled:hover:bg-blue-500 flex items-center justify-center transition flex-shrink-0 active:scale-95"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] disabled:opacity-40 disabled:hover:bg-[var(--accent-muted)] flex items-center justify-center transition flex-shrink-0 active:scale-95"
                 >
                   {isSending || isUploading ? (
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -1100,8 +1100,8 @@ export default function AdminMessagesPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-center mb-4">
-              <div className="w-14 h-14 rounded-2xl bg-red-500/10 flex items-center justify-center">
-                <Trash2 className="w-7 h-7 text-red-500" />
+              <div className="w-14 h-14 rounded-2xl bg-[var(--error-soft)] flex items-center justify-center">
+                <Trash2 className="w-7 h-7 text-[var(--econ-negative)]" />
               </div>
             </div>
             <div className="text-center mb-5">
@@ -1136,7 +1136,7 @@ export default function AdminMessagesPage() {
               <button
                 onClick={handleDeleteConversation}
                 disabled={isDeleting}
-                className="flex-1 h-10 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 h-10 rounded-xl text-sm font-semibold bg-[var(--error-soft)] hover:bg-[var(--error-soft)] text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isDeleting ? (
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -1173,8 +1173,8 @@ export default function AdminMessagesPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-center mb-4">
-              <div className="w-14 h-14 rounded-2xl bg-orange-500/10 flex items-center justify-center">
-                <Trash2 className="w-7 h-7 text-orange-500" />
+              <div className="w-14 h-14 rounded-2xl bg-[var(--warning-soft)] flex items-center justify-center">
+                <Trash2 className="w-7 h-7 text-[var(--warning)]" />
               </div>
             </div>
             <div className="text-center mb-5">
@@ -1206,7 +1206,7 @@ export default function AdminMessagesPage() {
               <button
                 onClick={handleClearHistory}
                 disabled={isClearing}
-                className="flex-1 h-10 rounded-xl text-sm font-semibold bg-orange-600 hover:bg-orange-700 text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 h-10 rounded-xl text-sm font-semibold bg-[var(--warning-soft)] hover:bg-[var(--warning-soft)] text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isClearing ? (
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

@@ -234,7 +234,7 @@ function FlagImage({
         className={`bg-[#EFFBFF] flex items-center justify-center ${className}`}
       >
         <svg
-          className="w-5 h-5 text-[#0A7C9F]/40"
+          className="w-5 h-5 text-[var(--accent-solid)]/40"
           fill="none"
           stroke="currentColor"
           strokeWidth={1.5}
@@ -273,7 +273,7 @@ function PageHeader({ step }: { step: number }) {
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
                     step >= s.num
-                      ? 'bg-[#0A7C9F] text-white shadow-md shadow-[#0A7C9F]/30'
+                      ? 'bg-[var(--accent-solid)] text-white shadow-md shadow-[var(--accent-solid)]/30'
                       : 'bg-[#F3F5F6] text-[#98A2AB]'
                   }`}
                 >
@@ -296,14 +296,14 @@ function PageHeader({ step }: { step: number }) {
                   )}
                 </div>
                 <span
-                  className={`text-[10px] mt-1.5 font-medium ${step >= s.num ? 'text-[#0A7C9F]' : 'text-[#98A2AB]'}`}
+                  className={`text-[10px] mt-1.5 font-medium ${step >= s.num ? 'text-[var(--accent-solid)]' : 'text-[#98A2AB]'}`}
                 >
                   {s.label}
                 </span>
               </div>
               {i < stepLabels.length - 1 && (
                 <div
-                  className={`h-0.5 flex-1 mx-2 rounded-full transition-colors ${step > s.num ? 'bg-[#0A7C9F]' : 'bg-[#E7EBEE]'}`}
+                  className={`h-0.5 flex-1 mx-2 rounded-full transition-colors ${step > s.num ? 'bg-[var(--accent-solid)]' : 'bg-[#E7EBEE]'}`}
                 />
               )}
             </div>
@@ -321,10 +321,10 @@ function ErrorBanner({
   onDismiss: () => void;
 }) {
   return (
-    <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-4 animate-fade-in">
+    <div className="bg-[var(--error-soft)] border border-[var(--error)]/40 rounded-xl p-4 mb-4 animate-fade-in">
       <div className="flex items-start gap-3">
         <svg
-          className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5"
+          className="w-5 h-5 text-[var(--econ-negative)] flex-shrink-0 mt-0.5"
           fill="none"
           stroke="currentColor"
           strokeWidth={2}
@@ -336,11 +336,11 @@ function ErrorBanner({
             d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
           />
         </svg>
-        <p className="flex-1 text-sm text-red-700">{message}</p>
+        <p className="flex-1 text-sm text-[var(--econ-negative)]">{message}</p>
         <button
           onClick={onDismiss}
           aria-label="Yopish"
-          className="text-red-400 hover:text-red-600 transition-colors"
+          className="text-[var(--econ-negative)] hover:text-[var(--econ-negative)] transition-colors"
         >
           <svg
             className="w-4 h-4"
@@ -572,7 +572,7 @@ export default function GlobalApplyPage() {
           alt="Logo"
           className="h-14 w-auto opacity-90 mb-6"
         />
-        <div className="w-6 h-6 border-2 border-[#0A7C9F] border-t-transparent rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-[var(--accent-solid)] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -585,9 +585,9 @@ export default function GlobalApplyPage() {
           className="h-14 w-auto opacity-90 mb-8"
         />
         <div className="max-w-sm w-full text-center">
-          <div className="w-14 h-14 mx-auto mb-4 bg-red-50 rounded-full flex items-center justify-center">
+          <div className="w-14 h-14 mx-auto mb-4 bg-[var(--error-soft)] rounded-full flex items-center justify-center">
             <svg
-              className="w-7 h-7 text-red-400"
+              className="w-7 h-7 text-[var(--econ-negative)]"
               fill="none"
               stroke="currentColor"
               strokeWidth={2}
@@ -608,7 +608,7 @@ export default function GlobalApplyPage() {
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="w-full py-4 bg-[#0A7C9F] text-white font-semibold rounded-xl hover:bg-[#09627E] transition-colors"
+            className="w-full py-4 bg-[var(--accent-solid)] text-white font-semibold rounded-xl hover:bg-[#09627E] transition-colors"
           >
             Qayta urinish
           </button>
@@ -632,12 +632,12 @@ export default function GlobalApplyPage() {
           <div className="max-w-sm w-full text-center animate-fade-in">
             <div className="relative mb-8">
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-32 h-32 rounded-full border-4 border-[#0A7C9F]/10 animate-success-ring" />
+                <div className="w-32 h-32 rounded-full border-4 border-[var(--accent-solid)]/10 animate-success-ring" />
               </div>
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-28 h-28 rounded-full border-2 border-[#0A7C9F]/20" />
+                <div className="w-28 h-28 rounded-full border-2 border-[var(--accent-solid)]/20" />
               </div>
-              <div className="relative w-24 h-24 mx-auto bg-gradient-to-br from-[#0A7C9F] via-[#0D9DC7] to-[#0A7C9F] rounded-full flex items-center justify-center shadow-2xl shadow-[#0A7C9F]/40">
+              <div className="relative w-24 h-24 mx-auto bg-gradient-to-br from-[var(--accent-solid)] via-[var(--accent-primary)] to-[var(--accent-solid)] rounded-full flex items-center justify-center shadow-2xl shadow-[var(--accent-solid)]/40">
                 <svg
                   className="w-11 h-11 text-white drop-shadow-sm"
                   fill="none"
@@ -663,7 +663,7 @@ export default function GlobalApplyPage() {
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="w-full py-4 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-2xl hover:shadow-xl hover:shadow-[#0A7C9F]/30 transition-shadow active:scale-[0.98]"
+              className="w-full py-4 bg-gradient-to-r from-[var(--accent-solid)] to-[var(--accent-primary)] text-white font-semibold rounded-2xl hover:shadow-xl hover:shadow-[var(--accent-solid)]/30 transition-shadow active:scale-[0.98]"
             >
               Yangi ariza yuborish
             </button>
@@ -672,7 +672,7 @@ export default function GlobalApplyPage() {
         <p className="text-center text-[10px] text-[#C8D0D7] pb-4">
           Imkon Xususiy Bandlik Agentligi &copy; {new Date().getFullYear()}
         </p>
-        <div className="h-1.5 bg-gradient-to-r from-[#0A7C9F] via-[#0D9DC7] to-[#0A7C9F]" />
+        <div className="h-1.5 bg-gradient-to-r from-[var(--accent-solid)] via-[var(--accent-primary)] to-[var(--accent-solid)]" />
       </div>
     );
   }
@@ -691,7 +691,7 @@ export default function GlobalApplyPage() {
                   <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                     <span className="flex items-center gap-2">
                       <svg
-                        className="w-4 h-4 text-[#0A7C9F]"
+                        className="w-4 h-4 text-[var(--accent-solid)]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -706,10 +706,10 @@ export default function GlobalApplyPage() {
                     {...form1.register('firstName')}
                     placeholder="Ismingizni kiriting"
                     autoComplete="given-name"
-                    className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]"
+                    className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]"
                   />
                   {form1.formState.errors.firstName && (
-                    <p className="text-red-500 text-xs mt-1">
+                    <p className="text-[var(--econ-negative)] text-xs mt-1">
                       {form1.formState.errors.firstName.message}
                     </p>
                   )}
@@ -718,7 +718,7 @@ export default function GlobalApplyPage() {
                   <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                     <span className="flex items-center gap-2">
                       <svg
-                        className="w-4 h-4 text-[#0A7C9F]"
+                        className="w-4 h-4 text-[var(--accent-solid)]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -733,10 +733,10 @@ export default function GlobalApplyPage() {
                     {...form1.register('lastName')}
                     placeholder="Familiyangizni kiriting"
                     autoComplete="family-name"
-                    className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]"
+                    className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]"
                   />
                   {form1.formState.errors.lastName && (
-                    <p className="text-red-500 text-xs mt-1">
+                    <p className="text-[var(--econ-negative)] text-xs mt-1">
                       {form1.formState.errors.lastName.message}
                     </p>
                   )}
@@ -745,7 +745,7 @@ export default function GlobalApplyPage() {
                   <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                     <span className="flex items-center gap-2">
                       <svg
-                        className="w-4 h-4 text-[#0A7C9F]"
+                        className="w-4 h-4 text-[var(--accent-solid)]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -769,13 +769,13 @@ export default function GlobalApplyPage() {
                       placeholder="KK.OO.YYYY"
                       inputMode="numeric"
                       maxLength={10}
-                      className="w-full px-4 py-3 pr-14 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]"
+                      className="w-full px-4 py-3 pr-14 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowDateCalendar(true)}
                       aria-label="Kalendardan tanlash"
-                      className="absolute right-2 w-10 h-10 bg-gradient-to-br from-[#0A7C9F] to-[#09627E] rounded-xl flex items-center justify-center hover:shadow-md transition-shadow"
+                      className="absolute right-2 w-10 h-10 bg-gradient-to-br from-[var(--accent-solid)] to-[#09627E] rounded-xl flex items-center justify-center hover:shadow-md transition-shadow"
                     >
                       <svg
                         className="w-5 h-5 text-white"
@@ -789,7 +789,7 @@ export default function GlobalApplyPage() {
                     </button>
                   </div>
                   {form1.formState.errors.birthDate && (
-                    <p className="text-red-500 text-xs mt-1">
+                    <p className="text-[var(--econ-negative)] text-xs mt-1">
                       {form1.formState.errors.birthDate.message}
                     </p>
                   )}
@@ -798,7 +798,7 @@ export default function GlobalApplyPage() {
                   <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                     <span className="flex items-center gap-2">
                       <svg
-                        className="w-4 h-4 text-[#0A7C9F]"
+                        className="w-4 h-4 text-[var(--accent-solid)]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -809,7 +809,7 @@ export default function GlobalApplyPage() {
                       Telefon raqam
                     </span>
                   </label>
-                  <div className="flex items-center px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus-within:border-[#0A7C9F] focus-within:ring-2 focus-within:ring-[#0A7C9F]/10 transition-[border-color,box-shadow] overflow-hidden">
+                  <div className="flex items-center px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus-within:border-[var(--accent-solid)] focus-within:ring-2 focus-within:ring-[var(--accent-solid)]/10 transition-[border-color,box-shadow] overflow-hidden">
                     <img
                       src="/proxy/flags/w40/uz.png"
                       alt="UZ"
@@ -836,7 +836,7 @@ export default function GlobalApplyPage() {
                     />
                   </div>
                   {form1.formState.errors.phone && (
-                    <p className="text-red-500 text-xs mt-1">
+                    <p className="text-[var(--econ-negative)] text-xs mt-1">
                       {form1.formState.errors.phone.message}
                     </p>
                   )}
@@ -845,7 +845,7 @@ export default function GlobalApplyPage() {
                   <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                     <span className="flex items-center gap-2">
                       <svg
-                        className="w-4 h-4 text-[#0A7C9F]"
+                        className="w-4 h-4 text-[var(--accent-solid)]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -859,7 +859,7 @@ export default function GlobalApplyPage() {
                   <button
                     type="button"
                     onClick={() => setShowCountryModal(true)}
-                    className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] hover:border-[#0A7C9F] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none transition-[border-color,box-shadow] flex items-center justify-between cursor-pointer"
+                    className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] hover:border-[var(--accent-solid)] focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none transition-[border-color,box-shadow] flex items-center justify-between cursor-pointer"
                   >
                     <div className="flex items-center gap-3">
                       {selectedCountryData ? (
@@ -911,14 +911,14 @@ export default function GlobalApplyPage() {
                     </svg>
                   </button>
                   {form1.formState.errors.countryId && (
-                    <p className="text-red-500 text-xs mt-1">
+                    <p className="text-[var(--econ-negative)] text-xs mt-1">
                       {form1.formState.errors.countryId.message}
                     </p>
                   )}
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-4 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#0A7C9F]/25 active:scale-[0.98] transition mt-6 flex items-center justify-center gap-2"
+                  className="w-full py-4 bg-gradient-to-r from-[var(--accent-solid)] to-[var(--accent-primary)] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[var(--accent-solid)]/25 active:scale-[0.98] transition mt-6 flex items-center justify-center gap-2"
                 >
                   Davom etish
                   <svg
@@ -996,7 +996,7 @@ export default function GlobalApplyPage() {
                     placeholder="Davlat nomini qidiring..."
                     value={countrySearch}
                     onChange={(e) => setCountrySearch(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB]"
+                    className="w-full pl-12 pr-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB]"
                   />
                 </div>
               </div>
@@ -1009,7 +1009,7 @@ export default function GlobalApplyPage() {
                         onClick={() => handleCountrySelect(country)}
                         className={`w-full flex items-center gap-4 p-3 rounded-xl transition-colors ${
                           String(country.id) === form1.watch('countryId')
-                            ? 'bg-[#0A7C9F]/10 border-2 border-[#0A7C9F]'
+                            ? 'bg-[var(--accent-solid)]/10 border-2 border-[var(--accent-solid)]'
                             : 'hover:bg-[#F3F5F6] border-2 border-transparent'
                         }`}
                       >
@@ -1028,7 +1028,7 @@ export default function GlobalApplyPage() {
                           </p>
                         </div>
                         {String(country.id) === form1.watch('countryId') && (
-                          <div className="w-6 h-6 bg-[#0A7C9F] rounded-full flex items-center justify-center">
+                          <div className="w-6 h-6 bg-[var(--accent-solid)] rounded-full flex items-center justify-center">
                             <svg
                               className="w-4 h-4 text-white"
                               fill="none"
@@ -1088,7 +1088,7 @@ export default function GlobalApplyPage() {
               <div className="flex items-center justify-center gap-2 mt-6 mb-5">
                 <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-white rounded-full border border-[#E7EBEE] shadow-sm">
                   <svg
-                    className="w-4 h-4 text-[#0A7C9F]"
+                    className="w-4 h-4 text-[var(--accent-solid)]"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={2}
@@ -1141,12 +1141,12 @@ export default function GlobalApplyPage() {
                         onClick={() => handleJobClick(job)}
                         className={`group relative text-left rounded-2xl border-2 transition duration-200 active:scale-[0.97] ${
                           isSelected
-                            ? 'border-[#0A7C9F] bg-gradient-to-br from-[#EFFBFF] to-[#D6F5FD] shadow-lg shadow-[#0A7C9F]/15 ring-1 ring-[#0A7C9F]/20'
-                            : 'border-[#E7EBEE] bg-white hover:border-[#0A7C9F]/40 hover:shadow-md'
+                            ? 'border-[var(--accent-solid)] bg-gradient-to-br from-[#EFFBFF] to-[#D6F5FD] shadow-lg shadow-[var(--accent-solid)]/15 ring-1 ring-[var(--accent-solid)]/20'
+                            : 'border-[#E7EBEE] bg-white hover:border-[var(--accent-solid)]/40 hover:shadow-md'
                         }`}
                       >
                         {isSelected && (
-                          <div className="absolute -top-1.5 -right-1.5 w-6 h-6 bg-[#0A7C9F] rounded-full flex items-center justify-center shadow-md z-10">
+                          <div className="absolute -top-1.5 -right-1.5 w-6 h-6 bg-[var(--accent-solid)] rounded-full flex items-center justify-center shadow-md z-10">
                             <svg
                               className="w-3.5 h-3.5 text-white"
                               fill="none"
@@ -1166,15 +1166,15 @@ export default function GlobalApplyPage() {
                           <div
                             className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3.5 transition-colors ${
                               isSelected
-                                ? 'bg-[#0A7C9F] text-white shadow-lg shadow-[#0A7C9F]/30'
-                                : 'bg-gradient-to-br from-[#EFFBFF] to-[#D6F5FD] text-[#0A7C9F] group-hover:from-[#D6F5FD] group-hover:to-[#D6F5FD]'
+                                ? 'bg-[var(--accent-solid)] text-white shadow-lg shadow-[var(--accent-solid)]/30'
+                                : 'bg-gradient-to-br from-[#EFFBFF] to-[#D6F5FD] text-[var(--accent-solid)] group-hover:from-[#D6F5FD] group-hover:to-[#D6F5FD]'
                             }`}
                           >
                             {getJobIcon(job.title)}
                           </div>
                           <h4
                             className={`font-bold text-sm leading-tight mb-1.5 line-clamp-2 transition-colors ${
-                              isSelected ? 'text-[#0A7C9F]' : 'text-[#0C1014]'
+                              isSelected ? 'text-[var(--accent-solid)]' : 'text-[#0C1014]'
                             }`}
                           >
                             {job.title}
@@ -1192,8 +1192,8 @@ export default function GlobalApplyPage() {
                               }}
                               className={`mt-3 inline-flex items-center gap-1 text-[11px] font-semibold cursor-pointer transition-colors ${
                                 isSelected
-                                  ? 'text-[#0A7C9F]'
-                                  : 'text-[#98A2AB] group-hover:text-[#0A7C9F]'
+                                  ? 'text-[var(--accent-solid)]'
+                                  : 'text-[#98A2AB] group-hover:text-[var(--accent-solid)]'
                               }`}
                             >
                               <svg
@@ -1272,10 +1272,10 @@ export default function GlobalApplyPage() {
                             key={jt.id}
                             className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition duration-200 ${
                               isChecked
-                                ? 'border-[#0A7C9F] bg-[#F2FBFE]'
+                                ? 'border-[var(--accent-solid)] bg-[#F2FBFE]'
                                 : isDisabled
                                   ? 'border-[#E7EBEE] bg-[#F9FAFB] opacity-50 cursor-not-allowed'
-                                  : 'border-[#E7EBEE] bg-[#F9FAFB] hover:border-[#0A7C9F]/40'
+                                  : 'border-[#E7EBEE] bg-[#F9FAFB] hover:border-[var(--accent-solid)]/40'
                             }`}
                           >
                             <input
@@ -1294,11 +1294,11 @@ export default function GlobalApplyPage() {
                                   ]);
                                 }
                               }}
-                              className="accent-[#0A7C9F] w-4 h-4 flex-shrink-0 rounded"
+                              className="accent-[var(--accent-solid)] w-4 h-4 flex-shrink-0 rounded"
                             />
                             <span
                               className={`text-sm font-medium ${
-                                isChecked ? 'text-[#0A7C9F]' : 'text-[#3F4A54]'
+                                isChecked ? 'text-[var(--accent-solid)]' : 'text-[#3F4A54]'
                               }`}
                             >
                               {jt.title}
@@ -1319,7 +1319,7 @@ export default function GlobalApplyPage() {
             {currentJobId && (
               <div className="bg-white rounded-xl px-4 py-3 mb-5 border border-[#E7EBEE]">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-[#EFFBFF] rounded-lg flex items-center justify-center text-[#0A7C9F] flex-shrink-0">
+                  <div className="w-8 h-8 bg-[#EFFBFF] rounded-lg flex items-center justify-center text-[var(--accent-solid)] flex-shrink-0">
                     <svg
                       className="w-4 h-4"
                       fill="none"
@@ -1350,7 +1350,7 @@ export default function GlobalApplyPage() {
                       );
                       if (job) handleJobClick(job);
                     }}
-                    className="text-[11px] text-[#0A7C9F] font-medium hover:underline flex-shrink-0"
+                    className="text-[11px] text-[var(--accent-solid)] font-medium hover:underline flex-shrink-0"
                   >
                     O&apos;zgartirish
                   </button>
@@ -1381,7 +1381,7 @@ export default function GlobalApplyPage() {
               <button
                 onClick={form2.handleSubmit(onStep2)}
                 disabled={!currentJobId}
-                className={`flex-1 py-4 font-semibold rounded-xl transition active:scale-[0.98] flex items-center justify-center gap-2 ${currentJobId ? 'bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white hover:shadow-lg hover:shadow-[#0A7C9F]/25' : 'bg-[#E7EBEE] text-[#98A2AB] cursor-not-allowed'}`}
+                className={`flex-1 py-4 font-semibold rounded-xl transition active:scale-[0.98] flex items-center justify-center gap-2 ${currentJobId ? 'bg-gradient-to-r from-[var(--accent-solid)] to-[var(--accent-primary)] text-white hover:shadow-lg hover:shadow-[var(--accent-solid)]/25' : 'bg-[#E7EBEE] text-[#98A2AB] cursor-not-allowed'}`}
               >
                 Davom etish
                 <svg
@@ -1414,7 +1414,7 @@ export default function GlobalApplyPage() {
               <div className="px-6 pt-4 pb-5">
                 <div className="flex items-center justify-between mb-5">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 bg-[#F2FBFE] rounded-xl flex items-center justify-center text-[#0A7C9F]">
+                    <div className="w-11 h-11 bg-[#F2FBFE] rounded-xl flex items-center justify-center text-[var(--accent-solid)]">
                       {getJobIcon(selectedJob.title)}
                     </div>
                     <div>
@@ -1456,7 +1456,7 @@ export default function GlobalApplyPage() {
                   <div className="mb-4 p-3 bg-[#EFFBFF] rounded-xl border border-[#A3E8FB]">
                     <div className="flex items-center gap-2 mb-1">
                       <svg
-                        className="w-4 h-4 text-[#0A7C9F]"
+                        className="w-4 h-4 text-[var(--accent-solid)]"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth={2}
@@ -1468,11 +1468,11 @@ export default function GlobalApplyPage() {
                           d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                         />
                       </svg>
-                      <span className="text-xs font-semibold text-[#0A7C9F]">
+                      <span className="text-xs font-semibold text-[var(--accent-solid)]">
                         Maosh
                       </span>
                     </div>
-                    <p className="text-sm font-bold text-[#0A7C9F]">
+                    <p className="text-sm font-bold text-[var(--accent-solid)]">
                       {selectedJob.salaryFrom && selectedJob.salaryTo
                         ? `${Number(selectedJob.salaryFrom).toLocaleString()} – ${Number(selectedJob.salaryTo).toLocaleString()} ${selectedJob.currency || 'USD'}`
                         : selectedJob.salaryFrom
@@ -1535,7 +1535,7 @@ export default function GlobalApplyPage() {
               <div className="px-6 pb-6 pt-3">
                 <button
                   onClick={handleSelectJob}
-                  className="w-full py-3.5 bg-[#0A7C9F] text-white font-semibold rounded-xl hover:bg-[#09627E] transition-colors active:scale-[0.98] flex items-center justify-center gap-2 text-[15px]"
+                  className="w-full py-3.5 bg-[var(--accent-solid)] text-white font-semibold rounded-xl hover:bg-[#09627E] transition-colors active:scale-[0.98] flex items-center justify-center gap-2 text-[15px]"
                 >
                   Ushbu ishni tanlash
                 </button>
@@ -1555,7 +1555,7 @@ export default function GlobalApplyPage() {
             <div className="mt-6 mb-5">
               <div className="bg-white rounded-xl px-4 py-3 border border-[#E7EBEE]">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-[#EFFBFF] rounded-lg flex items-center justify-center text-[#0A7C9F] flex-shrink-0">
+                  <div className="w-8 h-8 bg-[#EFFBFF] rounded-lg flex items-center justify-center text-[var(--accent-solid)] flex-shrink-0">
                     <svg
                       className="w-4 h-4"
                       fill="none"
@@ -1590,14 +1590,14 @@ export default function GlobalApplyPage() {
               >
                 <div className="p-4 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE]">
                   <label className="block text-sm font-medium text-[#3F4A54] mb-3">
-                    Sudlanganmisiz? <span className="text-red-500">*</span>
+                    Sudlanganmisiz? <span className="text-[var(--econ-negative)]">*</span>
                   </label>
                   <div className="flex gap-3">
                     <label
                       className={`flex-1 flex items-center justify-center py-3 rounded-xl border-2 cursor-pointer transition-colors font-medium ${
                         form3.watch('criminalRecord') === 'yoq'
-                          ? 'border-[#0A7C9F] bg-[#EFFBFF] text-[#0A7C9F]'
-                          : 'border-[#E7EBEE] bg-white text-[#3F4A54] hover:border-[#0A7C9F]/40'
+                          ? 'border-[var(--accent-solid)] bg-[#EFFBFF] text-[var(--accent-solid)]'
+                          : 'border-[#E7EBEE] bg-white text-[#3F4A54] hover:border-[var(--accent-solid)]/40'
                       }`}
                     >
                       <input
@@ -1611,8 +1611,8 @@ export default function GlobalApplyPage() {
                     <label
                       className={`flex-1 flex items-center justify-center py-3 rounded-xl border-2 cursor-pointer transition-colors font-medium ${
                         form3.watch('criminalRecord') === 'ha'
-                          ? 'border-[#0A7C9F] bg-[#EFFBFF] text-[#0A7C9F]'
-                          : 'border-[#E7EBEE] bg-white text-[#3F4A54] hover:border-[#0A7C9F]/40'
+                          ? 'border-[var(--accent-solid)] bg-[#EFFBFF] text-[var(--accent-solid)]'
+                          : 'border-[#E7EBEE] bg-white text-[#3F4A54] hover:border-[var(--accent-solid)]/40'
                       }`}
                     >
                       <input
@@ -1625,7 +1625,7 @@ export default function GlobalApplyPage() {
                     </label>
                   </div>
                   {form3.formState.errors.criminalRecord && (
-                    <p className="text-red-500 text-xs mt-2">
+                    <p className="text-[var(--econ-negative)] text-xs mt-2">
                       {form3.formState.errors.criminalRecord.message}
                     </p>
                   )}
@@ -1644,13 +1644,13 @@ export default function GlobalApplyPage() {
                     <div key={q.id} className="space-y-2">
                       <label className="block text-sm font-medium text-[#3F4A54]">
                         <span className="flex items-start gap-2">
-                          <span className="w-5 h-5 bg-[#EFFBFF] rounded text-[#0A7C9F] flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+                          <span className="w-5 h-5 bg-[#EFFBFF] rounded text-[var(--accent-solid)] flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
                             {index + 1}
                           </span>
                           <span>
                             {q.question}
                             {q.isRequired && (
-                              <span className="text-red-500 ml-1">*</span>
+                              <span className="text-[var(--econ-negative)] ml-1">*</span>
                             )}
                           </span>
                         </span>
@@ -1661,7 +1661,7 @@ export default function GlobalApplyPage() {
                           type={q.fieldType === 'number' ? 'number' : 'text'}
                           {...form3.register(`answers.${q.id}`)}
                           placeholder="Javobingizni kiriting..."
-                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]"
+                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]"
                         />
                       )}
 
@@ -1669,7 +1669,7 @@ export default function GlobalApplyPage() {
                         <div className="relative">
                           <select
                             {...form3.register(`answers.${q.id}`)}
-                            className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] transition-[border-color,box-shadow] appearance-none cursor-pointer"
+                            className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] transition-[border-color,box-shadow] appearance-none cursor-pointer"
                           >
                             <option value="">Tanlang...</option>
                             {(q.options || []).map((opt: string, i: number) => (
@@ -1710,8 +1710,8 @@ export default function GlobalApplyPage() {
                                 key={i}
                                 className={`flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-colors ${
                                   isChecked
-                                    ? 'bg-[#EFFBFF] border-[#0A7C9F] shadow-sm'
-                                    : 'bg-[#F9FAFB] border-[#E7EBEE] hover:border-[#0A7C9F]/50'
+                                    ? 'bg-[#EFFBFF] border-[var(--accent-solid)] shadow-sm'
+                                    : 'bg-[#F9FAFB] border-[#E7EBEE] hover:border-[var(--accent-solid)]/50'
                                 }`}
                               >
                                 <input
@@ -1735,7 +1735,7 @@ export default function GlobalApplyPage() {
                                         a.filter((v: string) => v !== opt),
                                       );
                                   }}
-                                  className="w-5 h-5 text-[#0A7C9F] border-[#C8D0D7] rounded focus:ring-[#0A7C9F]"
+                                  className="w-5 h-5 text-[var(--accent-solid)] border-[#C8D0D7] rounded focus:ring-[var(--accent-solid)]"
                                 />
                                 <span className="text-[#3F4A54] text-sm">
                                   {opt}
@@ -1747,7 +1747,7 @@ export default function GlobalApplyPage() {
                             const val = form3.watch(`answers.${q.id}`);
                             const count = Array.isArray(val) ? val.length : 0;
                             return count > 0 ? (
-                              <p className="text-xs text-[#0A7C9F] font-medium pl-1">
+                              <p className="text-xs text-[var(--accent-solid)] font-medium pl-1">
                                 {count} ta tanlangan
                               </p>
                             ) : null;
@@ -1759,7 +1759,7 @@ export default function GlobalApplyPage() {
                         <input
                           type="date"
                           {...form3.register(`answers.${q.id}`)}
-                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] transition-[border-color,box-shadow]"
+                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] transition-[border-color,box-shadow]"
                         />
                       )}
 
@@ -1771,7 +1771,7 @@ export default function GlobalApplyPage() {
                             if (file)
                               form3.setValue(`answers.${q.id}`, file.name);
                           }}
-                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] transition-[border-color,box-shadow] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#0A7C9F] file:text-white file:font-medium file:cursor-pointer"
+                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] transition-[border-color,box-shadow] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[var(--accent-solid)] file:text-white file:font-medium file:cursor-pointer"
                         />
                       )}
 
@@ -1788,7 +1788,7 @@ export default function GlobalApplyPage() {
                           {...form3.register(`answers.${q.id}`)}
                           placeholder="Javobingizni kiriting..."
                           rows={3}
-                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow] resize-none"
+                          className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow] resize-none"
                         />
                       )}
                     </div>
@@ -1798,7 +1798,7 @@ export default function GlobalApplyPage() {
                     <div className="text-center py-4">
                       <div className="w-14 h-14 mx-auto mb-3 bg-[#EFFBFF] rounded-full flex items-center justify-center">
                         <svg
-                          className="w-7 h-7 text-[#0A7C9F]"
+                          className="w-7 h-7 text-[var(--accent-solid)]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={1.5}
@@ -1819,7 +1819,7 @@ export default function GlobalApplyPage() {
                       <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                         <span className="flex items-center gap-2">
                           <svg
-                            className="w-4 h-4 text-[#0A7C9F]"
+                            className="w-4 h-4 text-[var(--accent-solid)]"
                             fill="none"
                             stroke="currentColor"
                             strokeWidth={2}
@@ -1838,7 +1838,7 @@ export default function GlobalApplyPage() {
                         {...form3.register('answers.additionalInfo')}
                         placeholder="O'zingiz haqingizda qo'shimcha ma'lumot yozing..."
                         rows={4}
-                        className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow] resize-none"
+                        className="w-full px-4 py-3 bg-[#F9FAFB] rounded-xl border border-[#E7EBEE] focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow] resize-none"
                       />
                     </div>
                   </div>
@@ -1849,23 +1849,23 @@ export default function GlobalApplyPage() {
                       <input
                         type="checkbox"
                         {...form3.register('agreeTerms')}
-                        className="w-5 h-5 text-[#0A7C9F] border-[#C8D0D7] rounded focus:ring-[#0A7C9F]"
+                        className="w-5 h-5 text-[var(--accent-solid)] border-[#C8D0D7] rounded focus:ring-[var(--accent-solid)]"
                       />
                     </div>
                     <span className="text-sm text-[#6B7681]">
                       Men{' '}
-                      <a href="#" className="text-[#0A7C9F] underline">
+                      <a href="#" className="text-[var(--accent-solid)] underline">
                         foydalanish shartlari
                       </a>{' '}
                       va{' '}
-                      <a href="#" className="text-[#0A7C9F] underline">
+                      <a href="#" className="text-[var(--accent-solid)] underline">
                         maxfiylik siyosati
                       </a>{' '}
                       bilan tanishdim va roziman
                     </span>
                   </label>
                   {form3.formState.errors.agreeTerms && (
-                    <p className="text-red-500 text-xs mt-1">
+                    <p className="text-[var(--econ-negative)] text-xs mt-1">
                       {form3.formState.errors.agreeTerms.message}
                     </p>
                   )}
@@ -1900,7 +1900,7 @@ export default function GlobalApplyPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 py-4 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#0A7C9F]/25 transition active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex-1 py-4 bg-gradient-to-r from-[var(--accent-solid)] to-[var(--accent-primary)] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[var(--accent-solid)]/25 transition active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {loading ? (
                       <>

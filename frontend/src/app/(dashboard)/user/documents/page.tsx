@@ -63,13 +63,13 @@ interface TemplateDocument {
 }
 
 const statusConfig = {
-  pending: { label: 'Tekshirilmoqda', color: 'text-amber-500', icon: Clock },
+  pending: { label: 'Tekshirilmoqda', color: 'text-[var(--warning)]', icon: Clock },
   approved: {
     label: 'Tasdiqlangan',
-    color: 'text-emerald-500',
+    color: 'text-[var(--econ-positive)]',
     icon: CheckCircle2,
   },
-  rejected: { label: 'Rad etilgan', color: 'text-red-500', icon: XCircle },
+  rejected: { label: 'Rad etilgan', color: 'text-[var(--econ-negative)]', icon: XCircle },
 };
 
 export default function UserDocumentsPage() {
@@ -242,13 +242,13 @@ export default function UserDocumentsPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-amber-500/[0.04] to-orange-500/[0.02]" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-orange-500/[0.03] to-amber-500/[0.01]" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-[var(--warning)]/[0.04] to-[var(--warning)]/[0.02]" />
+        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-[var(--warning)]/[0.03] to-[var(--warning)]/[0.01]" />
 
         <div className="relative px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 ring-2 ring-amber-500/10 flex-shrink-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[var(--warning)] to-[var(--warning)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--warning)]/40 flex-shrink-0">
                 <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
               </div>
               <div className="min-w-0">
@@ -277,13 +277,13 @@ export default function UserDocumentsPage() {
             value: documents.length,
             color: 'text-[var(--text-primary)]',
           },
-          { label: 'Kutilmoqda', value: pendingCount, color: 'text-amber-500' },
+          { label: 'Kutilmoqda', value: pendingCount, color: 'text-[var(--warning)]' },
           {
             label: 'Tasdiqlangan',
             value: approvedCount,
-            color: 'text-emerald-500',
+            color: 'text-[var(--econ-positive)]',
           },
-          { label: 'Rad etilgan', value: rejectedCount, color: 'text-red-500' },
+          { label: 'Rad etilgan', value: rejectedCount, color: 'text-[var(--econ-negative)]' },
         ].map((stat) => (
           <div
             key={stat.label}
@@ -336,7 +336,7 @@ export default function UserDocumentsPage() {
             <div className="space-y-3">
               {requiredDocs.length === 0 ? (
                 <div className="text-center py-12">
-                  <FileCheck className="h-10 w-10 text-emerald-500 mx-auto mb-3" />
+                  <FileCheck className="h-10 w-10 text-[var(--econ-positive)] mx-auto mb-3" />
                   <p className="text-sm font-medium text-[var(--text-primary)]">
                     Barcha hujjatlar yuklangan
                   </p>
@@ -361,12 +361,12 @@ export default function UserDocumentsPage() {
                           <div
                             className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
                               reqDoc.isUploaded
-                                ? 'bg-emerald-500/10'
+                                ? 'bg-[var(--success-soft)]'
                                 : 'bg-[var(--bg-surface)]'
                             }`}
                           >
                             {reqDoc.isUploaded ? (
-                              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                              <CheckCircle2 className="h-4 w-4 text-[var(--econ-positive)]" />
                             ) : (
                               <Upload className="h-4 w-4 text-[var(--text-muted)]" />
                             )}
@@ -377,7 +377,7 @@ export default function UserDocumentsPage() {
                                 {reqDoc.name}
                               </p>
                               {reqDoc.isRequired ? (
-                                <span className="text-[9px] font-bold text-red-500 uppercase">
+                                <span className="text-[9px] font-bold text-[var(--econ-negative)] uppercase">
                                   Majburiy
                                 </span>
                               ) : (
@@ -397,7 +397,7 @@ export default function UserDocumentsPage() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 download
-                                className="inline-flex items-center gap-1.5 mt-1.5 text-[11px] text-blue-500 hover:text-blue-600 transition-colors"
+                                className="inline-flex items-center gap-1.5 mt-1.5 text-[11px] text-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-colors"
                               >
                                 <ArrowDownToLine className="h-3 w-3" />
                                 Namunani yuklab olish
@@ -406,7 +406,7 @@ export default function UserDocumentsPage() {
                           </div>
                         </div>
                         {reqDoc.isUploaded ? (
-                          <span className="text-xs font-medium text-emerald-500">
+                          <span className="text-xs font-medium text-[var(--econ-positive)]">
                             Yuklangan
                           </span>
                         ) : (
@@ -536,10 +536,10 @@ export default function UserDocumentsPage() {
                           </div>
                         </div>
                         {doc.status === 'rejected' && doc.rejectionReason && (
-                          <div className="mt-3 p-2.5 bg-red-500/5 rounded-lg border border-red-500/15">
+                          <div className="mt-3 p-2.5 bg-[var(--error-soft)] rounded-lg border border-[var(--error)]/40">
                             <div className="flex items-start gap-2">
-                              <CornerDownRight className="h-3 w-3 text-red-500 mt-0.5 flex-shrink-0" />
-                              <p className="text-xs text-red-500/80">
+                              <CornerDownRight className="h-3 w-3 text-[var(--econ-negative)] mt-0.5 flex-shrink-0" />
+                              <p className="text-xs text-[var(--econ-negative)]">
                                 {doc.rejectionReason}
                               </p>
                             </div>
@@ -655,7 +655,7 @@ export default function UserDocumentsPage() {
             <div className="p-4 border border-[var(--border-primary)] bg-[var(--bg-surface)] rounded-lg">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  <CheckCircle2 className="h-4 w-4 text-[var(--econ-positive)]" />
                   <div>
                     <p className="text-sm font-medium text-[var(--text-primary)] truncate max-w-[140px] sm:max-w-[200px]">
                       {selectedFile.name}
@@ -667,7 +667,7 @@ export default function UserDocumentsPage() {
                 </div>
                 <button
                   onClick={() => setSelectedFile(null)}
-                  className="p-1 rounded text-[var(--text-dim)] hover:text-red-500 transition-colors"
+                  className="p-1 rounded text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors"
                   aria-label="Faylni olib tashlash"
                 >
                   <X className="h-4 w-4" />
@@ -677,7 +677,7 @@ export default function UserDocumentsPage() {
                 <div className="mt-3">
                   <div className="h-1 bg-[var(--bg-card)] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-emerald-500 rounded-full transition-[width] duration-300"
+                      className="h-full bg-[var(--success-soft)] rounded-full transition-[width] duration-300"
                       style={{ width: `${uploadProgress}%` }}
                     />
                   </div>
@@ -700,9 +700,9 @@ export default function UserDocumentsPage() {
           )}
 
           {uploadError && (
-            <div className="p-3 bg-red-500/5 border border-red-500/15 rounded-lg flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0" />
-              <span className="text-sm text-red-500">{uploadError}</span>
+            <div className="p-3 bg-[var(--error-soft)] border border-[var(--error)]/40 rounded-lg flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 text-[var(--econ-negative)] flex-shrink-0" />
+              <span className="text-sm text-[var(--econ-negative)]">{uploadError}</span>
             </div>
           )}
 

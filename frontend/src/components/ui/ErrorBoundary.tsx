@@ -38,8 +38,8 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-[50vh] flex items-center justify-center p-8">
           <div className="text-center max-w-md">
-            <div className="w-16 h-16 rounded-2xl bg-rose-500/10 flex items-center justify-center mx-auto mb-4 border border-rose-500/20">
-              <AlertTriangle className="w-8 h-8 text-rose-400" />
+            <div className="w-16 h-16 rounded-2xl bg-[var(--error-soft)] flex items-center justify-center mx-auto mb-4 border border-[var(--error)]/40">
+              <AlertTriangle className="w-8 h-8 text-[var(--econ-negative)]" />
             </div>
             <h2
               className="text-lg font-semibold mb-2"

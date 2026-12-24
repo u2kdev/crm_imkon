@@ -151,37 +151,37 @@ const STATUS_CONFIG: Record<
 > = {
   ringing: {
     label: 'rop_calls_status_ringing',
-    cls: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800',
+    cls: 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/40 dark:bg-[var(--warning-soft)] dark:text-[var(--warning)] dark:border-[var(--warning)]/40',
     icon: <Phone className="w-3.5 h-3.5" />,
   },
   answered: {
     label: 'rop_calls_status_answered',
-    cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:border-emerald-800',
+    cls: 'bg-[var(--success-soft)] text-[var(--econ-positive)] border-[var(--success)]/40 dark:bg-[var(--success-soft)] dark:text-[var(--econ-positive)] dark:border-[var(--success)]/40',
     icon: <PhoneCall className="w-3.5 h-3.5" />,
   },
   missed: {
     label: 'rop_calls_status_missed',
-    cls: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800',
+    cls: 'bg-[var(--error-soft)] text-[var(--econ-negative)] border-[var(--error)]/40 dark:bg-[var(--error-soft)] dark:text-[var(--econ-negative)] dark:border-[var(--error)]/40',
     icon: <PhoneMissed className="w-3.5 h-3.5" />,
   },
   busy: {
     label: 'rop_calls_status_busy',
-    cls: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-300 dark:border-orange-800',
+    cls: 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/40 dark:bg-[var(--warning-soft)] dark:text-[var(--warning)] dark:border-[var(--warning)]/40',
     icon: <PhoneOff className="w-3.5 h-3.5" />,
   },
   no_answer: {
     label: 'rop_calls_status_no_answer',
-    cls: 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800/40 dark:text-slate-400 dark:border-slate-700',
+    cls: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-primary)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-secondary)] dark:border-[var(--border-primary)]',
     icon: <PhoneOff className="w-3.5 h-3.5" />,
   },
   failed: {
     label: 'rop_calls_status_failed',
-    cls: 'bg-red-50 text-red-600 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800',
+    cls: 'bg-[var(--error-soft)] text-[var(--econ-negative)] border-[var(--error)]/40 dark:bg-[var(--error-soft)] dark:text-[var(--econ-negative)] dark:border-[var(--error)]/40',
     icon: <AlertCircle className="w-3.5 h-3.5" />,
   },
   cancelled: {
     label: 'rop_calls_status_cancelled',
-    cls: 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800/40 dark:text-slate-400 dark:border-slate-700',
+    cls: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-primary)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-secondary)] dark:border-[var(--border-primary)]',
     icon: <XCircle className="w-3.5 h-3.5" />,
   },
 };
@@ -189,15 +189,15 @@ const STATUS_CONFIG: Record<
 const CALLBACK_CONFIG: Record<string, { label: string; cls: string }> = {
   pending: {
     label: 'rop_calls_cb_pending',
-    cls: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800',
+    cls: 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/40 dark:bg-[var(--warning-soft)] dark:text-[var(--warning)] dark:border-[var(--warning)]/40',
   },
   called_back: {
     label: 'rop_calls_cb_called_back',
-    cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:border-emerald-800',
+    cls: 'bg-[var(--success-soft)] text-[var(--econ-positive)] border-[var(--success)]/40 dark:bg-[var(--success-soft)] dark:text-[var(--econ-positive)] dark:border-[var(--success)]/40',
   },
   not_needed: {
     label: 'rop_calls_cb_not_needed',
-    cls: 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800/40 dark:text-slate-400 dark:border-slate-700',
+    cls: 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-primary)] dark:bg-[var(--bg-surface)] dark:text-[var(--text-secondary)] dark:border-[var(--border-primary)]',
   },
 };
 
@@ -213,7 +213,7 @@ function StatCard({
   bg: string;
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-5 shadow-sm hover:shadow-md transition-shadow">
+    <div className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-white dark:bg-[var(--bg-surface)] p-5 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-center gap-4">
         <div
           className={`w-12 h-12 rounded-xl flex items-center justify-center ${bg} shadow-sm`}
@@ -221,10 +221,10 @@ function StatCard({
           {icon}
         </div>
         <div>
-          <p className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+          <p className="text-2xl font-bold text-[var(--text-secondary)] dark:text-white tracking-tight">
             {value}
           </p>
-          <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mt-0.5">
+          <p className="text-xs font-medium text-[var(--text-secondary)] dark:text-[var(--text-secondary)] mt-0.5">
             {label}
           </p>
         </div>
@@ -422,14 +422,14 @@ export default function RopCallHistoryPage() {
     <div className="space-y-6 max-w-[1600px] mx-auto">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg ">
             <Headphones className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+            <h1 className="text-2xl font-bold text-[var(--text-secondary)] dark:text-white tracking-tight">
               {t('rop_calls_title')}
                 </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-sm text-[var(--text-secondary)] dark:text-[var(--text-secondary)] mt-0.5">
               {t('rop_calls_subtitle')}
                 </p>
           </div>
@@ -440,7 +440,7 @@ export default function RopCallHistoryPage() {
             fetchStats();
             fetchMissed();
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750 transition shadow-sm hover:shadow-md"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-white dark:bg-[var(--bg-surface)] border border-[var(--border-primary)] dark:border-[var(--border-primary)] text-[var(--text-secondary)] dark:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--bg-surface)] transition shadow-sm hover:shadow-md"
         >
           <RefreshCw className="w-4 h-4" /> {t('rop_calls_refresh')}
         </button>
@@ -448,51 +448,51 @@ export default function RopCallHistoryPage() {
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <StatCard
-            icon={<Phone className="w-5 h-5 text-blue-600" />}
+            icon={<Phone className="w-5 h-5 text-[var(--accent-primary)]" />}
             label={t('rop_calls_stat_total')}
             value={stats.total}
-            bg="bg-blue-100 dark:bg-blue-900/30"
+            bg="bg-[var(--accent-muted)] dark:bg-[var(--accent-muted)]"
           />
           <StatCard
-            icon={<PhoneCall className="w-5 h-5 text-emerald-600" />}
+            icon={<PhoneCall className="w-5 h-5 text-[var(--econ-positive)]" />}
             label={t('rop_calls_stat_answered')}
             value={stats.answered}
-            bg="bg-emerald-100 dark:bg-emerald-900/30"
+            bg="bg-[var(--success-soft)] dark:bg-[var(--success-soft)]"
           />
           <StatCard
-            icon={<PhoneMissed className="w-5 h-5 text-red-500" />}
+            icon={<PhoneMissed className="w-5 h-5 text-[var(--econ-negative)]" />}
             label={t('rop_calls_stat_missed')}
             value={stats.missed}
-            bg="bg-red-100 dark:bg-red-900/30"
+            bg="bg-[var(--error-soft)] dark:bg-[var(--error-soft)]"
           />
           <StatCard
-            icon={<ArrowDownLeft className="w-5 h-5 text-indigo-600" />}
+            icon={<ArrowDownLeft className="w-5 h-5 text-[var(--accent-primary)]" />}
             label={t('rop_calls_stat_incoming')}
             value={stats.incoming}
-            bg="bg-indigo-100 dark:bg-indigo-900/30"
+            bg="bg-[var(--accent-muted)] dark:bg-[var(--accent-muted)]"
           />
           <StatCard
-            icon={<ArrowUpRight className="w-5 h-5 text-violet-600" />}
+            icon={<ArrowUpRight className="w-5 h-5 text-[var(--accent-primary)]" />}
             label={t('rop_calls_stat_outgoing')}
             value={stats.outgoing}
-            bg="bg-violet-100 dark:bg-violet-900/30"
+            bg="bg-[var(--accent-muted)] dark:bg-[var(--accent-muted)]"
           />
           <StatCard
-            icon={<Timer className="w-5 h-5 text-purple-600" />}
+            icon={<Timer className="w-5 h-5 text-[var(--accent-primary)]" />}
             label={t('rop_calls_stat_avg')}
             value={fmtDur(stats.avgDuration)}
-            bg="bg-purple-100 dark:bg-purple-900/30"
+            bg="bg-[var(--accent-muted)] dark:bg-[var(--accent-muted)]"
           />
         </div>
       )}
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden">
-        <div className="flex border-b border-gray-100 dark:border-gray-800 px-2 pt-2">
+      <div className="bg-white dark:bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] shadow-sm overflow-hidden">
+        <div className="flex border-b border-[var(--border-primary)] dark:border-[var(--border-primary)] px-2 pt-2">
           <button
             onClick={() => setActiveTab('all')}
             className={`flex items-center gap-2.5 px-5 py-3 text-sm font-semibold rounded-t-xl transition ${
               activeTab === 'all'
-                ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-b-2 border-blue-500'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                ? 'bg-[var(--accent-muted)] dark:bg-[var(--accent-muted)] text-[var(--accent-primary)] dark:text-[var(--accent-primary)] border-b-2 border-[var(--accent-primary)]/40'
+                : 'text-[var(--text-secondary)] dark:text-[var(--text-secondary)] hover:text-[var(--text-secondary)] dark:hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--bg-surface)]'
             }`}
           >
             <Phone className="w-4 h-4" />
@@ -500,8 +500,8 @@ export default function RopCallHistoryPage() {
               <span
               className={`px-2.5 py-0.5 text-xs font-bold rounded-full ${
                 activeTab === 'all'
-                  ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-500'
+                  ? 'bg-[var(--accent-muted)] dark:bg-[var(--accent-muted)] text-[var(--accent-primary)] dark:text-[var(--accent-primary)]'
+                  : 'bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] text-[var(--text-secondary)]'
               }`}
             >
               {callsTotal}
@@ -511,8 +511,8 @@ export default function RopCallHistoryPage() {
             onClick={() => setActiveTab('missed')}
             className={`flex items-center gap-2.5 px-5 py-3 text-sm font-semibold rounded-t-xl transition ${
               activeTab === 'missed'
-                ? 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border-b-2 border-red-500'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+                ? 'bg-[var(--error-soft)] dark:bg-[var(--error-soft)] text-[var(--econ-negative)] dark:text-[var(--econ-negative)] border-b-2 border-[var(--error)]/40'
+                : 'text-[var(--text-secondary)] dark:text-[var(--text-secondary)] hover:text-[var(--text-secondary)] dark:hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--bg-surface)]'
             }`}
           >
             <PhoneMissed className="w-4 h-4" />
@@ -521,8 +521,8 @@ export default function RopCallHistoryPage() {
               <span
                 className={`px-2.5 py-0.5 text-xs font-bold rounded-full ${
                   activeTab === 'missed'
-                    ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300'
-                    : 'bg-red-50 dark:bg-red-900/30 text-red-500'
+                    ? 'bg-[var(--error-soft)] dark:bg-[var(--error-soft)] text-[var(--econ-negative)] dark:text-[var(--econ-negative)]'
+                    : 'bg-[var(--error-soft)] dark:bg-[var(--error-soft)] text-[var(--econ-negative)]'
                 }`}
               >
                 {missedTotal}
@@ -534,19 +534,19 @@ export default function RopCallHistoryPage() {
           <div className="p-5">
             <div className="flex flex-wrap gap-3 mb-5">
               <div className="relative flex-1 min-w-[240px]">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" />
                 <input
                   type="text"
                   placeholder={t('rop_calls_search_ph')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-11 pr-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition"
+                  className="w-full pl-11 pr-4 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] text-[var(--text-secondary)] dark:text-white placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
                 />
               </div>
               <select
                 value={operatorFilter}
                 onChange={(e) => setOperatorFilter(e.target.value)}
-                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition"
+                className="px-4 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] text-[var(--text-secondary)] dark:text-white cursor-pointer hover:border-[var(--border-primary)] dark:hover:border-[var(--border-primary)] transition"
               >
                 <option value="">{t('rop_calls_all_operators')}</option>
                 {operators.map((o) => (
@@ -558,7 +558,7 @@ export default function RopCallHistoryPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition"
+                className="px-4 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] text-[var(--text-secondary)] dark:text-white cursor-pointer hover:border-[var(--border-primary)] dark:hover:border-[var(--border-primary)] transition"
               >
                 <option value="">{t('rop_calls_all_statuses')}</option>
                 <option value="answered">{t('rop_calls_status_answered')}</option>
@@ -571,7 +571,7 @@ export default function RopCallHistoryPage() {
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition"
+                className="px-4 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] text-[var(--text-secondary)] dark:text-white cursor-pointer hover:border-[var(--border-primary)] dark:hover:border-[var(--border-primary)] transition"
               >
                 <option value="">{t('rop_calls_all_types')}</option>
                 <option value="incoming">{t('rop_calls_type_incoming')}</option>
@@ -580,7 +580,7 @@ export default function RopCallHistoryPage() {
               <select
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
-                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition"
+                className="px-4 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] text-[var(--text-secondary)] dark:text-white cursor-pointer hover:border-[var(--border-primary)] dark:hover:border-[var(--border-primary)] transition"
               >
                 <option value="all">{t('rop_calls_all_time')}</option>
                 <option value="today">{t('rop_calls_today')}</option>
@@ -592,49 +592,49 @@ export default function RopCallHistoryPage() {
             {callsLoading ? (
               <div className="flex flex-col items-center justify-center py-24 gap-3">
                 <LoadingSpinner />
-                <p className="text-sm text-gray-400">{t('rop_calls_loading')}</p>
+                <p className="text-sm text-[var(--text-secondary)]">{t('rop_calls_loading')}</p>
               </div>
             ) : calls.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-24 gap-3">
-                <div className="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                  <Phone className="w-7 h-7 text-gray-300 dark:text-gray-600" />
+                <div className="w-16 h-16 rounded-2xl bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] flex items-center justify-center">
+                  <Phone className="w-7 h-7 text-[var(--text-primary)] dark:text-[var(--text-secondary)]" />
                 </div>
-                <p className="text-gray-500 dark:text-gray-400 font-medium">
+                <p className="text-[var(--text-secondary)] dark:text-[var(--text-secondary)] font-medium">
                   {t('rop_calls_not_found')}
                 </p>
-                <p className="text-xs text-gray-400 dark:text-gray-500">
+                <p className="text-xs text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
                   {t('rop_calls_filter_change')}
                 </p>
               </div>
             ) : (
               <>
-                <div className="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+                <div className="rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] overflow-hidden">
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="bg-gray-50/80 dark:bg-gray-800/60">
-                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        <tr className="bg-[var(--bg-surface)] dark:bg-[var(--bg-surface)]">
+                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-[var(--text-secondary)] dark:text-[var(--text-secondary)] uppercase tracking-wider">
                             Vaqt
                           </th>
-                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-[var(--text-secondary)] dark:text-[var(--text-secondary)] uppercase tracking-wider">
                             Tur
                           </th>
-                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-[var(--text-secondary)] dark:text-[var(--text-secondary)] uppercase tracking-wider">
                             Holat
                           </th>
-                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-[var(--text-secondary)] dark:text-[var(--text-secondary)] uppercase tracking-wider">
                             Operator
                           </th>
-                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-[var(--text-secondary)] dark:text-[var(--text-secondary)] uppercase tracking-wider">
                             Abonent
                           </th>
-                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-[var(--text-secondary)] dark:text-[var(--text-secondary)] uppercase tracking-wider">
                             Davomiylik
                           </th>
-                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-[var(--text-secondary)] dark:text-[var(--text-secondary)] uppercase tracking-wider">
                             Audio yozuv
                           </th>
-                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                          <th className="px-4 py-3.5 text-left text-xs font-semibold text-[var(--text-secondary)] dark:text-[var(--text-secondary)] uppercase tracking-wider">
                             Izoh
                           </th>
                         </tr>
@@ -657,24 +657,24 @@ export default function RopCallHistoryPage() {
                           return (
                             <tr
                               key={c.id}
-                              className="hover:bg-blue-50/30 dark:hover:bg-gray-800/30 transition-colors"
+                              className="hover:bg-[var(--accent-muted)] dark:hover:bg-[var(--bg-surface)] transition-colors"
                             >
                               <td className="px-4 py-3.5">
-                                <div className="text-sm font-medium text-gray-900 dark:text-white">
+                                <div className="text-sm font-medium text-[var(--text-secondary)] dark:text-white">
                                   {fmtDate(c.createdAt)}
                                 </div>
-                                <div className="text-xs text-gray-400 mt-0.5">
+                                <div className="text-xs text-[var(--text-secondary)] mt-0.5">
                                   {fmtTime(c.createdAt)}
                                 </div>
                               </td>
                               <td className="px-4 py-3.5">
                                 {c.type === 'incoming' ? (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 border border-blue-100 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-[var(--accent-muted)] text-[var(--accent-primary)] border border-[var(--accent-primary)]/40 dark:bg-[var(--accent-muted)] dark:text-[var(--accent-primary)] dark:border-[var(--accent-primary)]/40">
                                     <ArrowDownLeft className="w-3.5 h-3.5" />{' '}
                                     {t('rop_calls_type_incoming')}
               </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-300 dark:border-emerald-800">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-[var(--success-soft)] text-[var(--econ-positive)] border border-[var(--success)]/40 dark:bg-[var(--success-soft)] dark:text-[var(--econ-positive)] dark:border-[var(--success)]/40">
                                     <ArrowUpRight className="w-3.5 h-3.5" />{' '}
                                     {t('rop_calls_type_outgoing')}
               </span>
@@ -690,7 +690,7 @@ export default function RopCallHistoryPage() {
                               <td className="px-4 py-3.5">
                                 {operName ? (
                                   <div className="flex items-center gap-2.5">
-                                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center text-white text-xs font-bold shadow-sm">
                                       {operName
                                         .split(' ')
                                         .map((w: string) => w[0])
@@ -698,33 +698,33 @@ export default function RopCallHistoryPage() {
                                         .slice(0, 2)
                                         .toUpperCase()}
                                     </div>
-                                    <span className="text-sm text-gray-800 dark:text-gray-200 font-medium truncate max-w-[120px]">
+                                    <span className="text-sm text-[var(--text-secondary)] dark:text-[var(--text-primary)] font-medium truncate max-w-[120px]">
                                       {operName}
                                     </span>
                                   </div>
                                 ) : (
-                                  <span className="text-xs text-gray-400 italic">
+                                  <span className="text-xs text-[var(--text-secondary)] italic">
                                     {t('rop_calls_unassigned')}
             </span>
                                 )}
                               </td>
                               <td className="px-4 py-3.5">
                                 <div
-                                  className={`text-sm font-semibold ${isUnknownPhone(c.leadPhone) ? 'text-gray-400 dark:text-gray-500 italic' : 'text-gray-900 dark:text-white'}`}
+                                  className={`text-sm font-semibold ${isUnknownPhone(c.leadPhone) ? 'text-[var(--text-secondary)] dark:text-[var(--text-secondary)] italic' : 'text-[var(--text-secondary)] dark:text-white'}`}
                                 >
                                   {fmtPhone(c.leadPhone)}
                                 </div>
                                 {leadName && (
-                                  <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate max-w-[180px]">
+                                  <div className="text-xs text-[var(--text-secondary)] dark:text-[var(--text-secondary)] mt-0.5 truncate max-w-[180px]">
                                     {leadName}
                                   </div>
                                 )}
                               </td>
                               <td className="px-4 py-3.5">
                                 <span
-                                  className={`inline-flex items-center gap-1.5 text-sm font-mono ${c.duration > 0 ? 'text-gray-800 dark:text-gray-200' : 'text-gray-400'}`}
+                                  className={`inline-flex items-center gap-1.5 text-sm font-mono ${c.duration > 0 ? 'text-[var(--text-secondary)] dark:text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'}`}
                                 >
-                                  <Timer className="w-3.5 h-3.5 text-gray-400" />
+                                  <Timer className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                                   {fmtDur(c.duration)}
                                 </span>
                               </td>
@@ -738,13 +738,13 @@ export default function RopCallHistoryPage() {
                                     />
                                   </div>
                                 ) : (
-                                  <span className="text-xs text-gray-300 dark:text-gray-600">
+                                  <span className="text-xs text-[var(--text-primary)] dark:text-[var(--text-secondary)]">
                                     —
                                   </span>
                                 )}
                               </td>
                               <td className="px-4 py-3.5">
-                                <span className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[120px] block">
+                                <span className="text-xs text-[var(--text-secondary)] dark:text-[var(--text-secondary)] truncate max-w-[120px] block">
                                   {c.comment || '—'}
                                 </span>
                               </td>
@@ -756,8 +756,8 @@ export default function RopCallHistoryPage() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between mt-5">
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    <span className="font-semibold text-gray-700 dark:text-gray-300">
+                  <p className="text-sm text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
+                    <span className="font-semibold text-[var(--text-secondary)] dark:text-[var(--text-primary)]">
                       {(callsPage - 1) * limit + 1}–
                       {Math.min(callsPage * limit, callsTotal)}
                     </span>{' '}
@@ -767,19 +767,19 @@ export default function RopCallHistoryPage() {
                     <button
                       onClick={() => setCallsPage((p) => Math.max(1, p - 1))}
                       disabled={callsPage <= 1}
-                      className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 disabled:opacity-30 hover:bg-gray-50 dark:hover:bg-gray-750 transition shadow-sm disabled:shadow-none"
+                      className="p-2.5 rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-white dark:bg-[var(--bg-surface)] disabled:opacity-30 hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--bg-surface)] transition shadow-sm disabled:shadow-none"
                     >
-                      <ChevronLeft className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                      <ChevronLeft className="w-4 h-4 text-[var(--text-secondary)] dark:text-[var(--text-secondary)]" />
                     </button>
-                    <span className="px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 min-w-[70px] text-center">
+                    <span className="px-4 py-2 text-sm font-semibold text-[var(--text-secondary)] dark:text-[var(--text-primary)] bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] min-w-[70px] text-center">
                       {callsPage} / {tp}
                     </span>
                     <button
                       onClick={() => setCallsPage((p) => Math.min(tp, p + 1))}
                       disabled={callsPage >= tp}
-                      className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 disabled:opacity-30 hover:bg-gray-50 dark:hover:bg-gray-750 transition shadow-sm disabled:shadow-none"
+                      className="p-2.5 rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-white dark:bg-[var(--bg-surface)] disabled:opacity-30 hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--bg-surface)] transition shadow-sm disabled:shadow-none"
                     >
-                      <ChevronRight className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                      <ChevronRight className="w-4 h-4 text-[var(--text-secondary)] dark:text-[var(--text-secondary)]" />
                     </button>
                   </div>
                 </div>
@@ -793,7 +793,7 @@ export default function RopCallHistoryPage() {
               <select
                 value={callbackFilter}
                 onChange={(e) => setCallbackFilter(e.target.value)}
-                className="px-4 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white cursor-pointer hover:border-gray-300 dark:hover:border-gray-600 transition"
+                className="px-4 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] text-[var(--text-secondary)] dark:text-white cursor-pointer hover:border-[var(--border-primary)] dark:hover:border-[var(--border-primary)] transition"
               >
                 <option value="">{t('rop_calls_all_callbacks')}</option>
                 <option value="pending">{t('rop_calls_cb_pending')}</option>
@@ -801,7 +801,7 @@ export default function RopCallHistoryPage() {
               </select>
               <button
                 onClick={fetchMissed}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750 transition shadow-sm"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-white dark:bg-[var(--bg-surface)] border border-[var(--border-primary)] dark:border-[var(--border-primary)] text-[var(--text-secondary)] dark:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--bg-surface)] transition shadow-sm"
               >
                 <RefreshCw className="w-4 h-4" /> {t('rop_calls_refresh')}
               </button>
@@ -810,17 +810,17 @@ export default function RopCallHistoryPage() {
             {missedLoading ? (
               <div className="flex flex-col items-center justify-center py-24 gap-3">
                 <LoadingSpinner />
-                <p className="text-sm text-gray-400">{t('rop_calls_loading')}</p>
+                <p className="text-sm text-[var(--text-secondary)]">{t('rop_calls_loading')}</p>
               </div>
             ) : missedCalls.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-24 gap-3">
-                <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center">
-                  <CheckCircle2 className="w-7 h-7 text-emerald-400" />
+                <div className="w-16 h-16 rounded-2xl bg-[var(--success-soft)] dark:bg-[var(--success-soft)] flex items-center justify-center">
+                  <CheckCircle2 className="w-7 h-7 text-[var(--econ-positive)]" />
                 </div>
-                <p className="text-gray-500 dark:text-gray-400 font-medium">
+                <p className="text-[var(--text-secondary)] dark:text-[var(--text-secondary)] font-medium">
                   {t('rop_calls_no_missed')}
                 </p>
-                <p className="text-xs text-gray-400 dark:text-gray-500">
+                <p className="text-xs text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
                   {t('rop_calls_all_answered')}
                 </p>
               </div>
@@ -847,19 +847,19 @@ export default function RopCallHistoryPage() {
                       key={c.id}
                       className={`group relative rounded-2xl border transition hover:shadow-md ${
                         isPending
-                          ? 'border-amber-200 dark:border-amber-800/60 bg-gradient-to-r from-amber-50/80 to-white dark:from-amber-900/10 dark:to-gray-900'
+                          ? 'border-[var(--warning)]/40 dark:border-[var(--warning)]/40 bg-gradient-to-r from-[var(--warning)] to-white dark:from-[var(--warning)] dark:to-gray-900'
                           : isDone
-                            ? 'border-emerald-200 dark:border-emerald-800/60 bg-gradient-to-r from-emerald-50/60 to-white dark:from-emerald-900/10 dark:to-gray-900'
-                            : 'border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900'
+                            ? 'border-[var(--success)]/40 dark:border-[var(--success)]/40 bg-gradient-to-r from-[var(--success)] to-white dark:from-[var(--success)] dark:to-gray-900'
+                            : 'border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-white dark:bg-[var(--bg-surface)]'
                       }`}
                     >
                       <div className="flex items-center gap-4 p-5">
                         <div
                           className={`flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center shadow-sm ${
                             isPending
-                              ? 'bg-gradient-to-br from-red-400 to-red-600'
+                              ? 'bg-gradient-to-br from-[var(--error)] to-[var(--error)]'
                               : isDone
-                                ? 'bg-gradient-to-br from-emerald-400 to-emerald-600'
+                                ? 'bg-gradient-to-br from-[var(--success)] to-[var(--success)]'
                                 : 'bg-gradient-to-br from-gray-300 to-gray-500'
                           }`}
                         >
@@ -868,17 +868,17 @@ export default function RopCallHistoryPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-3 flex-wrap">
                             <span
-                              className={`text-base font-bold ${isUnknownPhone(c.leadPhone) ? 'text-gray-400 italic' : 'text-gray-900 dark:text-white'}`}
+                              className={`text-base font-bold ${isUnknownPhone(c.leadPhone) ? 'text-[var(--text-secondary)] italic' : 'text-[var(--text-secondary)] dark:text-white'}`}
                             >
                               {fmtPhone(c.leadPhone)}
                             </span>
                             {leadName && (
-                              <span className="text-sm text-gray-500 dark:text-gray-400">
+                              <span className="text-sm text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
                                 — {leadName}
                               </span>
                             )}
                             {assignedOperator && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--accent-muted)] text-[var(--accent-primary)] border border-[var(--accent-primary)]/40">
                                 <Headphones className="w-3 h-3" />
                                 {assignedOperator}
                               </span>
@@ -896,19 +896,19 @@ export default function RopCallHistoryPage() {
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-4 mt-2 text-xs text-gray-500 dark:text-gray-400">
+                          <div className="flex items-center gap-4 mt-2 text-xs text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
                             <span className="flex items-center gap-1.5">
                               <Clock className="w-3.5 h-3.5" />
                               {fmtDate(c.createdAt)} {fmtTime(c.createdAt)}
                             </span>
-                            <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-600" />
-                            <span className="text-gray-400">
+                            <span className="w-1 h-1 rounded-full bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)]" />
+                            <span className="text-[var(--text-secondary)]">
                               {timeAgo(c.createdAt)}
                             </span>
                             {c.callbackAt && isDone && (
                               <>
-                                <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-600" />
-                                <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 font-medium">
+                                <span className="w-1 h-1 rounded-full bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)]" />
+                                <span className="text-[var(--econ-positive)] dark:text-[var(--econ-positive)] flex items-center gap-1.5 font-medium">
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   {t('rop_calls_cb_called_back')}: {fmtDate(c.callbackAt)}{' '}
                                   {fmtTime(c.callbackAt)}
@@ -924,7 +924,7 @@ export default function RopCallHistoryPage() {
                             !isUnknownPhone(c.leadPhone) && (
                               <button
                                 onClick={() => callBack(c)}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white transition shadow-md shadow-emerald-500/20 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-95"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-[var(--success)] to-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] text-white transition shadow-md  hover:shadow-lg hover: active:scale-95"
                               >
                                 <PhoneForwarded className="w-4 h-4" />{' '}
                                 {t('rop_calls_connect')}
@@ -934,12 +934,12 @@ export default function RopCallHistoryPage() {
                             <button
                               onClick={() => markCb(c.id)}
                               disabled={cbLoadingId === c.id}
-                              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-750 disabled:opacity-40 transition shadow-sm"
+                              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-white dark:bg-[var(--bg-surface)] text-[var(--text-secondary)] dark:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--bg-surface)] disabled:opacity-40 transition shadow-sm"
                             >
                               {cbLoadingId === c.id ? (
                                 <LoadingSpinner />
                               ) : (
-                                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                                <CheckCircle2 className="w-4 h-4 text-[var(--econ-positive)]" />
                               )}
                               {t('rop_calls_mark_connected')}
       </button>
@@ -951,8 +951,8 @@ export default function RopCallHistoryPage() {
                 })}
                 {missedTotal > limit && (
                   <div className="flex items-center justify-between pt-4">
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      <span className="font-semibold text-gray-700 dark:text-gray-300">
+                    <p className="text-sm text-[var(--text-secondary)] dark:text-[var(--text-secondary)]">
+                      <span className="font-semibold text-[var(--text-secondary)] dark:text-[var(--text-primary)]">
                         {missedTotal}
                       </span>{' '}
                       {t('rop_calls_pagination')}
@@ -961,11 +961,11 @@ export default function RopCallHistoryPage() {
                       <button
                         onClick={() => setMissedPage((p) => Math.max(1, p - 1))}
                         disabled={missedPage <= 1}
-                        className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 disabled:opacity-30 hover:bg-gray-50 dark:hover:bg-gray-750 transition shadow-sm"
+                        className="p-2.5 rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-white dark:bg-[var(--bg-surface)] disabled:opacity-30 hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--bg-surface)] transition shadow-sm"
                       >
-                        <ChevronLeft className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                        <ChevronLeft className="w-4 h-4 text-[var(--text-secondary)] dark:text-[var(--text-secondary)]" />
                       </button>
-                      <span className="px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 min-w-[70px] text-center">
+                      <span className="px-4 py-2 text-sm font-semibold text-[var(--text-secondary)] dark:text-[var(--text-primary)] bg-[var(--bg-elevated)] dark:bg-[var(--bg-surface)] rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] min-w-[70px] text-center">
                         {missedPage} / {mtp}
                       </span>
                       <button
@@ -973,9 +973,9 @@ export default function RopCallHistoryPage() {
                           setMissedPage((p) => Math.min(mtp, p + 1))
                         }
                         disabled={missedPage >= mtp}
-                        className="p-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 disabled:opacity-30 hover:bg-gray-50 dark:hover:bg-gray-750 transition shadow-sm"
+                        className="p-2.5 rounded-xl border border-[var(--border-primary)] dark:border-[var(--border-primary)] bg-white dark:bg-[var(--bg-surface)] disabled:opacity-30 hover:bg-[var(--bg-elevated)] dark:hover:bg-[var(--bg-surface)] transition shadow-sm"
                       >
-                        <ChevronRight className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                        <ChevronRight className="w-4 h-4 text-[var(--text-secondary)] dark:text-[var(--text-secondary)]" />
                       </button>
                     </div>
                   </div>

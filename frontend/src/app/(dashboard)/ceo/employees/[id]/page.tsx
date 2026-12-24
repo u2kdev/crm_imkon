@@ -19,25 +19,25 @@ import {
 
 /* в”Ђв”Ђ Config в”Ђв”Ђ */
 const ROLE_CONFIG: Record<string, { label: string; accent: string; icon: any; desc: string }> = {
-  ceo:      { label: 'CEO',      accent: '#E25B55', icon: Crown,      desc: 'Bosh direktor' },
-  rop:      { label: 'ROP',      accent: '#22C4EE', icon: Shield,     desc: "Savdo bo'limi rahbari" },
-  admin:    { label: 'Admin',    accent: '#2FAE6E', icon: Settings,   desc: 'Hujjatlar boshqaruvi' },
-  operator: { label: 'Operator', accent: '#8FA1B3', icon: Headphones, desc: 'Mijozlar bilan ishlash' },
+  ceo:      { label: 'CEO',      accent: 'var(--econ-negative)', icon: Crown,      desc: 'Bosh direktor' },
+  rop:      { label: 'ROP',      accent: 'var(--accent-primary)', icon: Shield,     desc: "Savdo bo'limi rahbari" },
+  admin:    { label: 'Admin',    accent: 'var(--econ-positive)', icon: Settings,   desc: 'Hujjatlar boshqaruvi' },
+  operator: { label: 'Operator', accent: 'var(--text-muted)', icon: Headphones, desc: 'Mijozlar bilan ishlash' },
 };
 
 const STATUS_MAP: Record<string, { label: string; color: string }> = {
-  new:                   { label: 'Yangi',              color: '#22C4EE' },
-  assigned_to_operator:  { label: 'Operatorga',         color: '#7094B8' },
-  no_answer:             { label: "Javob yo'q",         color: '#8FA1B3' },
-  reprocess:             { label: 'Qayta ishlash',      color: '#7094B8' },
-  blocked:               { label: 'Bloklangan',         color: '#6b7280' },
-  success_by_operator:   { label: 'Operator tasdiqladi', color: '#55D4F6' },
-  assigned_to_admin:     { label: 'Adminga',            color: '#0D9DC7' },
-  assigned_to_rop:       { label: 'ROPga',              color: '#0A7C9F' },
-  in_progress:           { label: 'Jarayonda',          color: '#0A7C9F' },
-  waiting_documents:     { label: 'Hujjat kutilmoqda',  color: '#8FA1B3' },
-  reject_by_admin:       { label: 'Admin rad etdi',     color: '#E25B55' },
-  successfully:          { label: 'Muvaffaqiyatli',     color: '#2FAE6E' },
+  new:                   { label: 'Yangi',              color: 'var(--accent-primary)' },
+  assigned_to_operator:  { label: 'Operatorga',         color: 'var(--text-secondary)' },
+  no_answer:             { label: "Javob yo'q",         color: 'var(--text-muted)' },
+  reprocess:             { label: 'Qayta ishlash',      color: 'var(--text-secondary)' },
+  blocked:               { label: 'Bloklangan',         color: 'var(--text-secondary)' },
+  success_by_operator:   { label: 'Operator tasdiqladi', color: 'var(--accent-primary-hover)' },
+  assigned_to_admin:     { label: 'Adminga',            color: 'var(--accent-primary)' },
+  assigned_to_rop:       { label: 'ROPga',              color: 'var(--accent-solid)' },
+  in_progress:           { label: 'Jarayonda',          color: 'var(--accent-solid)' },
+  waiting_documents:     { label: 'Hujjat kutilmoqda',  color: 'var(--text-muted)' },
+  reject_by_admin:       { label: 'Admin rad etdi',     color: 'var(--econ-negative)' },
+  successfully:          { label: 'Muvaffaqiyatli',     color: 'var(--econ-positive)' },
   cancelled:             { label: 'Bekor qilingan',     color: '#98A2AB' },
 };
 
@@ -173,7 +173,7 @@ export default function EmployeeDetailPage() {
 
   /* Chart data */
   const pieData = Object.entries(leadsByStatus || {}).filter(([, v]) => (v as number) > 0)
-    .map(([k, v]) => ({ name: STATUS_MAP[k]?.label || k, value: v as number, color: STATUS_MAP[k]?.color || '#6b7280' }));
+    .map(([k, v]) => ({ name: STATUS_MAP[k]?.label || k, value: v as number, color: STATUS_MAP[k]?.color || 'var(--text-secondary)' }));
   const areaData = (monthlyChart || []).map((m: any) => ({
     name: m.month?.split('-')[1] ? `${m.month.split('-')[1]}-oy` : m.month,
     total: m.total, success: m.successful,
@@ -228,7 +228,7 @@ export default function EmployeeDetailPage() {
             <div className="flex-1 min-w-0 pb-0.5">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)] leading-tight">{name}</h2>
-                <span className={`w-2 h-2 rounded-full ${employee.isActive ? 'bg-emerald-500' : 'bg-gray-400'}`} />
+                <span className={`w-2 h-2 rounded-full ${employee.isActive ? 'bg-[var(--success-soft)]' : 'bg-[var(--bg-elevated)]'}`} />
               </div>
               <p className="text-xs text-[var(--text-dim)] mt-0.5">{rc.desc}</p>
             </div>
@@ -236,11 +236,11 @@ export default function EmployeeDetailPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-6 gap-y-2.5 text-[12px]">
             {[
-              { icon: Mail, label: employee.email || '—', color: 'text-blue-400' },
-              { icon: Phone, label: employee.phone || '—', color: 'text-emerald-400' },
-              { icon: DollarSign, label: employee.salary ? `${Number(employee.salary).toLocaleString()} so'm` : '—', color: 'text-amber-400' },
-              { icon: Calendar, label: employee.createdAt ? new Date(employee.createdAt).toLocaleDateString('uz-UZ') : '—', color: 'text-purple-400' },
-              { icon: Clock, label: `${days} kun`, color: 'text-cyan-400' },
+              { icon: Mail, label: employee.email || '—', color: 'text-[var(--accent-primary)]' },
+              { icon: Phone, label: employee.phone || '—', color: 'text-[var(--econ-positive)]' },
+              { icon: DollarSign, label: employee.salary ? `${Number(employee.salary).toLocaleString()} so'm` : '—', color: 'text-[var(--warning)]' },
+              { icon: Calendar, label: employee.createdAt ? new Date(employee.createdAt).toLocaleDateString('uz-UZ') : '—', color: 'text-[var(--accent-primary)]' },
+              { icon: Clock, label: `${days} kun`, color: 'text-[var(--accent-primary)]' },
             ].map((item, i) => (
               <div key={i} className="flex items-center gap-2 text-[var(--text-muted)] truncate">
                 <item.icon className={`w-3.5 h-3.5 ${item.color} flex-shrink-0`} />
@@ -249,7 +249,7 @@ export default function EmployeeDetailPage() {
             ))}
             {employee.supervisor && (
               <div className="flex items-center gap-2 text-[var(--text-muted)] truncate">
-                <Shield className="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" />
+                <Shield className="w-3.5 h-3.5 text-[var(--accent-primary)] flex-shrink-0" />
                 <span className="truncate">{employee.supervisor.firstName} {employee.supervisor.lastName}</span>
               </div>
             )}
@@ -260,11 +260,11 @@ export default function EmployeeDetailPage() {
       {/* в”Ђв”Ђ Stats Grid в”Ђв”Ђ */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <Stat label="Jami" value={stats?.totalLeads || 0} />
-        <Stat label="Oylik" value={stats?.monthlyLeads || 0} accent="#22C4EE" />
-        <Stat label="Muvaffaqiyatli" value={stats?.successfulLeads || 0} accent="#2FAE6E" />
-        <Stat label="Rad etilgan" value={stats?.rejectedLeads || 0} accent="#E25B55" />
-        <Stat label="Jarayonda" value={stats?.inProgressLeads || 0} accent="#8FA1B3" />
-        <Stat label="Konversiya" value={`${conv}%`} accent={conv >= 50 ? '#2FAE6E' : conv >= 25 ? '#8FA1B3' : '#E25B55'}
+        <Stat label="Oylik" value={stats?.monthlyLeads || 0} accent="var(--accent-primary)" />
+        <Stat label="Muvaffaqiyatli" value={stats?.successfulLeads || 0} accent="var(--econ-positive)" />
+        <Stat label="Rad etilgan" value={stats?.rejectedLeads || 0} accent="var(--econ-negative)" />
+        <Stat label="Jarayonda" value={stats?.inProgressLeads || 0} accent="var(--text-muted)" />
+        <Stat label="Konversiya" value={`${conv}%`} accent={conv >= 50 ? 'var(--econ-positive)' : conv >= 25 ? 'var(--text-muted)' : 'var(--econ-negative)'}
           sub={conv >= 50 ? 'Yaxshi' : conv >= 25 ? "O'rtacha" : 'Past'} />
       </div>
 
@@ -275,8 +275,8 @@ export default function EmployeeDetailPage() {
             {employee.subordinates.map((sub: any) => (
               <div key={sub.id} className="flex items-center gap-3 p-2.5 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
                 onClick={() => router.push(`/ceo/employees/${sub.id}`)}>
-                <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0">
-                  <Headphones className="w-3.5 h-3.5 text-amber-500" />
+                <div className="w-8 h-8 rounded-lg bg-[var(--warning-soft)] flex items-center justify-center flex-shrink-0">
+                  <Headphones className="w-3.5 h-3.5 text-[var(--warning)]" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium text-[var(--text-primary)] truncate">{sub.firstName} {sub.lastName}</p>
@@ -293,10 +293,10 @@ export default function EmployeeDetailPage() {
       {role === 'admin' && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {[
-            { key: 'waiting_documents', label: 'Hujjat kutilmoqda', color: '#8FA1B3' },
-            { key: 'in_progress', label: 'Jarayonda', color: '#0D9DC7' },
-            { key: 'successfully', label: 'Muvaffaqiyatli', color: '#2FAE6E' },
-            { key: 'reject_by_admin', label: 'Rad etilgan', color: '#E25B55' },
+            { key: 'waiting_documents', label: 'Hujjat kutilmoqda', color: 'var(--text-muted)' },
+            { key: 'in_progress', label: 'Jarayonda', color: 'var(--accent-primary)' },
+            { key: 'successfully', label: 'Muvaffaqiyatli', color: 'var(--econ-positive)' },
+            { key: 'reject_by_admin', label: 'Rad etilgan', color: 'var(--econ-negative)' },
           ].map(item => (
             <div key={item.key} className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] text-center">
               <p className="text-2xl font-bold" style={{ color: item.color }}>
@@ -317,20 +317,20 @@ export default function EmployeeDetailPage() {
               <AreaChart data={areaData}>
                 <defs>
                   <linearGradient id="gTotal" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#22C4EE" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#22C4EE" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--accent-primary)" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="var(--accent-primary)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="gSuccess" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2FAE6E" stopOpacity={0.15} />
-                    <stop offset="95%" stopColor="#2FAE6E" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--econ-positive)" stopOpacity={0.15} />
+                    <stop offset="95%" stopColor="var(--econ-positive)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border-primary)" opacity={0.3} vertical={false} />
                 <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'var(--text-dim)' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 10, fill: 'var(--text-dim)' }} axisLine={false} tickLine={false} allowDecimals={false} width={28} />
                 <Tooltip contentStyle={tipStyle} />
-                <Area type="monotone" dataKey="total" name="Jami" stroke="#22C4EE" fill="url(#gTotal)" strokeWidth={2} dot={false} />
-                <Area type="monotone" dataKey="success" name="Muvaffaqiyatli" stroke="#2FAE6E" fill="url(#gSuccess)" strokeWidth={2} dot={false} />
+                <Area type="monotone" dataKey="total" name="Jami" stroke="var(--accent-primary)" fill="url(#gTotal)" strokeWidth={2} dot={false} />
+                <Area type="monotone" dataKey="success" name="Muvaffaqiyatli" stroke="var(--econ-positive)" fill="url(#gSuccess)" strokeWidth={2} dot={false} />
               </AreaChart>
             </ResponsiveContainer>
           ) : (
@@ -384,7 +384,7 @@ export default function EmployeeDetailPage() {
         <Section title="So'nggi lidlar">
           <div className="space-y-1 max-h-[340px] overflow-y-auto">
             {recentLeads && recentLeads.length > 0 ? recentLeads.map((lead: any) => {
-              const s = STATUS_MAP[lead.status] || { label: lead.status, color: '#6b7280' };
+              const s = STATUS_MAP[lead.status] || { label: lead.status, color: 'var(--text-secondary)' };
               return (
                 <div key={lead.id} className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-[var(--bg-hover)] transition-colors">
                   <div className="w-7 h-7 rounded-md flex items-center justify-center text-[9px] font-bold text-white flex-shrink-0"
@@ -414,7 +414,7 @@ export default function EmployeeDetailPage() {
             {recentActivity && recentActivity.length > 0 ? recentActivity.map((act: any, i: number) => {
               const isLogin = act.action === 'login' || act.action === 'logout';
               const isStatusChange = act.action === 'status_change';
-              const iconColor = isLogin ? 'text-blue-400 bg-blue-500/10' : isStatusChange ? 'text-amber-400 bg-amber-500/10' : 'text-emerald-400 bg-emerald-500/10';
+              const iconColor = isLogin ? 'text-[var(--accent-primary)] bg-[var(--accent-muted)]' : isStatusChange ? 'text-[var(--warning)] bg-[var(--warning-soft)]' : 'text-[var(--econ-positive)] bg-[var(--success-soft)]';
               const IconComp = isLogin ? User : isStatusChange ? RefreshCw : Activity;
               return (
                 <div key={act.id || i} className="flex items-start gap-2.5 p-2 rounded-lg hover:bg-[var(--bg-hover)] transition-colors">

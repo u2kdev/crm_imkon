@@ -178,11 +178,11 @@ export default function AdminDocumentTypesPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-violet-500/[0.04] to-purple-500/[0.02]" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-[var(--accent-primary)]/[0.04] to-[var(--accent-primary)]/[0.02]" />
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 ring-2 ring-violet-500/10">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
                 <FolderOpen className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -212,7 +212,7 @@ export default function AdminDocumentTypesPage() {
       </div>
       <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-primary)] p-4">
         <div className="flex items-start gap-3">
-          <AlertCircle className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
+          <AlertCircle className="h-4 w-4 text-[var(--accent-primary)] mt-0.5 flex-shrink-0" />
           <p className="text-xs text-[var(--text-muted)] leading-relaxed">
             Bu yerda qo&apos;shilgan hujjat turlari foydalanuvchilar panelidagi
             &quot;Kerakli hujjatlar&quot; bo&apos;limida ko&apos;rinadi. Har bir
@@ -264,8 +264,8 @@ export default function AdminDocumentTypesPage() {
                   )}
                   {dt.templateFileUrl && (
                     <div className="flex items-center gap-2 mt-1.5">
-                      <File className="h-3 w-3 text-blue-500" />
-                      <span className="text-[11px] text-blue-500 truncate max-w-[200px]">
+                      <File className="h-3 w-3 text-[var(--accent-primary)]" />
+                      <span className="text-[11px] text-[var(--accent-primary)] truncate max-w-[200px]">
                         {dt.templateFileName}
                       </span>
                       <span className="text-[10px] text-[var(--text-dim)]">
@@ -275,14 +275,14 @@ export default function AdminDocumentTypesPage() {
                         href={getFileUrl(dt.templateFileUrl)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[var(--text-dim)] hover:text-blue-500 transition-colors"
+                        className="text-[var(--text-dim)] hover:text-[var(--accent-primary)] transition-colors"
                         aria-label="Shablonni yuklab olish"
                       >
                         <Download className="h-3 w-3" />
                       </a>
                       <button
                         onClick={() => handleDeleteTemplate(dt.id)}
-                        className="text-[var(--text-dim)] hover:text-red-500 transition-colors"
+                        className="text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors"
                         aria-label="Shablonni o'chirish"
                       >
                         <X className="h-3 w-3" />
@@ -292,7 +292,7 @@ export default function AdminDocumentTypesPage() {
                 </div>
                 <div className="w-20 flex justify-center">
                   {dt.isRequired ? (
-                    <span className="flex items-center gap-1 text-xs text-emerald-500">
+                    <span className="flex items-center gap-1 text-xs text-[var(--econ-positive)]">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Ha
                     </span>
@@ -307,8 +307,8 @@ export default function AdminDocumentTypesPage() {
                     onClick={() => toggleActive(dt)}
                     className={`px-2 py-1 rounded text-[10px] font-semibold transition-colors ${
                       dt.isActive
-                        ? 'bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20'
-                        : 'bg-red-500/10 text-red-500 hover:bg-red-500/20'
+                        ? 'bg-[var(--success-soft)] text-[var(--econ-positive)] hover:bg-[var(--success-soft)]'
+                        : 'bg-[var(--error-soft)] text-[var(--econ-negative)] hover:bg-[var(--error-soft)]'
                     }`}
                   >
                     {dt.isActive ? 'Faol' : "O'chiq"}
@@ -324,7 +324,7 @@ export default function AdminDocumentTypesPage() {
                   </button>
                   <button
                     onClick={() => setShowDeleteConfirm(dt.id)}
-                    className="p-2 rounded-lg text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/5 transition-colors"
+                    className="p-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition-colors"
                     title="O'chirish"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -373,7 +373,7 @@ export default function AdminDocumentTypesPage() {
                 type="checkbox"
                 checked={formIsRequired}
                 onChange={(e) => setFormIsRequired(e.target.checked)}
-                className="w-4 h-4 rounded border-[var(--border-primary)] text-blue-500 focus:ring-blue-500"
+                className="w-4 h-4 rounded border-[var(--border-primary)] text-[var(--accent-primary)] focus:ring-[var(--accent-primary)]/40"
               />
               <span className="text-sm text-[var(--text-secondary)]">
                 Majburiy hujjat
@@ -395,14 +395,14 @@ export default function AdminDocumentTypesPage() {
             {formFile ? (
               <div className="p-3 border border-[var(--border-primary)] bg-[var(--bg-surface)] rounded-lg flex items-center justify-between">
                 <div className="flex items-center gap-2 min-w-0">
-                  <File className="h-4 w-4 text-blue-500 flex-shrink-0" />
+                  <File className="h-4 w-4 text-[var(--accent-primary)] flex-shrink-0" />
                   <span className="text-sm text-[var(--text-primary)] truncate">
                     {formFile.name}
                   </span>
                 </div>
                 <button
                   onClick={() => setFormFile(null)}
-                  className="p-1 text-[var(--text-dim)] hover:text-red-500 transition-colors"
+                  className="p-1 text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -420,7 +420,7 @@ export default function AdminDocumentTypesPage() {
             )}
             {editingType?.templateFileUrl && !formFile && (
               <div className="mt-2 flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                <File className="h-3 w-3 text-blue-500" />
+                <File className="h-3 w-3 text-[var(--accent-primary)]" />
                 <span>Mavjud: {editingType.templateFileName}</span>
               </div>
             )}
@@ -467,7 +467,7 @@ export default function AdminDocumentTypesPage() {
               Bekor qilish
             </Button>
             <Button
-              className="flex-1 bg-red-500 hover:bg-red-600"
+              className="flex-1 bg-[var(--error-soft)] hover:bg-[var(--error-soft)]"
               onClick={() =>
                 showDeleteConfirm && handleDelete(showDeleteConfirm)
               }

@@ -134,12 +134,12 @@ export function ReminderAlert() {
         return (
           <div
             key={reminder.id}
-            className="bg-red-600 text-white px-4 py-3 shadow-lg animate-in slide-in-from-top duration-300"
+            className="bg-[var(--error-soft)] text-white px-4 py-3 shadow-lg animate-in slide-in-from-top duration-300"
           >
             <div className="max-w-[1600px] mx-auto flex items-center gap-3">
               <div className="flex-shrink-0 relative">
                 <Bell className="w-5 h-5 animate-bounce" />
-                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-yellow-400 rounded-full animate-ping" />
+                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-[var(--warning-soft)] rounded-full animate-ping" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -150,11 +150,11 @@ export function ReminderAlert() {
                   </span>
                 </div>
                 {reminder.description && (
-                  <p className="text-xs text-red-100 mt-0.5 truncate">
+                  <p className="text-xs text-[var(--econ-negative)] mt-0.5 truncate">
                     {reminder.description}
                   </p>
                 )}
-                <div className="flex items-center gap-1 text-xs text-red-200 mt-0.5">
+                <div className="flex items-center gap-1 text-xs text-[var(--econ-negative)] mt-0.5">
                   <Clock className="w-3 h-3" />
                   <span>{timeAgoStr}</span>
                 </div>

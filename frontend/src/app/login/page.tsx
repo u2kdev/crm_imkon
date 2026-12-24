@@ -109,11 +109,11 @@ export default function LoginPage() {
       style={{ background: 'var(--bg-primary)' }}
     >
       <div className="hidden lg:flex lg:w-1/2 xl:w-[55%] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800">
+        <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent-primary)] via-[var(--accent-primary)] to-[var(--accent-primary)]">
           <div className="absolute inset-0">
-            <div className="absolute top-16 left-16 w-64 h-64 bg-blue-400/15 rounded-full blur-3xl animate-pulse" />
-            <div className="absolute bottom-20 right-12 w-72 h-72 bg-indigo-400/10 rounded-full blur-3xl" />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 bg-sky-400/10 rounded-full blur-3xl" />
+            <div className="absolute top-16 left-16 w-64 h-64 bg-[var(--accent-muted)] rounded-full blur-3xl animate-pulse" />
+            <div className="absolute bottom-20 right-12 w-72 h-72 bg-[var(--accent-muted)] rounded-full blur-3xl" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 bg-[var(--accent-muted)] rounded-full blur-3xl" />
           </div>
           <div
             className="absolute inset-0 opacity-[0.04]"
@@ -138,7 +138,7 @@ export default function LoginPage() {
           </div>
           <div className="max-w-lg">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-white/10 backdrop-blur-sm rounded-full border border-white/10 mb-4">
-              <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
+              <div className="w-1.5 h-1.5 bg-[var(--success-soft)] rounded-full animate-pulse" />
               <span className="text-[11px] font-medium text-white/80 tracking-wide">
                 Tizim faol ishlayapti
               </span>
@@ -146,7 +146,7 @@ export default function LoginPage() {
 
             <h1 className="text-3xl xl:text-4xl font-bold leading-[1.15] mb-4 tracking-tight">
               Ishonchli va samarali
-              <span className="block bg-gradient-to-r from-sky-200 to-blue-100 bg-clip-text text-transparent">
+              <span className="block bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] bg-clip-text text-transparent">
                 boshqaruv platformasi
               </span>
             </h1>
@@ -173,7 +173,7 @@ export default function LoginPage() {
                   className="bg-white/[0.07] backdrop-blur-sm rounded-xl p-3 border border-white/[0.08] hover:bg-white/[0.1] transition-colors"
                 >
                   <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center mb-2">
-                    <Icon className="h-4 w-4 text-sky-200" />
+                    <Icon className="h-4 w-4 text-[var(--accent-primary)]" />
                   </div>
                   <p className="font-semibold text-xs leading-tight">{label}</p>
                   <p className="text-[10px] text-white/50 mt-0.5">{desc}</p>
@@ -213,7 +213,7 @@ export default function LoginPage() {
         <div className="flex-1 flex items-center justify-center px-6 sm:px-10 lg:px-14 xl:px-16">
           <div className="w-full max-w-[380px]">
             <div className="lg:hidden text-center mb-8">
-              <div className="inline-flex items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl px-4 py-2.5 mb-2 shadow-lg shadow-blue-500/25">
+              <div className="inline-flex items-center justify-center bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] rounded-xl px-4 py-2.5 mb-2 shadow-lg ">
                 <Image
                   src="/logo.svg"
                   alt="IMKON Logo"
@@ -260,16 +260,16 @@ export default function LoginPage() {
                     id="login-identifier"
                     autoComplete="username"
                     placeholder="email@imkon.uz yoki +998 90 123 45 67"
-                    className={`w-full pl-10 pr-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-[var(--border-active)] transition bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
+                    className={`w-full pl-10 pr-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--border-active)] transition bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
                       errors.login
-                        ? 'border-red-500 focus:ring-red-500/40'
+                        ? 'border-[var(--error)]/40 focus:ring-[var(--error)]/40'
                         : 'border-[var(--border-primary)]'
                     }`}
                     {...register('login')}
                   />
                 </div>
                 {errors.login && (
-                  <p className="mt-1 text-[11px] text-red-500">
+                  <p className="mt-1 text-[11px] text-[var(--econ-negative)]">
                     {errors.login.message}
                   </p>
                 )}
@@ -293,9 +293,9 @@ export default function LoginPage() {
                     type={showPassword ? 'text' : 'password'}
                     id="login-password"
                     placeholder="••••••••"
-                    className={`w-full pl-10 pr-11 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-[var(--border-active)] transition bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
+                    className={`w-full pl-10 pr-11 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--border-active)] transition bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
                       errors.password
-                        ? 'border-red-500 focus:ring-red-500/40'
+                        ? 'border-[var(--error)]/40 focus:ring-[var(--error)]/40'
                         : 'border-[var(--border-primary)]'
                     }`}
                     {...register('password')}
@@ -315,7 +315,7 @@ export default function LoginPage() {
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="mt-1 text-[11px] text-red-500">
+                  <p className="mt-1 text-[11px] text-[var(--econ-negative)]">
                     {errors.password.message}
                   </p>
                 )}
@@ -326,7 +326,7 @@ export default function LoginPage() {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-3.5 h-3.5 rounded text-blue-500 focus:ring-blue-500/40 focus:ring-offset-0 transition-colors border-[var(--border-primary)]"
+                    className="w-3.5 h-3.5 rounded text-[var(--accent-primary)] focus:ring-[var(--accent-primary)]/40 focus:ring-offset-0 transition-colors border-[var(--border-primary)]"
                   />
                   <span
                     className="text-xs transition-colors"
@@ -337,7 +337,7 @@ export default function LoginPage() {
                 </label>
                 <a
                   href="#"
-                  className="text-xs text-blue-400 hover:text-blue-300 font-medium transition-colors"
+                  className="text-xs text-[var(--accent-primary)] hover:text-[var(--accent-primary)] font-medium transition-colors"
                 >
                   Parolni unutdingizmi?
                 </a>
@@ -345,7 +345,7 @@ export default function LoginPage() {
               <div className="pt-1">
                 <Button
                   type="submit"
-                  className="w-full py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold rounded-lg shadow-lg shadow-blue-600/25 hover:shadow-blue-700/30 transition duration-200 text-sm"
+                  className="w-full py-2.5 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white font-semibold rounded-lg shadow-lg  hover: transition duration-200 text-sm"
                   isLoading={isLoading}
                 >
                   {isLoading ? 'Kuting...' : 'Kirish'}

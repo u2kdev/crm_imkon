@@ -102,40 +102,40 @@ const PLATFORMS = [
     label: 'Telegram',
     icon: <TelegramIcon className="h-4 w-4" />,
     iconSm: <TelegramIcon className="h-3 w-3" />,
-    color: 'text-sky-400',
-    bg: 'bg-sky-500/10',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
   },
   {
     id: 'instagram',
     label: 'Instagram',
     icon: <InstagramIcon className="h-4 w-4" />,
     iconSm: <InstagramIcon className="h-3 w-3" />,
-    color: 'text-pink-400',
-    bg: 'bg-pink-500/10',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
   },
   {
     id: 'facebook',
     label: 'Facebook',
     icon: <FacebookIcon className="h-4 w-4" />,
     iconSm: <FacebookIcon className="h-3 w-3" />,
-    color: 'text-blue-500',
-    bg: 'bg-blue-500/10',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
   },
   {
     id: 'whatsapp',
     label: 'WhatsApp',
     icon: <WhatsAppIcon className="h-4 w-4" />,
     iconSm: <WhatsAppIcon className="h-3 w-3" />,
-    color: 'text-emerald-400',
-    bg: 'bg-emerald-500/10',
+    color: 'text-[var(--econ-positive)]',
+    bg: 'bg-[var(--success-soft)]',
   },
   {
     id: 'other',
     label: 'Boshqa',
     icon: <LinkChainIcon className="h-4 w-4" />,
     iconSm: <LinkChainIcon className="h-3 w-3" />,
-    color: 'text-gray-400',
-    bg: 'bg-gray-500/10',
+    color: 'text-[var(--text-secondary)]',
+    bg: 'bg-[var(--bg-surface)]',
   },
 ] as const;
 
@@ -153,8 +153,8 @@ const DEFAULT_PLATFORM: PlatformInfo = {
   label: 'Umumiy',
   icon: <LinkChainIcon className="h-4 w-4" />,
   iconSm: <LinkChainIcon className="h-3 w-3" />,
-  color: 'text-gray-400',
-  bg: 'bg-gray-500/10',
+  color: 'text-[var(--text-secondary)]',
+  bg: 'bg-[var(--bg-surface)]',
 };
 
 const getPlatformInfo = (p?: string | null): PlatformInfo =>
@@ -801,8 +801,8 @@ export default function LinksPage() {
         <div
           className={`fixed top-6 right-6 z-[99999] px-5 py-3 rounded-xl shadow-2xl border text-sm font-medium flex items-center gap-2 ${
             toast.type === 'ok'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-              : 'bg-red-500/10 border-red-500/30 text-red-400'
+              ? 'bg-[var(--success-soft)] border-[var(--success)]/40 text-[var(--econ-positive)]'
+              : 'bg-[var(--error-soft)] border-[var(--error)]/40 text-[var(--econ-negative)]'
           }`}
         >
           {toast.type === 'ok' ? (
@@ -839,25 +839,25 @@ export default function LinksPage() {
             label: t('rop_links_total'),
             value: links.length,
             icon: LinkIcon,
-            color: 'text-blue-400',
+            color: 'text-[var(--accent-primary)]',
           },
           {
             label: t('rop_links_active'),
             value: totalActive,
             icon: ToggleRight,
-            color: 'text-emerald-400',
+            color: 'text-[var(--econ-positive)]',
           },
           {
             label: t('rop_links_views'),
             value: totalViews,
             icon: Eye,
-            color: 'text-purple-400',
+            color: 'text-[var(--accent-primary)]',
           },
           {
             label: t('rop_links_apps'),
             value: totalSubmissions,
             icon: Users,
-            color: 'text-amber-400',
+            color: 'text-[var(--warning)]',
           },
         ].map((s) => (
           <div
@@ -933,7 +933,7 @@ export default function LinksPage() {
                         </span>
                       </div>
                       <span
-                        className={`text-xs font-bold ${p.stats.submissions > 0 ? 'text-emerald-400' : 'text-[var(--text-dim)]'}`}
+                        className={`text-xs font-bold ${p.stats.submissions > 0 ? 'text-[var(--econ-positive)]' : 'text-[var(--text-dim)]'}`}
                       >
                         {p.stats.submissions}
                       </span>
@@ -953,14 +953,14 @@ export default function LinksPage() {
           </div>
         </div>
       )}
-      <div className="bg-blue-500/10 rounded-xl p-4 border border-blue-500/20">
+      <div className="bg-[var(--accent-muted)] rounded-xl p-4 border border-[var(--accent-primary)]/40">
         <div className="flex items-start gap-3">
-          <LinkIcon className="h-5 w-5 text-blue-400 mt-0.5 flex-shrink-0" />
+          <LinkIcon className="h-5 w-5 text-[var(--accent-primary)] mt-0.5 flex-shrink-0" />
           <div>
-            <p className="text-sm font-medium text-blue-300">
+            <p className="text-sm font-medium text-[var(--accent-primary)]">
               {t('rop_links_info_title')}
             </p>
-            <p className="text-xs text-blue-400 mt-1">
+            <p className="text-xs text-[var(--accent-primary)] mt-1">
               {t('rop_links_info_desc')}
             </p>
           </div>
@@ -1012,12 +1012,12 @@ export default function LinksPage() {
                   setFilterCountry('');
                   setCountryDropOpen(false);
                 }}
-                className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--bg-surface)] transition text-left ${!filterCountry ? 'text-blue-400 bg-blue-500/5' : 'text-[var(--text-primary)]'}`}
+                className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--bg-surface)] transition text-left ${!filterCountry ? 'text-[var(--accent-primary)] bg-[var(--accent-muted)]' : 'text-[var(--text-primary)]'}`}
               >
                 <Globe className="h-4 w-4 text-[var(--text-dim)]" />
                 {t('rop_links_all_countries')}
                 {!filterCountry && (
-                  <Check className="h-3.5 w-3.5 ml-auto text-blue-400" />
+                  <Check className="h-3.5 w-3.5 ml-auto text-[var(--accent-primary)]" />
                 )}
               </button>
               {countries.map((c) => (
@@ -1027,12 +1027,12 @@ export default function LinksPage() {
                     setFilterCountry(c.id);
                     setCountryDropOpen(false);
                   }}
-                  className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--bg-surface)] transition text-left ${filterCountry === c.id ? 'text-blue-400 bg-blue-500/5' : 'text-[var(--text-primary)]'}`}
+                  className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--bg-surface)] transition text-left ${filterCountry === c.id ? 'text-[var(--accent-primary)] bg-[var(--accent-muted)]' : 'text-[var(--text-primary)]'}`}
                 >
                   <FlagImg name={c.name} code={c.code} size={16} />
                   {c.name}
                   {filterCountry === c.id && (
-                    <Check className="h-3.5 w-3.5 ml-auto text-blue-400" />
+                    <Check className="h-3.5 w-3.5 ml-auto text-[var(--accent-primary)]" />
                   )}
                 </button>
               ))}
@@ -1101,8 +1101,8 @@ export default function LinksPage() {
                       </td>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-2.5">
-                          <div className="h-8 w-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
-                            <Briefcase className="h-4 w-4 text-blue-400" />
+                          <div className="h-8 w-8 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center flex-shrink-0">
+                            <Briefcase className="h-4 w-4 text-[var(--accent-primary)]" />
                           </div>
                           <div>
                             <p className="text-sm font-medium text-[var(--text-primary)] leading-tight">
@@ -1158,7 +1158,7 @@ export default function LinksPage() {
                         {hasMultiple ? (
                           <button
                             onClick={toggleExpand}
-                            className="flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 transition"
+                            className="flex items-center gap-1.5 text-xs text-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition"
                           >
                             <ChevronRight
                               className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
@@ -1167,17 +1167,17 @@ export default function LinksPage() {
                           </button>
                         ) : (
                           <div className="flex items-center gap-2">
-                            <code className="text-xs bg-[var(--bg-surface)] border border-[var(--border-primary)] px-2.5 py-1 rounded-lg font-mono text-blue-400">
+                            <code className="text-xs bg-[var(--bg-surface)] border border-[var(--border-primary)] px-2.5 py-1 rounded-lg font-mono text-[var(--accent-primary)]">
                               {link.code}
                             </code>
                             <button
                               onClick={() => copyToClipboard(link)}
-                              className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
+                              className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition"
                               title="Nusxa olish"
                               aria-label="Nusxalash"
                             >
                               {copiedId === link.id ? (
-                                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                                <Check className="h-3.5 w-3.5 text-[var(--econ-positive)]" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" />
                               )}
@@ -1195,7 +1195,7 @@ export default function LinksPage() {
                       </td>
                       <td className="px-5 py-4 text-center">
                         <span
-                          className={`text-sm font-bold ${group.totalSubmissions > 0 ? 'text-emerald-400' : 'text-[var(--text-dim)]'}`}
+                          className={`text-sm font-bold ${group.totalSubmissions > 0 ? 'text-[var(--econ-positive)]' : 'text-[var(--text-dim)]'}`}
                         >
                           {group.totalSubmissions}
                         </span>
@@ -1210,12 +1210,12 @@ export default function LinksPage() {
                           {toggling === link.id ? (
                             <RefreshCw className="h-4 w-4 animate-spin text-[var(--text-dim)]" />
                           ) : link.isActive ? (
-                            <ToggleRight className="h-5 w-5 text-emerald-400" />
+                            <ToggleRight className="h-5 w-5 text-[var(--econ-positive)]" />
                           ) : (
                             <ToggleLeft className="h-5 w-5 text-[var(--text-dim)]" />
                           )}
                           <span
-                            className={`text-xs font-medium ${link.isActive ? 'text-emerald-400' : 'text-[var(--text-dim)]'}`}
+                            className={`text-xs font-medium ${link.isActive ? 'text-[var(--econ-positive)]' : 'text-[var(--text-dim)]'}`}
                           >
                             {link.isActive ? t('rop_links_status_active') : t('rop_links_status_inactive')}
                           </span>
@@ -1232,7 +1232,7 @@ export default function LinksPage() {
                             <>
                               <button
                                 onClick={() => copyToClipboard(link)}
-                                className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
+                                className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition"
                                 title="Link nusxalash"
                                 aria-label="Nusxalash"
                               >
@@ -1242,7 +1242,7 @@ export default function LinksPage() {
                                 href={`${getBaseUrl()}/apply/${link.code}`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-emerald-400 hover:bg-emerald-500/10 transition"
+                                className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--econ-positive)] hover:bg-[var(--success-soft)] transition"
                                 title="Linkni ochish"
                               >
                                 <ExternalLink className="h-4 w-4" />
@@ -1252,7 +1252,7 @@ export default function LinksPage() {
                           {hasMultiple && (
                             <button
                               onClick={toggleExpand}
-                              className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
+                              className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition"
                               title={isExpanded ? t('rop_links_collapse') : t('rop_links_expand')}
                               aria-label={isExpanded ? t('rop_links_collapse') : t('rop_links_expand')}
                             >
@@ -1263,7 +1263,7 @@ export default function LinksPage() {
                           )}
                           <button
                             onClick={() => setDeleteId(link.id)}
-                            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-red-400 hover:bg-red-500/10 transition"
+                            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition"
                             title="O'chirish"
                             aria-label="O'chirish"
                           >
@@ -1290,17 +1290,17 @@ export default function LinksPage() {
                             <td className="px-5 py-2.5"></td>
                             <td className="px-5 py-2.5">
                               <div className="flex items-center gap-2">
-                                <code className="text-xs bg-[var(--bg-surface)] border border-[var(--border-primary)] px-2 py-0.5 rounded-lg font-mono text-blue-400">
+                                <code className="text-xs bg-[var(--bg-surface)] border border-[var(--border-primary)] px-2 py-0.5 rounded-lg font-mono text-[var(--accent-primary)]">
                                   {pl.code}
                                 </code>
                                 <button
                                   onClick={() => copyToClipboard(pl)}
-                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
+                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition"
                                   title="Nusxa olish"
                                   aria-label="Nusxalash"
                                 >
                                   {copiedId === pl.id ? (
-                                    <Check className="h-3 w-3 text-emerald-400" />
+                                    <Check className="h-3 w-3 text-[var(--econ-positive)]" />
                                   ) : (
                                     <Copy className="h-3 w-3" />
                                   )}
@@ -1314,7 +1314,7 @@ export default function LinksPage() {
                             </td>
                             <td className="px-5 py-2.5 text-center">
                               <span
-                                className={`text-xs font-bold ${(pl.totalSubmissions || 0) > 0 ? 'text-emerald-400' : 'text-[var(--text-dim)]'}`}
+                                className={`text-xs font-bold ${(pl.totalSubmissions || 0) > 0 ? 'text-[var(--econ-positive)]' : 'text-[var(--text-dim)]'}`}
                               >
                                 {pl.totalSubmissions || 0}
                               </span>
@@ -1329,7 +1329,7 @@ export default function LinksPage() {
                                 }
                               >
                                 {pl.isActive ? (
-                                  <ToggleRight className="h-4 w-4 text-emerald-400" />
+                                  <ToggleRight className="h-4 w-4 text-[var(--econ-positive)]" />
                                 ) : (
                                   <ToggleLeft className="h-4 w-4 text-[var(--text-dim)]" />
                                 )}
@@ -1340,7 +1340,7 @@ export default function LinksPage() {
                               <div className="flex items-center justify-end gap-1">
                                 <button
                                   onClick={() => copyToClipboard(pl)}
-                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
+                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition"
                                   title="Nusxalash"
                                   aria-label="Nusxalash"
                                 >
@@ -1350,14 +1350,14 @@ export default function LinksPage() {
                                   href={`${getBaseUrl()}/apply/${pl.code}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-emerald-400 hover:bg-emerald-500/10 transition"
+                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-[var(--econ-positive)] hover:bg-[var(--success-soft)] transition"
                                   title="Ochish"
                                 >
                                   <ExternalLink className="h-3.5 w-3.5" />
                                 </a>
                                 <button
                                   onClick={() => setDeleteId(pl.id)}
-                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-red-400 hover:bg-red-500/10 transition"
+                                  className="p-1 rounded-lg text-[var(--text-dim)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition"
                                   title="O'chirish"
                                   aria-label="O'chirish"
                                 >
@@ -1421,7 +1421,7 @@ export default function LinksPage() {
               onClick={() => setModalMode('new')}
               className={`flex-1 py-2 px-2 rounded-lg text-sm font-medium transition ${
                 modalMode === 'new'
-                  ? 'bg-blue-600 text-white shadow'
+                  ? 'bg-[var(--accent-muted)] text-white shadow'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -1432,7 +1432,7 @@ export default function LinksPage() {
               onClick={() => setModalMode('existing')}
               className={`flex-1 py-2 px-2 rounded-lg text-sm font-medium transition ${
                 modalMode === 'existing'
-                  ? 'bg-blue-600 text-white shadow'
+                  ? 'bg-[var(--accent-muted)] text-white shadow'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -1458,7 +1458,7 @@ export default function LinksPage() {
               }}
               className={`flex-1 py-2 px-2 rounded-lg text-sm font-medium transition ${
                 modalMode === 'global'
-                  ? 'bg-emerald-600 text-white shadow'
+                  ? 'bg-[var(--success-soft)] text-white shadow'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -1514,14 +1514,14 @@ export default function LinksPage() {
                           }}
                           className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--bg-surface)] transition text-left ${
                             newVacForm.countryId === c.id
-                              ? 'text-blue-400 bg-blue-500/5'
+                              ? 'text-[var(--accent-primary)] bg-[var(--accent-muted)]'
                               : 'text-[var(--text-primary)]'
                           }`}
                         >
                           <FlagImg name={c.name} code={c.code} size={16} />
                           {c.name}
                           {newVacForm.countryId === c.id && (
-                            <Check className="h-3.5 w-3.5 ml-auto text-blue-400" />
+                            <Check className="h-3.5 w-3.5 ml-auto text-[var(--accent-primary)]" />
                           )}
                         </button>
                       ))}
@@ -1738,7 +1738,7 @@ export default function LinksPage() {
                         {newVacForm.title}
                       </p>
                       {(newVacForm.salaryFrom || newVacForm.salaryTo) && (
-                        <p className="text-xs text-emerald-400">
+                        <p className="text-xs text-[var(--econ-positive)]">
                           {newVacForm.currency}
                           {newVacForm.salaryFrom || '?'} –{' '}
                           {newVacForm.salaryTo || '?'}
@@ -1792,7 +1792,7 @@ export default function LinksPage() {
                   ))}
                 </select>
                 {activeVacancies.length === 0 && (
-                  <p className="text-xs text-amber-400 mt-1.5 flex items-center gap-1">
+                  <p className="text-xs text-[var(--warning)] mt-1.5 flex items-center gap-1">
                     <AlertCircle className="h-3 w-3" />
                     {t('rop_links_no_vacancies')}
                   </p>
@@ -1910,9 +1910,9 @@ export default function LinksPage() {
           )}
           {modalMode === 'global' && (
             <div className="space-y-4 max-h-[60vh] overflow-y-auto overflow-x-hidden pr-1">
-              <div className="bg-emerald-500/10 rounded-xl p-3 border border-emerald-500/20 flex items-start gap-2.5">
-                <Globe className="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                <p className="text-xs text-emerald-300">
+              <div className="bg-[var(--success-soft)] rounded-xl p-3 border border-[var(--success)]/40 flex items-start gap-2.5">
+                <Globe className="h-4 w-4 text-[var(--econ-positive)] mt-0.5 flex-shrink-0" />
+                <p className="text-xs text-[var(--econ-positive)]">
                   Global link — bitta link orqali ariza beruvchi o&apos;zi ish
                   turini tanlaydi. Ariza sahifasida ish tanlash qo&apos;shiladi.
                 </p>
@@ -1965,14 +1965,14 @@ export default function LinksPage() {
                           }}
                           className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--bg-surface)] transition text-left ${
                             globalForm.countryId === c.id
-                              ? 'text-blue-400 bg-blue-500/5'
+                              ? 'text-[var(--accent-primary)] bg-[var(--accent-muted)]'
                               : 'text-[var(--text-primary)]'
                           }`}
                         >
                           <FlagImg name={c.name} code={c.code} size={16} />
                           {c.name}
                           {globalForm.countryId === c.id && (
-                            <Check className="h-3.5 w-3.5 ml-auto text-blue-400" />
+                            <Check className="h-3.5 w-3.5 ml-auto text-[var(--accent-primary)]" />
                           )}
                         </button>
                       ))}
@@ -2051,7 +2051,7 @@ export default function LinksPage() {
                       className="flex items-center justify-between bg-[var(--bg-surface)] px-3 py-2 rounded-lg border border-[var(--border-primary)] min-w-0"
                     >
                       <span className="text-sm text-[var(--text-primary)] flex items-center gap-2 min-w-0 overflow-hidden">
-                        <span className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+                        <span className="w-5 h-5 rounded-full bg-[var(--success-soft)] text-[var(--econ-positive)] text-[10px] font-bold flex items-center justify-center flex-shrink-0">
                           {i + 1}
                         </span>
                         <span className="truncate">{job}</span>
@@ -2063,7 +2063,7 @@ export default function LinksPage() {
                             jobs: p.jobs.filter((_, idx) => idx !== i),
                           }))
                         }
-                        className="p-1 rounded-lg text-[var(--text-dim)] hover:text-red-400 hover:bg-red-500/10 transition flex-shrink-0 ml-2"
+                        className="p-1 rounded-lg text-[var(--text-dim)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition flex-shrink-0 ml-2"
                         aria-label="O'chirish"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -2100,7 +2100,7 @@ export default function LinksPage() {
                         }));
                       }
                     }}
-                    className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition flex-shrink-0"
+                    className="px-3 py-2 rounded-xl bg-[var(--success-soft)] hover:bg-[var(--success-soft)] text-white text-sm font-medium transition flex-shrink-0"
                     aria-label="Qo'shish"
                   >
                     <Plus className="h-4 w-4" />
@@ -2149,7 +2149,7 @@ export default function LinksPage() {
                 <Button
                   onClick={handleCreateGlobalLink}
                   disabled={isSubmitting || !globalForm.countryId}
-                  className="bg-emerald-600 hover:bg-emerald-700"
+                  className="bg-[var(--success-soft)] hover:bg-[var(--success-soft)]"
                 >
                   {isSubmitting ? (
                     <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
@@ -2169,11 +2169,11 @@ export default function LinksPage() {
         title="Linkni o'chirish"
       >
         <div className="space-y-4">
-          <div className="flex items-start gap-3 bg-red-500/10 rounded-xl p-4 border border-red-500/20">
-            <AlertCircle className="h-5 w-5 text-red-400 flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 bg-[var(--error-soft)] rounded-xl p-4 border border-[var(--error)]/40">
+            <AlertCircle className="h-5 w-5 text-[var(--econ-negative)] flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm text-red-300 font-medium">Diqqat!</p>
-              <p className="text-xs text-red-400 mt-1">
+              <p className="text-sm text-[var(--econ-negative)] font-medium">Diqqat!</p>
+              <p className="text-xs text-[var(--econ-negative)] mt-1">
                 Bu linkni o&apos;chirganingizda, u orqali ariza topshirish
                 imkonsiz bo&apos;ladi.
               </p>
@@ -2185,7 +2185,7 @@ export default function LinksPage() {
             </Button>
             <Button
               onClick={handleDelete}
-              className="bg-red-600 hover:bg-red-700 text-white"
+              className="bg-[var(--error-soft)] hover:bg-[var(--error-soft)] text-white"
             >
               <Trash2 className="h-4 w-4 mr-2" />
               O&apos;chirish
@@ -2238,8 +2238,8 @@ export default function LinksPage() {
                     }}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition flex-shrink-0 ${
                       isCopied
-                        ? 'bg-emerald-500/20 text-emerald-400'
-                        : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-blue-400 border border-[var(--border-primary)]'
+                        ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--accent-primary)] border border-[var(--border-primary)]'
                     }`}
                   >
                     {isCopied ? (

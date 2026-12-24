@@ -724,7 +724,7 @@ export default function CEOKPIPage() {
                             <p className="text-[10px] text-[var(--text-dim)] mt-0.5">
                               {roleLabel}
                               {person.rank <= 3 && (
-                                <Star className="inline h-3 w-3 text-yellow-500 ml-1" />
+                                <Star className="inline h-3 w-3 text-[var(--warning)] ml-1" />
                               )}
                             </p>
                           </div>
@@ -789,7 +789,7 @@ export default function CEOKPIPage() {
                                     type="number"
                                     value={editSalary}
                                     onChange={(e) => setEditSalary(e.target.value)}
-                                    className="w-24 px-2 py-1 text-xs rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    className="w-24 px-2 py-1 text-xs rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-center focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)]/40"
                                     placeholder="Maosh"
                                   />
                                 </div>
@@ -798,7 +798,7 @@ export default function CEOKPIPage() {
                                     type="number"
                                     value={editBonus}
                                     onChange={(e) => setEditBonus(e.target.value)}
-                                    className="w-24 px-2 py-1 text-xs rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    className="w-24 px-2 py-1 text-xs rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-center focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)]/40"
                                     placeholder="Bonus/lid"
                                   />
                                 </div>

@@ -137,13 +137,13 @@ export default function UserProgressPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-blue-500/[0.04] to-sky-500/[0.02]" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-sky-500/[0.03] to-blue-500/[0.01]" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-[var(--accent-primary)]/[0.04] to-[var(--accent-primary)]/[0.02]" />
+        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-[var(--accent-primary)]/[0.03] to-[var(--accent-primary)]/[0.01]" />
 
         <div className="relative px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-blue-500 to-sky-600 flex items-center justify-center shadow-lg shadow-blue-500/20 ring-2 ring-blue-500/10 flex-shrink-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40 flex-shrink-0">
                 <Trophy className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-white" />
               </div>
               <div className="min-w-0">
@@ -195,7 +195,7 @@ export default function UserProgressPage() {
 
         <div className="h-1.5 bg-[var(--bg-surface)] rounded-full overflow-hidden">
           <div
-            className="h-full bg-emerald-500 rounded-full transition-[width] duration-700"
+            className="h-full bg-[var(--success-soft)] rounded-full transition-[width] duration-700"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -205,7 +205,7 @@ export default function UserProgressPage() {
               <div
                 className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-[8px] sm:text-[9px] font-bold flex-shrink-0 ${
                   step.status === 'completed'
-                    ? 'bg-emerald-500/15 text-emerald-500'
+                    ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]'
                     : step.status === 'current'
                       ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] ring-1 ring-[var(--border-primary)]'
                       : 'bg-[var(--bg-surface)] text-[var(--text-dim)]'
@@ -219,7 +219,7 @@ export default function UserProgressPage() {
               </div>
               {i < steps.length - 1 && (
                 <div
-                  className={`flex-1 h-px mx-1 ${step.status === 'completed' ? 'bg-emerald-500/30' : 'bg-[var(--border-primary)]'}`}
+                  className={`flex-1 h-px mx-1 ${step.status === 'completed' ? 'bg-[var(--success-soft)]' : 'bg-[var(--border-primary)]'}`}
                 />
               )}
             </div>
@@ -244,7 +244,7 @@ export default function UserProgressPage() {
                   <div
                     className={`absolute left-[15px] sm:left-[18px] top-[40px] sm:top-[44px] w-px h-[calc(100%-14px)] sm:h-[calc(100%-16px)] ${
                       step.status === 'completed'
-                        ? 'bg-emerald-500/30'
+                        ? 'bg-[var(--success-soft)]'
                         : 'bg-[var(--border-primary)]'
                     }`}
                   />
@@ -263,14 +263,14 @@ export default function UserProgressPage() {
                   <div
                     className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
                       step.status === 'completed'
-                        ? 'bg-emerald-500/10'
+                        ? 'bg-[var(--success-soft)]'
                         : step.status === 'current'
                           ? 'bg-[var(--bg-card)] border border-[var(--border-primary)]'
                           : 'bg-[var(--bg-surface)]'
                     }`}
                   >
                     {step.status === 'completed' ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                      <CheckCircle2 className="h-4 w-4 text-[var(--econ-positive)]" />
                     ) : step.status === 'current' ? (
                       <StepIcon className="h-4 w-4 text-[var(--text-primary)]" />
                     ) : (
@@ -295,7 +295,7 @@ export default function UserProgressPage() {
                       </h4>
                       <div className="flex items-center gap-2">
                         {step.status === 'completed' && (
-                          <span className="text-[10px] font-medium text-emerald-500">
+                          <span className="text-[10px] font-medium text-[var(--econ-positive)]">
                             Bajarildi
                           </span>
                         )}

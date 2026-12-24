@@ -131,11 +131,11 @@ export default function NotificationsPage() {
             setFormData({ ...formData, recipientType: 'all' });
             setShowModal(true);
           }}
-          className="bg-[var(--bg-card)] rounded-xl p-5 border border-[var(--border-primary)] hover:border-blue-500/30 transition-colors text-left"
+          className="bg-[var(--bg-card)] rounded-xl p-5 border border-[var(--border-primary)] hover:border-[var(--accent-primary)]/40 transition-colors text-left"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-500/15 flex items-center justify-center">
-              <Users className="h-5 w-5 text-blue-400" />
+            <div className="w-10 h-10 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center">
+              <Users className="h-5 w-5 text-[var(--accent-primary)]" />
             </div>
             <div>
               <p className="text-sm font-medium text-[var(--text-primary)]">
@@ -153,11 +153,11 @@ export default function NotificationsPage() {
             setFormData({ ...formData, recipientType: 'operator' });
             setShowModal(true);
           }}
-          className="bg-[var(--bg-card)] rounded-xl p-5 border border-[var(--border-primary)] hover:border-emerald-500/30 transition-colors text-left"
+          className="bg-[var(--bg-card)] rounded-xl p-5 border border-[var(--border-primary)] hover:border-[var(--success)]/40 transition-colors text-left"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-emerald-500/15 flex items-center justify-center">
-              <User className="h-5 w-5 text-emerald-400" />
+            <div className="w-10 h-10 rounded-lg bg-[var(--success-soft)] flex items-center justify-center">
+              <User className="h-5 w-5 text-[var(--econ-positive)]" />
             </div>
             <div>
               <p className="text-sm font-medium text-[var(--text-primary)]">
@@ -180,11 +180,11 @@ export default function NotificationsPage() {
             });
             setShowModal(true);
           }}
-          className="bg-[var(--bg-card)] rounded-xl p-5 border border-[var(--border-primary)] hover:border-amber-500/30 transition-colors text-left"
+          className="bg-[var(--bg-card)] rounded-xl p-5 border border-[var(--border-primary)] hover:border-[var(--warning)]/40 transition-colors text-left"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-amber-500/15 flex items-center justify-center">
-              <Bell className="h-5 w-5 text-amber-400" />
+            <div className="w-10 h-10 rounded-lg bg-[var(--warning-soft)] flex items-center justify-center">
+              <Bell className="h-5 w-5 text-[var(--warning)]" />
             </div>
             <div>
               <p className="text-sm font-medium text-[var(--text-primary)]">
@@ -223,14 +223,14 @@ export default function NotificationsPage() {
                   <div
                     className={`w-8 h-8 rounded-lg flex items-center justify-center ${
                       notif.recipientType === 'all'
-                        ? 'bg-blue-500/15'
-                        : 'bg-emerald-500/15'
+                        ? 'bg-[var(--accent-muted)]'
+                        : 'bg-[var(--success-soft)]'
                     }`}
                   >
                     {notif.recipientType === 'all' ? (
-                      <Users className="h-4 w-4 text-blue-400" />
+                      <Users className="h-4 w-4 text-[var(--accent-primary)]" />
                     ) : (
-                      <User className="h-4 w-4 text-emerald-400" />
+                      <User className="h-4 w-4 text-[var(--econ-positive)]" />
                     )}
                   </div>
                   <div>
@@ -255,7 +255,7 @@ export default function NotificationsPage() {
                 </div>
                 <button
                   onClick={() => deleteNotification(notif.id)}
-                  className="p-1.5 text-[var(--text-dim)] hover:text-red-400 transition-colors"
+                  className="p-1.5 text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -290,7 +290,7 @@ export default function NotificationsPage() {
                   recipientId: '',
                 })
               }
-              className="w-full px-3 py-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] [&>option]:bg-white [&>option]:text-gray-900"
+              className="w-full px-3 py-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] [&>option]:bg-white [&>option]:text-[var(--text-secondary)]"
             >
               <option value="all">{t('rop_notif_recipient_all')}</option>
               <option value="operator">{t('rop_notif_recipient_one')}</option>
@@ -307,7 +307,7 @@ export default function NotificationsPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, recipientId: e.target.value })
                 }
-                className="w-full px-3 py-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] [&>option]:bg-white [&>option]:text-gray-900"
+                className="w-full px-3 py-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] [&>option]:bg-white [&>option]:text-[var(--text-secondary)]"
               >
                 <option value="">{t('rop_vac_select')}</option>
                 {operators.map((op) => (

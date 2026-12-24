@@ -21,9 +21,9 @@ export default function RejectionModal({ onClose }: RejectionModalProps) {
         onClick={onClose}
       />
       <div className="relative z-10 max-w-sm w-full bg-white rounded-2xl shadow-xl p-6 text-center animate-scale-in">
-        <div className="w-14 h-14 mx-auto mb-4 bg-red-50 rounded-full flex items-center justify-center">
+        <div className="w-14 h-14 mx-auto mb-4 bg-[var(--error-soft)] rounded-full flex items-center justify-center">
           <svg
-            className="w-7 h-7 text-red-500"
+            className="w-7 h-7 text-[var(--econ-negative)]"
             fill="none"
             stroke="currentColor"
             strokeWidth={2}
@@ -45,7 +45,7 @@ export default function RejectionModal({ onClose }: RejectionModalProps) {
         </p>
         <button
           onClick={onClose}
-          className="w-full py-3.5 bg-[#0A7C9F] text-white text-sm font-semibold rounded-xl active:scale-[0.98] transition-transform"
+          className="w-full py-3.5 bg-[var(--accent-solid)] text-white text-sm font-semibold rounded-xl active:scale-[0.98] transition-transform"
         >
           Tushundim
         </button>

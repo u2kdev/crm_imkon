@@ -116,14 +116,14 @@ export default function OperatorDocumentsPage() {
           <option value="rejected">Rad etilgan</option>
         </select>
       </div>
-      <div className="bg-blue-500/10 rounded-xl p-4 border border-blue-500/20">
+      <div className="bg-[var(--accent-muted)] rounded-xl p-4 border border-[var(--accent-primary)]/40">
         <div className="flex items-start gap-3">
-          <FileText className="h-5 w-5 text-blue-400 mt-0.5" />
+          <FileText className="h-5 w-5 text-[var(--accent-primary)] mt-0.5" />
           <div>
-            <p className="text-sm font-medium text-blue-300">
+            <p className="text-sm font-medium text-[var(--accent-primary)]">
               Hujjatlar haqida
             </p>
-            <p className="text-xs text-blue-400 mt-1">
+            <p className="text-xs text-[var(--accent-primary)] mt-1">
               Bu yerda faqat boshlang'ich passport va kichik qo'shimcha
               hujjatlar yuklanadi. Asosiy hujjat jarayoni Admin tomonidan
               boshqariladi.
@@ -194,10 +194,10 @@ export default function OperatorDocumentsPage() {
                     <span
                       className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                         doc.status === 'approved'
-                          ? 'bg-emerald-500/10 text-emerald-500'
+                          ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]'
                           : doc.status === 'rejected'
-                            ? 'bg-red-500/10 text-red-500'
-                            : 'bg-amber-500/10 text-amber-500'
+                            ? 'bg-[var(--error-soft)] text-[var(--econ-negative)]'
+                            : 'bg-[var(--warning-soft)] text-[var(--warning)]'
                       }`}
                     >
                       {doc.status === 'approved'
@@ -218,7 +218,7 @@ export default function OperatorDocumentsPage() {
                         href={doc.fileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1.5 text-[var(--text-dim)] hover:text-blue-400 transition-colors"
+                        className="p-1.5 text-[var(--text-dim)] hover:text-[var(--accent-primary)] transition-colors"
                         aria-label="Hujjatni ko'rish"
                       >
                         <Eye className="h-4 w-4" />

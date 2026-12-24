@@ -189,31 +189,31 @@ function isUnknownPhone(phone: string): boolean {
 const STATUS_MAP: Record<string, { label: string; cls: string }> = {
   ringing: {
     label: 'Jiringlayapti',
-    cls: 'bg-yellow-500/10 text-yellow-600',
+    cls: 'bg-[var(--warning-soft)] text-[var(--warning)]',
   },
   answered: {
     label: 'Javob berildi',
-    cls: 'bg-green-500/10 text-green-600',
+    cls: 'bg-[var(--success-soft)] text-[var(--econ-positive)]',
   },
   missed: {
     label: 'Javob bermadi',
-    cls: 'bg-red-500/10 text-red-600',
+    cls: 'bg-[var(--error-soft)] text-[var(--econ-negative)]',
   },
   busy: {
     label: 'Band',
-    cls: 'bg-orange-500/10 text-orange-600',
+    cls: 'bg-[var(--warning-soft)] text-[var(--warning)]',
   },
   no_answer: {
     label: 'Javob bermadi',
-    cls: 'bg-gray-500/10 text-[var(--text-muted)]',
+    cls: 'bg-[var(--bg-surface)] text-[var(--text-muted)]',
   },
   failed: {
     label: 'Xatolik',
-    cls: 'bg-red-500/10 text-red-600',
+    cls: 'bg-[var(--error-soft)] text-[var(--econ-negative)]',
   },
   cancelled: {
     label: 'Bekor qilindi',
-    cls: 'bg-slate-500/10 text-slate-500',
+    cls: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]',
   },
 };
 
@@ -241,12 +241,12 @@ function StatusBadge({ status }: { status: string }) {
 function TypeBadge({ type }: { type: string }) {
   if (type === 'incoming')
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-500 bg-blue-500/10 px-2 py-0.5 rounded-full">
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-primary)] bg-[var(--accent-muted)] px-2 py-0.5 rounded-full">
         <ArrowDownLeft className="w-3 h-3" /> Kiruvchi
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+    <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--econ-positive)] bg-[var(--success-soft)] px-2 py-0.5 rounded-full">
       <ArrowUpRight className="w-3 h-3" /> Chiquvchi
     </span>
   );
@@ -362,36 +362,36 @@ export default function OperatorCallsPage() {
       value: 'no_answer',
       label: "Javob yo'q",
       icon: PhoneOff,
-      color: 'text-orange-500',
-      bg: 'bg-orange-500/10 border-orange-500/20',
+      color: 'text-[var(--warning)]',
+      bg: 'bg-[var(--warning-soft)] border-[var(--warning)]/40',
     },
     {
       value: 'blocked',
       label: 'Bloklash',
       icon: XCircle,
-      color: 'text-red-500',
-      bg: 'bg-red-500/10 border-red-500/20',
+      color: 'text-[var(--econ-negative)]',
+      bg: 'bg-[var(--error-soft)] border-[var(--error)]/40',
     },
     {
       value: 'cancelled',
       label: 'Bekor qilindi',
       icon: XCircle,
-      color: 'text-yellow-500',
-      bg: 'bg-yellow-500/10 border-yellow-500/20',
+      color: 'text-[var(--warning)]',
+      bg: 'bg-[var(--warning-soft)] border-[var(--warning)]/40',
     },
     {
       value: 'reprocess',
       label: 'Qayta ishlash',
       icon: RefreshCw,
-      color: 'text-amber-500',
-      bg: 'bg-amber-500/10 border-amber-500/20',
+      color: 'text-[var(--warning)]',
+      bg: 'bg-[var(--warning-soft)] border-[var(--warning)]/40',
     },
     {
       value: 'success_by_operator',
       label: 'Muvaffaqiyatli',
       icon: Send,
-      color: 'text-green-500',
-      bg: 'bg-green-500/10 border-green-500/20',
+      color: 'text-[var(--econ-positive)]',
+      bg: 'bg-[var(--success-soft)] border-[var(--success)]/40',
     },
   ];
 
@@ -919,32 +919,32 @@ export default function OperatorCallsPage() {
     if (!sipStatus)
       return {
         bg: 'bg-[var(--bg-secondary)]',
-        dot: 'bg-gray-400',
-        text: 'text-gray-500',
+        dot: 'bg-[var(--bg-elevated)]',
+        text: 'text-[var(--text-secondary)]',
       };
     switch (sipStatus.status) {
       case 'online':
         return {
-          bg: 'bg-green-500/10',
-          dot: 'bg-green-500',
-          text: 'text-green-500',
+          bg: 'bg-[var(--success-soft)]',
+          dot: 'bg-[var(--success-soft)]',
+          text: 'text-[var(--econ-positive)]',
         };
       case 'warning':
         return {
-          bg: 'bg-yellow-500/10',
-          dot: 'bg-yellow-500',
-          text: 'text-yellow-500',
+          bg: 'bg-[var(--warning-soft)]',
+          dot: 'bg-[var(--warning-soft)]',
+          text: 'text-[var(--warning)]',
         };
       case 'error':
         return {
-          bg: 'bg-red-500/10',
-          dot: 'bg-red-500',
-          text: 'text-red-700',
+          bg: 'bg-[var(--error-soft)]',
+          dot: 'bg-[var(--error-soft)]',
+          text: 'text-[var(--econ-negative)]',
         };
       default:
         return {
           bg: 'bg-[var(--bg-surface)]',
-          dot: 'bg-gray-400',
+          dot: 'bg-[var(--bg-elevated)]',
           text: 'text-[var(--text-muted)]',
         };
     }
@@ -952,11 +952,11 @@ export default function OperatorCallsPage() {
 
   const sipBorder =
     sipStatus?.status === 'online'
-      ? 'border-green-500/20'
+      ? 'border-[var(--success)]/40'
       : sipStatus?.status === 'warning'
-        ? 'border-yellow-500/20'
+        ? 'border-[var(--warning)]/40'
         : sipStatus?.status === 'error'
-          ? 'border-red-500/20'
+          ? 'border-[var(--error)]/40'
           : 'border-[var(--border-primary)]';
   const sipLabel = sipLoading
     ? 'Tekshirilmoqda...'
@@ -974,7 +974,7 @@ export default function OperatorCallsPage() {
     <div className="p-3 sm:p-4 lg:p-6 space-y-3 sm:space-y-4 lg:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl text-white shadow-lg shadow-green-500/20">
+          <div className="p-2 bg-gradient-to-br from-[var(--success)] to-[var(--success)] rounded-xl text-white shadow-lg ">
             <Phone className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div>
@@ -991,12 +991,12 @@ export default function OperatorCallsPage() {
             <div
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium ${
                 phone.isRegistered
-                  ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
-                  : 'bg-[var(--bg-secondary)] text-gray-500 border border-[var(--border-primary)]'
+                  ? 'bg-[var(--success-soft)] text-[var(--econ-positive)] border border-[var(--success)]/40'
+                  : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] border border-[var(--border-primary)]'
               }`}
             >
               <span
-                className={`w-2 h-2 rounded-full ${phone.isRegistered ? 'bg-emerald-500 animate-pulse' : 'bg-gray-400'}`}
+                className={`w-2 h-2 rounded-full ${phone.isRegistered ? 'bg-[var(--success-soft)] animate-pulse' : 'bg-[var(--bg-elevated)]'}`}
               />
               {phone.isRegistered ? 'WebRTC Tayyor' : 'WebRTC Uzilgan'}
             </div>
@@ -1007,7 +1007,7 @@ export default function OperatorCallsPage() {
               className={`flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer transition hover:shadow-sm ${sipColor.bg} ${sipBorder}`}
             >
               {sipLoading ? (
-                <Loader2 className="w-4 h-4 text-gray-400 animate-spin" />
+                <Loader2 className="w-4 h-4 text-[var(--text-secondary)] animate-spin" />
               ) : (
                 <>
                   <span className="relative flex h-2.5 w-2.5">
@@ -1052,7 +1052,7 @@ export default function OperatorCallsPage() {
                       title="Yangilash"
                     >
                       <RefreshCw
-                        className={`w-3.5 h-3.5 text-gray-400 ${sipLoading ? 'animate-spin' : ''}`}
+                        className={`w-3.5 h-3.5 text-[var(--text-secondary)] ${sipLoading ? 'animate-spin' : ''}`}
                       />
                     </button>
                   </div>
@@ -1060,7 +1060,7 @@ export default function OperatorCallsPage() {
                     <div className="bg-[var(--bg-surface)] rounded-lg p-2">
                       <p className="text-[var(--text-muted)]">AMI Server</p>
                       <p
-                        className={`font-medium ${sipStatus.connected ? 'text-green-500' : 'text-red-500'}`}
+                        className={`font-medium ${sipStatus.connected ? 'text-[var(--econ-positive)]' : 'text-[var(--econ-negative)]'}`}
                       >
                         {sipStatus.connected
                           ? '\u2713 Ulangan'
@@ -1070,7 +1070,7 @@ export default function OperatorCallsPage() {
                     <div className="bg-[var(--bg-surface)] rounded-lg p-2">
                       <p className="text-[var(--text-muted)]">Registratsiya</p>
                       <p
-                        className={`font-medium ${sipStatus.registered ? 'text-green-500' : 'text-red-500'}`}
+                        className={`font-medium ${sipStatus.registered ? 'text-[var(--econ-positive)]' : 'text-[var(--econ-negative)]'}`}
                       >
                         {sipStatus.registered
                           ? "\u2713 Ro'yxatdan o'tgan"
@@ -1117,13 +1117,13 @@ export default function OperatorCallsPage() {
       <div className="flex gap-1 bg-[var(--bg-secondary)] rounded-xl p-1">
         <button
           onClick={() => setActiveTab('leads')}
-          className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition ${activeTab === 'leads' ? 'bg-[var(--bg-card)] text-green-500 shadow-sm' : 'text-[var(--text-muted)] hover:text-gray-700'}`}
+          className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition ${activeTab === 'leads' ? 'bg-[var(--bg-card)] text-[var(--econ-positive)] shadow-sm' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'}`}
         >
           <Users className="w-4 h-4 flex-shrink-0" />{' '}
           <span className="hidden sm:inline">Mening</span> Lidlar
           {leadsTotal > 0 && (
             <span
-              className={`text-[10px] sm:text-xs px-1 sm:px-1.5 py-0.5 rounded-full ${activeTab === 'leads' ? 'bg-green-500/10 text-green-500' : 'bg-[var(--bg-secondary)] text-gray-500'}`}
+              className={`text-[10px] sm:text-xs px-1 sm:px-1.5 py-0.5 rounded-full ${activeTab === 'leads' ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]' : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}`}
             >
               {leadsTotal}
             </span>
@@ -1131,7 +1131,7 @@ export default function OperatorCallsPage() {
         </button>
         <button
           onClick={() => setActiveTab('history')}
-          className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition ${activeTab === 'history' ? 'bg-[var(--bg-card)] text-blue-500 shadow-sm' : 'text-[var(--text-muted)] hover:text-gray-700'}`}
+          className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition ${activeTab === 'history' ? 'bg-[var(--bg-card)] text-[var(--accent-primary)] shadow-sm' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'}`}
         >
           <PhoneForwarded className="w-4 h-4 flex-shrink-0" />{' '}
           <span className="hidden sm:inline">{"Qo'ng'iroqlar"}</span>
@@ -1139,14 +1139,14 @@ export default function OperatorCallsPage() {
         </button>
         <button
           onClick={() => setActiveTab('missed')}
-          className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition ${activeTab === 'missed' ? 'bg-[var(--bg-card)] text-red-500 shadow-sm' : 'text-[var(--text-muted)] hover:text-gray-700'}`}
+          className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-2 sm:px-4 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium transition ${activeTab === 'missed' ? 'bg-[var(--bg-card)] text-[var(--econ-negative)] shadow-sm' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'}`}
         >
           <PhoneMissed className="w-4 h-4 flex-shrink-0" />{' '}
           <span className="hidden sm:inline">Qabul qilinmagan</span>
           <span className="sm:hidden">Javobsiz</span>
           {pendingCount > 0 && (
             <span
-              className={`text-[10px] sm:text-xs px-1 sm:px-1.5 py-0.5 rounded-full ${activeTab === 'missed' ? 'bg-red-500/10 text-red-500' : 'bg-[var(--bg-secondary)] text-gray-500'}`}
+              className={`text-[10px] sm:text-xs px-1 sm:px-1.5 py-0.5 rounded-full ${activeTab === 'missed' ? 'bg-[var(--error-soft)] text-[var(--econ-negative)]' : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)]'}`}
             >
               {pendingCount}
             </span>
@@ -1157,7 +1157,7 @@ export default function OperatorCallsPage() {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" />
               <input
                 type="text"
                 placeholder="Ism, telefon bo'yicha qidirish..."
@@ -1166,7 +1166,7 @@ export default function OperatorCallsPage() {
                   setLeadSearch(e.target.value);
                   setLeadsPage(1);
                 }}
-                className="w-full pl-10 pr-4 py-2.5 border border-[var(--border-primary)] rounded-xl bg-[var(--bg-card)] text-[var(--text-primary)] placeholder-gray-400 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
+                className="w-full pl-10 pr-4 py-2.5 border border-[var(--border-primary)] rounded-xl bg-[var(--bg-card)] text-[var(--text-primary)] placeholder-gray-400 focus:ring-2 focus:ring-[var(--success)]/40 focus:border-[var(--success)]/40 outline-none text-sm"
               />
             </div>
             {phone?.isRegistered && (
@@ -1178,7 +1178,7 @@ export default function OperatorCallsPage() {
                   }}
                   className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2.5 text-xs sm:text-sm rounded-xl border transition ${
                     selectMode
-                      ? 'bg-blue-500/10 border-blue-500/30 text-blue-500'
+                      ? 'bg-[var(--accent-muted)] border-[var(--accent-primary)]/40 text-[var(--accent-primary)]'
                       : 'border-[var(--border-primary)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'
                   }`}
                 >
@@ -1188,7 +1188,7 @@ export default function OperatorCallsPage() {
                 {selectMode && selectedLeads.size > 0 && (
                   <button
                     onClick={handleAddToQueue}
-                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-medium shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition"
+                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-medium shadow-lg  hover: transition"
                   >
                     <Zap className="w-4 h-4" />
                     Navbatga ({selectedLeads.size})
@@ -1198,17 +1198,17 @@ export default function OperatorCallsPage() {
             )}
           </div>
           {phone?.isAutoDialing && (
-            <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-emerald-500/10 to-green-500/10 border border-emerald-500/20 rounded-xl">
+            <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[var(--success)] to-[var(--success)] border border-[var(--success)]/40 rounded-xl">
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <Phone className="w-5 h-5 text-emerald-500" />
-                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                  <Phone className="w-5 h-5 text-[var(--econ-positive)]" />
+                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-[var(--success-soft)] animate-ping" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-emerald-500">
+                  <p className="text-sm font-medium text-[var(--econ-positive)]">
                     Avto-dialer ishlayapti
                   </p>
-                  <p className="text-xs text-emerald-500/70">
+                  <p className="text-xs text-[var(--econ-positive)]">
                     Navbatda {phone.callQueue.length} lead ·{' '}
                     {phone.callState !== 'idle'
                       ? `${phone.callLeadName || phone.callNumber}`
@@ -1218,7 +1218,7 @@ export default function OperatorCallsPage() {
               </div>
               <button
                 onClick={phone.stopAutoDialer}
-                className="px-3 py-1.5 text-xs font-medium bg-amber-500/10 text-amber-500 rounded-lg hover:bg-amber-200 transition-colors"
+                className="px-3 py-1.5 text-xs font-medium bg-[var(--warning-soft)] text-[var(--warning)] rounded-lg hover:bg-[var(--warning-soft)] transition-colors"
               >
                 <Pause className="w-3 h-3 inline mr-1" /> {"To'xtatish"}
               </button>
@@ -1228,10 +1228,10 @@ export default function OperatorCallsPage() {
           <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-primary)]">
             {leadsLoading ? (
               <div className="flex items-center justify-center py-20">
-                <Loader2 className="w-8 h-8 text-green-500 animate-spin" />
+                <Loader2 className="w-8 h-8 text-[var(--econ-positive)] animate-spin" />
               </div>
             ) : leads.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+              <div className="flex flex-col items-center justify-center py-20 text-[var(--text-secondary)]">
                 <Users className="w-12 h-12 mb-3 opacity-40" />
                 <p className="font-medium">Lidlar topilmadi</p>
               </div>
@@ -1248,9 +1248,9 @@ export default function OperatorCallsPage() {
                           leads.length > 0
                         }
                         onChange={handleSelectAll}
-                        className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="w-4 h-4 rounded border-[var(--border-primary)] text-[var(--accent-primary)] focus:ring-[var(--accent-primary)]/40"
                       />
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-[var(--text-secondary)]">
                         Hammasini tanlash
                       </span>
                     </div>
@@ -1258,7 +1258,7 @@ export default function OperatorCallsPage() {
                   {leads.map((lead, idx) => (
                     <div
                       key={lead.id}
-                      className={`p-3 transition-colors ${selectedLeads.has(lead.id) ? 'bg-blue-50/50' : ''}`}
+                      className={`p-3 transition-colors ${selectedLeads.has(lead.id) ? 'bg-[var(--accent-muted)]' : ''}`}
                       onClick={() =>
                         selectMode
                           ? toggleLeadSelection(lead.id)
@@ -1272,10 +1272,10 @@ export default function OperatorCallsPage() {
                             checked={selectedLeads.has(lead.id)}
                             onChange={() => toggleLeadSelection(lead.id)}
                             onClick={(e) => e.stopPropagation()}
-                            className="w-4 h-4 rounded border-gray-300 text-blue-600 mt-1 flex-shrink-0"
+                            className="w-4 h-4 rounded border-[var(--border-primary)] text-[var(--accent-primary)] mt-1 flex-shrink-0"
                           />
                         )}
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-sky-500 flex items-center justify-center flex-shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center flex-shrink-0">
                           <User className="w-4 h-4 text-white" />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -1286,15 +1286,15 @@ export default function OperatorCallsPage() {
                                 '\u2014'}
                             </p>
                             {lead.status && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500 flex-shrink-0">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--accent-muted)] text-[var(--accent-primary)] flex-shrink-0">
                                 {lead.status}
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-gray-500 font-mono mt-0.5">
+                          <p className="text-xs text-[var(--text-secondary)] font-mono mt-0.5">
                             {lead.phone}
                           </p>
-                          <div className="flex items-center gap-3 mt-1 text-[11px] text-gray-400">
+                          <div className="flex items-center gap-3 mt-1 text-[11px] text-[var(--text-secondary)]">
                             {(lead.country?.name || lead.targetCountry) && (
                               <span className="flex items-center gap-1">
                                 <FlagIcon code={lead.country?.code} size={12} />
@@ -1310,7 +1310,7 @@ export default function OperatorCallsPage() {
                         </div>
                       </div>
                       <div className="flex items-center justify-between mt-2 pl-12">
-                        <span className="text-[11px] text-gray-400">
+                        <span className="text-[11px] text-[var(--text-secondary)]">
                           {lead.createdAt ? formatDate(lead.createdAt) : ''}
                         </span>
                         <div
@@ -1321,7 +1321,7 @@ export default function OperatorCallsPage() {
                             onClick={() =>
                               router.push(`/operator/leads/${lead.id}`)
                             }
-                            className="p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg"
+                            className="p-1.5 text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] rounded-lg"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </button>
@@ -1332,7 +1332,7 @@ export default function OperatorCallsPage() {
                               (phone?.callState !== 'idle' &&
                                 phone?.callState !== 'ended')
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gradient-to-r from-green-500 to-emerald-600 disabled:opacity-40 text-white text-xs font-medium rounded-lg shadow-sm"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gradient-to-r from-[var(--success)] to-[var(--success)] disabled:opacity-40 text-white text-xs font-medium rounded-lg shadow-sm"
                           >
                             <Phone className="w-3 h-3" /> {"Qo'ng'iroq"}
                           </button>
@@ -1355,7 +1355,7 @@ export default function OperatorCallsPage() {
                                 leads.length > 0
                               }
                               onChange={handleSelectAll}
-                              className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                              className="w-4 h-4 rounded border-[var(--border-primary)] text-[var(--accent-primary)] focus:ring-[var(--accent-primary)]/40"
                               title="Hammasini tanlash"
                             />
                           </th>
@@ -1374,7 +1374,7 @@ export default function OperatorCallsPage() {
                       {leads.map((lead, idx) => (
                         <tr
                           key={lead.id}
-                          className={`hover:bg-[var(--bg-hover)]/50 transition-colors cursor-pointer ${selectedLeads.has(lead.id) ? 'bg-blue-50/50' : ''}`}
+                          className={`hover:bg-[var(--bg-hover)]/50 transition-colors cursor-pointer ${selectedLeads.has(lead.id) ? 'bg-[var(--accent-muted)]' : ''}`}
                           onClick={() =>
                             selectMode
                               ? toggleLeadSelection(lead.id)
@@ -1390,19 +1390,19 @@ export default function OperatorCallsPage() {
                                 type="checkbox"
                                 checked={selectedLeads.has(lead.id)}
                                 onChange={() => toggleLeadSelection(lead.id)}
-                                className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                                className="w-4 h-4 rounded border-[var(--border-primary)] text-[var(--accent-primary)] focus:ring-[var(--accent-primary)]/40"
                               />
                             </td>
                           )}
-                          <td className="px-4 py-3 text-gray-400">
+                          <td className="px-4 py-3 text-[var(--text-secondary)]">
                             {(leadsPage - 1) * 100 + idx + 1}
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
-                              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-sky-500 flex items-center justify-center flex-shrink-0">
+                              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center flex-shrink-0">
                                 <User className="w-4 h-4 text-white" />
                               </div>
-                              <span className="font-medium text-[var(--text-primary)] hover:text-blue-500 transition-colors">
+                              <span className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors">
                                 {lead.fullName ||
                                   `${lead.firstName} ${lead.lastName}`.trim() ||
                                   '\u2014'}
@@ -1429,7 +1429,7 @@ export default function OperatorCallsPage() {
                           </td>
                           <td className="px-4 py-3">
                             {lead.status && (
-                              <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-500">
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--accent-muted)] text-[var(--accent-primary)]">
                                 {lead.status}
                               </span>
                             )}
@@ -1446,7 +1446,7 @@ export default function OperatorCallsPage() {
                                 onClick={() =>
                                   router.push(`/operator/leads/${lead.id}`)
                                 }
-                                className="inline-flex items-center gap-1 px-2 py-1.5 text-blue-500 hover:bg-blue-50 text-xs font-medium rounded-lg transition-colors"
+                                className="inline-flex items-center gap-1 px-2 py-1.5 text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] text-xs font-medium rounded-lg transition-colors"
                               >
                                 <ExternalLink className="w-3.5 h-3.5" />
                               </button>
@@ -1457,7 +1457,7 @@ export default function OperatorCallsPage() {
                                   (phone?.callState !== 'idle' &&
                                     phone?.callState !== 'ended')
                                 }
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium rounded-lg transition shadow-sm shadow-green-500/20"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-[var(--success)] to-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium rounded-lg transition shadow-sm "
                               >
                                 <Phone className="w-3.5 h-3.5" /> {"Qo'ng'iroq"}
                               </button>
@@ -1472,7 +1472,7 @@ export default function OperatorCallsPage() {
             )}
             {totalLeadPages > 1 && (
               <div className="flex items-center justify-between px-3 sm:px-4 py-3 border-t border-[var(--border-secondary)]">
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[var(--text-secondary)]">
                   {leadsTotal} tadan {(leadsPage - 1) * 100 + 1}-
                   {Math.min(leadsPage * 100, leadsTotal)}
                 </p>
@@ -1482,9 +1482,9 @@ export default function OperatorCallsPage() {
                     disabled={leadsPage === 1}
                     className="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] disabled:opacity-40"
                   >
-                    <ChevronLeft className="w-4 h-4 text-gray-500" />
+                    <ChevronLeft className="w-4 h-4 text-[var(--text-secondary)]" />
                   </button>
-                  <span className="text-xs text-gray-500 px-2">
+                  <span className="text-xs text-[var(--text-secondary)] px-2">
                     {leadsPage} / {totalLeadPages}
                   </span>
                   <button
@@ -1494,7 +1494,7 @@ export default function OperatorCallsPage() {
                     disabled={leadsPage === totalLeadPages}
                     className="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] disabled:opacity-40"
                   >
-                    <ChevronRight className="w-4 h-4 text-gray-500" />
+                    <ChevronRight className="w-4 h-4 text-[var(--text-secondary)]" />
                   </button>
                 </div>
               </div>
@@ -1508,53 +1508,53 @@ export default function OperatorCallsPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-primary)] p-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-500/10 rounded-lg">
-                    <BarChart3 className="w-5 h-5 text-blue-500" />
+                  <div className="p-2 bg-[var(--accent-muted)] rounded-lg">
+                    <BarChart3 className="w-5 h-5 text-[var(--accent-primary)]" />
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-[var(--text-primary)]">
                       {stats.total}
                     </p>
-                    <p className="text-xs text-gray-500">Jami</p>
+                    <p className="text-xs text-[var(--text-secondary)]">Jami</p>
                   </div>
                 </div>
               </div>
               <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-primary)] p-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-green-500/10 rounded-lg">
-                    <CheckCircle className="w-5 h-5 text-green-500" />
+                  <div className="p-2 bg-[var(--success-soft)] rounded-lg">
+                    <CheckCircle className="w-5 h-5 text-[var(--econ-positive)]" />
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-[var(--text-primary)]">
                       {stats.answered}
                     </p>
-                    <p className="text-xs text-gray-500">Javob berilgan</p>
+                    <p className="text-xs text-[var(--text-secondary)]">Javob berilgan</p>
                   </div>
                 </div>
               </div>
               <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-primary)] p-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-red-500/10 rounded-lg">
-                    <PhoneMissed className="w-5 h-5 text-red-500" />
+                  <div className="p-2 bg-[var(--error-soft)] rounded-lg">
+                    <PhoneMissed className="w-5 h-5 text-[var(--econ-negative)]" />
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-[var(--text-primary)]">
                       {stats.missed}
                     </p>
-                    <p className="text-xs text-gray-500">Javob berilmagan</p>
+                    <p className="text-xs text-[var(--text-secondary)]">Javob berilmagan</p>
                   </div>
                 </div>
               </div>
               <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-primary)] p-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-purple-500/10 rounded-lg">
-                    <Timer className="w-5 h-5 text-purple-500" />
+                  <div className="p-2 bg-[var(--accent-muted)] rounded-lg">
+                    <Timer className="w-5 h-5 text-[var(--accent-primary)]" />
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-[var(--text-primary)]">
                       {formatDuration(stats.avgDuration)}
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-[var(--text-secondary)]">
                       {"O'rtacha davomiylik"}
                     </p>
                   </div>
@@ -1565,7 +1565,7 @@ export default function OperatorCallsPage() {
 
           <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3">
             <div className="relative flex-1 min-w-0">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" />
               <input
                 type="text"
                 placeholder="Qidirish..."
@@ -1574,7 +1574,7 @@ export default function OperatorCallsPage() {
                   setHistorySearch(e.target.value);
                   setCallsPage(1);
                 }}
-                className="w-full pl-10 pr-4 py-2 border border-[var(--border-primary)] rounded-xl bg-[var(--bg-card)] text-sm text-[var(--text-primary)] placeholder-gray-400 outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-10 pr-4 py-2 border border-[var(--border-primary)] rounded-xl bg-[var(--bg-card)] text-sm text-[var(--text-primary)] placeholder-gray-400 outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
               />
             </div>
             <div className="flex gap-2 overflow-x-auto">
@@ -1627,10 +1627,10 @@ export default function OperatorCallsPage() {
           <div className="bg-[var(--bg-card)] rounded-xl border border-[var(--border-primary)] overflow-hidden">
             {callsLoading ? (
               <div className="flex items-center justify-center py-20">
-                <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+                <Loader2 className="w-8 h-8 text-[var(--accent-primary)] animate-spin" />
               </div>
             ) : calls.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-gray-400">
+              <div className="flex flex-col items-center justify-center py-20 text-[var(--text-secondary)]">
                 <PhoneForwarded className="w-12 h-12 mb-3 opacity-40" />
                 <p className="font-medium">{"Qo'ng'iroqlar topilmadi"}</p>
               </div>
@@ -1651,7 +1651,7 @@ export default function OperatorCallsPage() {
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`text-xs font-mono inline-flex items-center gap-1 ${isUnknownPhone(c.leadPhone) ? 'text-gray-400 italic' : 'text-[var(--text-secondary)]'}`}
+                          className={`text-xs font-mono inline-flex items-center gap-1 ${isUnknownPhone(c.leadPhone) ? 'text-[var(--text-secondary)] italic' : 'text-[var(--text-secondary)]'}`}
                         >
                           {fmtPhone(c.leadPhone)}
                           {!isUnknownPhone(c.leadPhone) && (
@@ -1668,18 +1668,18 @@ export default function OperatorCallsPage() {
                                   1500,
                                 );
                               }}
-                              className="p-0.5 rounded hover:bg-[var(--bg-hover)] transition-colors text-gray-400 hover:text-[var(--text-secondary)]"
+                              className="p-0.5 rounded hover:bg-[var(--bg-hover)] transition-colors text-[var(--text-secondary)] hover:text-[var(--text-secondary)]"
                               title="Nusxa olish"
                             >
                               {copiedId === c.id ? (
-                                <ClipboardCheck className="w-3 h-3 text-emerald-500" />
+                                <ClipboardCheck className="w-3 h-3 text-[var(--econ-positive)]" />
                               ) : (
                                 <Copy className="w-3 h-3" />
                               )}
                             </button>
                           )}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+                        <span className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)]">
                           <Clock className="w-3 h-3" />
                           {formatDuration(c.duration)}
                         </span>
@@ -1687,13 +1687,13 @@ export default function OperatorCallsPage() {
                       {c.comment && (
                         <div className="bg-[var(--bg-surface)] rounded px-2 py-1">
                           <p className="text-xs text-[var(--text-secondary)] line-clamp-2">
-                            <span className="text-gray-400 mr-1">Izoh:</span>
+                            <span className="text-[var(--text-secondary)] mr-1">Izoh:</span>
                             {c.comment}
                           </p>
                         </div>
                       )}
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] text-gray-400">
+                        <span className="text-[11px] text-[var(--text-secondary)]">
                           {formatDate(c.createdAt)} {formatTime(c.createdAt)}
                         </span>
                         {c.duration > 0 &&
@@ -1739,7 +1739,7 @@ export default function OperatorCallsPage() {
                           </td>
                           <td className="px-4 py-3 font-mono text-xs">
                             <span
-                              className={`inline-flex items-center gap-1.5 ${isUnknownPhone(c.leadPhone) ? 'text-gray-400 italic' : 'text-[var(--text-secondary)]'}`}
+                              className={`inline-flex items-center gap-1.5 ${isUnknownPhone(c.leadPhone) ? 'text-[var(--text-secondary)] italic' : 'text-[var(--text-secondary)]'}`}
                             >
                               {fmtPhone(c.leadPhone)}
                               {!isUnknownPhone(c.leadPhone) && (
@@ -1756,11 +1756,11 @@ export default function OperatorCallsPage() {
                                       1500,
                                     );
                                   }}
-                                  className="p-0.5 rounded hover:bg-[var(--bg-hover)] transition-colors text-gray-400 hover:text-[var(--text-secondary)]"
+                                  className="p-0.5 rounded hover:bg-[var(--bg-hover)] transition-colors text-[var(--text-secondary)] hover:text-[var(--text-secondary)]"
                                   title="Nusxa olish"
                                 >
                                   {copiedId === c.id ? (
-                                    <ClipboardCheck className="w-3.5 h-3.5 text-emerald-500" />
+                                    <ClipboardCheck className="w-3.5 h-3.5 text-[var(--econ-positive)]" />
                                   ) : (
                                     <Copy className="w-3.5 h-3.5" />
                                   )}
@@ -1773,7 +1773,7 @@ export default function OperatorCallsPage() {
                           </td>
                           <td className="px-4 py-3 text-[var(--text-secondary)]">
                             <span className="inline-flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-gray-400" />
+                              <Clock className="w-3 h-3 text-[var(--text-secondary)]" />
                               {formatDuration(c.duration)}
                             </span>
                           </td>
@@ -1790,7 +1790,7 @@ export default function OperatorCallsPage() {
                               <span className="text-[var(--text-dim)]">—</span>
                             )}
                           </td>
-                          <td className="px-4 py-3 text-gray-500 text-xs max-w-[200px]">
+                          <td className="px-4 py-3 text-[var(--text-secondary)] text-xs max-w-[200px]">
                             {c.comment ? (
                               <span
                                 className="line-clamp-2 text-[var(--text-secondary)]"
@@ -1802,10 +1802,10 @@ export default function OperatorCallsPage() {
                               <span className="text-[var(--text-dim)]">—</span>
                             )}
                           </td>
-                          <td className="px-4 py-3 text-gray-500 text-xs">
+                          <td className="px-4 py-3 text-[var(--text-secondary)] text-xs">
                             {formatDate(c.createdAt)}
                           </td>
-                          <td className="px-4 py-3 text-gray-500 text-xs">
+                          <td className="px-4 py-3 text-[var(--text-secondary)] text-xs">
                             {formatTime(c.createdAt)}
                           </td>
                         </tr>
@@ -1817,7 +1817,7 @@ export default function OperatorCallsPage() {
             )}
             {totalCallPages > 1 && (
               <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--border-secondary)]">
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[var(--text-secondary)]">
                   {callsTotal} tadan {(callsPage - 1) * callsLimit + 1}-
                   {Math.min(callsPage * callsLimit, callsTotal)}
                 </p>
@@ -1828,9 +1828,9 @@ export default function OperatorCallsPage() {
                     className="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] disabled:opacity-40"
                     title="Oldingi sahifa"
                   >
-                    <ChevronLeft className="w-4 h-4 text-gray-500" />
+                    <ChevronLeft className="w-4 h-4 text-[var(--text-secondary)]" />
                   </button>
-                  <span className="text-xs text-gray-500 px-2">
+                  <span className="text-xs text-[var(--text-secondary)] px-2">
                     {callsPage} / {totalCallPages}
                   </span>
                   <button
@@ -1841,7 +1841,7 @@ export default function OperatorCallsPage() {
                     className="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] disabled:opacity-40"
                     title="Keyingi sahifa"
                   >
-                    <ChevronRight className="w-4 h-4 text-gray-500" />
+                    <ChevronRight className="w-4 h-4 text-[var(--text-secondary)]" />
                   </button>
                 </div>
               </div>
@@ -1858,7 +1858,7 @@ export default function OperatorCallsPage() {
                 onClick={() => setCallbackFilter('pending')}
                 className={`relative flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-semibold rounded-lg transition duration-200 ${
                   callbackFilter === 'pending'
-                    ? 'bg-[var(--bg-card)] text-red-500 shadow-sm ring-1 ring-[var(--border-primary)]'
+                    ? 'bg-[var(--bg-card)] text-[var(--econ-negative)] shadow-sm ring-1 ring-[var(--border-primary)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
                 }`}
               >
@@ -1869,8 +1869,8 @@ export default function OperatorCallsPage() {
                   <span
                     className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center ${
                       callbackFilter === 'pending'
-                        ? 'bg-red-500 text-white'
-                        : 'bg-red-500/15 text-red-500'
+                        ? 'bg-[var(--error-soft)] text-white'
+                        : 'bg-[var(--error-soft)] text-[var(--econ-negative)]'
                     }`}
                   >
                     {pendingCount}
@@ -1881,7 +1881,7 @@ export default function OperatorCallsPage() {
                 onClick={() => setCallbackFilter('called_back')}
                 className={`relative flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-semibold rounded-lg transition duration-200 ${
                   callbackFilter === 'called_back'
-                    ? 'bg-[var(--bg-card)] text-emerald-500 shadow-sm ring-1 ring-[var(--border-primary)]'
+                    ? 'bg-[var(--bg-card)] text-[var(--econ-positive)] shadow-sm ring-1 ring-[var(--border-primary)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
                 }`}
               >
@@ -1892,8 +1892,8 @@ export default function OperatorCallsPage() {
                   <span
                     className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center ${
                       callbackFilter === 'called_back'
-                        ? 'bg-emerald-500 text-white'
-                        : 'bg-emerald-500/15 text-emerald-500'
+                        ? 'bg-[var(--success-soft)] text-white'
+                        : 'bg-[var(--success-soft)] text-[var(--econ-positive)]'
                     }`}
                   >
                     {calledBackCount}
@@ -1929,26 +1929,26 @@ export default function OperatorCallsPage() {
 
           {missedLoading ? (
             <div className="flex flex-col items-center justify-center py-24 gap-3">
-              <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
-              <p className="text-sm text-gray-400">Yuklanmoqda...</p>
+              <Loader2 className="w-8 h-8 animate-spin text-[var(--text-secondary)]" />
+              <p className="text-sm text-[var(--text-secondary)]">Yuklanmoqda...</p>
             </div>
           ) : missedCalls.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 gap-3">
               <div
                 className={`w-16 h-16 rounded-2xl flex items-center justify-center ${
                   callbackFilter === 'pending'
-                    ? 'bg-emerald-500/10'
+                    ? 'bg-[var(--success-soft)]'
                     : callbackFilter === 'called_back'
-                      ? 'bg-blue-500/10'
-                      : 'bg-gray-500/10'
+                      ? 'bg-[var(--accent-muted)]'
+                      : 'bg-[var(--bg-surface)]'
                 }`}
               >
                 {callbackFilter === 'pending' ? (
-                  <CheckCircle className="w-7 h-7 text-emerald-400" />
+                  <CheckCircle className="w-7 h-7 text-[var(--econ-positive)]" />
                 ) : callbackFilter === 'called_back' ? (
-                  <PhoneForwarded className="w-7 h-7 text-blue-400" />
+                  <PhoneForwarded className="w-7 h-7 text-[var(--accent-primary)]" />
                 ) : (
-                  <Phone className="w-7 h-7 text-gray-400" />
+                  <Phone className="w-7 h-7 text-[var(--text-secondary)]" />
                 )}
               </div>
               <p className="text-[var(--text-muted)] font-medium">
@@ -1990,9 +1990,9 @@ export default function OperatorCallsPage() {
                         : 'opacity-100 scale-100 translate-x-0 transition duration-200'
                     } ${
                       isPending
-                        ? 'border-amber-500/30 bg-[var(--bg-card)]'
+                        ? 'border-[var(--warning)]/40 bg-[var(--bg-card)]'
                         : isDone
-                          ? 'border-emerald-500/30 bg-[var(--bg-card)]'
+                          ? 'border-[var(--success)]/40 bg-[var(--bg-card)]'
                           : 'border-[var(--border-primary)] bg-[var(--bg-card)]'
                     }`}
                   >
@@ -2000,9 +2000,9 @@ export default function OperatorCallsPage() {
                       <div
                         className={`flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center shadow-sm ${
                           isPending
-                            ? 'bg-gradient-to-br from-red-400 to-red-600'
+                            ? 'bg-gradient-to-br from-[var(--error)] to-[var(--error)]'
                             : isDone
-                              ? 'bg-gradient-to-br from-emerald-400 to-emerald-600'
+                              ? 'bg-gradient-to-br from-[var(--success)] to-[var(--success)]'
                               : 'bg-gradient-to-br from-gray-300 to-gray-500'
                         }`}
                       >
@@ -2011,7 +2011,7 @@ export default function OperatorCallsPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-3 flex-wrap">
                           <span
-                            className={`text-base font-bold inline-flex items-center gap-1.5 ${isUnknownPhone(c.leadPhone) ? 'text-gray-400 italic' : 'text-[var(--text-primary)]'}`}
+                            className={`text-base font-bold inline-flex items-center gap-1.5 ${isUnknownPhone(c.leadPhone) ? 'text-[var(--text-secondary)] italic' : 'text-[var(--text-primary)]'}`}
                           >
                             {fmtP}
                             {!isUnknownPhone(c.leadPhone) && (
@@ -2028,11 +2028,11 @@ export default function OperatorCallsPage() {
                                     1500,
                                   );
                                 }}
-                                className="p-1 rounded-lg hover:bg-[var(--bg-hover)] transition-colors text-gray-400 hover:text-[var(--text-secondary)]"
+                                className="p-1 rounded-lg hover:bg-[var(--bg-hover)] transition-colors text-[var(--text-secondary)] hover:text-[var(--text-secondary)]"
                                 title="Nusxa olish"
                               >
                                 {copiedId === c.id ? (
-                                  <ClipboardCheck className="w-4 h-4 text-emerald-500" />
+                                  <ClipboardCheck className="w-4 h-4 text-[var(--econ-positive)]" />
                                 ) : (
                                   <Copy className="w-4 h-4" />
                                 )}
@@ -2045,18 +2045,18 @@ export default function OperatorCallsPage() {
                             </span>
                           )}
                           {assignedOperator && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--accent-muted)] text-[var(--accent-primary)] border border-[var(--accent-primary)]/40">
                               <User className="w-3 h-3" />
                               {assignedOperator}
                             </span>
                           )}
                           {isPending && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-amber-500/10 text-amber-500 border-amber-500/20">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/40">
                               <Clock className="w-3 h-3" /> Kutilmoqda
                             </span>
                           )}
                           {isDone && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-[var(--success-soft)] text-[var(--econ-positive)] border-[var(--success)]/40">
                               <CheckCircle className="w-3 h-3" />{' '}
                               {"Bog'lanildi"}
                             </span>
@@ -2069,8 +2069,8 @@ export default function OperatorCallsPage() {
                           </span>
                           {c.callbackAt && isDone && (
                             <>
-                              <span className="w-1 h-1 rounded-full bg-gray-300" />
-                              <span className="text-emerald-500 flex items-center gap-1.5 font-medium">
+                              <span className="w-1 h-1 rounded-full bg-[var(--bg-elevated)]" />
+                              <span className="text-[var(--econ-positive)] flex items-center gap-1.5 font-medium">
                                 <CheckCircle className="w-3.5 h-3.5" />{' '}
                                 {"Bog'lanildi"}: {formatDate(c.callbackAt)}{' '}
                                 {formatTime(c.callbackAt)}
@@ -2086,7 +2086,7 @@ export default function OperatorCallsPage() {
                           !isUnknownPhone(c.leadPhone) && (
                             <button
                               onClick={() => callBackMissed(c)}
-                              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white transition shadow-md shadow-emerald-500/20 hover:shadow-lg hover:shadow-emerald-500/30 active:scale-95"
+                              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-[var(--success)] to-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] text-white transition shadow-md  hover:shadow-lg hover: active:scale-95"
                             >
                               <PhoneForwarded className="w-4 h-4" />{' '}
                               {"Bog'lanish"}
@@ -2101,7 +2101,7 @@ export default function OperatorCallsPage() {
                             {cbLoadingId === c.id ? (
                               <Loader2 className="w-4 h-4 animate-spin" />
                             ) : (
-                              <CheckCircle className="w-4 h-4 text-emerald-500" />
+                              <CheckCircle className="w-4 h-4 text-[var(--econ-positive)]" />
                             )}{' '}
                             {"Bog'lanildi"}
                           </button>
@@ -2194,7 +2194,7 @@ export default function OperatorCallsPage() {
 
               <div className="relative w-full sm:w-[360px] animate-in slide-in-from-bottom-4 duration-300">
                 {isActive && (
-                  <div className="bg-gray-900 rounded-2xl overflow-hidden shadow-2xl border border-gray-800">
+                  <div className="bg-[var(--bg-surface)] rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-primary)]">
                     <button
                       onClick={closeDialModal}
                       className="absolute top-3 right-3 p-1 rounded-lg bg-white/10 hover:bg-white/20 transition-colors z-10"
@@ -2206,10 +2206,10 @@ export default function OperatorCallsPage() {
                       <span
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide ${
                           dialStatus === 'answered'
-                            ? 'bg-emerald-500/20 text-emerald-400'
+                            ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]'
                             : dialStatus === 'ringing'
-                              ? 'bg-amber-500/20 text-amber-400'
-                              : 'bg-blue-500/20 text-blue-400'
+                              ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
+                              : 'bg-[var(--accent-muted)] text-[var(--accent-primary)]'
                         }`}
                       >
                         {dialStatus === 'calling' && (
@@ -2233,7 +2233,7 @@ export default function OperatorCallsPage() {
                       </span>
                     </div>
                     <div className="px-5 pb-4 flex items-start gap-4">
-                      <div className="w-14 h-14 rounded-full bg-gray-700 flex items-center justify-center text-lg font-bold text-gray-300 border-2 border-gray-600 flex-shrink-0">
+                      <div className="w-14 h-14 rounded-full bg-[var(--bg-surface)] flex items-center justify-center text-lg font-bold text-[var(--text-primary)] border-2 border-[var(--border-primary)] flex-shrink-0">
                         {initials}
                       </div>
 
@@ -2243,24 +2243,24 @@ export default function OperatorCallsPage() {
                             {firstName}
                           </h3>
                           {leadAge != null && leadAge > 0 && (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-400 text-xs font-bold flex-shrink-0">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[var(--warning-soft)] text-[var(--warning)] text-xs font-bold flex-shrink-0">
                               {leadAge} yosh
                             </span>
                           )}
                         </div>
                         {lastName && (
-                          <p className="text-sm text-gray-400 font-medium leading-tight truncate">
+                          <p className="text-sm text-[var(--text-secondary)] font-medium leading-tight truncate">
                             {lastName}
                           </p>
                         )}
-                        <div className="flex items-center gap-2 text-sm text-gray-400">
-                          <Phone className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
+                        <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+                          <Phone className="w-3.5 h-3.5 text-[var(--econ-positive)] flex-shrink-0" />
                           <span className="font-mono">
                             {selectedLead.phone}
                           </span>
                         </div>
                         {countryName && (
-                          <div className="flex items-center gap-2 text-sm text-gray-400">
+                          <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
                             {countryCode ? (
                               <FlagIcon code={countryCode} size={18} />
                             ) : (
@@ -2272,8 +2272,8 @@ export default function OperatorCallsPage() {
                           </div>
                         )}
                         {jobTitle && (
-                          <div className="flex items-center gap-2 text-sm text-gray-400">
-                            <Briefcase className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                          <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+                            <Briefcase className="w-3.5 h-3.5 text-[var(--warning)] flex-shrink-0" />
                             <span className="truncate">({jobTitle})</span>
                           </div>
                         )}
@@ -2284,8 +2284,8 @@ export default function OperatorCallsPage() {
                         onClick={() => phone?.toggleMute()}
                         className={`w-11 h-11 rounded-full flex items-center justify-center transition ${
                           phone?.isMuted
-                            ? 'bg-red-500/20 text-red-400 ring-1 ring-red-500/40'
-                            : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'
+                            ? 'bg-[var(--error-soft)] text-[var(--econ-negative)] ring-1 ring-[var(--error)]/40'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-white'
                         }`}
                         title={
                           phone?.isMuted ? 'Ovozni yoqish' : "Ovozni o'chirish"
@@ -2297,7 +2297,7 @@ export default function OperatorCallsPage() {
                         onClick={() => {
                           phone?.hangup();
                         }}
-                        className="w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center shadow-lg shadow-red-500/30 transition hover:scale-105 active:scale-95"
+                        className="w-14 h-14 rounded-full bg-[var(--error-soft)] hover:bg-[var(--error-soft)] flex items-center justify-center shadow-lg  transition hover:scale-105 active:scale-95"
                         title="Tugatish"
                       >
                         <PhoneOff className="w-6 h-6 text-white" />
@@ -2308,8 +2308,8 @@ export default function OperatorCallsPage() {
                         }
                         className={`w-11 h-11 rounded-full flex items-center justify-center transition ${
                           phone?.isHeld
-                            ? 'bg-amber-500/20 text-amber-400 ring-1 ring-amber-500/40'
-                            : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white'
+                            ? 'bg-[var(--warning-soft)] text-[var(--warning)] ring-1 ring-[var(--warning)]/40'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-white'
                         }`}
                         title={
                           phone?.isHeld ? 'Davom ettirish' : "Kutishga qo'yish"
@@ -2325,24 +2325,24 @@ export default function OperatorCallsPage() {
                   </div>
                 )}
                 {isPostCall && (
-                  <div className="bg-gray-900 rounded-2xl shadow-2xl overflow-hidden border border-gray-800">
-                    <div className="px-5 pt-5 pb-4 border-b border-gray-800">
+                  <div className="bg-[var(--bg-surface)] rounded-2xl shadow-2xl overflow-hidden border border-[var(--border-primary)]">
+                    <div className="px-5 pt-5 pb-4 border-b border-[var(--border-primary)]">
                       <button
                         onClick={closeDialModal}
                         className="absolute top-3 right-3 p-1 rounded-lg bg-white/10 hover:bg-white/20 transition-colors z-10"
                         title="Yopish"
                       >
-                        <X className="w-4 h-4 text-gray-400" />
+                        <X className="w-4 h-4 text-[var(--text-secondary)]" />
                       </button>
 
                       <div className="flex items-start gap-4">
                         <div
                           className={`w-12 h-12 rounded-full flex items-center justify-center text-base font-bold text-white flex-shrink-0 ${
                             callFinalStatus === 'answered'
-                              ? 'bg-emerald-600'
+                              ? 'bg-[var(--success-soft)]'
                               : callFinalStatus === 'failed'
-                                ? 'bg-red-600'
-                                : 'bg-orange-600'
+                                ? 'bg-[var(--error-soft)]'
+                                : 'bg-[var(--warning-soft)]'
                           }`}
                         >
                           {initials}
@@ -2353,22 +2353,22 @@ export default function OperatorCallsPage() {
                               {firstName}
                             </h3>
                             {leadAge != null && leadAge > 0 && (
-                              <span className="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-400 text-[11px] font-bold flex-shrink-0">
+                              <span className="px-1.5 py-0.5 rounded bg-[var(--warning-soft)] text-[var(--warning)] text-[11px] font-bold flex-shrink-0">
                                 {leadAge} yosh
                               </span>
                             )}
                           </div>
                           {lastName && (
-                            <p className="text-sm text-gray-400 truncate">
+                            <p className="text-sm text-[var(--text-secondary)] truncate">
                               {lastName}
                             </p>
                           )}
-                          <p className="text-xs text-gray-500 font-mono">
+                          <p className="text-xs text-[var(--text-secondary)] font-mono">
                             {selectedLead.phone}
                           </p>
                           <div className="flex items-center gap-2 flex-wrap mt-0.5">
                             {countryName && (
-                              <span className="inline-flex items-center gap-1 text-xs text-gray-400">
+                              <span className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)]">
                                 {countryCode && (
                                   <FlagIcon code={countryCode} size={14} />
                                 )}
@@ -2376,7 +2376,7 @@ export default function OperatorCallsPage() {
                               </span>
                             )}
                             {jobTitle && (
-                              <span className="text-xs text-gray-500">
+                              <span className="text-xs text-[var(--text-secondary)]">
                                 · ({jobTitle})
                               </span>
                             )}
@@ -2386,12 +2386,12 @@ export default function OperatorCallsPage() {
                       <div
                         className={`mt-3 flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium ${
                           callFinalStatus === 'answered'
-                            ? 'bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-500/20'
+                            ? 'bg-[var(--success-soft)] text-[var(--econ-positive)] ring-1 ring-[var(--success)]/40'
                             : callFinalStatus === 'failed'
-                              ? 'bg-red-500/10 text-red-400 ring-1 ring-red-500/20'
+                              ? 'bg-[var(--error-soft)] text-[var(--econ-negative)] ring-1 ring-[var(--error)]/40'
                               : callFinalStatus === 'cancelled'
-                                ? 'bg-slate-500/10 text-slate-400 ring-1 ring-slate-500/20'
-                                : 'bg-orange-500/10 text-orange-400 ring-1 ring-orange-500/20'
+                                ? 'bg-[var(--bg-surface)] text-[var(--text-secondary)] ring-1 ring-slate-500/20'
+                                : 'bg-[var(--warning-soft)] text-[var(--warning)] ring-1 ring-[var(--warning)]/40'
                         }`}
                       >
                         {callFinalStatus === 'answered' && (
@@ -2443,7 +2443,7 @@ export default function OperatorCallsPage() {
                     </div>
                     <div className="px-5 py-4 space-y-4 max-h-[50vh] overflow-y-auto">
                       <div>
-                        <label className="block text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">
+                        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2 uppercase tracking-wider">
                           Statusni o&apos;zgartirish
                         </label>
                         <div className="grid grid-cols-2 gap-1.5">
@@ -2458,8 +2458,8 @@ export default function OperatorCallsPage() {
                                 }
                                 className={`px-3 py-2 rounded-lg border transition text-left flex items-center gap-2 ${
                                   active
-                                    ? `border-current ${opt.color} bg-gray-800`
-                                    : 'border-gray-800 text-gray-400 hover:border-gray-700 hover:bg-gray-800/50'
+                                    ? `border-current ${opt.color} bg-[var(--bg-surface)]`
+                                    : 'border-[var(--border-primary)] text-[var(--text-secondary)] hover:border-[var(--border-primary)] hover:bg-[var(--bg-surface)]'
                                 }`}
                               >
                                 <Icon className="w-3.5 h-3.5 flex-shrink-0" />
@@ -2473,30 +2473,30 @@ export default function OperatorCallsPage() {
                       </div>
                       {leadStatusToUpdate === 'reprocess' && (
                         <div>
-                          <label className="block text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">
+                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2 uppercase tracking-wider">
                             Qayta ishlash sanasi{' '}
-                            <span className="text-red-400">*</span>
+                            <span className="text-[var(--econ-negative)]">*</span>
                           </label>
                           <input
                             type="datetime-local"
                             value={reprocessDate}
                             onChange={(e) => setReprocessDate(e.target.value)}
                             min={formatLocalDateTimeInput(new Date())}
-                            className="w-full px-3 py-2.5 border border-gray-800 rounded-lg bg-gray-800/50 text-sm text-white outline-none focus:ring-1 focus:ring-amber-500/50 focus:border-amber-500/50 transition [color-scheme:dark]"
+                            className="w-full px-3 py-2.5 border border-[var(--border-primary)] rounded-lg bg-[var(--bg-surface)] text-sm text-white outline-none focus:ring-1 focus:ring-[var(--warning)]/40 focus:border-[var(--warning)]/40 transition [color-scheme:dark]"
                           />
                         </div>
                       )}
                       {leadStatusToUpdate === 'success_by_operator' && (
                         <div>
-                          <label className="block text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">
-                            Chek rasmi <span className="text-red-400">*</span>
+                          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2 uppercase tracking-wider">
+                            Chek rasmi <span className="text-[var(--econ-negative)]">*</span>
                           </label>
                           {checkImagePreview ? (
                             <div className="relative">
                               <img
                                 src={checkImagePreview}
                                 alt="Chek rasmi"
-                                className="w-full max-h-32 object-contain rounded-lg border border-gray-700 bg-gray-800/50"
+                                className="w-full max-h-32 object-contain rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)]"
                               />
                               <button
                                 type="button"
@@ -2506,7 +2506,7 @@ export default function OperatorCallsPage() {
                                   if (checkFileRef.current)
                                     checkFileRef.current.value = '';
                                 }}
-                                className="absolute top-1.5 right-1.5 p-1 rounded-md bg-red-500/90 text-white hover:bg-red-600 transition-colors"
+                                className="absolute top-1.5 right-1.5 p-1 rounded-md bg-[var(--error-soft)] text-white hover:bg-[var(--error-soft)] transition-colors"
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>
@@ -2515,10 +2515,10 @@ export default function OperatorCallsPage() {
                             <button
                               type="button"
                               onClick={() => checkFileRef.current?.click()}
-                              className="w-full flex flex-col items-center gap-1.5 px-3 py-4 border border-dashed border-gray-700 hover:border-blue-500/50 rounded-lg transition-colors bg-gray-800/30"
+                              className="w-full flex flex-col items-center gap-1.5 px-3 py-4 border border-dashed border-[var(--border-primary)] hover:border-[var(--accent-primary)]/40 rounded-lg transition-colors bg-[var(--bg-surface)]"
                             >
-                              <Upload className="w-6 h-6 text-gray-500" />
-                              <span className="text-xs text-gray-500">
+                              <Upload className="w-6 h-6 text-[var(--text-secondary)]" />
+                              <span className="text-xs text-[var(--text-secondary)]">
                                 Chek rasmini yuklang
                               </span>
                             </button>
@@ -2543,14 +2543,14 @@ export default function OperatorCallsPage() {
                       )}
 
                       <div>
-                        <label className="block text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">
+                        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2 uppercase tracking-wider">
                           Izoh
                         </label>
                         <textarea
                           value={callComment}
                           onChange={(e) => setCallComment(e.target.value)}
                           placeholder="Qo'ng'iroq natijasi haqida..."
-                          className="w-full px-3 py-2.5 border border-gray-800 rounded-lg bg-gray-800/50 text-sm text-white placeholder-gray-600 outline-none focus:ring-1 focus:ring-blue-500/50 focus:border-blue-500/50 resize-none transition"
+                          className="w-full px-3 py-2.5 border border-[var(--border-primary)] rounded-lg bg-[var(--bg-surface)] text-sm text-white placeholder-gray-600 outline-none focus:ring-1 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 resize-none transition"
                           rows={2}
                         />
                       </div>
@@ -2566,7 +2566,7 @@ export default function OperatorCallsPage() {
                             (leadStatusToUpdate === 'reprocess' &&
                               !reprocessDate)
                           }
-                          className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-800 disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition"
+                          className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] disabled:bg-[var(--accent-muted)] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition"
                         >
                           {isUpdatingStatus ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -2578,7 +2578,7 @@ export default function OperatorCallsPage() {
                       )}
                       <button
                         onClick={() => handleWebRTCCall(selectedLead)}
-                        className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg transition"
+                        className="flex items-center gap-1.5 px-3 py-2 bg-[var(--success-soft)] hover:bg-[var(--success-soft)] text-white text-sm font-semibold rounded-lg transition"
                       >
                         <RefreshCw className="w-3.5 h-3.5" /> Qayta
                       </button>
@@ -2586,13 +2586,13 @@ export default function OperatorCallsPage() {
                         onClick={() =>
                           router.push(`/operator/leads/${selectedLead.id}`)
                         }
-                        className="flex items-center gap-1.5 px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-medium rounded-lg transition border border-gray-700"
+                        className="flex items-center gap-1.5 px-3 py-2 bg-[var(--bg-surface)] hover:bg-[var(--bg-surface)] text-[var(--text-primary)] text-sm font-medium rounded-lg transition border border-[var(--border-primary)]"
                       >
                         <ExternalLink className="w-3.5 h-3.5" /> Lead
                       </button>
                       <button
                         onClick={closeDialModal}
-                        className="flex items-center gap-1.5 px-3 py-2 text-gray-500 hover:text-gray-300 text-sm font-medium rounded-lg hover:bg-gray-800 transition"
+                        className="flex items-center gap-1.5 px-3 py-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm font-medium rounded-lg hover:bg-[var(--bg-surface)] transition"
                       >
                         Yopish
                       </button>

@@ -363,7 +363,7 @@ export default function UserMessagesPage() {
       >
         <div className="relative px-3 py-2.5 sm:px-5 sm:py-3">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 flex-shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center shadow-lg  flex-shrink-0">
               <Shield className="h-5 w-5 text-white" />
             </div>
             <div className="flex-1 min-w-0">
@@ -372,12 +372,12 @@ export default function UserMessagesPage() {
               </h1>
               <div className="flex items-center gap-1.5 mt-1">
                 {isTyping ? (
-                  <span className="text-xs text-blue-500 font-medium animate-pulse">
+                  <span className="text-xs text-[var(--accent-primary)] font-medium animate-pulse">
                     yozmoqda...
                   </span>
                 ) : (
                   <>
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0" />
+                    <span className="w-2 h-2 rounded-full bg-[var(--success-soft)] flex-shrink-0" />
                     <span className="text-[11px] text-[var(--text-dim)] font-medium">
                       Xabar yozing
                     </span>
@@ -418,7 +418,7 @@ export default function UserMessagesPage() {
         )}
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500/10 to-emerald-500/10 flex items-center justify-center mb-4">
+            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--success)] flex items-center justify-center mb-4">
               <MessageSquare className="h-7 w-7 text-[var(--text-dim)]" />
             </div>
             <p className="text-sm font-semibold text-[var(--text-muted)]">
@@ -473,7 +473,7 @@ export default function UserMessagesPage() {
                           isUser
                             ? {
                                 background:
-                                  'linear-gradient(135deg, #22C4EE, #0D9DC7)',
+                                  'linear-gradient(135deg, var(--accent-primary), var(--accent-primary))',
                               }
                             : {
                                 background: 'var(--bg-card)',
@@ -502,7 +502,7 @@ export default function UserMessagesPage() {
                           className={`px-3 py-2 ${hasImage ? 'pt-1.5' : ''}`}
                         >
                           {!isConsecutive && !isUser && (
-                            <p className="text-[10px] font-bold text-emerald-500 mb-0.5">
+                            <p className="text-[10px] font-bold text-[var(--econ-positive)] mb-0.5">
                               Admin
                             </p>
                           )}
@@ -533,12 +533,12 @@ export default function UserMessagesPage() {
                             >
                               <div
                                 className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                                  isUser ? 'bg-white/20' : 'bg-blue-500/10'
+                                  isUser ? 'bg-white/20' : 'bg-[var(--accent-muted)]'
                                 }`}
                               >
                                 <File
                                   className={`h-4 w-4 ${
-                                    isUser ? 'text-white' : 'text-blue-500'
+                                    isUser ? 'text-white' : 'text-[var(--accent-primary)]'
                                   }`}
                                 />
                               </div>
@@ -555,7 +555,7 @@ export default function UserMessagesPage() {
                                 <p
                                   className={`text-[10px] ${
                                     isUser
-                                      ? 'text-blue-200'
+                                      ? 'text-[var(--accent-primary)]'
                                       : 'text-[var(--text-dim)]'
                                   }`}
                                 >
@@ -565,7 +565,7 @@ export default function UserMessagesPage() {
                               <Download
                                 className={`h-3.5 w-3.5 flex-shrink-0 ${
                                   isUser
-                                    ? 'text-blue-200'
+                                    ? 'text-[var(--accent-primary)]'
                                     : 'text-[var(--text-dim)]'
                                 }`}
                               />
@@ -580,7 +580,7 @@ export default function UserMessagesPage() {
                             <span
                               className={`text-[10px] ${
                                 isUser
-                                  ? 'text-blue-200'
+                                  ? 'text-[var(--accent-primary)]'
                                   : 'text-[var(--text-dim)]'
                               }`}
                             >
@@ -588,9 +588,9 @@ export default function UserMessagesPage() {
                             </span>
                             {isUser &&
                               (msg.isRead ? (
-                                <CheckCheck className="h-3.5 w-3.5 text-blue-100" />
+                                <CheckCheck className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                               ) : (
-                                <Check className="h-3.5 w-3.5 text-blue-300/60" />
+                                <Check className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                               ))}
                           </div>
                         </div>
@@ -612,7 +612,7 @@ export default function UserMessagesPage() {
                 border: '1px solid var(--border-primary)',
               }}
             >
-              <span className="text-[10px] text-emerald-500 font-bold mr-1">
+              <span className="text-[10px] text-[var(--econ-positive)] font-bold mr-1">
                 Admin
               </span>
               <span
@@ -655,8 +655,8 @@ export default function UserMessagesPage() {
                 className="w-12 h-12 rounded-lg object-cover border border-[var(--border-primary)]"
               />
             ) : (
-              <div className="w-12 h-12 rounded-lg bg-blue-500/10 flex items-center justify-center border border-[var(--border-primary)]">
-                <File className="h-5 w-5 text-blue-500" />
+              <div className="w-12 h-12 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center border border-[var(--border-primary)]">
+                <File className="h-5 w-5 text-[var(--accent-primary)]" />
               </div>
             )}
             <div className="min-w-0">
@@ -670,7 +670,7 @@ export default function UserMessagesPage() {
           </div>
           <button
             onClick={removeAttachment}
-            className="p-1.5 rounded-lg hover:bg-[var(--bg-surface)] text-[var(--text-dim)] hover:text-red-500 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-[var(--bg-surface)] text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors"
             aria-label="Ilovani olib tashlash"
           >
             <X className="h-4 w-4" />
@@ -708,7 +708,7 @@ export default function UserMessagesPage() {
             onKeyDown={handleKeyDown}
             placeholder="Xabar yozing..."
             rows={1}
-            className="flex-1 resize-none px-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:border-blue-500/30 transition-colors"
+            className="flex-1 resize-none px-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:border-[var(--accent-primary)]/40 transition-colors"
             style={{ minHeight: '40px', maxHeight: '120px' }}
           />
 
@@ -717,7 +717,7 @@ export default function UserMessagesPage() {
             disabled={
               isSending || isUploading || (!newMessage.trim() && !attachFile)
             }
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-500 hover:bg-blue-600 disabled:opacity-40 disabled:hover:bg-blue-500 flex items-center justify-center transition flex-shrink-0 active:scale-95"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] disabled:opacity-40 disabled:hover:bg-[var(--accent-muted)] flex items-center justify-center transition flex-shrink-0 active:scale-95"
             aria-label="Xabar yuborish"
           >
             {isSending || isUploading ? (

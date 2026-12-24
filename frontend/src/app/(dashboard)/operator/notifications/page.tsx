@@ -105,15 +105,15 @@ export default function OperatorNotificationsPage() {
           {notifications.map((notif) => (
             <div
               key={notif.id}
-              className={`px-5 py-4 transition-colors ${!notif.isRead ? 'bg-blue-500/5' : ''}`}
+              className={`px-5 py-4 transition-colors ${!notif.isRead ? 'bg-[var(--accent-muted)]' : ''}`}
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center ${!notif.isRead ? 'bg-blue-500/15' : 'bg-[var(--bg-surface)]'}`}
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center ${!notif.isRead ? 'bg-[var(--accent-muted)]' : 'bg-[var(--bg-surface)]'}`}
                   >
                     <Bell
-                      className={`h-4 w-4 ${!notif.isRead ? 'text-blue-400' : 'text-[var(--text-dim)]'}`}
+                      className={`h-4 w-4 ${!notif.isRead ? 'text-[var(--accent-primary)]' : 'text-[var(--text-dim)]'}`}
                     />
                   </div>
                   <div>
@@ -137,7 +137,7 @@ export default function OperatorNotificationsPage() {
                   <button
                     title="O'qilgan deb belgilash"
                     onClick={() => markAsRead(notif.id)}
-                    className="p-1.5 rounded-lg text-blue-400 hover:bg-blue-500/10 transition-colors flex-shrink-0"
+                    className="p-1.5 rounded-lg text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition-colors flex-shrink-0"
                     aria-label="O'qilgan deb belgilash"
                   >
                     <Check className="h-4 w-4" />

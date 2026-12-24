@@ -105,7 +105,7 @@ export default function MiniCalendar({
           <button
             type="button"
             onClick={() => setShowYearPicker(!showYearPicker)}
-            className="text-sm font-semibold text-[#0C1014] hover:text-[#0A7C9F] transition-colors px-2 py-1 rounded-lg hover:bg-[#F2FBFE]"
+            className="text-sm font-semibold text-[#0C1014] hover:text-[var(--accent-solid)] transition-colors px-2 py-1 rounded-lg hover:bg-[#F2FBFE]"
           >
             {MONTH_NAMES[viewMonth - 1]} {viewYear}
           </button>
@@ -146,7 +146,7 @@ export default function MiniCalendar({
                 }}
                 className={`py-2.5 rounded-lg text-xs font-medium transition-colors ${
                   y === viewYear
-                    ? 'bg-[#0A7C9F] text-white shadow-sm'
+                    ? 'bg-[var(--accent-solid)] text-white shadow-sm'
                     : 'text-[#3F4A54] hover:bg-[#F2FBFE] active:bg-[#D6F5FD]'
                 }`}
               >
@@ -178,7 +178,7 @@ export default function MiniCalendar({
                     onClick={() => onSelect(day, viewMonth, viewYear)}
                     className={`h-10 w-10 mx-auto rounded-lg text-xs font-medium transition-colors ${
                       isSelected(day)
-                        ? 'bg-[#0A7C9F] text-white shadow-sm'
+                        ? 'bg-[var(--accent-solid)] text-white shadow-sm'
                         : 'text-[#3F4A54] hover:bg-[#F2FBFE] active:bg-[#D6F5FD]'
                     }`}
                   >

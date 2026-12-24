@@ -139,22 +139,22 @@ const STATUS_CONFIG: Record<
 > = {
   ringing: {
     label: 'ceo_calls_status_ringing',
-    cls: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
+    cls: 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/40',
     icon: <Phone className="w-3.5 h-3.5" />,
   },
   answered: {
     label: 'ceo_calls_status_answered',
-    cls: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
+    cls: 'bg-[var(--success-soft)] text-[var(--econ-positive)] border-[var(--success)]/40',
     icon: <PhoneCall className="w-3.5 h-3.5" />,
   },
   missed: {
     label: 'ceo_calls_status_missed',
-    cls: 'bg-red-500/10 text-red-500 border-red-500/20',
+    cls: 'bg-[var(--error-soft)] text-[var(--econ-negative)] border-[var(--error)]/40',
     icon: <PhoneMissed className="w-3.5 h-3.5" />,
   },
   busy: {
     label: 'ceo_calls_status_busy',
-    cls: 'bg-orange-500/10 text-orange-500 border-orange-500/20',
+    cls: 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/40',
     icon: <PhoneOff className="w-3.5 h-3.5" />,
   },
   no_answer: {
@@ -164,7 +164,7 @@ const STATUS_CONFIG: Record<
   },
   failed: {
     label: 'ceo_calls_status_failed',
-    cls: 'bg-red-500/10 text-red-400 border-red-500/20',
+    cls: 'bg-[var(--error-soft)] text-[var(--econ-negative)] border-[var(--error)]/40',
     icon: <AlertCircle className="w-3.5 h-3.5" />,
   },
   cancelled: {
@@ -177,11 +177,11 @@ const STATUS_CONFIG: Record<
 const CALLBACK_CONFIG: Record<string, { label: string; cls: string }> = {
   pending: {
     label: 'ceo_calls_cb_pending',
-    cls: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
+    cls: 'bg-[var(--warning-soft)] text-[var(--warning)] border-[var(--warning)]/40',
   },
   called_back: {
     label: 'ceo_calls_cb_called_back',
-    cls: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
+    cls: 'bg-[var(--success-soft)] text-[var(--econ-positive)] border-[var(--success)]/40',
   },
   not_needed: {
     label: 'ceo_calls_cb_not_needed',
@@ -392,7 +392,7 @@ export default function CeoCallsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-green-500/20">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center shadow-lg ">
             <Headphones className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -420,40 +420,40 @@ export default function CeoCallsPage() {
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <StatCard
-            icon={<Phone className="w-5 h-5 text-blue-600" />}
+            icon={<Phone className="w-5 h-5 text-[var(--accent-primary)]" />}
             label={t('ceo_calls_stat_total')}
             value={stats.total}
-            bg="bg-blue-500/15"
+            bg="bg-[var(--accent-muted)]"
           />
           <StatCard
-            icon={<PhoneCall className="w-5 h-5 text-emerald-600" />}
+            icon={<PhoneCall className="w-5 h-5 text-[var(--econ-positive)]" />}
             label={t('ceo_calls_stat_answered')}
             value={stats.answered}
-            bg="bg-emerald-500/15"
+            bg="bg-[var(--success-soft)]"
           />
           <StatCard
-            icon={<PhoneMissed className="w-5 h-5 text-red-500" />}
+            icon={<PhoneMissed className="w-5 h-5 text-[var(--econ-negative)]" />}
             label={t('ceo_calls_stat_missed')}
             value={stats.missed}
-            bg="bg-red-500/15"
+            bg="bg-[var(--error-soft)]"
           />
           <StatCard
-            icon={<ArrowDownLeft className="w-5 h-5 text-indigo-600" />}
+            icon={<ArrowDownLeft className="w-5 h-5 text-[var(--accent-primary)]" />}
             label={t('ceo_calls_stat_incoming')}
             value={stats.incoming || 0}
-            bg="bg-indigo-500/15"
+            bg="bg-[var(--accent-muted)]"
           />
           <StatCard
-            icon={<ArrowUpRight className="w-5 h-5 text-violet-600" />}
+            icon={<ArrowUpRight className="w-5 h-5 text-[var(--accent-primary)]" />}
             label={t('ceo_calls_stat_outgoing')}
             value={stats.outgoing || 0}
-            bg="bg-violet-500/15"
+            bg="bg-[var(--accent-muted)]"
           />
           <StatCard
-            icon={<Timer className="w-5 h-5 text-purple-600" />}
+            icon={<Timer className="w-5 h-5 text-[var(--accent-primary)]" />}
             label={t('ceo_calls_stat_avg')}
             value={fmtDur(stats.avgDuration)}
-            bg="bg-purple-500/15"
+            bg="bg-[var(--accent-muted)]"
           />
         </div>
       )}
@@ -466,25 +466,25 @@ export default function CeoCallsPage() {
         <div className="flex border-b border-[var(--border-primary)] px-3 pt-2">
           <button
             onClick={() => setActiveTab('all')}
-            className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-t-xl transition ${activeTab === 'all' ? 'bg-blue-500/10 text-blue-500 border-b-2 border-blue-500' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
+            className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-t-xl transition ${activeTab === 'all' ? 'bg-[var(--accent-muted)] text-[var(--accent-primary)] border-b-2 border-[var(--accent-primary)]/40' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
           >
             <Phone className="w-4 h-4" />
             {t('ceo_calls_tab_all')}
             <span
-              className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${activeTab === 'all' ? 'bg-blue-500/20 text-blue-500' : 'bg-[var(--bg-surface)] text-[var(--text-dim)]'}`}
+              className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${activeTab === 'all' ? 'bg-[var(--accent-muted)] text-[var(--accent-primary)]' : 'bg-[var(--bg-surface)] text-[var(--text-dim)]'}`}
             >
               {callsTotal}
             </span>
           </button>
           <button
             onClick={() => setActiveTab('missed')}
-            className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-t-xl transition ${activeTab === 'missed' ? 'bg-red-500/10 text-red-500 border-b-2 border-red-500' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
+            className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold rounded-t-xl transition ${activeTab === 'missed' ? 'bg-[var(--error-soft)] text-[var(--econ-negative)] border-b-2 border-[var(--error)]/40' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'}`}
           >
             <PhoneMissed className="w-4 h-4" />
             {t('ceo_calls_tab_missed')}
             {missedTotal > 0 && (
               <span
-                className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${activeTab === 'missed' ? 'bg-red-500/20 text-red-500' : 'bg-red-500/10 text-red-400'}`}
+                className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${activeTab === 'missed' ? 'bg-[var(--error-soft)] text-[var(--econ-negative)]' : 'bg-[var(--error-soft)] text-[var(--econ-negative)]'}`}
               >
                 {missedTotal}
               </span>
@@ -505,13 +505,13 @@ export default function CeoCallsPage() {
                     placeholder={t('ceo_calls_search_ph')}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500/40 transition"
+                    className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
                   />
                 </div>
                 <select
                   value={operatorFilter}
                   onChange={(e) => setOperatorFilter(e.target.value)}
-                  className="px-3 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition"
+                  className="px-3 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 transition"
                 >
                   <option value="">{t('ceo_calls_all_operators')}</option>
                   {operators.map((o) => (
@@ -523,7 +523,7 @@ export default function CeoCallsPage() {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition"
+                  className="px-3 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 transition"
                 >
                   <option value="">{t('ceo_calls_all_statuses')}</option>
                   <option value="answered">
@@ -542,7 +542,7 @@ export default function CeoCallsPage() {
                 <select
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value)}
-                  className="px-3 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition"
+                  className="px-3 py-2.5 text-sm rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 transition"
                 >
                   <option value="">{t('ceo_calls_all_types')}</option>
                   <option value="incoming">
@@ -564,7 +564,7 @@ export default function CeoCallsPage() {
                   <button
                     key={opt.key}
                     onClick={() => setDateFilter(opt.key)}
-                    className={`px-3.5 py-1.5 text-[11px] font-semibold rounded-lg transition ${dateFilter === opt.key ? 'bg-blue-500 text-white shadow-sm shadow-blue-500/25' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
+                    className={`px-3.5 py-1.5 text-[11px] font-semibold rounded-lg transition ${dateFilter === opt.key ? 'bg-[var(--accent-muted)] text-white shadow-sm ' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
                   >
                     {opt.label}
                   </button>
@@ -656,12 +656,12 @@ export default function CeoCallsPage() {
                               </td>
                               <td className="px-4 py-3.5">
                                 {c.type === 'incoming' ? (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-500/10 text-blue-500 border border-blue-500/20">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-[var(--accent-muted)] text-[var(--accent-primary)] border border-[var(--accent-primary)]/40">
                                     <ArrowDownLeft className="w-3.5 h-3.5" />{' '}
                                     {t('ceo_calls_type_incoming')}
                                   </span>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-lg bg-[var(--success-soft)] text-[var(--econ-positive)] border border-[var(--success)]/40">
                                     <ArrowUpRight className="w-3.5 h-3.5" />{' '}
                                     {t('ceo_calls_type_outgoing')}
                                   </span>
@@ -686,7 +686,7 @@ export default function CeoCallsPage() {
                                           .slice(0, 2)
                                           .toUpperCase() || '?';
                                       return (
-                                        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-500/15 text-blue-500 font-bold text-xs flex-shrink-0 border border-[var(--border-primary)]">
+                                        <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--accent-muted)] text-[var(--accent-primary)] font-bold text-xs flex-shrink-0 border border-[var(--border-primary)]">
                                           {ini}
                                         </div>
                                       );
@@ -802,7 +802,7 @@ export default function CeoCallsPage() {
                   <button
                     key={opt.key}
                     onClick={() => setDateFilter(opt.key)}
-                    className={`px-3.5 py-1.5 text-[11px] font-semibold rounded-lg transition ${dateFilter === opt.key ? 'bg-blue-500 text-white shadow-sm shadow-blue-500/25' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
+                    className={`px-3.5 py-1.5 text-[11px] font-semibold rounded-lg transition ${dateFilter === opt.key ? 'bg-[var(--accent-muted)] text-white shadow-sm ' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
                   >
                     {opt.label}
                   </button>
@@ -819,8 +819,8 @@ export default function CeoCallsPage() {
               </div>
             ) : missedCalls.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-24 gap-3">
-                <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center">
-                  <CheckCircle2 className="w-7 h-7 text-emerald-400" />
+                <div className="w-16 h-16 rounded-2xl bg-[var(--success-soft)] flex items-center justify-center">
+                  <CheckCircle2 className="w-7 h-7 text-[var(--econ-positive)]" />
                 </div>
                 <p className="text-[var(--text-secondary)] font-medium">
                   O&#39;tkazib yuborilgan qo&#39;ng&#39;iroqlar yo&#39;q
@@ -846,11 +846,11 @@ export default function CeoCallsPage() {
                   return (
                     <div
                       key={c.id}
-                      className={`group relative rounded-2xl border transition hover:shadow-md ${isPending ? 'border-amber-500/30 bg-gradient-to-r from-amber-500/5 to-transparent' : isDone ? 'border-emerald-500/30 bg-gradient-to-r from-emerald-500/5 to-transparent' : 'border-[var(--border-primary)] bg-[var(--bg-card)]'}`}
+                      className={`group relative rounded-2xl border transition hover:shadow-md ${isPending ? 'border-[var(--warning)]/40 bg-gradient-to-r from-[var(--warning)] to-transparent' : isDone ? 'border-[var(--success)]/40 bg-gradient-to-r from-[var(--success)] to-transparent' : 'border-[var(--border-primary)] bg-[var(--bg-card)]'}`}
                     >
                       <div className="flex items-center gap-4 p-5">
                         <div
-                          className={`flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center shadow-sm ${isPending ? 'bg-gradient-to-br from-red-400 to-red-600' : isDone ? 'bg-gradient-to-br from-emerald-400 to-emerald-600' : 'bg-gradient-to-br from-gray-300 to-gray-500'}`}
+                          className={`flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center shadow-sm ${isPending ? 'bg-gradient-to-br from-[var(--error)] to-[var(--error)]' : isDone ? 'bg-gradient-to-br from-[var(--success)] to-[var(--success)]' : 'bg-gradient-to-br from-gray-300 to-gray-500'}`}
                         >
                           <PhoneMissed className="w-5 h-5 text-white" />
                         </div>

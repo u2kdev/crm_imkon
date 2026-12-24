@@ -66,16 +66,16 @@ export function LeadSourceCard({ lead }: { lead: LeadSourceInfo }) {
       .filter(Boolean)
       .join(' / ');
     return (
-      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3">
+      <div className="rounded-xl border border-[var(--success)]/40 bg-[var(--success-soft)] p-3">
         <div className="flex items-center gap-2 mb-2">
-          <div className="w-7 h-7 rounded-lg bg-emerald-500/20 flex items-center justify-center">
-            <ExternalLink className="h-3.5 w-3.5 text-emerald-400" />
+          <div className="w-7 h-7 rounded-lg bg-[var(--success-soft)] flex items-center justify-center">
+            <ExternalLink className="h-3.5 w-3.5 text-[var(--econ-positive)]" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[11px] text-[var(--text-muted)] leading-none">
               Manba
             </p>
-            <p className="text-sm font-semibold text-emerald-300 mt-0.5">
+            <p className="text-sm font-semibold text-[var(--econ-positive)] mt-0.5">
               Vakansiya havolasi
             </p>
           </div>
@@ -103,14 +103,14 @@ export function LeadSourceCard({ lead }: { lead: LeadSourceInfo }) {
               {vl.vacancy.country.name}
             </div>
           )}
-          <div className="flex items-center gap-2 pt-1.5 border-t border-emerald-500/10 mt-1.5">
-            <code className="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-[11px] font-mono text-emerald-300">
+          <div className="flex items-center gap-2 pt-1.5 border-t border-[var(--success)]/40 mt-1.5">
+            <code className="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-[11px] font-mono text-[var(--econ-positive)]">
               /apply/{vl.code}
             </code>
             <Link
               href={applyUrl}
               target="_blank"
-              className="text-[11px] text-emerald-400 hover:text-emerald-300 underline"
+              className="text-[11px] text-[var(--econ-positive)] hover:text-[var(--econ-positive)] underline"
             >
               ochish
             </Link>
@@ -156,28 +156,28 @@ export function LeadSourceCard({ lead }: { lead: LeadSourceInfo }) {
     global_link: {
       title: 'Umumiy ariza formasi',
       subtitle: '/apply',
-      bg: 'bg-blue-500/10',
-      fg: 'text-blue-400',
+      bg: 'bg-[var(--accent-muted)]',
+      fg: 'text-[var(--accent-primary)]',
       Icon: Globe,
     },
     web_form: {
       title: 'Umumiy ariza formasi',
       subtitle: '/apply',
-      bg: 'bg-blue-500/10',
-      fg: 'text-blue-400',
+      bg: 'bg-[var(--accent-muted)]',
+      fg: 'text-[var(--accent-primary)]',
       Icon: Globe,
     },
     incoming_call: {
       title: "Kiruvchi qo'ng'iroq",
-      bg: 'bg-sky-500/10',
-      fg: 'text-sky-400',
+      bg: 'bg-[var(--accent-muted)]',
+      fg: 'text-[var(--accent-primary)]',
       Icon: PhoneIncoming,
     },
     manual: {
       title: "Qo'lda kiritilgan",
       subtitle: 'CRM ichida yaratilgan',
-      bg: 'bg-violet-500/10',
-      fg: 'text-violet-400',
+      bg: 'bg-[var(--accent-muted)]',
+      fg: 'text-[var(--accent-primary)]',
       Icon: UserPlus,
     },
   };
@@ -185,8 +185,8 @@ export function LeadSourceCard({ lead }: { lead: LeadSourceInfo }) {
   const key = sourceType || lead.source || 'web_form';
   const cfg = labelMap[key] || {
     title: key,
-    bg: 'bg-slate-500/10',
-    fg: 'text-slate-400',
+    bg: 'bg-[var(--bg-surface)]',
+    fg: 'text-[var(--text-secondary)]',
     Icon: Globe,
   };
   const Icon = cfg.Icon;

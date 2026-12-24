@@ -316,13 +316,13 @@ export default function AdminJobsPage() {
   );
 
   const FieldError = ({ error }: { error?: string | null }) =>
-    error ? <p className="mt-1 text-xs text-rose-400">{error}</p> : null;
+    error ? <p className="mt-1 text-xs text-[var(--econ-negative)]">{error}</p> : null;
 
   const inputClass = (hasError?: string | null) =>
     `w-full px-3 py-2 bg-[var(--bg-surface)] border rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 transition-colors ${
       hasError
-        ? 'border-rose-500/50 focus:ring-rose-500/40'
-        : 'border-[var(--border-primary)] focus:ring-amber-500/40'
+        ? 'border-[var(--error)]/40 focus:ring-[var(--error)]/40'
+        : 'border-[var(--border-primary)] focus:ring-[var(--warning)]/40'
     }`;
 
   if (isLoading) {
@@ -332,8 +332,8 @@ export default function AdminJobsPage() {
           items={[{ label: 'Admin', href: '/admin' }, { label: 'Ish turlari' }]}
         />
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
-            <Briefcase className="h-5 w-5 text-amber-400" />
+          <div className="w-10 h-10 rounded-xl bg-[var(--warning-soft)] flex items-center justify-center">
+            <Briefcase className="h-5 w-5 text-[var(--warning)]" />
           </div>
           <div>
             <h1 className="text-xl font-semibold text-[var(--text-primary)]">
@@ -358,13 +358,13 @@ export default function AdminJobsPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-amber-500/[0.04] to-orange-500/[0.02]" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-orange-500/[0.03] to-amber-500/[0.01]" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-[var(--warning)]/[0.04] to-[var(--warning)]/[0.02]" />
+        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-[var(--warning)]/[0.03] to-[var(--warning)]/[0.01]" />
 
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 ring-2 ring-amber-500/10">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--warning)] to-[var(--warning)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--warning)]/40">
                 <Briefcase className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -424,7 +424,7 @@ export default function AdminJobsPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Ish nomi yoki davlat bo'yicha qidirish..."
-            className="w-full pl-10 pr-4 py-2 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-amber-500/40 text-sm"
+            className="w-full pl-10 pr-4 py-2 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--warning)]/40 text-sm"
             aria-label="Ish turlarini qidirish"
           />
         </div>
@@ -446,13 +446,13 @@ export default function AdminJobsPage() {
           {filteredJobs.map((job) => (
             <div
               key={job.id}
-              className="crm-card overflow-hidden hover:border-amber-500/30 transition-colors"
+              className="crm-card overflow-hidden hover:border-[var(--warning)]/40 transition-colors"
             >
               <div className="p-4">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-amber-500/15 flex items-center justify-center">
-                      <Briefcase className="h-5 w-5 text-amber-400" />
+                    <div className="w-10 h-10 rounded-lg bg-[var(--warning-soft)] flex items-center justify-center">
+                      <Briefcase className="h-5 w-5 text-[var(--warning)]" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="font-medium text-[var(--text-primary)] text-sm truncate">
@@ -470,7 +470,7 @@ export default function AdminJobsPage() {
                   </div>
                   <button
                     onClick={() => handleToggleActive(job)}
-                    className={`p-1.5 rounded-lg transition-colors ${job.isActive ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/[0.04] text-[var(--text-dim)]'}`}
+                    className={`p-1.5 rounded-lg transition-colors ${job.isActive ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]' : 'bg-white/[0.04] text-[var(--text-dim)]'}`}
                     aria-label={
                       job.isActive ? 'Nofaol qilish' : 'Faollashtirish'
                     }
@@ -491,7 +491,7 @@ export default function AdminJobsPage() {
 
                 <div className="flex items-center gap-3 text-sm">
                   {(job.salaryFrom || job.salaryTo) && (
-                    <div className="flex items-center gap-1.5 text-emerald-400">
+                    <div className="flex items-center gap-1.5 text-[var(--econ-positive)]">
                       <DollarSign className="h-4 w-4" />
                       <span className="font-medium">
                         {job.salaryFrom && job.salaryTo
@@ -504,7 +504,7 @@ export default function AdminJobsPage() {
                     </div>
                   )}
                   <span
-                    className={`text-xs px-2 py-0.5 rounded-full ${job.isActive ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/[0.04] text-[var(--text-dim)]'}`}
+                    className={`text-xs px-2 py-0.5 rounded-full ${job.isActive ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]' : 'bg-white/[0.04] text-[var(--text-dim)]'}`}
                   >
                     {job.isActive ? 'Faol' : 'Nofaol'}
                   </span>
@@ -514,13 +514,13 @@ export default function AdminJobsPage() {
               <div className="flex items-center gap-2 px-4 py-3 bg-[var(--bg-surface)] border-t border-[var(--border-secondary)]">
                 <button
                   onClick={() => toggleJobTypes(job.id)}
-                  className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg crm-card text-[var(--text-secondary)] hover:border-blue-500/30 hover:text-blue-400 transition-colors text-sm ${expandedJobId === job.id ? 'border-blue-500/30 text-blue-400' : ''}`}
+                  className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg crm-card text-[var(--text-secondary)] hover:border-[var(--accent-primary)]/40 hover:text-[var(--accent-primary)] transition-colors text-sm ${expandedJobId === job.id ? 'border-[var(--accent-primary)]/40 text-[var(--accent-primary)]' : ''}`}
                   aria-label="Ish turlari"
                 >
                   <Tag className="h-3.5 w-3.5" />
                   Turlari
                   {jobTypes[job.id]?.length ? (
-                    <span className="ml-1 text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded-full font-medium">
+                    <span className="ml-1 text-[10px] bg-[var(--accent-muted)] text-[var(--accent-primary)] px-1.5 py-0.5 rounded-full font-medium">
                       {jobTypes[job.id].length}
                     </span>
                   ) : null}
@@ -532,7 +532,7 @@ export default function AdminJobsPage() {
                 </button>
                 <button
                   onClick={() => handleEdit(job)}
-                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg crm-card text-[var(--text-secondary)] hover:border-amber-500/30 hover:text-amber-400 transition-colors text-sm"
+                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg crm-card text-[var(--text-secondary)] hover:border-[var(--warning)]/40 hover:text-[var(--warning)] transition-colors text-sm"
                   aria-label={`${job.title} tahrirlash`}
                 >
                   <Edit2 className="h-4 w-4" />
@@ -540,7 +540,7 @@ export default function AdminJobsPage() {
                 </button>
                 <button
                   onClick={() => openDelete(job)}
-                  className="p-2 rounded-lg crm-card text-[var(--text-dim)] hover:border-red-500/30 hover:text-red-500 transition-colors"
+                  className="p-2 rounded-lg crm-card text-[var(--text-dim)] hover:border-[var(--error)]/40 hover:text-[var(--econ-negative)] transition-colors"
                   aria-label={`${job.title} o'chirish`}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -552,7 +552,7 @@ export default function AdminJobsPage() {
                 <div className="px-4 py-3 border-t border-[var(--border-secondary)] bg-[var(--bg-surface)]/50">
                   {jobTypeLoading === job.id ? (
                     <div className="flex items-center justify-center py-4">
-                      <Loader2 className="h-5 w-5 animate-spin text-blue-400" />
+                      <Loader2 className="h-5 w-5 animate-spin text-[var(--accent-primary)]" />
                     </div>
                   ) : (
                     <>
@@ -574,12 +574,12 @@ export default function AdminJobsPage() {
                                     if (e.key === 'Escape')
                                       setEditingJobType(null);
                                   }}
-                                  className="px-2 py-1 text-xs bg-[var(--bg-surface)] border border-blue-500/40 rounded-md text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-28"
+                                  className="px-2 py-1 text-xs bg-[var(--bg-surface)] border border-[var(--accent-primary)]/40 rounded-md text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)]/40 w-28"
                                   autoFocus
                                 />
                                 <button
                                   onClick={() => handleUpdateJobType(jt)}
-                                  className="p-1 rounded text-emerald-400 hover:bg-emerald-500/10"
+                                  className="p-1 rounded text-[var(--econ-positive)] hover:bg-[var(--success-soft)]"
                                 >
                                   <Check className="h-3 w-3" />
                                 </button>
@@ -594,7 +594,7 @@ export default function AdminJobsPage() {
                               <span
                                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors ${
                                   jt.isActive
-                                    ? 'bg-blue-500/10 text-blue-400 hover:bg-blue-500/20'
+                                    ? 'bg-[var(--accent-muted)] text-[var(--accent-primary)] hover:bg-[var(--accent-muted)]'
                                     : 'bg-white/[0.04] text-[var(--text-dim)] hover:bg-white/[0.08]'
                                 }`}
                                 onClick={() => {
@@ -608,7 +608,7 @@ export default function AdminJobsPage() {
                                     e.stopPropagation();
                                     handleToggleJobType(jt);
                                   }}
-                                  className={`ml-0.5 p-0.5 rounded-full transition-colors ${jt.isActive ? 'hover:bg-blue-500/20' : 'hover:bg-white/10'}`}
+                                  className={`ml-0.5 p-0.5 rounded-full transition-colors ${jt.isActive ? 'hover:bg-[var(--accent-muted)]' : 'hover:bg-white/10'}`}
                                   title={
                                     jt.isActive
                                       ? 'Nofaol qilish'
@@ -626,7 +626,7 @@ export default function AdminJobsPage() {
                                     e.stopPropagation();
                                     handleDeleteJobType(jt);
                                   }}
-                                  className="ml-0.5 p-0.5 rounded-full hover:bg-red-500/20 hover:text-red-400 transition-colors"
+                                  className="ml-0.5 p-0.5 rounded-full hover:bg-[var(--error-soft)] hover:text-[var(--econ-negative)] transition-colors"
                                   title="O'chirish"
                                 >
                                   <X className="h-2.5 w-2.5" />
@@ -652,12 +652,12 @@ export default function AdminJobsPage() {
                             if (e.key === 'Enter') handleAddJobType(job.id);
                           }}
                           placeholder="Yangi ish turi nomi..."
-                          className="flex-1 px-3 py-1.5 text-xs bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-1 focus:ring-blue-500/40"
+                          className="flex-1 px-3 py-1.5 text-xs bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)]/40"
                         />
                         <button
                           onClick={() => handleAddJobType(job.id)}
                           disabled={addingJobType || !newJobTypeTitle.trim()}
-                          className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                          className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--accent-muted)] text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
                           {addingJobType ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -685,8 +685,8 @@ export default function AdminJobsPage() {
       >
         <div className="space-y-4">
           <div className="flex justify-center">
-            <div className="w-16 h-16 rounded-xl bg-amber-500/15 flex items-center justify-center">
-              <Briefcase className="h-7 w-7 text-amber-400" />
+            <div className="w-16 h-16 rounded-xl bg-[var(--warning-soft)] flex items-center justify-center">
+              <Briefcase className="h-7 w-7 text-[var(--warning)]" />
             </div>
           </div>
 
@@ -829,7 +829,7 @@ export default function AdminJobsPage() {
               onClick={() =>
                 setFormData({ ...formData, isActive: !formData.isActive })
               }
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${formData.isActive ? 'bg-emerald-500' : 'bg-gray-600'}`}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${formData.isActive ? 'bg-[var(--success-soft)]' : 'bg-[var(--bg-surface)]'}`}
               role="switch"
               aria-checked={formData.isActive}
             >
@@ -851,7 +851,7 @@ export default function AdminJobsPage() {
               Bekor
             </Button>
             <Button
-              className="flex-1 bg-amber-600 hover:bg-amber-700 text-white"
+              className="flex-1 bg-[var(--warning-soft)] hover:bg-[var(--warning-soft)] text-white"
               onClick={handleSubmit}
               disabled={isSubmitting}
             >

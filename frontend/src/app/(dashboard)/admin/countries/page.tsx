@@ -309,13 +309,13 @@ export default function AdminCountriesPage() {
   );
 
   const FieldError = ({ error }: { error?: string | null }) =>
-    error ? <p className="mt-1 text-xs text-rose-400">{error}</p> : null;
+    error ? <p className="mt-1 text-xs text-[var(--econ-negative)]">{error}</p> : null;
 
   const inputClass = (hasError?: string | null) =>
     `w-full px-3 py-2 bg-[var(--bg-surface)] border rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 transition-colors ${
       hasError
-        ? 'border-rose-500/50 focus:ring-rose-500/40'
-        : 'border-[var(--border-primary)] focus:ring-indigo-500/40'
+        ? 'border-[var(--error)]/40 focus:ring-[var(--error)]/40'
+        : 'border-[var(--border-primary)] focus:ring-[var(--accent-primary)]/40'
     }`;
 
   if (isLoading) {
@@ -325,8 +325,8 @@ export default function AdminCountriesPage() {
           items={[{ label: 'Admin', href: '/admin' }, { label: 'Davlatlar' }]}
         />
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center">
-            <Globe className="h-5 w-5 text-indigo-400" />
+          <div className="w-10 h-10 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center">
+            <Globe className="h-5 w-5 text-[var(--accent-primary)]" />
           </div>
           <div>
             <h1 className="text-xl font-semibold text-[var(--text-primary)]">
@@ -351,13 +351,13 @@ export default function AdminCountriesPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-emerald-500/[0.04] to-teal-500/[0.02]" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-teal-500/[0.03] to-emerald-500/[0.01]" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-[var(--success)]/[0.04] to-[var(--success)]/[0.02]" />
+        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-[var(--success)]/[0.03] to-[var(--success)]/[0.01]" />
 
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 ring-2 ring-emerald-500/10">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--success)]/40">
                 <Globe className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -414,7 +414,7 @@ export default function AdminCountriesPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Davlat nomi yoki kod bo'yicha qidirish..."
-            className="w-full pl-10 pr-4 py-2 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-sm"
+            className="w-full pl-10 pr-4 py-2 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 text-sm"
             aria-label="Davlatlarni qidirish"
           />
         </div>
@@ -436,7 +436,7 @@ export default function AdminCountriesPage() {
           {filteredCountries.map((country) => (
             <div
               key={country.id}
-              className="crm-card p-4 hover:border-emerald-500/30 transition-colors"
+              className="crm-card p-4 hover:border-[var(--success)]/40 transition-colors"
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
@@ -458,7 +458,7 @@ export default function AdminCountriesPage() {
                 </div>
                 <button
                   onClick={() => handleToggleActive(country)}
-                  className={`p-1.5 rounded-lg transition-colors ${country.isActive ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/[0.04] text-[var(--text-dim)]'}`}
+                  className={`p-1.5 rounded-lg transition-colors ${country.isActive ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]' : 'bg-white/[0.04] text-[var(--text-dim)]'}`}
                   aria-label={
                     country.isActive ? 'Nofaol qilish' : 'Faollashtirish'
                   }
@@ -472,9 +472,9 @@ export default function AdminCountriesPage() {
               </div>
 
               <div className="flex items-center gap-2 text-sm text-[var(--text-muted)] mb-3 p-2.5 rounded-lg bg-[var(--bg-surface)]">
-                <Flag className="h-4 w-4 text-blue-500" />
+                <Flag className="h-4 w-4 text-[var(--accent-primary)]" />
                 <span
-                  className={`font-medium text-sm ${country.isActive ? 'text-emerald-400' : 'text-[var(--text-dim)]'}`}
+                  className={`font-medium text-sm ${country.isActive ? 'text-[var(--econ-positive)]' : 'text-[var(--text-dim)]'}`}
                 >
                   {country.isActive ? 'Faol' : 'Nofaol'}
                 </span>
@@ -488,7 +488,7 @@ export default function AdminCountriesPage() {
               <div className="flex items-center gap-2 pt-3 border-t border-[var(--border-primary)]">
                 <button
                   onClick={() => handleEdit(country)}
-                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-emerald-500/10 hover:text-emerald-400 transition-colors text-sm"
+                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--success-soft)] hover:text-[var(--econ-positive)] transition-colors text-sm"
                   aria-label={`${country.name} tahrirlash`}
                 >
                   <Edit2 className="h-4 w-4" />
@@ -496,7 +496,7 @@ export default function AdminCountriesPage() {
                 </button>
                 <button
                   onClick={() => openDelete(country)}
-                  className="p-2 rounded-lg bg-[var(--bg-surface)] text-[var(--text-dim)] hover:bg-rose-500/10 hover:text-rose-400 transition-colors"
+                  className="p-2 rounded-lg bg-[var(--bg-surface)] text-[var(--text-dim)] hover:bg-[var(--error-soft)] hover:text-[var(--econ-negative)] transition-colors"
                   aria-label={`${country.name} o'chirish`}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -529,7 +529,7 @@ export default function AdminCountriesPage() {
                 <FlagIcon code={getFlag2Code(formData.code)} size={40} />
               </div>
             ) : (
-              <div className="w-16 h-16 rounded-xl bg-indigo-500/10 flex items-center justify-center text-3xl">
+              <div className="w-16 h-16 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center text-3xl">
                 🏳️
               </div>
             )}
@@ -628,7 +628,7 @@ export default function AdminCountriesPage() {
               onClick={() =>
                 setFormData({ ...formData, isActive: !formData.isActive })
               }
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${formData.isActive ? 'bg-emerald-500' : 'bg-gray-600'}`}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${formData.isActive ? 'bg-[var(--success-soft)]' : 'bg-[var(--bg-surface)]'}`}
               role="switch"
               aria-checked={formData.isActive}
             >
@@ -650,7 +650,7 @@ export default function AdminCountriesPage() {
               Bekor
             </Button>
             <Button
-              className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white"
+              className="flex-1 bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
               onClick={handleSubmit}
               disabled={isSubmitting}
             >

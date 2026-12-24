@@ -365,29 +365,29 @@ export default function VacanciesPage() {
           {
             label: 'Jami',
             value: vacancies.length,
-            color: 'text-blue-400',
-            bg: 'bg-blue-500/10',
+            color: 'text-[var(--accent-primary)]',
+            bg: 'bg-[var(--accent-muted)]',
             icon: Briefcase,
           },
           {
             label: 'Faol',
             value: totalActive,
-            color: 'text-emerald-400',
-            bg: 'bg-emerald-500/10',
+            color: 'text-[var(--econ-positive)]',
+            bg: 'bg-[var(--success-soft)]',
             icon: Eye,
           },
           {
             label: 'Nofaol',
             value: totalInactive,
-            color: 'text-red-400',
-            bg: 'bg-red-500/10',
+            color: 'text-[var(--econ-negative)]',
+            bg: 'bg-[var(--error-soft)]',
             icon: EyeOff,
           },
           {
             label: 'Linklar',
             value: totalLinks,
-            color: 'text-purple-400',
-            bg: 'bg-purple-500/10',
+            color: 'text-[var(--accent-primary)]',
+            bg: 'bg-[var(--accent-muted)]',
             icon: ExternalLink,
           },
         ].map((s) => (
@@ -419,7 +419,7 @@ export default function VacanciesPage() {
             placeholder="Vakansiya, davlat yoki ish nomi bo'yicha qidiring..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-sm focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-transparent"
           />
         </div>
         <div className="relative" ref={countryDropRef}>
@@ -459,14 +459,14 @@ export default function VacanciesPage() {
                 }}
                 className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--bg-surface)] transition text-left ${
                   !filterCountry
-                    ? 'text-blue-400 bg-blue-500/5'
+                    ? 'text-[var(--accent-primary)] bg-[var(--accent-muted)]'
                     : 'text-[var(--text-primary)]'
                 }`}
               >
                 <Globe className="h-4 w-4 text-[var(--text-dim)]" />
                 Barcha davlatlar
                 {!filterCountry && (
-                  <Check className="h-3.5 w-3.5 ml-auto text-blue-400" />
+                  <Check className="h-3.5 w-3.5 ml-auto text-[var(--accent-primary)]" />
                 )}
               </button>
               {countries.map((c) => (
@@ -478,14 +478,14 @@ export default function VacanciesPage() {
                   }}
                   className={`w-full flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--bg-surface)] transition text-left ${
                     filterCountry === c.id
-                      ? 'text-blue-400 bg-blue-500/5'
+                      ? 'text-[var(--accent-primary)] bg-[var(--accent-muted)]'
                       : 'text-[var(--text-primary)]'
                   }`}
                 >
                   <FlagImg name={c.name} code={c.code} size={16} />
                   {c.name}
                   {filterCountry === c.id && (
-                    <Check className="h-3.5 w-3.5 ml-auto text-blue-400" />
+                    <Check className="h-3.5 w-3.5 ml-auto text-[var(--accent-primary)]" />
                   )}
                 </button>
               ))}
@@ -520,7 +520,7 @@ export default function VacanciesPage() {
                 key={v.id}
                 className={`bg-[var(--bg-card)] rounded-xl border transition ${
                   v.isActive
-                    ? 'border-[var(--border-primary)] hover:border-blue-500/30 hover:shadow-lg hover:shadow-blue-500/5'
+                    ? 'border-[var(--border-primary)] hover:border-[var(--accent-primary)]/40 hover:shadow-lg hover:'
                     : 'border-[var(--border-primary)] opacity-60'
                 }`}
               >
@@ -530,12 +530,12 @@ export default function VacanciesPage() {
                       <div
                         className={`w-10 h-10 rounded-lg flex-shrink-0 flex items-center justify-center ${
                           v.isActive
-                            ? 'bg-blue-500/15'
+                            ? 'bg-[var(--accent-muted)]'
                             : 'bg-[var(--bg-surface)]'
                         }`}
                       >
                         <Briefcase
-                          className={`h-5 w-5 ${v.isActive ? 'text-blue-400' : 'text-[var(--text-dim)]'}`}
+                          className={`h-5 w-5 ${v.isActive ? 'text-[var(--accent-primary)]' : 'text-[var(--text-dim)]'}`}
                         />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -555,7 +555,7 @@ export default function VacanciesPage() {
                       title={v.isActive ? 'Nofaol qilish' : 'Faol qilish'}
                     >
                       {v.isActive ? (
-                        <ToggleRight className="h-7 w-7 text-emerald-400" />
+                        <ToggleRight className="h-7 w-7 text-[var(--econ-positive)]" />
                       ) : (
                         <ToggleLeft className="h-7 w-7 text-[var(--text-dim)]" />
                       )}
@@ -573,7 +573,7 @@ export default function VacanciesPage() {
                       </span>
                     )}
                     {salary && (
-                      <span className="flex items-center gap-1 text-emerald-400 font-medium">
+                      <span className="flex items-center gap-1 text-[var(--econ-positive)] font-medium">
                         <DollarSign className="h-3 w-3" />
                         {salary}
                       </span>
@@ -593,7 +593,7 @@ export default function VacanciesPage() {
                     </p>
                   )}
                   {v.expiresAt && (
-                    <div className="flex items-center gap-1 text-[11px] text-amber-400 mb-1">
+                    <div className="flex items-center gap-1 text-[11px] text-[var(--warning)] mb-1">
                       <Calendar className="h-3 w-3" />
                       {formatDate(v.expiresAt)} gacha
                     </div>
@@ -609,28 +609,28 @@ export default function VacanciesPage() {
                       {linkCount}
                     </span>
                     <span title="Ko'rishlar">{totalViews} ko'rish</span>
-                    <span className="text-emerald-400" title="Arizalar">
+                    <span className="text-[var(--econ-positive)]" title="Arizalar">
                       {totalSubs} ariza
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Link
                       href={`/rop/links?vacancyId=${v.id}`}
-                      className="p-1.5 rounded text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
+                      className="p-1.5 rounded text-[var(--text-dim)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition"
                       title="Link yaratish"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                     </Link>
                     <button
                       onClick={() => openEditModal(v)}
-                      className="p-1.5 rounded text-[var(--text-dim)] hover:text-amber-400 hover:bg-amber-500/10 transition"
+                      className="p-1.5 rounded text-[var(--text-dim)] hover:text-[var(--warning)] hover:bg-[var(--warning-soft)] transition"
                       title="Tahrirlash"
                     >
                       <Edit className="h-3.5 w-3.5" />
                     </button>
                     <button
                       onClick={() => setDeleteId(v.id)}
-                      className="p-1.5 rounded text-[var(--text-dim)] hover:text-red-400 hover:bg-red-500/10 transition"
+                      className="p-1.5 rounded text-[var(--text-dim)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition"
                       title="O'chirish"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -733,14 +733,14 @@ export default function VacanciesPage() {
                           }}
                           className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm hover:bg-[var(--bg-surface)] transition text-left ${
                             formData.countryId === c.id
-                              ? 'text-blue-400 bg-blue-500/5'
+                              ? 'text-[var(--accent-primary)] bg-[var(--accent-muted)]'
                               : 'text-[var(--text-primary)]'
                           }`}
                         >
                           <FlagImg name={c.name} code={c.code} size={16} />
                           {c.name}
                           {formData.countryId === c.id && (
-                            <Check className="h-3.5 w-3.5 ml-auto text-blue-400" />
+                            <Check className="h-3.5 w-3.5 ml-auto text-[var(--accent-primary)]" />
                           )}
                         </button>
                       ))}
@@ -796,13 +796,13 @@ export default function VacanciesPage() {
                           }}
                           className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm hover:bg-[var(--bg-surface)] transition text-left ${
                             formData.jobId === j.id
-                              ? 'text-blue-400 bg-blue-500/5'
+                              ? 'text-[var(--accent-primary)] bg-[var(--accent-muted)]'
                               : 'text-[var(--text-primary)]'
                           }`}
                         >
                           {j.title}
                           {formData.jobId === j.id && (
-                            <Check className="h-3.5 w-3.5 ml-auto text-blue-400" />
+                            <Check className="h-3.5 w-3.5 ml-auto text-[var(--accent-primary)]" />
                           )}
                         </button>
                       ))}
@@ -906,7 +906,7 @@ export default function VacanciesPage() {
               onChange={(e) =>
                 setFormData({ ...formData, isActive: e.target.checked })
               }
-              className="rounded border-[var(--border-primary)] text-blue-600 focus:ring-blue-500 w-4 h-4"
+              className="rounded border-[var(--border-primary)] text-[var(--accent-primary)] focus:ring-[var(--accent-primary)]/40 w-4 h-4"
             />
             <div>
               <span className="text-sm text-[var(--text-primary)] font-medium">
@@ -951,7 +951,7 @@ export default function VacanciesPage() {
             </Button>
             <button
               onClick={handleDelete}
-              className="px-4 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white text-sm font-medium transition"
+              className="px-4 py-2 rounded-lg bg-[var(--error-soft)] hover:bg-[var(--error-soft)] text-white text-sm font-medium transition"
             >
               O'chirish
             </button>

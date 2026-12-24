@@ -543,7 +543,7 @@ export default function RopOperatorsPage() {
                       setCalYear(new Date().getFullYear());
                       setShowCalendar(false);
                     }}
-                    className="text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-500/10 text-[var(--accent-primary)] hover:bg-blue-500/20 transition"
+                    className="text-xs font-medium px-3 py-1.5 rounded-lg bg-[var(--accent-muted)] text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition"
                   >
                     Bugun
                   </button>
@@ -582,11 +582,11 @@ export default function RopOperatorsPage() {
       {/* в”Ђв”Ђ Stats в”Ђв”Ђ */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
         {[
-          { icon: <Users className="w-4 h-4 text-blue-500" />, label: 'Jami', value: totalOps, bg: 'bg-blue-500/10' },
+          { icon: <Users className="w-4 h-4 text-[var(--accent-primary)]" />, label: 'Jami', value: totalOps, bg: 'bg-[var(--accent-muted)]' },
           { icon: <Wifi className="w-4 h-4 text-[var(--econ-positive)]" />, label: 'Online', value: onlineOps, bg: 'bg-[var(--econ-positive)]/10' },
-          { icon: <TrendingUp className="w-4 h-4 text-[var(--text-secondary)]" />, label: "O'rtacha KPI", value: `${avgKpi}%`, bg: 'bg-amber-500/10' },
-          { icon: <Target className="w-4 h-4 text-violet-500" />, label: 'Jami lidlar', value: totalLeads, bg: 'bg-violet-500/10' },
-          { icon: <PhoneCall className="w-4 h-4 text-[var(--accent-primary)]" />, label: selectedDate ? "Qo'ng'iroqlar" : "Bugungi qo'ng'iroqlar", value: todayCallsTotal, bg: 'bg-cyan-500/10' },
+          { icon: <TrendingUp className="w-4 h-4 text-[var(--text-secondary)]" />, label: "O'rtacha KPI", value: `${avgKpi}%`, bg: 'bg-[var(--warning-soft)]' },
+          { icon: <Target className="w-4 h-4 text-[var(--accent-primary)]" />, label: 'Jami lidlar', value: totalLeads, bg: 'bg-[var(--accent-muted)]' },
+          { icon: <PhoneCall className="w-4 h-4 text-[var(--accent-primary)]" />, label: selectedDate ? "Qo'ng'iroqlar" : "Bugungi qo'ng'iroqlar", value: todayCallsTotal, bg: 'bg-[var(--accent-muted)]' },
         ].map((s, i) => (
           <div
             key={i}
@@ -608,9 +608,9 @@ export default function RopOperatorsPage() {
       {missingPhoneCount > 0 && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5"
+          className="flex items-start gap-2.5 rounded-xl border border-[var(--warning)]/40 bg-[var(--warning-soft)] px-3.5 py-2.5"
         >
-          <Phone className="mt-0.5 w-4 h-4 flex-shrink-0 text-amber-500" />
+          <Phone className="mt-0.5 w-4 h-4 flex-shrink-0 text-[var(--warning)]" />
           <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
               {missingPhoneCount} ta operatorda telefon raqami yo&apos;q.
@@ -654,7 +654,7 @@ export default function RopOperatorsPage() {
       {/* в”Ђв”Ђ Grid в”Ђв”Ђ */}
       {isLoading ? (
         <div className="flex items-center justify-center py-16">
-          <div className="w-7 h-7 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-7 h-7 border-2 border-[var(--accent-primary)]/40 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : filteredOperators.length === 0 ? (
         <div className="rounded-xl border border-[var(--border-primary)] p-12 text-center" style={{ background: 'var(--bg-card)' }}>
@@ -766,7 +766,7 @@ export default function RopOperatorsPage() {
                       </button>
                       <button
                         onClick={() => openDeleteModal(op)}
-                        className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-400 hover:bg-[var(--bg-hover)] transition"
+                        className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--econ-negative)] hover:bg-[var(--bg-hover)] transition"
                         title="O'chirish"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -1036,7 +1036,7 @@ export default function RopOperatorsPage() {
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowTaskModal(false)} />
           <div className="relative w-[480px] max-w-[90vw] rounded-2xl p-6" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-primary)', boxShadow: '0 25px 60px -12px rgba(0,0,0,0.35)' }}>
             <h3 className="text-base font-bold mb-4 flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-              <ClipboardList className="w-5 h-5 text-blue-500" /> Task berish — {taskOperator?.fullName}
+              <ClipboardList className="w-5 h-5 text-[var(--accent-primary)]" /> Task berish — {taskOperator?.fullName}
             </h3>
             <div className="space-y-4">
               <div>

@@ -243,13 +243,13 @@ export default function AdminROPsPage() {
   );
 
   const FieldError = ({ error }: { error?: string | null }) =>
-    error ? <p className="mt-1 text-xs text-rose-400">{error}</p> : null;
+    error ? <p className="mt-1 text-xs text-[var(--econ-negative)]">{error}</p> : null;
 
   const inputClass = (hasError?: string | null) =>
     `w-full px-3 py-2 rounded-lg border bg-[var(--bg-surface)] text-[var(--text-primary)] focus:outline-none focus:ring-2 transition-colors ${
       hasError
-        ? 'border-rose-500/50 focus:ring-rose-500/40'
-        : 'border-[var(--border-primary)] focus:ring-indigo-500/40'
+        ? 'border-[var(--error)]/40 focus:ring-[var(--error)]/40'
+        : 'border-[var(--border-primary)] focus:ring-[var(--accent-primary)]/40'
     }`;
 
   if (isLoading) {
@@ -259,8 +259,8 @@ export default function AdminROPsPage() {
           items={[{ label: 'Admin', href: '/admin' }, { label: 'ROPlar' }]}
         />
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center">
-            <Crown className="h-5 w-5 text-indigo-400" />
+          <div className="w-10 h-10 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center">
+            <Crown className="h-5 w-5 text-[var(--accent-primary)]" />
           </div>
           <div>
             <h1 className="text-xl font-semibold text-[var(--text-primary)]">
@@ -285,13 +285,13 @@ export default function AdminROPsPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-violet-500/[0.04] to-purple-500/[0.02]" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-purple-500/[0.03] to-violet-500/[0.01]" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-[var(--accent-primary)]/[0.04] to-[var(--accent-primary)]/[0.02]" />
+        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-[var(--accent-primary)]/[0.03] to-[var(--accent-primary)]/[0.01]" />
 
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 ring-2 ring-violet-500/10">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
                 <Crown className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -342,13 +342,13 @@ export default function AdminROPsPage() {
         </div>
         <div className="crm-card p-4">
           <p className="text-[var(--text-muted)] text-sm">Faol</p>
-          <p className="text-2xl font-semibold text-emerald-400 mt-1">
+          <p className="text-2xl font-semibold text-[var(--econ-positive)] mt-1">
             {rops.filter((r) => r.isActive).length}
           </p>
         </div>
         <div className="crm-card p-4">
           <p className="text-[var(--text-muted)] text-sm">Nofaol</p>
-          <p className="text-2xl font-semibold text-rose-400 mt-1">
+          <p className="text-2xl font-semibold text-[var(--econ-negative)] mt-1">
             {rops.filter((r) => !r.isActive).length}
           </p>
         </div>
@@ -361,7 +361,7 @@ export default function AdminROPsPage() {
             placeholder="Ism, email yoki telefon bo'yicha qidirish..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-sm"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 text-sm"
             aria-label="ROPlarni qidirish"
           />
         </div>
@@ -424,10 +424,10 @@ export default function AdminROPsPage() {
                   </td>
                   <td className="px-4 py-3 text-center">
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${rop.isActive ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/[0.04] text-[var(--text-muted)]'}`}
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${rop.isActive ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]' : 'bg-white/[0.04] text-[var(--text-muted)]'}`}
                     >
                       <span
-                        className={`w-1.5 h-1.5 rounded-full ${rop.isActive ? 'bg-emerald-500' : 'bg-[var(--bg-elevated)]'}`}
+                        className={`w-1.5 h-1.5 rounded-full ${rop.isActive ? 'bg-[var(--success-soft)]' : 'bg-[var(--bg-elevated)]'}`}
                       />
                       {rop.isActive ? 'Faol' : 'Nofaol'}
                     </span>
@@ -445,25 +445,25 @@ export default function AdminROPsPage() {
                         userId={rop.id}
                         employeeName={rop.fullName}
                         telegramLinked={rop.telegramLinked}
-                        className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-sky-400 hover:bg-sky-500/10 transition-colors"
+                        className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition-colors"
                       />
                       <button
                         onClick={() => router.push(`/admin/rops/${rop.id}`)}
-                        className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition-colors"
+                        className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition-colors"
                         aria-label={`${rop.fullName} - ko'rish`}
                       >
                         <Eye className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => openEdit(rop)}
-                        className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-amber-400 hover:bg-amber-500/10 transition-colors"
+                        className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--warning)] hover:bg-[var(--warning-soft)] transition-colors"
                         aria-label={`${rop.fullName} - tahrirlash`}
                       >
                         <Edit className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => openDelete(rop)}
-                        className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                        className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition-colors"
                         aria-label={`${rop.fullName} - o'chirish`}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -620,7 +620,7 @@ export default function AdminROPsPage() {
                 ].map((rule) => (
                   <span
                     key={rule.label}
-                    className={`text-[10px] px-1.5 py-0.5 rounded ${rule.ok ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/[0.04] text-[var(--text-dim)]'}`}
+                    className={`text-[10px] px-1.5 py-0.5 rounded ${rule.ok ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]' : 'bg-white/[0.04] text-[var(--text-dim)]'}`}
                   >
                     {rule.ok ? '✓' : '✗'} {rule.label}
                   </span>
@@ -639,7 +639,7 @@ export default function AdminROPsPage() {
             <Button
               onClick={handleCreate}
               disabled={isSubmitting}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white"
+              className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
             >
               {isSubmitting ? (
                 <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
@@ -730,14 +730,14 @@ export default function AdminROPsPage() {
             <div className="flex items-center gap-3 mt-1">
               <button
                 onClick={() => setEditForm({ ...editForm, isActive: true })}
-                className={`flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${editForm.isActive ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border-[var(--border-primary)] text-[var(--text-muted)]'}`}
+                className={`flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${editForm.isActive ? 'border-[var(--success)]/40 bg-[var(--success-soft)] text-[var(--econ-positive)]' : 'border-[var(--border-primary)] text-[var(--text-muted)]'}`}
                 aria-pressed={editForm.isActive}
               >
                 <CheckCircle2 className="h-4 w-4" /> Faol
               </button>
               <button
                 onClick={() => setEditForm({ ...editForm, isActive: false })}
-                className={`flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${!editForm.isActive ? 'border-rose-500/30 bg-rose-500/10 text-rose-400' : 'border-[var(--border-primary)] text-[var(--text-muted)]'}`}
+                className={`flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${!editForm.isActive ? 'border-[var(--error)]/40 bg-[var(--error-soft)] text-[var(--econ-negative)]' : 'border-[var(--border-primary)] text-[var(--text-muted)]'}`}
                 aria-pressed={!editForm.isActive}
               >
                 <XCircle className="h-4 w-4" /> Nofaol
@@ -755,7 +755,7 @@ export default function AdminROPsPage() {
             <Button
               onClick={handleUpdate}
               disabled={isSubmitting}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white"
+              className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
             >
               {isSubmitting ? (
                 <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
@@ -785,10 +785,10 @@ export default function AdminROPsPage() {
                   {viewingRop.fullName}
                 </h3>
                 <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${viewingRop.isActive ? 'bg-emerald-500/10 text-emerald-400' : 'bg-white/[0.04] text-[var(--text-muted)]'}`}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${viewingRop.isActive ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]' : 'bg-white/[0.04] text-[var(--text-muted)]'}`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${viewingRop.isActive ? 'bg-emerald-500' : 'bg-[var(--bg-elevated)]'}`}
+                    className={`w-1.5 h-1.5 rounded-full ${viewingRop.isActive ? 'bg-[var(--success-soft)]' : 'bg-[var(--bg-elevated)]'}`}
                   />
                   {viewingRop.isActive ? 'Faol' : 'Nofaol'}
                 </span>
@@ -832,7 +832,7 @@ export default function AdminROPsPage() {
                 <Shield className="h-4 w-4 text-[var(--text-dim)]" />
                 <div>
                   <p className="text-xs text-[var(--text-muted)]">Rol</p>
-                  <p className="text-sm font-medium text-indigo-400">
+                  <p className="text-sm font-medium text-[var(--accent-primary)]">
                     Regional Operator Provayder
                   </p>
                 </div>
@@ -851,7 +851,7 @@ export default function AdminROPsPage() {
                   setShowViewModal(false);
                   openEdit(viewingRop);
                 }}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white"
+                className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
               >
                 <Edit className="h-4 w-4 mr-2" /> Tahrirlash
               </Button>

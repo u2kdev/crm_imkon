@@ -332,8 +332,8 @@ export const FloatingChat = () => {
         aria-label={isOpen ? 'Chatni yopish' : 'Chat ochish'}
         className={`fixed bottom-5 right-5 z-50 w-14 h-14 rounded-2xl shadow-xl flex items-center justify-center transition duration-300 hover:scale-105 active:scale-95 ${
           isOpen
-            ? 'bg-red-500 hover:bg-red-600 rotate-0'
-            : 'bg-blue-500 hover:bg-blue-600'
+            ? 'bg-[var(--error-soft)] hover:bg-[var(--error-soft)] rotate-0'
+            : 'bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)]'
         }`}
         style={{
           boxShadow: isOpen
@@ -347,7 +347,7 @@ export const FloatingChat = () => {
           <>
             <MessageSquare className="h-6 w-6 text-white" />
             {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1.5 bg-red-500 rounded-full text-[11px] font-bold text-white flex items-center justify-center border-2 border-white shadow-lg">
+              <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1.5 bg-[var(--error-soft)] rounded-full text-[11px] font-bold text-white flex items-center justify-center border-2 border-white shadow-lg">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
@@ -367,7 +367,7 @@ export const FloatingChat = () => {
             <div
               className="px-4 py-3 flex items-center gap-3"
               style={{
-                background: 'linear-gradient(135deg, #22C4EE, #0D9DC7)',
+                background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-primary))',
               }}
             >
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
@@ -379,13 +379,13 @@ export const FloatingChat = () => {
                 </h3>
                 <div className="flex items-center gap-1.5 mt-1">
                   {isTyping ? (
-                    <span className="text-[11px] text-blue-100 font-medium animate-pulse">
+                    <span className="text-[11px] text-[var(--accent-primary)] font-medium animate-pulse">
                       yozmoqda...
                     </span>
                   ) : (
                     <>
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0" />
-                      <span className="text-[11px] text-blue-100 font-medium">
+                      <span className="w-2 h-2 rounded-full bg-[var(--success-soft)] flex-shrink-0" />
+                      <span className="text-[11px] text-[var(--accent-primary)] font-medium">
                         Online
                       </span>
                     </>
@@ -412,11 +412,11 @@ export const FloatingChat = () => {
           >
             {isLoading ? (
               <div className="flex items-center justify-center h-full py-12">
-                <div className="w-6 h-6 border-2 border-blue-500/30 border-t-blue-500 rounded-full animate-spin" />
+                <div className="w-6 h-6 border-2 border-[var(--accent-primary)]/40 border-t-blue-500 rounded-full animate-spin" />
               </div>
             ) : messages.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-center py-8">
-                <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500/10 to-emerald-500/10 flex items-center justify-center mb-3">
+                <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--success)] flex items-center justify-center mb-3">
                   <MessageSquare className="h-6 w-6 text-[var(--text-dim)]" />
                 </div>
                 <p className="text-sm font-semibold text-[var(--text-muted)]">
@@ -469,7 +469,7 @@ export const FloatingChat = () => {
                               isUser
                                 ? {
                                     background:
-                                      'linear-gradient(135deg, #22C4EE, #0D9DC7)',
+                                      'linear-gradient(135deg, var(--accent-primary), var(--accent-primary))',
                                   }
                                 : {
                                     background: 'var(--bg-card)',
@@ -496,7 +496,7 @@ export const FloatingChat = () => {
                               className={`px-2.5 py-1.5 ${hasImage ? 'pt-1' : ''}`}
                             >
                               {!isConsecutive && !isUser && (
-                                <p className="text-[10px] font-bold text-emerald-500 mb-0.5">
+                                <p className="text-[10px] font-bold text-[var(--econ-positive)] mb-0.5">
                                   Admin
                                 </p>
                               )}
@@ -523,10 +523,10 @@ export const FloatingChat = () => {
                                   }`}
                                 >
                                   <div
-                                    className={`w-7 h-7 rounded-lg flex items-center justify-center ${isUser ? 'bg-white/20' : 'bg-blue-500/10'}`}
+                                    className={`w-7 h-7 rounded-lg flex items-center justify-center ${isUser ? 'bg-white/20' : 'bg-[var(--accent-muted)]'}`}
                                   >
                                     <FileIcon
-                                      className={`h-3.5 w-3.5 ${isUser ? 'text-white' : 'text-blue-500'}`}
+                                      className={`h-3.5 w-3.5 ${isUser ? 'text-white' : 'text-[var(--accent-primary)]'}`}
                                     />
                                   </div>
                                   <span
@@ -535,7 +535,7 @@ export const FloatingChat = () => {
                                     Fayl
                                   </span>
                                   <Download
-                                    className={`h-3 w-3 ml-auto ${isUser ? 'text-blue-200' : 'text-[var(--text-dim)]'}`}
+                                    className={`h-3 w-3 ml-auto ${isUser ? 'text-[var(--accent-primary)]' : 'text-[var(--text-dim)]'}`}
                                   />
                                 </a>
                               )}
@@ -543,15 +543,15 @@ export const FloatingChat = () => {
                                 className={`flex items-center gap-1 mt-0.5 ${isUser ? 'justify-end' : ''}`}
                               >
                                 <span
-                                  className={`text-[10px] ${isUser ? 'text-blue-200' : 'text-[var(--text-dim)]'}`}
+                                  className={`text-[10px] ${isUser ? 'text-[var(--accent-primary)]' : 'text-[var(--text-dim)]'}`}
                                 >
                                   {formatTime(msg.createdAt)}
                                 </span>
                                 {isUser &&
                                   (msg.isRead ? (
-                                    <CheckCheck className="h-3 w-3 text-blue-100" />
+                                    <CheckCheck className="h-3 w-3 text-[var(--accent-primary)]" />
                                   ) : (
-                                    <Check className="h-3 w-3 text-blue-300/60" />
+                                    <Check className="h-3 w-3 text-[var(--accent-primary)]" />
                                   ))}
                               </div>
                             </div>
@@ -573,7 +573,7 @@ export const FloatingChat = () => {
                     border: '1px solid var(--border-primary)',
                   }}
                 >
-                  <span className="text-[10px] text-emerald-500 font-bold mr-1">
+                  <span className="text-[10px] text-[var(--econ-positive)] font-bold mr-1">
                     Admin
                   </span>
                   <span
@@ -608,8 +608,8 @@ export const FloatingChat = () => {
                     className="w-10 h-10 rounded-lg object-cover border border-[var(--border-primary)]"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center border border-[var(--border-primary)]">
-                    <FileIcon className="h-4 w-4 text-blue-500" />
+                  <div className="w-10 h-10 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center border border-[var(--border-primary)]">
+                    <FileIcon className="h-4 w-4 text-[var(--accent-primary)]" />
                   </div>
                 )}
                 <div className="min-w-0">
@@ -624,7 +624,7 @@ export const FloatingChat = () => {
               <button
                 onClick={removeAttachment}
                 aria-label="Faylni olib tashlash"
-                className="p-1 rounded-lg hover:bg-[var(--bg-surface)] text-[var(--text-dim)] hover:text-red-500 transition-colors"
+                className="p-1 rounded-lg hover:bg-[var(--bg-surface)] text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -661,7 +661,7 @@ export const FloatingChat = () => {
                 placeholder="Xabar yozing..."
                 aria-label="Xabar matni"
                 rows={1}
-                className="flex-1 resize-none px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:border-blue-500/30 transition-colors"
+                className="flex-1 resize-none px-3 py-2 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:border-[var(--accent-primary)]/40 transition-colors"
                 style={{ minHeight: '36px', maxHeight: '100px' }}
               />
               <button
@@ -672,7 +672,7 @@ export const FloatingChat = () => {
                   (!newMessage.trim() && !attachFile)
                 }
                 aria-label="Xabar yuborish"
-                className="w-8 h-8 rounded-lg bg-blue-500 hover:bg-blue-600 disabled:opacity-40 disabled:hover:bg-blue-500 flex items-center justify-center transition flex-shrink-0 active:scale-95"
+                className="w-8 h-8 rounded-lg bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] disabled:opacity-40 disabled:hover:bg-[var(--accent-muted)] flex items-center justify-center transition flex-shrink-0 active:scale-95"
               >
                 {isSending || isUploading ? (
                   <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

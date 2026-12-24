@@ -127,58 +127,58 @@ const statusConfig: Record<string, { label: string; dot: string; bg: string }> =
   {
     new: {
       label: 'Yangi',
-      dot: 'bg-blue-500',
-      bg: 'bg-blue-500/15 text-blue-400',
+      dot: 'bg-[var(--accent-muted)]',
+      bg: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
     },
     assigned_to_operator: {
       label: 'Operatorga tayinlangan',
-      dot: 'bg-cyan-500',
-      bg: 'bg-cyan-500/15 text-cyan-400',
+      dot: 'bg-[var(--accent-muted)]',
+      bg: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
     },
     assigned_to_admin: {
       label: 'Adminga tayinlangan',
-      dot: 'bg-sky-500',
-      bg: 'bg-sky-500/15 text-sky-400',
+      dot: 'bg-[var(--accent-muted)]',
+      bg: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
     },
     in_progress: {
       label: 'Jarayonda',
-      dot: 'bg-amber-500',
-      bg: 'bg-amber-500/15 text-amber-400',
+      dot: 'bg-[var(--warning-soft)]',
+      bg: 'bg-[var(--warning-soft)] text-[var(--warning)]',
     },
     success_by_operator: {
       label: 'Operator tasdiqladi',
-      dot: 'bg-teal-500',
-      bg: 'bg-teal-500/15 text-teal-400',
+      dot: 'bg-[var(--success-soft)]',
+      bg: 'bg-[var(--success-soft)] text-[var(--econ-positive)]',
     },
     successfully: {
       label: 'Muvaffaqiyatli',
-      dot: 'bg-green-500',
-      bg: 'bg-green-500/15 text-green-400',
+      dot: 'bg-[var(--success-soft)]',
+      bg: 'bg-[var(--success-soft)] text-[var(--econ-positive)]',
     },
     reject_by_admin: {
       label: 'Admin rad etdi',
-      dot: 'bg-rose-500',
-      bg: 'bg-rose-500/15 text-rose-400',
+      dot: 'bg-[var(--error-soft)]',
+      bg: 'bg-[var(--error-soft)] text-[var(--econ-negative)]',
     },
     blocked: {
       label: 'Bloklangan',
-      dot: 'bg-gray-500',
-      bg: 'bg-gray-500/15 text-gray-400',
+      dot: 'bg-[var(--bg-surface)]',
+      bg: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]',
     },
     reprocess: {
       label: 'Qayta ishlash',
-      dot: 'bg-orange-500',
-      bg: 'bg-orange-500/15 text-orange-400',
+      dot: 'bg-[var(--warning-soft)]',
+      bg: 'bg-[var(--warning-soft)] text-[var(--warning)]',
     },
     no_answer: {
       label: "Javob yo'q",
-      dot: 'bg-gray-400',
-      bg: 'bg-gray-400/15 text-gray-400',
+      dot: 'bg-[var(--bg-elevated)]',
+      bg: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]',
     },
     waiting_documents: {
       label: 'Hujjat kutilmoqda',
-      dot: 'bg-indigo-500',
-      bg: 'bg-indigo-500/15 text-indigo-400',
+      dot: 'bg-[var(--accent-muted)]',
+      bg: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
     },
   };
 
@@ -202,17 +202,17 @@ const docStatusConfig: Record<
 > = {
   pending: {
     label: 'Kutilmoqda',
-    color: 'text-amber-400 bg-amber-500/15',
+    color: 'text-[var(--warning)] bg-[var(--warning-soft)]',
     icon: AlertCircle,
   },
   approved: {
     label: 'Tasdiqlangan',
-    color: 'text-green-400 bg-green-500/15',
+    color: 'text-[var(--econ-positive)] bg-[var(--success-soft)]',
     icon: CheckCircle2,
   },
   rejected: {
     label: 'Rad etilgan',
-    color: 'text-rose-400 bg-rose-500/15',
+    color: 'text-[var(--econ-negative)] bg-[var(--error-soft)]',
     icon: XCircle,
   },
 };
@@ -362,7 +362,7 @@ export default function CEOLeadDetailPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-emerald-500/[0.04] to-teal-500/[0.02]" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-[var(--success)]/[0.04] to-[var(--success)]/[0.02]" />
         <div className="relative px-5 py-4">
           <div className="flex items-center gap-4">
             <button
@@ -371,7 +371,7 @@ export default function CEOLeadDetailPage() {
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 ring-2 ring-emerald-500/10">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--success)]/40">
               <span className="text-xl font-bold text-white">
                 {(lead.firstName || '?')[0]?.toUpperCase()}
               </span>
@@ -382,10 +382,10 @@ export default function CEOLeadDetailPage() {
               </h1>
               <div className="flex items-center gap-3 mt-1.5">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${sc?.bg || 'bg-gray-500/15 text-gray-400'}`}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${sc?.bg || 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'}`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${sc?.dot || 'bg-gray-400'}`}
+                    className={`w-1.5 h-1.5 rounded-full ${sc?.dot || 'bg-[var(--bg-elevated)]'}`}
                   />
                   {sc?.label || lead.status}
                 </span>
@@ -414,7 +414,7 @@ export default function CEOLeadDetailPage() {
           <button
             key={t.key}
             onClick={() => setActiveTab(t.key)}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition ${activeTab === t.key ? 'bg-emerald-500/15 text-emerald-400' : 'text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'}`}
+            className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition ${activeTab === t.key ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]' : 'text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'}`}
           >
             <t.icon className="h-3.5 w-3.5" /> {t.label}
           </button>
@@ -433,7 +433,7 @@ export default function CEOLeadDetailPage() {
               }}
             >
               <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-3 flex items-center gap-2">
-                <User className="h-4 w-4 text-blue-400" /> Shaxsiy
+                <User className="h-4 w-4 text-[var(--accent-primary)]" /> Shaxsiy
                 ma&apos;lumotlar
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6">
@@ -471,7 +471,7 @@ export default function CEOLeadDetailPage() {
               }}
             >
               <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-3 flex items-center gap-2">
-                <Globe className="h-4 w-4 text-purple-400" /> Maqsad va
+                <Globe className="h-4 w-4 text-[var(--accent-primary)]" /> Maqsad va
                 vakansiya
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6">
@@ -511,7 +511,7 @@ export default function CEOLeadDetailPage() {
                 }}
               >
                 <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-3 flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-emerald-400" />{' '}
+                  <DollarSign className="h-4 w-4 text-[var(--econ-positive)]" />{' '}
                   To&apos;lov ma&apos;lumotlari
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6">
@@ -592,7 +592,7 @@ export default function CEOLeadDetailPage() {
                   }}
                 >
                   <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-3 flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-amber-400" /> Anketa
+                    <FileText className="h-4 w-4 text-[var(--warning)]" /> Anketa
                     javoblari
                   </h2>
                   <div className="space-y-2">
@@ -625,21 +625,21 @@ export default function CEOLeadDetailPage() {
                 }}
               >
                 <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-3 flex items-center gap-2">
-                  <Tag className="h-4 w-4 text-sky-400" /> UTM parametrlari
+                  <Tag className="h-4 w-4 text-[var(--accent-primary)]" /> UTM parametrlari
                 </h2>
                 <div className="flex flex-wrap gap-2">
                   {lead.utmSource && (
-                    <span className="px-3 py-1.5 rounded-lg bg-blue-500/10 text-blue-400 text-xs font-medium">
+                    <span className="px-3 py-1.5 rounded-lg bg-[var(--accent-muted)] text-[var(--accent-primary)] text-xs font-medium">
                       source: {lead.utmSource}
                     </span>
                   )}
                   {lead.utmMedium && (
-                    <span className="px-3 py-1.5 rounded-lg bg-purple-500/10 text-purple-400 text-xs font-medium">
+                    <span className="px-3 py-1.5 rounded-lg bg-[var(--accent-muted)] text-[var(--accent-primary)] text-xs font-medium">
                       medium: {lead.utmMedium}
                     </span>
                   )}
                   {lead.utmCampaign && (
-                    <span className="px-3 py-1.5 rounded-lg bg-amber-500/10 text-amber-400 text-xs font-medium">
+                    <span className="px-3 py-1.5 rounded-lg bg-[var(--warning-soft)] text-[var(--warning)] text-xs font-medium">
                       campaign: {lead.utmCampaign}
                     </span>
                   )}
@@ -656,7 +656,7 @@ export default function CEOLeadDetailPage() {
               }}
             >
               <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-3 flex items-center gap-2">
-                <UserCheck className="h-4 w-4 text-emerald-400" /> Tayinlangan
+                <UserCheck className="h-4 w-4 text-[var(--econ-positive)]" /> Tayinlangan
                 xodimlar
               </h2>
               <div className="space-y-3">
@@ -726,7 +726,7 @@ export default function CEOLeadDetailPage() {
                     <span className="text-xs text-[var(--text-dim)]">
                       Qayta ishlash
                     </span>
-                    <span className="text-xs font-bold text-orange-400">
+                    <span className="text-xs font-bold text-[var(--warning)]">
                       {lead.reprocessCount}
                     </span>
                   </div>
@@ -746,7 +746,7 @@ export default function CEOLeadDetailPage() {
               }}
             >
               <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-3 flex items-center gap-2">
-                <Clock className="h-4 w-4 text-sky-400" /> Sanalar
+                <Clock className="h-4 w-4 text-[var(--accent-primary)]" /> Sanalar
               </h2>
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
@@ -766,7 +766,7 @@ export default function CEOLeadDetailPage() {
                 {lead.completedAt && (
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-[var(--text-dim)]">Yakunlangan</span>
-                    <span className="text-emerald-400 font-medium">
+                    <span className="text-[var(--econ-positive)] font-medium">
                       {new Date(lead.completedAt).toLocaleString('uz-UZ')}
                     </span>
                   </div>
@@ -776,7 +776,7 @@ export default function CEOLeadDetailPage() {
                     <span className="text-[var(--text-dim)]">
                       Keyingi aloqa
                     </span>
-                    <span className="text-amber-400 font-medium">
+                    <span className="text-[var(--warning)] font-medium">
                       {new Date(lead.nextContactDate).toLocaleDateString(
                         'uz-UZ',
                       )}
@@ -793,7 +793,7 @@ export default function CEOLeadDetailPage() {
               }}
             >
               <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-3 flex items-center gap-2">
-                <FileText className="h-4 w-4 text-violet-400" /> Qisqacha
+                <FileText className="h-4 w-4 text-[var(--accent-primary)]" /> Qisqacha
               </h2>
               <div className="grid grid-cols-2 gap-2">
                 <div
@@ -856,7 +856,7 @@ export default function CEOLeadDetailPage() {
           }}
         >
           <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4 flex items-center gap-2">
-            <File className="h-4 w-4 text-blue-400" /> Hujjatlar
+            <File className="h-4 w-4 text-[var(--accent-primary)]" /> Hujjatlar
           </h2>
           {lead.documents && lead.documents.length > 0 ? (
             <div className="space-y-3">
@@ -874,11 +874,11 @@ export default function CEOLeadDetailPage() {
                     className="flex items-center gap-4 p-4 rounded-xl border border-[var(--border-primary)]"
                     style={{ background: 'var(--bg-surface)' }}
                   >
-                    <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center flex-shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center flex-shrink-0">
                       {isImage ? (
-                        <Image className="h-5 w-5 text-blue-400" />
+                        <Image className="h-5 w-5 text-[var(--accent-primary)]" />
                       ) : (
-                        <File className="h-5 w-5 text-blue-400" />
+                        <File className="h-5 w-5 text-[var(--accent-primary)]" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -907,7 +907,7 @@ export default function CEOLeadDetailPage() {
                           href={getFileUrl(doc.fileUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-blue-400 transition"
+                          className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--accent-primary)] transition"
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </a>
@@ -915,7 +915,7 @@ export default function CEOLeadDetailPage() {
                       <a
                         href={getFileUrl(doc.fileUrl)}
                         download
-                        className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-emerald-400 transition"
+                        className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--econ-positive)] transition"
                       >
                         <Download className="h-3.5 w-3.5" />
                       </a>
@@ -945,7 +945,7 @@ export default function CEOLeadDetailPage() {
           }}
         >
           <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4 flex items-center gap-2">
-            <StickyNote className="h-4 w-4 text-amber-400" /> Izohlar
+            <StickyNote className="h-4 w-4 text-[var(--warning)]" /> Izohlar
           </h2>
           {lead.notes && lead.notes.length > 0 ? (
             <div className="space-y-3">
@@ -992,7 +992,7 @@ export default function CEOLeadDetailPage() {
           }}
         >
           <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4 flex items-center gap-2">
-            <History className="h-4 w-4 text-violet-400" /> Tarix
+            <History className="h-4 w-4 text-[var(--accent-primary)]" /> Tarix
           </h2>
           {lead.history && lead.history.length > 0 ? (
             <div className="relative">
@@ -1001,18 +1001,18 @@ export default function CEOLeadDetailPage() {
                 {lead.history.map((item, idx) => {
                   const fromCfg = statusConfig[item.fromStatus || ''] || {
                     label: item.fromStatus,
-                    dot: 'bg-gray-400',
-                    bg: 'bg-gray-400/10 text-gray-400',
+                    dot: 'bg-[var(--bg-elevated)]',
+                    bg: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]',
                   };
                   const toCfg = statusConfig[item.toStatus || ''] || {
                     label: item.toStatus,
-                    dot: 'bg-gray-400',
-                    bg: 'bg-gray-400/10 text-gray-400',
+                    dot: 'bg-[var(--bg-elevated)]',
+                    bg: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]',
                   };
                   return (
                     <div key={item.id || idx} className="relative pl-6">
                       <div
-                        className={`absolute left-0 top-1.5 w-3.5 h-3.5 rounded-full border-2 border-[var(--bg-card)] ${idx === 0 ? 'bg-blue-500' : 'bg-[var(--border-primary)]'}`}
+                        className={`absolute left-0 top-1.5 w-3.5 h-3.5 rounded-full border-2 border-[var(--bg-card)] ${idx === 0 ? 'bg-[var(--accent-muted)]' : 'bg-[var(--border-primary)]'}`}
                       />
                       <div>
                         <div className="flex items-center gap-1.5 flex-wrap">

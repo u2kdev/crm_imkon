@@ -14,7 +14,7 @@ const LoadingSpinner = ({ size = 'md', className }: LoadingSpinnerProps) => {
     <div className={cn('flex items-center justify-center', className)}>
       <div
         className={cn(
-          'animate-spin rounded-full border-2 border-blue-400/[0.1] border-t-blue-500',
+          'animate-spin rounded-full border-2 border-[var(--accent-primary)]/40/[0.1] border-t-blue-500',
           sizes[size],
         )}
       />

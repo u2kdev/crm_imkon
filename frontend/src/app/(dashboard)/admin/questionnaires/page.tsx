@@ -58,43 +58,43 @@ const fieldTypes = [
     value: 'text',
     label: 'Matn',
     icon: Type,
-    color: 'text-blue-400',
-    bg: 'bg-blue-500/15',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
   },
   {
     value: 'select',
     label: 'Tanlash (bitta)',
     icon: ChevronDown,
-    color: 'text-purple-400',
-    bg: 'bg-purple-500/15',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
   },
   {
     value: 'multiselect',
     label: "Tanlash (ko'p)",
     icon: ListChecks,
-    color: 'text-indigo-400',
-    bg: 'bg-indigo-500/15',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
   },
   {
     value: 'number',
     label: 'Raqam',
     icon: Hash,
-    color: 'text-cyan-400',
-    bg: 'bg-cyan-500/15',
+    color: 'text-[var(--accent-primary)]',
+    bg: 'bg-[var(--accent-muted)]',
   },
   {
     value: 'file',
     label: 'Fayl yuklash',
     icon: Upload,
-    color: 'text-emerald-400',
-    bg: 'bg-emerald-500/15',
+    color: 'text-[var(--econ-positive)]',
+    bg: 'bg-[var(--success-soft)]',
   },
   {
     value: 'date',
     label: 'Sana',
     icon: CalendarDays,
-    color: 'text-orange-400',
-    bg: 'bg-orange-500/15',
+    color: 'text-[var(--warning)]',
+    bg: 'bg-[var(--warning-soft)]',
   },
 ] as const;
 
@@ -394,13 +394,13 @@ export default function AdminQuestionnairesPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-violet-500/[0.04] to-purple-500/[0.02]" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-purple-500/[0.03] to-violet-500/[0.01]" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-[var(--accent-primary)]/[0.04] to-[var(--accent-primary)]/[0.02]" />
+        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-[var(--accent-primary)]/[0.03] to-[var(--accent-primary)]/[0.01]" />
 
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg shadow-violet-500/20 ring-2 ring-violet-500/10">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
                 <ClipboardList className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -446,13 +446,13 @@ export default function AdminQuestionnairesPage() {
           {
             label: 'Jami savollar',
             value: stats.total,
-            color: 'text-violet-400',
+            color: 'text-[var(--accent-primary)]',
           },
-          { label: 'Faol', value: stats.active, color: 'text-emerald-400' },
+          { label: 'Faol', value: stats.active, color: 'text-[var(--econ-positive)]' },
           {
             label: 'Ishlar soni',
             value: stats.jobCount,
-            color: 'text-amber-400',
+            color: 'text-[var(--warning)]',
           },
         ].map((stat) => (
           <div
@@ -477,7 +477,7 @@ export default function AdminQuestionnairesPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Savol bo'yicha qidirish..."
               aria-label="Savollarni qidirish"
-              className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-transparent"
             />
           </div>
           <div className="relative sm:w-72">
@@ -486,7 +486,7 @@ export default function AdminQuestionnairesPage() {
               value={filterJobId}
               onChange={(e) => setFilterJobId(e.target.value)}
               aria-label="Vakansiya bo'yicha filter"
-              className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent appearance-none"
+              className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-transparent appearance-none"
             >
               <option value="">Barcha ishlar</option>
               {jobs.map((job) => (
@@ -515,7 +515,7 @@ export default function AdminQuestionnairesPage() {
           {!searchQuery && !filterJobId && (
             <Button
               onClick={() => openCreateModal()}
-              className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white rounded-xl"
+              className="bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white rounded-xl"
             >
               <Plus className="h-4 w-4 mr-2" />
               Birinchi savol qo&#39;shish
@@ -536,8 +536,8 @@ export default function AdminQuestionnairesPage() {
             >
               <div className="px-6 py-4 bg-[var(--bg-surface)] border-b border-[var(--border-primary)] flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-violet-500/15 flex items-center justify-center">
-                    <Briefcase className="h-5 w-5 text-violet-400" />
+                  <div className="w-10 h-10 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center">
+                    <Briefcase className="h-5 w-5 text-[var(--accent-primary)]" />
                   </div>
                   <div>
                     <h3 className="font-semibold text-[var(--text-primary)]">
@@ -570,7 +570,7 @@ export default function AdminQuestionnairesPage() {
                   <Button
                     variant="outline"
                     onClick={() => openCreateModal(jobId)}
-                    className="text-violet-400 border-violet-500/30 hover:bg-violet-500/10 h-9 px-3"
+                    className="text-[var(--accent-primary)] border-[var(--accent-primary)]/40 hover:bg-[var(--accent-muted)] h-9 px-3"
                     aria-label={`${group.job?.title || 'Vakansiya'} uchun savol qo'shish`}
                   >
                     <Plus className="h-4 w-4 mr-1" />
@@ -610,7 +610,7 @@ export default function AdminQuestionnairesPage() {
                         </span>
                         <div className="flex-shrink-0">
                           {q.isRequired ? (
-                            <span className="flex items-center gap-1 text-xs font-medium text-rose-400 bg-rose-500/10 px-2 py-1 rounded-lg">
+                            <span className="flex items-center gap-1 text-xs font-medium text-[var(--econ-negative)] bg-[var(--error-soft)] px-2 py-1 rounded-lg">
                               <CheckCircle2 className="h-3 w-3" />
                               Majburiy
                             </span>
@@ -626,7 +626,7 @@ export default function AdminQuestionnairesPage() {
                           aria-label={q.isActive ? 'Faol' : 'Nofaol'}
                         >
                           {q.isActive ? (
-                            <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                            <CheckCircle2 className="h-5 w-5 text-[var(--econ-positive)]" />
                           ) : (
                             <XCircle className="h-5 w-5 text-[var(--text-dim)]" />
                           )}
@@ -634,7 +634,7 @@ export default function AdminQuestionnairesPage() {
                         <div className="flex items-center gap-1.5 flex-shrink-0">
                           <button
                             onClick={() => handleEdit(q)}
-                            className="w-8 h-8 rounded-lg bg-[var(--bg-hover)] text-[var(--text-muted)] flex items-center justify-center hover:bg-violet-500/15 hover:text-violet-400 transition-colors"
+                            className="w-8 h-8 rounded-lg bg-[var(--bg-hover)] text-[var(--text-muted)] flex items-center justify-center hover:bg-[var(--accent-muted)] hover:text-[var(--accent-primary)] transition-colors"
                             aria-label={`"${q.question}" savolini tahrirlash`}
                           >
                             <Edit2 className="h-3.5 w-3.5" />
@@ -646,7 +646,7 @@ export default function AdminQuestionnairesPage() {
                                 question: q.question,
                               })
                             }
-                            className="w-8 h-8 rounded-lg bg-[var(--bg-hover)] text-[var(--text-muted)] flex items-center justify-center hover:bg-rose-500/15 hover:text-rose-400 transition-colors"
+                            className="w-8 h-8 rounded-lg bg-[var(--bg-hover)] text-[var(--text-muted)] flex items-center justify-center hover:bg-[var(--error-soft)] hover:text-[var(--econ-negative)] transition-colors"
                             aria-label={`"${q.question}" savolini o'chirish`}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -698,9 +698,9 @@ export default function AdminQuestionnairesPage() {
               disabled={!!editingItem}
               aria-required="true"
               aria-invalid={!!formErrors.jobId}
-              className={`w-full px-4 py-3 bg-[var(--bg-surface)] border rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 disabled:opacity-50 ${
+              className={`w-full px-4 py-3 bg-[var(--bg-surface)] border rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 disabled:opacity-50 ${
                 formErrors.jobId
-                  ? 'border-rose-500'
+                  ? 'border-[var(--error)]/40'
                   : 'border-[var(--border-primary)]'
               }`}
             >
@@ -713,7 +713,7 @@ export default function AdminQuestionnairesPage() {
               ))}
             </select>
             {formErrors.jobId && (
-              <p className="text-xs text-rose-400 mt-1">{formErrors.jobId}</p>
+              <p className="text-xs text-[var(--econ-negative)] mt-1">{formErrors.jobId}</p>
             )}
             {editingItem && (
               <p className="text-xs text-[var(--text-dim)] mt-1">
@@ -740,14 +740,14 @@ export default function AdminQuestionnairesPage() {
               placeholder="Masalan: Ish tajribangiz bormi?"
               aria-required="true"
               aria-invalid={!!formErrors.question}
-              className={`w-full px-4 py-3 bg-[var(--bg-surface)] border rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 ${
+              className={`w-full px-4 py-3 bg-[var(--bg-surface)] border rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 ${
                 formErrors.question
-                  ? 'border-rose-500'
+                  ? 'border-[var(--error)]/40'
                   : 'border-[var(--border-primary)]'
               }`}
             />
             {formErrors.question && (
-              <p className="text-xs text-rose-400 mt-1">
+              <p className="text-xs text-[var(--econ-negative)] mt-1">
                 {formErrors.question}
               </p>
             )}
@@ -773,7 +773,7 @@ export default function AdminQuestionnairesPage() {
                     optionsText: hasOpts ? formData.optionsText : '',
                   });
                 }}
-                className="w-full px-4 py-3 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"
+                className="w-full px-4 py-3 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40"
               >
                 {fieldTypes.map((t) => (
                   <option key={t.value} value={t.value}>
@@ -800,7 +800,7 @@ export default function AdminQuestionnairesPage() {
                   })
                 }
                 min={0}
-                className="w-full px-4 py-3 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500"
+                className="w-full px-4 py-3 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40"
               />
             </div>
           </div>
@@ -827,14 +827,14 @@ export default function AdminQuestionnairesPage() {
                 placeholder="Variant 1, Variant 2, Variant 3..."
                 aria-required="true"
                 aria-invalid={!!formErrors.optionsText}
-                className={`w-full px-4 py-3 bg-[var(--bg-surface)] border rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 ${
+                className={`w-full px-4 py-3 bg-[var(--bg-surface)] border rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 ${
                   formErrors.optionsText
-                    ? 'border-rose-500'
+                    ? 'border-[var(--error)]/40'
                     : 'border-[var(--border-primary)]'
                 }`}
               />
               {formErrors.optionsText && (
-                <p className="text-xs text-rose-400 mt-1">
+                <p className="text-xs text-[var(--econ-negative)] mt-1">
                   {formErrors.optionsText}
                 </p>
               )}
@@ -847,7 +847,7 @@ export default function AdminQuestionnairesPage() {
                     .map((opt, i) => (
                       <span
                         key={i}
-                        className="px-2 py-0.5 bg-violet-500/15 text-violet-300 rounded text-xs"
+                        className="px-2 py-0.5 bg-[var(--accent-muted)] text-[var(--accent-primary)] rounded text-xs"
                       >
                         {opt}
                       </span>
@@ -868,7 +868,7 @@ export default function AdminQuestionnairesPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, isRequired: e.target.checked })
                 }
-                className="w-5 h-5 rounded border-[var(--border-primary)] text-violet-400 focus:ring-violet-500"
+                className="w-5 h-5 rounded border-[var(--border-primary)] text-[var(--accent-primary)] focus:ring-[var(--accent-primary)]/40"
               />
               <div>
                 <p className="font-medium text-[var(--text-primary)] text-sm">
@@ -890,7 +890,7 @@ export default function AdminQuestionnairesPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, isActive: e.target.checked })
                 }
-                className="w-5 h-5 rounded border-[var(--border-primary)] text-emerald-400 focus:ring-emerald-500"
+                className="w-5 h-5 rounded border-[var(--border-primary)] text-[var(--econ-positive)] focus:ring-[var(--success)]/40"
               />
               <div>
                 <p className="font-medium text-[var(--text-primary)] text-sm">
@@ -917,7 +917,7 @@ export default function AdminQuestionnairesPage() {
             <Button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="flex-1 bg-violet-600 text-white hover:bg-violet-700 shadow-lg shadow-violet-500/25"
+              className="flex-1 bg-[var(--accent-muted)] text-white hover:bg-[var(--accent-muted)] shadow-lg "
             >
               {isSubmitting ? (
                 <span className="flex items-center justify-center gap-2">

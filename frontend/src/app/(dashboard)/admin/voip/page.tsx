@@ -350,19 +350,19 @@ export default function VoIPPage() {
       lower.includes('available') ||
       lower.includes('not in use')
     )
-      return 'text-emerald-400';
+      return 'text-[var(--econ-positive)]';
     if (lower.includes('unavailable') || lower.includes('unknown'))
-      return 'text-rose-400';
-    return 'text-amber-400';
+      return 'text-[var(--econ-negative)]';
+    return 'text-[var(--warning)]';
   };
 
   const getStatusIcon = (s: string) => {
     const lower = s.toLowerCase();
     if (lower.includes('in use') || lower.includes('not in use'))
-      return <CheckCircle2 className="w-4 h-4 text-emerald-400" />;
+      return <CheckCircle2 className="w-4 h-4 text-[var(--econ-positive)]" />;
     if (lower.includes('unavailable'))
-      return <XCircle className="w-4 h-4 text-rose-400" />;
-    return <AlertTriangle className="w-4 h-4 text-amber-400" />;
+      return <XCircle className="w-4 h-4 text-[var(--econ-negative)]" />;
+    return <AlertTriangle className="w-4 h-4 text-[var(--warning)]" />;
   };
 
 
@@ -380,7 +380,7 @@ export default function VoIPPage() {
             className="text-2xl font-bold mt-2"
             style={{ color: 'var(--text-primary)' }}
           >
-            <Phone className="inline-block w-7 h-7 mr-2 text-blue-400" />
+            <Phone className="inline-block w-7 h-7 mr-2 text-[var(--accent-primary)]" />
             VoIP Boshqaruv Paneli
           </h1>
           <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
@@ -395,7 +395,7 @@ export default function VoIPPage() {
                 ? 'rgba(47,174,110,0.1)'
                 : 'rgba(226,91,85,0.1)',
               border: `1px solid ${status?.connected ? 'rgba(47,174,110,0.3)' : 'rgba(226,91,85,0.3)'}`,
-              color: status?.connected ? '#2FAE6E' : '#7094B8',
+              color: status?.connected ? 'var(--econ-positive)' : 'var(--text-secondary)',
             }}
           >
             {status?.connected ? (
@@ -429,7 +429,7 @@ export default function VoIPPage() {
             onClick={() => setActiveTab(tab.key)}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition whitespace-nowrap ${
               activeTab === tab.key
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
+                ? 'bg-[var(--accent-muted)] text-white shadow-lg '
                 : 'hover:bg-[var(--bg-hover)]'
             }`}
             style={
@@ -448,8 +448,8 @@ export default function VoIPPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Card className="crm-card-glow">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20">
-                  <Server className="w-5 h-5 text-blue-400" />
+                <div className="p-3 rounded-xl bg-[var(--accent-muted)] border border-[var(--accent-primary)]/40">
+                  <Server className="w-5 h-5 text-[var(--accent-primary)]" />
                 </div>
                 <div>
                   <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
@@ -466,8 +466,8 @@ export default function VoIPPage() {
             </Card>
             <Card className="crm-card-glow">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <Radio className="w-5 h-5 text-emerald-400" />
+                <div className="p-3 rounded-xl bg-[var(--success-soft)] border border-[var(--success)]/40">
+                  <Radio className="w-5 h-5 text-[var(--econ-positive)]" />
                 </div>
                 <div>
                   <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
@@ -484,8 +484,8 @@ export default function VoIPPage() {
             </Card>
             <Card className="crm-card-glow">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-violet-500/10 border border-violet-500/20">
-                  <Globe className="w-5 h-5 text-violet-400" />
+                <div className="p-3 rounded-xl bg-[var(--accent-muted)] border border-[var(--accent-primary)]/40">
+                  <Globe className="w-5 h-5 text-[var(--accent-primary)]" />
                 </div>
                 <div>
                   <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
@@ -502,8 +502,8 @@ export default function VoIPPage() {
             </Card>
             <Card className="crm-card-glow">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                  <Users className="w-5 h-5 text-amber-400" />
+                <div className="p-3 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning)]/40">
+                  <Users className="w-5 h-5 text-[var(--warning)]" />
                 </div>
                 <div>
                   <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
@@ -644,7 +644,7 @@ Tashqi telefon tarmog'i (PSTN)`}</pre>
         <div className="space-y-6">
           <Card>
             <div className="flex items-center gap-2 mb-6">
-              <Shield className="w-5 h-5 text-blue-400" />
+              <Shield className="w-5 h-5 text-[var(--accent-primary)]" />
               <h2
                 className="text-lg font-semibold"
                 style={{ color: 'var(--text-primary)' }}
@@ -783,7 +783,7 @@ Tashqi telefon tarmog'i (PSTN)`}</pre>
                             });
                           }
                         }}
-                        className="rounded border-gray-600"
+                        className="rounded border-[var(--border-primary)]"
                       />
                       {codec}
                     </label>
@@ -814,9 +814,9 @@ Tashqi telefon tarmog'i (PSTN)`}</pre>
                 border: '1px solid rgba(34,196,238,0.15)',
               }}
             >
-              <Shield className="w-5 h-5 text-blue-400 mt-0.5 shrink-0" />
+              <Shield className="w-5 h-5 text-[var(--accent-primary)] mt-0.5 shrink-0" />
               <div style={{ color: 'var(--text-secondary)' }}>
-                <p className="font-medium text-blue-400 mb-1">
+                <p className="font-medium text-[var(--accent-primary)] mb-1">
                   IP autentifikatsiya rejimi
                 </p>
                 <p>
@@ -831,7 +831,7 @@ Tashqi telefon tarmog'i (PSTN)`}</pre>
           <Card>
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-emerald-400" />
+                <Users className="w-5 h-5 text-[var(--econ-positive)]" />
                 <h2
                   className="text-lg font-semibold"
                   style={{ color: 'var(--text-primary)' }}
@@ -864,7 +864,7 @@ Tashqi telefon tarmog'i (PSTN)`}</pre>
                     {extensions.length > 1 && (
                       <button
                         onClick={() => removeExtension(idx)}
-                        className="text-xs text-rose-400 hover:text-rose-300"
+                        className="text-xs text-[var(--econ-negative)] hover:text-[var(--econ-negative)]"
                       >
                         O'chirish
                       </button>
@@ -980,7 +980,7 @@ Tashqi telefon tarmog'i (PSTN)`}</pre>
           </Card>
           <Card>
             <div className="flex items-center gap-2 mb-4">
-              <Phone className="w-5 h-5 text-violet-400" />
+              <Phone className="w-5 h-5 text-[var(--accent-primary)]" />
               <h2
                 className="text-lg font-semibold"
                 style={{ color: 'var(--text-primary)' }}
@@ -1093,7 +1093,7 @@ Tashqi telefon tarmog'i (PSTN)`}</pre>
         <div className="max-w-lg mx-auto space-y-6">
           <Card>
             <div className="flex items-center gap-2 mb-6">
-              <PhoneCall className="w-5 h-5 text-emerald-400" />
+              <PhoneCall className="w-5 h-5 text-[var(--econ-positive)]" />
               <h2
                 className="text-lg font-semibold"
                 style={{ color: 'var(--text-primary)' }}
@@ -1274,7 +1274,7 @@ Tashqi telefon tarmog'i (PSTN)`}</pre>
                 </h2>
                 <button
                   onClick={() => copyToClipboard(pjsipConf)}
-                  className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                  className="text-xs text-[var(--accent-primary)] hover:text-[var(--accent-primary)] flex items-center gap-1"
                 >
                   <Copy className="w-3.5 h-3.5" /> Nusxalash
                 </button>
@@ -1302,7 +1302,7 @@ Tashqi telefon tarmog'i (PSTN)`}</pre>
                 </h2>
                 <button
                   onClick={() => copyToClipboard(extConf)}
-                  className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                  className="text-xs text-[var(--accent-primary)] hover:text-[var(--accent-primary)] flex items-center gap-1"
                 >
                   <Copy className="w-3.5 h-3.5" /> Nusxalash
                 </button>
@@ -1330,7 +1330,7 @@ Tashqi telefon tarmog'i (PSTN)`}</pre>
                 </h2>
                 <button
                   onClick={() => setDebugOutput('')}
-                  className="text-xs text-rose-400 hover:text-rose-300"
+                  className="text-xs text-[var(--econ-negative)] hover:text-[var(--econ-negative)]"
                 >
                   Tozalash
                 </button>

@@ -88,69 +88,69 @@ const statusConfig: Record<
 > = {
   new: {
     label: 'Yangi',
-    color: '#22C4EE',
-    dot: 'bg-blue-500',
-    bg: 'bg-blue-500/15 text-blue-400',
+    color: 'var(--accent-primary)',
+    dot: 'bg-[var(--accent-muted)]',
+    bg: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
   },
   assigned_to_operator: {
     label: 'Operatorga tayinlangan',
-    color: '#55D4F6',
-    dot: 'bg-cyan-500',
-    bg: 'bg-cyan-500/15 text-cyan-400',
+    color: 'var(--accent-primary-hover)',
+    dot: 'bg-[var(--accent-muted)]',
+    bg: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
   },
   assigned_to_admin: {
     label: 'Adminga tayinlangan',
-    color: '#22C4EE',
-    dot: 'bg-sky-500',
-    bg: 'bg-sky-500/15 text-sky-400',
+    color: 'var(--accent-primary)',
+    dot: 'bg-[var(--accent-muted)]',
+    bg: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
   },
   in_progress: {
     label: 'Jarayonda',
-    color: '#8FA1B3',
-    dot: 'bg-amber-500',
-    bg: 'bg-amber-500/15 text-amber-400',
+    color: 'var(--text-muted)',
+    dot: 'bg-[var(--warning-soft)]',
+    bg: 'bg-[var(--warning-soft)] text-[var(--warning)]',
   },
   waiting_documents: {
     label: 'Hujjatlar kutilmoqda',
-    color: '#0D9DC7',
-    dot: 'bg-indigo-500',
-    bg: 'bg-indigo-500/15 text-indigo-400',
+    color: 'var(--accent-primary)',
+    dot: 'bg-[var(--accent-muted)]',
+    bg: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
   },
   success_by_operator: {
     label: 'Operator tasdiqladi',
-    color: '#22C4EE',
-    dot: 'bg-teal-500',
-    bg: 'bg-teal-500/15 text-teal-400',
+    color: 'var(--accent-primary)',
+    dot: 'bg-[var(--success-soft)]',
+    bg: 'bg-[var(--success-soft)] text-[var(--econ-positive)]',
   },
   successfully: {
     label: 'Muvaffaqiyatli',
-    color: '#2FAE6E',
-    dot: 'bg-green-500',
-    bg: 'bg-green-500/15 text-green-400',
+    color: 'var(--econ-positive)',
+    dot: 'bg-[var(--success-soft)]',
+    bg: 'bg-[var(--success-soft)] text-[var(--econ-positive)]',
   },
   reject_by_admin: {
     label: 'Admin rad etdi',
-    color: '#7094B8',
-    dot: 'bg-rose-500',
-    bg: 'bg-rose-500/15 text-rose-400',
+    color: 'var(--text-secondary)',
+    dot: 'bg-[var(--error-soft)]',
+    bg: 'bg-[var(--error-soft)] text-[var(--econ-negative)]',
   },
   blocked: {
     label: 'Bloklangan',
-    color: '#6b7280',
-    dot: 'bg-gray-500',
-    bg: 'bg-gray-500/15 text-gray-400',
+    color: 'var(--text-secondary)',
+    dot: 'bg-[var(--bg-surface)]',
+    bg: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]',
   },
   reprocess: {
     label: 'Qayta ishlash',
-    color: '#7094B8',
-    dot: 'bg-orange-500',
-    bg: 'bg-orange-500/15 text-orange-400',
+    color: 'var(--text-secondary)',
+    dot: 'bg-[var(--warning-soft)]',
+    bg: 'bg-[var(--warning-soft)] text-[var(--warning)]',
   },
   no_answer: {
     label: "Javob yo'q",
     color: '#9ca3af',
-    dot: 'bg-gray-400',
-    bg: 'bg-gray-400/15 text-gray-400',
+    dot: 'bg-[var(--bg-elevated)]',
+    bg: 'bg-[var(--bg-surface)] text-[var(--text-secondary)]',
   },
 };
 
@@ -685,11 +685,11 @@ export default function CEOLeadsPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-emerald-500/[0.04] to-teal-500/[0.02]" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-[var(--success)]/[0.04] to-[var(--success)]/[0.02]" />
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center shadow-lg ">
                 <FileText className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -752,7 +752,7 @@ export default function CEOLeadsPage() {
               placeholder="Ism, telefon, email bo'yicha qidirish..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-10 py-2.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500/40 transition"
+              className="w-full pl-10 pr-10 py-2.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--success)]/40 focus:border-[var(--success)]/40 transition"
             />
             {searchQuery && (
               <button
@@ -771,7 +771,7 @@ export default function CEOLeadsPage() {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                className="appearance-none pl-3 pr-8 py-2.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition"
+                className="appearance-none pl-3 pr-8 py-2.5 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--success)]/40 cursor-pointer transition"
               >
                 {statusFilters.map((s) => (
                   <option key={s.value} value={s.value}>
@@ -783,12 +783,12 @@ export default function CEOLeadsPage() {
             </div>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border transition ${showFilters || activeFiltersCount > 0 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 shadow-sm shadow-emerald-500/10' : 'bg-[var(--bg-surface)] border-[var(--border-primary)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]'}`}
+              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl border transition ${showFilters || activeFiltersCount > 0 ? 'bg-[var(--success-soft)] border-[var(--success)]/40 text-[var(--econ-positive)] shadow-sm ' : 'bg-[var(--bg-surface)] border-[var(--border-primary)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]'}`}
             >
               <Filter className="h-4 w-4" />
               <span className="hidden sm:inline">Filtrlar</span>
               {activeFiltersCount > 0 && (
-                <span className="min-w-[20px] h-5 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center px-1.5">
+                <span className="min-w-[20px] h-5 rounded-full bg-[var(--success-soft)] text-white text-[10px] font-bold flex items-center justify-center px-1.5">
                   {activeFiltersCount}
                 </span>
               )}
@@ -809,7 +809,7 @@ export default function CEOLeadsPage() {
               {activeFiltersCount > 0 && (
                 <button
                   onClick={clearAllFilters}
-                  className="text-[11px] text-rose-400 hover:text-rose-300 flex items-center gap-1 transition-colors"
+                  className="text-[11px] text-[var(--econ-negative)] hover:text-[var(--econ-negative)] flex items-center gap-1 transition-colors"
                 >
                   <X className="h-3 w-3" /> Barchasini tozalash
                 </button>
@@ -886,7 +886,7 @@ export default function CEOLeadsPage() {
                         }
                         setPage(1);
                       }}
-                      className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition ${isActive ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/25' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
+                      className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition ${isActive ? 'bg-[var(--success-soft)] text-white shadow-sm ' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
                     >
                       {preset.label}
                     </button>
@@ -900,7 +900,7 @@ export default function CEOLeadsPage() {
                       setStartDate(e.target.value);
                       setPage(1);
                     }}
-                    className="px-2.5 py-1.5 text-[11px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition"
+                    className="px-2.5 py-1.5 text-[11px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--success)]/40 transition"
                   />
                   <span className="text-[10px] text-[var(--text-dim)]">—</span>
                   <input
@@ -911,7 +911,7 @@ export default function CEOLeadsPage() {
                       setPage(1);
                     }}
                     max={formatLocalDate(new Date())}
-                    className="px-2.5 py-1.5 text-[11px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition"
+                    className="px-2.5 py-1.5 text-[11px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--success)]/40 transition"
                   />
                 </div>
               </div>
@@ -929,7 +929,7 @@ export default function CEOLeadsPage() {
                     setOperatorFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full appearance-none px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition"
+                  className="w-full appearance-none px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--success)]/40 cursor-pointer transition"
                 >
                   <option value="">Barcha operatorlar</option>
                   {operators.map((op) => (
@@ -949,7 +949,7 @@ export default function CEOLeadsPage() {
                     setAdminFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full appearance-none px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition"
+                  className="w-full appearance-none px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--success)]/40 cursor-pointer transition"
                 >
                   <option value="">Barcha adminlar</option>
                   {admins.map((a) => (
@@ -969,7 +969,7 @@ export default function CEOLeadsPage() {
                     setCountryFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full appearance-none px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition"
+                  className="w-full appearance-none px-3 py-2 text-sm bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--success)]/40 cursor-pointer transition"
                 >
                   <option value="">Barcha davlatlar</option>
                   {countries.map((c) => (
@@ -986,10 +986,10 @@ export default function CEOLeadsPage() {
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 {statusFilter && (
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium ${statusConfig[statusFilter]?.bg || 'bg-gray-500/15 text-gray-400'} ring-1 ring-current/10`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium ${statusConfig[statusFilter]?.bg || 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'} ring-1 ring-current/10`}
                   >
                     <span
-                      className={`w-1.5 h-1.5 rounded-full ${statusConfig[statusFilter]?.dot || 'bg-gray-500'}`}
+                      className={`w-1.5 h-1.5 rounded-full ${statusConfig[statusFilter]?.dot || 'bg-[var(--bg-surface)]'}`}
                     />
                     {statusConfig[statusFilter]?.label || statusFilter}
                     <button
@@ -1001,7 +1001,7 @@ export default function CEOLeadsPage() {
                   </span>
                 )}
                 {operatorFilter && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-blue-500/10 text-blue-400 ring-1 ring-blue-500/20">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--accent-muted)] text-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]/40">
                     <UserCheck className="h-3 w-3" />
                     {operators.find((o) => o.id === operatorFilter)?.fullName ||
                       'Operator'}
@@ -1014,7 +1014,7 @@ export default function CEOLeadsPage() {
                   </span>
                 )}
                 {adminFilter && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-purple-500/10 text-purple-400 ring-1 ring-purple-500/20">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--accent-muted)] text-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]/40">
                     <UserCheck className="h-3 w-3" />
                     {admins.find((a) => a.id === adminFilter)?.fullName ||
                       'Admin'}
@@ -1027,7 +1027,7 @@ export default function CEOLeadsPage() {
                   </span>
                 )}
                 {countryFilter && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-teal-500/10 text-teal-400 ring-1 ring-teal-500/20">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--success-soft)] text-[var(--econ-positive)] ring-1 ring-[var(--success)]/40">
                     <Globe className="h-3 w-3" />
                     {countries.find((c) => c.id === countryFilter)?.name ||
                       'Davlat'}
@@ -1040,7 +1040,7 @@ export default function CEOLeadsPage() {
                   </span>
                 )}
                 {(startDate || endDate) && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/10 text-amber-400 ring-1 ring-amber-500/20">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--warning-soft)] text-[var(--warning)] ring-1 ring-[var(--warning)]/40">
                     <Calendar className="h-3 w-3" />
                     {startDate && endDate
                       ? `${startDate} — ${endDate}`
@@ -1099,9 +1099,9 @@ export default function CEOLeadsPage() {
                           {getDisplayName(lead)}
                         </p>
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium flex-shrink-0 ${sc?.bg || 'bg-gray-500/15 text-gray-400'}`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium flex-shrink-0 ${sc?.bg || 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'}`}
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${sc?.dot || 'bg-gray-500'}`} />
+                          <span className={`w-1.5 h-1.5 rounded-full ${sc?.dot || 'bg-[var(--bg-surface)]'}`} />
                           {sc?.label || lead.status}
                         </span>
                       </div>
@@ -1220,7 +1220,7 @@ export default function CEOLeadsPage() {
                             );
                           })()}
                           <div>
-                            <p className="text-sm font-medium text-[var(--text-primary)] group-hover/link:text-emerald-400 transition-colors leading-tight">
+                            <p className="text-sm font-medium text-[var(--text-primary)] group-hover/link:text-[var(--econ-positive)] transition-colors leading-tight">
                               {getDisplayName(lead)}
                             </p>
                             {lead.email && (
@@ -1272,9 +1272,9 @@ export default function CEOLeadsPage() {
                               />
                             ) : null}
                             <div
-                              className={`w-6 h-6 rounded-full bg-blue-500/15 border border-blue-500/30 flex items-center justify-center ${lead.operator?.avatar ? 'hidden' : ''}`}
+                              className={`w-6 h-6 rounded-full bg-[var(--accent-muted)] border border-[var(--accent-primary)]/40 flex items-center justify-center ${lead.operator?.avatar ? 'hidden' : ''}`}
                             >
-                              <Headphones className="w-3 h-3 text-blue-400" />
+                              <Headphones className="w-3 h-3 text-[var(--accent-primary)]" />
                             </div>
                             <span className="text-sm text-[var(--text-secondary)]">
                               {opName}
@@ -1306,9 +1306,9 @@ export default function CEOLeadsPage() {
                               />
                             ) : null}
                             <div
-                              className={`w-6 h-6 rounded-full bg-orange-500/15 border border-orange-500/30 flex items-center justify-center ${lead.admin?.avatar ? 'hidden' : ''}`}
+                              className={`w-6 h-6 rounded-full bg-[var(--warning-soft)] border border-[var(--warning)]/40 flex items-center justify-center ${lead.admin?.avatar ? 'hidden' : ''}`}
                             >
-                              <Shield className="w-3 h-3 text-orange-400" />
+                              <Shield className="w-3 h-3 text-[var(--warning)]" />
                             </div>
                             <span className="text-sm text-[var(--text-secondary)]">
                               {adName}
@@ -1322,10 +1322,10 @@ export default function CEOLeadsPage() {
                       </td>
                       <td className="px-4 py-3">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${sc?.bg || 'bg-gray-500/15 text-gray-400'}`}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium ${sc?.bg || 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'}`}
                         >
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${sc?.dot || 'bg-gray-500'}`}
+                            className={`w-1.5 h-1.5 rounded-full ${sc?.dot || 'bg-[var(--bg-surface)]'}`}
                           />
                           {sc?.label || lead.status}
                         </span>
@@ -1338,7 +1338,7 @@ export default function CEOLeadsPage() {
                       <td className="px-4 py-3 text-right">
                         <Link
                           href={`/ceo/leads/${lead.id}`}
-                          className="w-7 h-7 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-emerald-400 hover:border-emerald-500/30 hover:bg-emerald-500/5 transition opacity-0 group-hover:opacity-100"
+                          className="w-7 h-7 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--econ-positive)] hover:border-[var(--success)]/40 hover:bg-[var(--success-soft)] transition opacity-0 group-hover:opacity-100"
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </Link>
@@ -1377,7 +1377,7 @@ export default function CEOLeadsPage() {
                   <button
                     key={pn}
                     onClick={() => setPage(pn)}
-                    className={`w-8 h-8 rounded-lg text-xs font-medium transition ${page === pn ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25' : 'border border-[var(--border-primary)] text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]'}`}
+                    className={`w-8 h-8 rounded-lg text-xs font-medium transition ${page === pn ? 'bg-[var(--success-soft)] text-white shadow-md ' : 'border border-[var(--border-primary)] text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]'}`}
                   >
                     {pn}
                   </button>

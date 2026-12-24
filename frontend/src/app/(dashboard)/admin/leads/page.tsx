@@ -131,77 +131,77 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
   {
     id: 'assigned_to_admin',
     label: 'Yangi lid',
-    color: '#22C4EE',
+    color: 'var(--accent-primary)',
     icon: Clock,
     isSystem: true,
   },
   {
     id: 'in_progress',
     label: 'Jarayonda',
-    color: '#7094B8',
+    color: 'var(--text-secondary)',
     icon: TrendingUp,
     isSystem: true,
   },
   {
     id: 'contract_given',
     label: 'Shartnoma berildi',
-    color: '#55D4F6',
+    color: 'var(--accent-primary-hover)',
     icon: FileSignature,
     isSystem: true,
   },
   {
     id: 'deposit_paid',
     label: "Depozit to'lov qildi",
-    color: '#8FA1B3',
+    color: 'var(--text-muted)',
     icon: Banknote,
     isSystem: true,
   },
   {
     id: 'submitted_migration',
     label: 'Migratsiyaga topshirildi',
-    color: '#0D9DC7',
+    color: 'var(--accent-primary)',
     icon: Plane,
     isSystem: true,
   },
   {
     id: 'permit_received',
     label: 'Ruxsatnoma keldi',
-    color: '#0A7C9F',
+    color: 'var(--accent-solid)',
     icon: ShieldCheck,
     isSystem: true,
   },
   {
     id: 'visa_submitted',
     label: 'Vizaga topshirildi',
-    color: '#7094B8',
+    color: 'var(--text-secondary)',
     icon: Stamp,
     isSystem: true,
   },
   {
     id: 'visa_ready',
     label: 'Viza tayyor',
-    color: '#2FAE6E',
+    color: 'var(--econ-positive)',
     icon: BadgeCheck,
     isSystem: true,
   },
   {
     id: 'departed',
     label: "Jo'nab ketdi",
-    color: '#2FAE6E',
+    color: 'var(--econ-positive)',
     icon: PlaneTakeoff,
     isSystem: true,
   },
   {
     id: 'visa_rejected',
     label: 'Viza rad etildi',
-    color: '#E25B55',
+    color: 'var(--econ-negative)',
     icon: Ban,
     isSystem: true,
   },
   {
     id: 'problematic',
     label: 'Muammolilar',
-    color: '#7094B8',
+    color: 'var(--text-secondary)',
     icon: AlertTriangle,
     isSystem: true,
   },
@@ -789,9 +789,9 @@ const LeadCard = memo(function LeadCard({
       }}
       className={`group relative rounded-lg bg-[var(--bg-primary)] border transition duration-200 select-none ${
         isDragging
-          ? 'opacity-40 scale-[0.96] border-blue-500/40 shadow-none'
+          ? 'opacity-40 scale-[0.96] border-[var(--accent-primary)]/40 shadow-none'
           : hasActiveReminder
-            ? 'border-red-500 ring-1 ring-red-500/30 shadow-[0_0_12px_rgba(226,91,85,0.15)] hover:shadow-[0_0_16px_rgba(226,91,85,0.25)] cursor-grab active:cursor-grabbing'
+            ? 'border-[var(--error)]/40 ring-1 ring-[var(--error)]/40 shadow-[0_0_12px_rgba(226,91,85,0.15)] hover:shadow-[0_0_16px_rgba(226,91,85,0.25)] cursor-grab active:cursor-grabbing'
             : 'border-[var(--border-primary)] hover:border-[var(--border-hover)] hover:shadow-[var(--shadow-sm)] cursor-grab active:cursor-grabbing'
       }`}
     >
@@ -809,25 +809,25 @@ const LeadCard = memo(function LeadCard({
             <Link
               href={`/admin/leads/${lead.id}`}
               onClick={(e) => e.stopPropagation()}
-              className="text-[12.5px] font-semibold text-[var(--text-primary)] truncate leading-snug hover:text-blue-400 transition-colors cursor-pointer"
+              className="text-[12.5px] font-semibold text-[var(--text-primary)] truncate leading-snug hover:text-[var(--accent-primary)] transition-colors cursor-pointer"
             >
               {name}
             </Link>
             <div className="flex items-center gap-0.5 flex-shrink-0">
               {lead.isAdminCreated && (
                 <div
-                  className="w-4 h-4 rounded bg-blue-500/15 flex items-center justify-center"
+                  className="w-4 h-4 rounded bg-[var(--accent-muted)] flex items-center justify-center"
                   title="Admin yaratgan lead"
                 >
-                  <UserPlus className="w-2.5 h-2.5 text-blue-400" />
+                  <UserPlus className="w-2.5 h-2.5 text-[var(--accent-primary)]" />
                 </div>
               )}
               {lead.userPanelId && (
                 <div
-                  className="w-4 h-4 rounded bg-purple-500/15 flex items-center justify-center"
+                  className="w-4 h-4 rounded bg-[var(--accent-muted)] flex items-center justify-center"
                   title="Panel mavjud"
                 >
-                  <Key className="w-2.5 h-2.5 text-purple-400" />
+                  <Key className="w-2.5 h-2.5 text-[var(--accent-primary)]" />
                 </div>
               )}
               <div className="relative" ref={menuRef}>
@@ -895,7 +895,7 @@ const LeadCard = memo(function LeadCard({
                                   onEditManualLead?.(lead);
                                   closeMenu();
                                 }}
-                                className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-blue-500 hover:bg-blue-500/10 text-[12px] text-left transition-colors"
+                                className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] text-[12px] text-left transition-colors"
                                 role="menuitem"
                               >
                                 <Pencil className="w-3.5 h-3.5" />
@@ -906,7 +906,7 @@ const LeadCard = memo(function LeadCard({
                                   onDeleteManualLead?.(lead);
                                   closeMenu();
                                 }}
-                                className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-red-500 hover:bg-red-500/10 text-[12px] text-left transition-colors"
+                                className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-[var(--econ-negative)] hover:bg-[var(--error-soft)] text-[12px] text-left transition-colors"
                                 role="menuitem"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -971,7 +971,7 @@ const LeadCard = memo(function LeadCard({
                                   onCreatePanel(lead);
                                   closeMenu();
                                 }}
-                                className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-purple-500 hover:bg-purple-500/10 text-[12px] text-left transition-colors"
+                                className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] text-[12px] text-left transition-colors"
                                 role="menuitem"
                               >
                                 <UserPlus className="w-3.5 h-3.5" />
@@ -1019,13 +1019,13 @@ const LeadCard = memo(function LeadCard({
         </div>
       </div>
       {hasActiveReminder && (
-        <div className="flex items-center gap-1.5 px-2.5 py-1 bg-red-500/10 border-t border-red-500/20 rounded-b-lg">
-          <AlarmClock className="w-3 h-3 text-red-500 flex-shrink-0 animate-pulse" />
-          <span className="text-[10px] font-bold text-red-500 truncate">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[var(--error-soft)] border-t border-[var(--error)]/40 rounded-b-lg">
+          <AlarmClock className="w-3 h-3 text-[var(--econ-negative)] flex-shrink-0 animate-pulse" />
+          <span className="text-[10px] font-bold text-[var(--econ-negative)] truncate">
             {urgency.isPast ? 'Vaqt o\u2019tdi!' : urgency.timeLabel}
           </span>
           {lead.activeReminder?.title && (
-            <span className="text-[9px] text-red-400/70 truncate ml-auto">
+            <span className="text-[9px] text-[var(--econ-negative)] truncate ml-auto">
               {lead.activeReminder.title}
             </span>
           )}
@@ -1140,7 +1140,7 @@ const TableRow = memo(function TableRow({
     <tr
       className={`border-b border-[var(--border-primary)] transition-colors group ${
         hasActiveReminder
-          ? 'bg-red-500/[0.04] hover:bg-red-500/[0.08]'
+          ? 'bg-[var(--error-soft)]/[0.04] hover:bg-[var(--error-soft)]/[0.08]'
           : index % 2 === 0
             ? 'bg-transparent hover:bg-[var(--bg-hover)]'
             : 'bg-[var(--bg-surface)]/50 hover:bg-[var(--bg-hover)]'
@@ -1171,7 +1171,7 @@ const TableRow = memo(function TableRow({
           <div className="min-w-0">
             <Link
               href={`/admin/leads/${lead.id}`}
-              className="text-[13px] font-semibold text-[var(--text-primary)] truncate leading-tight hover:text-blue-500 transition-colors block"
+              className="text-[13px] font-semibold text-[var(--text-primary)] truncate leading-tight hover:text-[var(--accent-primary)] transition-colors block"
             >
               {name}
             </Link>
@@ -1223,9 +1223,9 @@ const TableRow = memo(function TableRow({
                 width: `${Math.min(100, paymentPercent)}%`,
                 backgroundColor:
                   paymentPercent >= 100
-                    ? '#2FAE6E'
+                    ? 'var(--econ-positive)'
                     : paymentPercent > 0
-                      ? '#2FAE6E'
+                      ? 'var(--econ-positive)'
                       : 'transparent',
               }}
             />
@@ -1235,9 +1235,9 @@ const TableRow = memo(function TableRow({
             style={{
               color:
                 paymentPercent >= 100
-                  ? '#2FAE6E'
+                  ? 'var(--econ-positive)'
                   : paymentPercent > 0
-                    ? '#2FAE6E'
+                    ? 'var(--econ-positive)'
                     : 'var(--text-dim)',
             }}
           >
@@ -1264,7 +1264,7 @@ const TableRow = memo(function TableRow({
         {hasActiveReminder ? (
           <button
             onClick={() => onAddReminder(lead)}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500 hover:bg-red-500/20 transition-colors"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--error-soft)] border border-[var(--error)]/40 text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition-colors"
           >
             <AlarmClock className="w-3 h-3 animate-pulse" />
             <span className="text-[10px] font-bold whitespace-nowrap">
@@ -1279,7 +1279,7 @@ const TableRow = memo(function TableRow({
         ) : (
           <button
             onClick={() => onAddReminder(lead)}
-            className="p-1 rounded-lg text-[var(--text-dim)] hover:text-amber-500 hover:bg-amber-500/10 opacity-0 group-hover:opacity-100 transition"
+            className="p-1 rounded-lg text-[var(--text-dim)] hover:text-[var(--warning)] hover:bg-[var(--warning-soft)] opacity-0 group-hover:opacity-100 transition"
             title="Eslatma qo'shish"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -1295,11 +1295,11 @@ const TableRow = memo(function TableRow({
       <td className="px-3 py-3 text-center">
         {lead.userPanelId ? (
           <div
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/20"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--accent-muted)] border border-[var(--accent-primary)]/40"
             title="Panel mavjud"
           >
-            <Key className="w-3 h-3 text-purple-500" />
-            <span className="text-[10px] font-semibold text-purple-500">
+            <Key className="w-3 h-3 text-[var(--accent-primary)]" />
+            <span className="text-[10px] font-semibold text-[var(--accent-primary)]">
               Bor
             </span>
           </div>
@@ -1311,14 +1311,14 @@ const TableRow = memo(function TableRow({
         <div className="flex items-center justify-center gap-0.5" ref={menuRef}>
           <Link
             href={`/admin/leads/${lead.id}`}
-            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-blue-500 hover:bg-blue-500/10 transition opacity-0 group-hover:opacity-100"
+            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition opacity-0 group-hover:opacity-100"
             title="Batafsil"
           >
             <Eye className="w-3.5 h-3.5" />
           </Link>
           <button
             onClick={() => onAddReminder(lead)}
-            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-amber-500 hover:bg-amber-500/10 transition opacity-0 group-hover:opacity-100"
+            className="p-1.5 rounded-lg text-[var(--text-dim)] hover:text-[var(--warning)] hover:bg-[var(--warning-soft)] transition opacity-0 group-hover:opacity-100"
             title="Eslatma"
           >
             <CalendarClock className="w-3.5 h-3.5" />
@@ -1372,7 +1372,7 @@ const TableRow = memo(function TableRow({
                           onAddReminder(lead);
                           closeMenu();
                         }}
-                        className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-amber-500 hover:bg-amber-500/10 text-[12px] text-left transition-colors"
+                        className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-[var(--warning)] hover:bg-[var(--warning-soft)] text-[12px] text-left transition-colors"
                         role="menuitem"
                       >
                         <CalendarClock className="w-3.5 h-3.5" />
@@ -1386,7 +1386,7 @@ const TableRow = memo(function TableRow({
                               onEditManualLead?.(lead);
                               closeMenu();
                             }}
-                            className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-blue-500 hover:bg-blue-500/10 text-[12px] text-left transition-colors"
+                            className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] text-[12px] text-left transition-colors"
                             role="menuitem"
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -1397,7 +1397,7 @@ const TableRow = memo(function TableRow({
                               onDeleteManualLead?.(lead);
                               closeMenu();
                             }}
-                            className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-red-500 hover:bg-red-500/10 text-[12px] text-left transition-colors"
+                            className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-[var(--econ-negative)] hover:bg-[var(--error-soft)] text-[12px] text-left transition-colors"
                             role="menuitem"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1460,7 +1460,7 @@ const TableRow = memo(function TableRow({
                               onCreatePanel(lead);
                               closeMenu();
                             }}
-                            className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-purple-500 hover:bg-purple-500/10 text-[12px] text-left transition-colors"
+                            className="w-full flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] text-[12px] text-left transition-colors"
                             role="menuitem"
                           >
                             <UserPlus className="w-3.5 h-3.5" />
@@ -1563,7 +1563,7 @@ export default function AdminLeadsPage() {
   const [editingStage, setEditingStage] = useState<KanbanStage | null>(null);
   const [stageForm, setStageForm] = useState({
     name: '',
-    color: '#0D9DC7',
+    color: 'var(--accent-primary)',
     icon: 'CircleDot',
     parentStatus: '',
   });
@@ -2499,13 +2499,13 @@ export default function AdminLeadsPage() {
           boxShadow: 'var(--shadow-sm)',
         }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-blue-500/[0.04] to-sky-500/[0.02] pointer-events-none overflow-hidden" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-sky-500/[0.03] to-blue-500/[0.01] pointer-events-none overflow-hidden" />
+        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-[var(--accent-primary)]/[0.04] to-[var(--accent-primary)]/[0.02] pointer-events-none overflow-hidden" />
+        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-[var(--accent-primary)]/[0.03] to-[var(--accent-primary)]/[0.01] pointer-events-none overflow-hidden" />
 
         <div className="relative px-5 py-4 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/20 ring-2 ring-blue-500/10">
+              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
                 <Users className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -2517,10 +2517,10 @@ export default function AdminLeadsPage() {
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums"
                     style={{
                       background: 'var(--accent-muted)',
-                      color: '#0D9DC7',
+                      color: 'var(--accent-primary)',
                     }}
                   >
-                    <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-[var(--success-soft)] animate-pulse" />
                     {hasActiveFilters ? (
                       <>
                         {filteredCount}
@@ -2580,7 +2580,7 @@ export default function AdminLeadsPage() {
                 variant="outline"
                 size="sm"
                 onClick={openCreateManualLead}
-                className="text-blue-600 hover:text-blue-700 hover:bg-blue-500/10 h-8 text-xs border-blue-500/30 hover:border-blue-500/50"
+                className="text-[var(--accent-primary)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] h-8 text-xs border-[var(--accent-primary)]/40 hover:border-[var(--accent-primary)]/40"
                 aria-label="Lead yaratish"
               >
                 <Plus className="h-3.5 w-3.5 mr-1.5" />
@@ -2590,7 +2590,7 @@ export default function AdminLeadsPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => handleExportExcel()}
-                className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-500/10 h-8 text-xs border-emerald-500/30 hover:border-emerald-500/50"
+                className="text-[var(--econ-positive)] hover:text-[var(--econ-positive)] hover:bg-[var(--success-soft)] h-8 text-xs border-[var(--success)]/40 hover:border-[var(--success)]/40"
                 aria-label="Excelga eksport"
               >
                 <Download className="h-3.5 w-3.5 mr-1.5" />
@@ -2604,7 +2604,7 @@ export default function AdminLeadsPage() {
                   }}
                   className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
                     viewMode === 'kanban'
-                      ? 'bg-[var(--accent-muted)] text-[#0D9DC7] shadow-sm'
+                      ? 'bg-[var(--accent-muted)] text-[var(--accent-primary)] shadow-sm'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                   }`}
                   aria-label="Kanban ko'rinish"
@@ -2616,7 +2616,7 @@ export default function AdminLeadsPage() {
                   onClick={() => setViewMode('table')}
                   className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
                     viewMode === 'table'
-                      ? 'bg-[var(--accent-muted)] text-[#0D9DC7] shadow-sm'
+                      ? 'bg-[var(--accent-muted)] text-[var(--accent-primary)] shadow-sm'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                   }`}
                   aria-label="Jadval ko'rinish"
@@ -2640,7 +2640,7 @@ export default function AdminLeadsPage() {
                 }}
                 placeholder="Ism, telefon, email, davlat, kasb bo'yicha qidirish..."
                 aria-label="Qidirish"
-                className="w-full pl-9 pr-8 py-[7px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-[12px] focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/30 transition"
+                className="w-full pl-9 pr-8 py-[7px] bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-[12px] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
               />
               {searchQuery && (
                 <button
@@ -2661,7 +2661,7 @@ export default function AdminLeadsPage() {
                 onClick={() => setShowCountryDropdown(!showCountryDropdown)}
                 className={`flex items-center gap-2 pl-2.5 pr-2 py-[7px] bg-[var(--bg-surface)] border rounded-lg text-[12px] transition cursor-pointer min-w-[150px] ${
                   selectedCountry
-                    ? 'border-blue-500/40 ring-1 ring-blue-500/20'
+                    ? 'border-[var(--accent-primary)]/40 ring-1 ring-[var(--accent-primary)]/40'
                     : 'border-[var(--border-primary)] hover:border-[var(--border-hover)]'
                 }`}
               >
@@ -2808,7 +2808,7 @@ export default function AdminLeadsPage() {
               {hasActiveFilters && (
                 <button
                   onClick={clearAllFilters}
-                  className="inline-flex items-center gap-0.5 px-2 py-[4px] rounded-md text-[10px] font-semibold text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition"
+                  className="inline-flex items-center gap-0.5 px-2 py-[4px] rounded-md text-[10px] font-semibold text-[var(--text-muted)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] border border-transparent hover:border-[var(--error)]/40 transition"
                 >
                   <X className="w-2.5 h-2.5" />
                   Tozalash
@@ -2957,7 +2957,7 @@ export default function AdminLeadsPage() {
                               });
                               setShowStageModal(true);
                             }}
-                            className="p-0.5 rounded text-[var(--text-dim)] hover:text-blue-400 hover:bg-blue-500/10 transition"
+                            className="p-0.5 rounded text-[var(--text-dim)] hover:text-[var(--accent-primary)] hover:bg-[var(--accent-muted)] transition"
                             title="Tahrirlash"
                           >
                             <Pencil className="w-2.5 h-2.5" />
@@ -2985,7 +2985,7 @@ export default function AdminLeadsPage() {
                                 }
                               }
                             }}
-                            className="p-0.5 rounded text-[var(--text-dim)] hover:text-rose-400 hover:bg-rose-500/10 transition"
+                            className="p-0.5 rounded text-[var(--text-dim)] hover:text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition"
                             title="O'chirish"
                           >
                             <Trash2 className="w-2.5 h-2.5" />
@@ -3086,7 +3086,7 @@ export default function AdminLeadsPage() {
           <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border-primary)] bg-[var(--bg-surface)]">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shadow-sm">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-sm">
                   <List className="w-4 h-4 text-white" />
                 </div>
                 <div>
@@ -3103,7 +3103,7 @@ export default function AdminLeadsPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleExportExcel()}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 hover:bg-emerald-500/20 hover:border-emerald-500/30 text-[12px] font-semibold transition hover:shadow-sm"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--success-soft)] border border-[var(--success)]/40 text-[var(--econ-positive)] hover:bg-[var(--success-soft)] hover:border-[var(--success)]/40 text-[12px] font-semibold transition hover:shadow-sm"
               >
                 <Download className="w-3.5 h-3.5" />
                 Excelga eksport
@@ -3339,7 +3339,7 @@ export default function AdminLeadsPage() {
                           onClick={() => setTablePage(p)}
                           className={`min-w-[32px] h-8 rounded-lg text-xs font-semibold transition ${
                             tablePage === p
-                              ? 'bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-md shadow-indigo-500/25'
+                              ? 'bg-gradient-to-b from-[var(--accent-primary)] to-[var(--accent-primary)] text-white shadow-md '
                               : 'text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                           }`}
                         >
@@ -3490,7 +3490,7 @@ export default function AdminLeadsPage() {
                       closeModals();
                     }}
                     disabled={isSubmitting}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg hover:shadow-purple-500/25 transition disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-medium rounded-xl hover:shadow-lg hover: transition disabled:opacity-50"
                   >
                     <UserPlus className="h-5 w-5" />
                     User Panel yaratish
@@ -3541,7 +3541,7 @@ export default function AdminLeadsPage() {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Sababni yozing..."
                   aria-required="true"
-                  className="w-full px-4 py-3 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  className="w-full px-4 py-3 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 resize-none"
                   rows={3}
                 />
               </div>
@@ -3556,10 +3556,10 @@ export default function AdminLeadsPage() {
                       type="file"
                       accept="image/*"
                       onChange={(e) => setRejectScreenshot(e.target.files?.[0] || null)}
-                      className="w-full text-sm text-[var(--text-primary)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+                      className="w-full text-sm text-[var(--text-primary)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--accent-muted)] file:text-white hover:file:bg-[var(--accent-muted)] cursor-pointer"
                     />
                     {rejectScreenshot && (
-                      <p className="text-xs text-emerald-400 mt-1">✓ {rejectScreenshot.name}</p>
+                      <p className="text-xs text-[var(--econ-positive)] mt-1">✓ {rejectScreenshot.name}</p>
                     )}
                   </div>
                   <div>
@@ -3570,10 +3570,10 @@ export default function AdminLeadsPage() {
                       type="file"
                       accept="image/*"
                       onChange={(e) => setPaymentReturnReceipt(e.target.files?.[0] || null)}
-                      className="w-full text-sm text-[var(--text-primary)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+                      className="w-full text-sm text-[var(--text-primary)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--accent-muted)] file:text-white hover:file:bg-[var(--accent-muted)] cursor-pointer"
                     />
                     {paymentReturnReceipt && (
-                      <p className="text-xs text-emerald-400 mt-1">✓ {paymentReturnReceipt.name}</p>
+                      <p className="text-xs text-[var(--econ-positive)] mt-1">✓ {paymentReturnReceipt.name}</p>
                     )}
                   </div>
                 </div>
@@ -3596,7 +3596,7 @@ export default function AdminLeadsPage() {
                     isSubmitting ||
                     ((targetStatus === 'reject_by_admin' || targetStatus === 'payment_returned') && !description)
                   }
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
                 >
                   <Check className="h-4 w-4" />
                   Tasdiqlash
@@ -3617,8 +3617,8 @@ export default function AdminLeadsPage() {
       >
         <div className="space-y-5">
           <div className="text-center py-4">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/20 mx-auto mb-4 flex items-center justify-center">
-              <Check className="h-8 w-8 text-emerald-400" />
+            <div className="w-16 h-16 rounded-full bg-[var(--success-soft)] mx-auto mb-4 flex items-center justify-center">
+              <Check className="h-8 w-8 text-[var(--econ-positive)]" />
             </div>
             <p className="text-[var(--text-muted)]">
               <span className="font-semibold text-[var(--text-primary)]">
@@ -3658,7 +3658,7 @@ export default function AdminLeadsPage() {
                   aria-label={`${cred.label} nusxalash`}
                   className={`p-2.5 rounded-lg transition-colors ${
                     copiedField === cred.field
-                      ? 'bg-emerald-500/20 text-emerald-600'
+                      ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]'
                       : 'hover:bg-[var(--bg-hover)] text-[var(--text-muted)]'
                   }`}
                 >
@@ -3672,9 +3672,9 @@ export default function AdminLeadsPage() {
             ))}
           </div>
 
-          <div className="flex items-start gap-2 p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl">
-            <Key className="h-4 w-4 text-amber-400 mt-0.5 flex-shrink-0" />
-            <p className="text-xs text-amber-400">
+          <div className="flex items-start gap-2 p-3 bg-[var(--warning-soft)] border border-[var(--warning)]/40 rounded-xl">
+            <Key className="h-4 w-4 text-[var(--warning)] mt-0.5 flex-shrink-0" />
+            <p className="text-xs text-[var(--warning)]">
               Parol endi faqat bir marta ko&apos;rsatiladi. Hozir saqlab
               oling yoki nusxalang &mdash; yopgandan keyin qayta
               ko&apos;rinmaydi. Unutilgan parolni User Panels bo&apos;limida
@@ -3741,7 +3741,7 @@ export default function AdminLeadsPage() {
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') handleSavePayment();
                     }}
-                    className="w-full px-4 py-3 pr-12 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-shadow"
+                    className="w-full px-4 py-3 pr-12 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--success)]/40 transition-shadow"
                   />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] font-semibold">
                     %
@@ -3755,7 +3755,7 @@ export default function AdminLeadsPage() {
                       onClick={() => setPaymentInput(String(v))}
                       className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition ${
                         parseInt(paymentInput) === v
-                          ? 'bg-emerald-500 text-white shadow-md'
+                          ? 'bg-[var(--success-soft)] text-white shadow-md'
                           : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'
                       }`}
                     >
@@ -3774,7 +3774,7 @@ export default function AdminLeadsPage() {
                   <input
                     id="deposit-amount-input"
                     type="number"
-                    className="w-full px-4 py-3 pr-16 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-shadow"
+                    className="w-full px-4 py-3 pr-16 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-[var(--success)]/40 transition-shadow"
                     placeholder="0"
                     value={depositAmount}
                     onChange={(e) => setDepositAmount(e.target.value)}
@@ -3792,7 +3792,7 @@ export default function AdminLeadsPage() {
                 </label>
                 <input
                   type="date"
-                  className="w-full px-4 py-3 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-shadow"
+                  className="w-full px-4 py-3 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--success)]/40 transition-shadow"
                   value={paymentDate}
                   onChange={(e) => setPaymentDate(e.target.value)}
                 />
@@ -3811,7 +3811,7 @@ export default function AdminLeadsPage() {
                 <button
                   onClick={handleSavePayment}
                   disabled={isSavingPayment}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-emerald-600 to-green-600 text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--success)] to-[var(--success)] text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
                 >
                   {isSavingPayment ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -3832,7 +3832,7 @@ export default function AdminLeadsPage() {
           setEditingStage(null);
           setStageForm({
             name: '',
-            color: '#0D9DC7',
+            color: 'var(--accent-primary)',
             icon: 'CircleDot',
             parentStatus: '',
           });
@@ -3855,7 +3855,7 @@ export default function AdminLeadsPage() {
                 setStageForm((f) => ({ ...f, name: e.target.value }))
               }
               placeholder="Masalan: Intervyu tayyorlash"
-              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition"
+              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 transition"
             />
           </div>
           <div>
@@ -3872,7 +3872,7 @@ export default function AdminLeadsPage() {
                 setStageForm((f) => ({ ...f, parentStatus: e.target.value }))
               }
               disabled={!!editingStage}
-              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 transition disabled:opacity-60"
+              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 transition disabled:opacity-60"
             >
               <option value="">Tanlang...</option>
               {SYSTEM_COLUMNS.map((sc) => (
@@ -3901,14 +3901,14 @@ export default function AdminLeadsPage() {
               />
               <div className="flex gap-1.5 flex-wrap">
                 {[
-                  '#22C4EE',
-                  '#7094B8',
-                  '#8FA1B3',
-                  '#2FAE6E',
-                  '#E25B55',
-                  '#7094B8',
-                  '#55D4F6',
-                  '#7094B8',
+                  'var(--accent-primary)',
+                  'var(--text-secondary)',
+                  'var(--text-muted)',
+                  'var(--econ-positive)',
+                  'var(--econ-negative)',
+                  'var(--text-secondary)',
+                  'var(--accent-primary-hover)',
+                  'var(--text-secondary)',
                 ].map((c) => (
                   <button
                     key={c}
@@ -3937,7 +3937,7 @@ export default function AdminLeadsPage() {
                   onClick={() => setStageForm((f) => ({ ...f, icon: name }))}
                   className={`w-8 h-8 rounded-lg flex items-center justify-center border-2 transition ${
                     stageForm.icon === name
-                      ? 'border-blue-500 bg-blue-500/15 text-blue-500'
+                      ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-muted)] text-[var(--accent-primary)]'
                       : 'border-transparent bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]'
                   }`}
                   title={name}
@@ -3991,7 +3991,7 @@ export default function AdminLeadsPage() {
                 setEditingStage(null);
                 setStageForm({
                   name: '',
-                  color: '#0D9DC7',
+                  color: 'var(--accent-primary)',
                   icon: 'CircleDot',
                   parentStatus: '',
                 });
@@ -4030,7 +4030,7 @@ export default function AdminLeadsPage() {
                   setEditingStage(null);
                   setStageForm({
                     name: '',
-                    color: '#0D9DC7',
+                    color: 'var(--accent-primary)',
                     icon: 'CircleDot',
                     parentStatus: '',
                   });
@@ -4049,7 +4049,7 @@ export default function AdminLeadsPage() {
                 !stageForm.name.trim() ||
                 !stageForm.parentStatus
               }
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
             >
               {isSavingStage ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -4090,10 +4090,10 @@ export default function AdminLeadsPage() {
                 </div>
               </div>
               {reminderLead.activeReminder && (
-                <div className="flex items-center gap-3 p-3 bg-red-500/10 border border-red-500/20 rounded-xl">
-                  <AlarmClock className="w-5 h-5 text-red-500 flex-shrink-0" />
+                <div className="flex items-center gap-3 p-3 bg-[var(--error-soft)] border border-[var(--error)]/40 rounded-xl">
+                  <AlarmClock className="w-5 h-5 text-[var(--econ-negative)] flex-shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-semibold text-red-500">
+                    <p className="text-[12px] font-semibold text-[var(--econ-negative)]">
                       Faol eslatma mavjud
                     </p>
                     <p className="text-[11px] text-[var(--text-muted)] truncate">
@@ -4107,7 +4107,7 @@ export default function AdminLeadsPage() {
                     onClick={() =>
                       handleConfirmReminder(reminderLead.activeReminder!.id)
                     }
-                    className="px-2.5 py-1.5 rounded-lg bg-red-500 text-white text-[11px] font-medium hover:bg-red-600 transition-colors flex-shrink-0"
+                    className="px-2.5 py-1.5 rounded-lg bg-[var(--error-soft)] text-white text-[11px] font-medium hover:bg-[var(--error-soft)] transition-colors flex-shrink-0"
                   >
                     Tasdiqlash
                   </button>
@@ -4128,7 +4128,7 @@ export default function AdminLeadsPage() {
                     setReminderForm((f) => ({ ...f, title: e.target.value }))
                   }
                   placeholder={`${getDisplayName(reminderLead)} — eslatma`}
-                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition"
+                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--warning)]/40 transition"
                 />
               </div>
               <div>
@@ -4148,7 +4148,7 @@ export default function AdminLeadsPage() {
                       reminderDate: e.target.value,
                     }))
                   }
-                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition"
+                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--warning)]/40 transition"
                 />
               </div>
               <div>
@@ -4168,7 +4168,7 @@ export default function AdminLeadsPage() {
                     }))
                   }
                   placeholder="Masalan: Suhbatga kiradi, hujjatlarni tekshirish kerak..."
-                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 resize-none transition"
+                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--warning)]/40 resize-none transition"
                   rows={3}
                 />
               </div>
@@ -4185,7 +4185,7 @@ export default function AdminLeadsPage() {
                 <button
                   onClick={handleSaveReminder}
                   disabled={isSavingReminder || !reminderForm.reminderDate}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-medium rounded-xl hover:shadow-lg hover:shadow-amber-500/25 transition disabled:opacity-50"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--warning)] to-[var(--warning)] text-white font-medium rounded-xl hover:shadow-lg hover: transition disabled:opacity-50"
                 >
                   {isSavingReminder ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -4210,14 +4210,14 @@ export default function AdminLeadsPage() {
       >
         <div className="space-y-5 p-1">
           {!editingManualLead && (
-            <div className="relative overflow-hidden rounded-xl border border-blue-500/20 bg-gradient-to-r from-blue-500/10 via-indigo-500/5 to-transparent p-4">
-              <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/5 rounded-full -translate-y-8 translate-x-8" />
+            <div className="relative overflow-hidden rounded-xl border border-[var(--accent-primary)]/40 bg-gradient-to-r from-[var(--accent-primary)] via-[var(--accent-primary)] to-transparent p-4">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--accent-muted)] rounded-full -translate-y-8 translate-x-8" />
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/20 flex items-center justify-center flex-shrink-0">
-                  <UserPlus className="w-5 h-5 text-blue-400" />
+                <div className="w-10 h-10 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center flex-shrink-0">
+                  <UserPlus className="w-5 h-5 text-[var(--accent-primary)]" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-blue-400">
+                  <p className="text-sm font-semibold text-[var(--accent-primary)]">
                     Yangi lead qo&apos;lda yaratish
                   </p>
                   <p className="text-xs text-[var(--text-muted)] mt-0.5">
@@ -4230,7 +4230,7 @@ export default function AdminLeadsPage() {
           )}
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-1">
-              <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+              <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-muted)]" />
               <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                 Shaxsiy ma'lumotlar
               </span>
@@ -4239,7 +4239,7 @@ export default function AdminLeadsPage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-[var(--text-secondary)]">
-                  Ism <span className="text-red-400">*</span>
+                  Ism <span className="text-[var(--econ-negative)]">*</span>
                 </label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
@@ -4253,13 +4253,13 @@ export default function AdminLeadsPage() {
                       }))
                     }
                     placeholder="Ism kiriting..."
-                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition"
+                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
                   />
                 </div>
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-[var(--text-secondary)]">
-                  Familiya <span className="text-red-400">*</span>
+                  Familiya <span className="text-[var(--econ-negative)]">*</span>
                 </label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
@@ -4273,7 +4273,7 @@ export default function AdminLeadsPage() {
                       }))
                     }
                     placeholder="Familiya kiriting..."
-                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition"
+                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
                   />
                 </div>
               </div>
@@ -4295,7 +4295,7 @@ export default function AdminLeadsPage() {
                         birthDate: e.target.value,
                       }))
                     }
-                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition [color-scheme:dark]"
+                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition [color-scheme:dark]"
                   />
                 </div>
               </div>
@@ -4306,8 +4306,8 @@ export default function AdminLeadsPage() {
                 <div className="w-full px-3 py-2.5 bg-[var(--bg-surface)]/50 border border-[var(--border-primary)] rounded-xl text-sm min-h-[42px] flex items-center gap-2">
                   {manualLeadForm.birthDate ? (
                     <>
-                      <div className="w-6 h-6 rounded-lg bg-emerald-500/15 flex items-center justify-center">
-                        <span className="text-[10px] font-bold text-emerald-400">
+                      <div className="w-6 h-6 rounded-lg bg-[var(--success-soft)] flex items-center justify-center">
+                        <span className="text-[10px] font-bold text-[var(--econ-positive)]">
                           {(() => {
                             const birth = new Date(manualLeadForm.birthDate);
                             const today = new Date();
@@ -4348,7 +4348,7 @@ export default function AdminLeadsPage() {
           </div>
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-1">
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <div className="w-1.5 h-1.5 rounded-full bg-[var(--success-soft)]" />
               <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                 Aloqa
               </span>
@@ -4357,7 +4357,7 @@ export default function AdminLeadsPage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-[var(--text-secondary)]">
-                  Telefon <span className="text-red-400">*</span>
+                  Telefon <span className="text-[var(--econ-negative)]">*</span>
                 </label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
@@ -4371,7 +4371,7 @@ export default function AdminLeadsPage() {
                       }))
                     }
                     placeholder="+998 90 123 45 67"
-                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition"
+                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
                   />
                 </div>
               </div>
@@ -4391,7 +4391,7 @@ export default function AdminLeadsPage() {
                       }))
                     }
                     placeholder="email@example.com"
-                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition"
+                    className="w-full pl-9 pr-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
                   />
                 </div>
               </div>
@@ -4399,7 +4399,7 @@ export default function AdminLeadsPage() {
           </div>
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-1">
-              <div className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              <div className="w-1.5 h-1.5 rounded-full bg-[var(--warning-soft)]" />
               <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                 Yo&apos;nalish
               </span>
@@ -4421,7 +4421,7 @@ export default function AdminLeadsPage() {
                         jobId: '',
                       }))
                     }
-                    className="w-full pl-9 pr-8 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition appearance-none cursor-pointer"
+                    className="w-full pl-9 pr-8 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition appearance-none cursor-pointer"
                   >
                     <option value="">Tanlang...</option>
                     {allCountries.map((c) => (
@@ -4448,7 +4448,7 @@ export default function AdminLeadsPage() {
                       }))
                     }
                     disabled={!manualLeadForm.countryId}
-                    className="w-full pl-9 pr-8 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full pl-9 pr-8 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <option value="">
                       {manualLeadForm.countryId
@@ -4469,7 +4469,7 @@ export default function AdminLeadsPage() {
           {editingManualLead && (
             <div className="space-y-3">
               <div className="flex items-center gap-2 mb-1">
-                <div className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-muted)]" />
                 <span className="text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                   Status
                 </span>
@@ -4480,7 +4480,7 @@ export default function AdminLeadsPage() {
                   onChange={(e) =>
                     setManualLeadForm((f) => ({ ...f, status: e.target.value }))
                   }
-                  className="w-full px-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 transition appearance-none cursor-pointer"
+                  className="w-full px-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition appearance-none cursor-pointer"
                 >
                   <option value="assigned_to_admin">
                     📋 Adminga tayinlangan
@@ -4511,7 +4511,7 @@ export default function AdminLeadsPage() {
                 }))
               }
               placeholder="Qo'shimcha ma'lumot yozing..."
-              className="w-full px-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 resize-none transition"
+              className="w-full px-3 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 resize-none transition"
               rows={2}
             />
           </div>
@@ -4534,7 +4534,7 @@ export default function AdminLeadsPage() {
                 !manualLeadForm.lastName.trim() ||
                 !manualLeadForm.phone.trim()
               }
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-blue-500/25 hover:scale-[1.01] active:scale-[0.99] transition duration-200 disabled:opacity-40 disabled:hover:shadow-none disabled:hover:scale-100"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-semibold rounded-xl hover:shadow-lg hover: hover:scale-[1.01] active:scale-[0.99] transition duration-200 disabled:opacity-40 disabled:hover:shadow-none disabled:hover:scale-100"
             >
               {isSavingManualLead ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

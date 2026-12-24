@@ -345,20 +345,20 @@ export function DraggablePhoneWidget() {
           style={{ width: BTN_SIZE, height: BTN_SIZE }}
           className={`rounded-xl shadow-2xl flex items-center justify-center relative transition duration-300 active:scale-90 ${
             hasIncoming
-              ? 'bg-blue-500 animate-bounce shadow-blue-500/40'
+              ? 'bg-[var(--accent-muted)] animate-bounce '
               : hasActiveCall
-                ? 'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-500/30 animate-pulse'
-                : 'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-emerald-500/20'
+                ? 'bg-gradient-to-br from-[var(--success)] to-[var(--success)]  animate-pulse'
+                : 'bg-gradient-to-br from-[var(--success)] to-[var(--success)] '
           }`}
         >
           <Phone className="w-5 h-5 text-white" />
           <div
             className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white ${
-              isRegistered ? 'bg-emerald-400' : 'bg-red-400'
+              isRegistered ? 'bg-[var(--success-soft)]' : 'bg-[var(--error-soft)]'
             }`}
           />
           {(hasActiveCall || hasIncoming) && (
-            <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full animate-pulse border-2 border-white flex items-center justify-center">
+            <div className="absolute -top-1 -right-1 w-4 h-4 bg-[var(--error-soft)] rounded-full animate-pulse border-2 border-white flex items-center justify-center">
               <span className="text-white text-[8px] font-bold">
                 {hasIncoming ? '!' : '•'}
               </span>
@@ -379,7 +379,7 @@ export function DraggablePhoneWidget() {
             <div
               className="flex items-center justify-between px-4 py-3"
               style={{
-                background: 'linear-gradient(135deg, #2FAE6E, #0D9DC7)',
+                background: 'linear-gradient(135deg, var(--econ-positive), var(--accent-primary))',
               }}
             >
               <div className="flex items-center gap-2">
@@ -388,7 +388,7 @@ export function DraggablePhoneWidget() {
                   Telefon
                 </span>
                 <span
-                  className={`w-2 h-2 rounded-full ${isRegistered ? 'bg-emerald-300' : 'bg-red-400'}`}
+                  className={`w-2 h-2 rounded-full ${isRegistered ? 'bg-[var(--success-soft)]' : 'bg-[var(--error-soft)]'}`}
                 />
               </div>
               <div className="flex items-center gap-1">
@@ -404,7 +404,7 @@ export function DraggablePhoneWidget() {
                     e.stopPropagation();
                     setIsExpanded(false);
                   }}
-                  className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center transition-colors text-gray-400 hover:text-white"
+                  className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center transition-colors text-[var(--text-secondary)] hover:text-white"
                   aria-label="Yopish"
                 >
                   <X className="w-4 h-4" />
@@ -425,13 +425,13 @@ export function DraggablePhoneWidget() {
                   className={`flex-1 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${
                     activeTab === tab
                       ? 'text-white'
-                      : 'text-gray-500 hover:text-gray-300'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                   style={
                     activeTab === tab
                       ? {
                           background: 'rgba(255,255,255,0.08)',
-                          borderBottom: '2px solid #2FAE6E',
+                          borderBottom: '2px solid var(--econ-positive)',
                         }
                       : {}
                   }
@@ -478,7 +478,7 @@ export function DraggablePhoneWidget() {
                         e.stopPropagation();
                         setDialNumber((p) => p.slice(0, -1));
                       }}
-                      className="text-gray-500 hover:text-white transition-colors p-1 flex-shrink-0"
+                      className="text-[var(--text-secondary)] hover:text-white transition-colors p-1 flex-shrink-0"
                       aria-label="O'chirish"
                     >
                       <Delete className="w-5 h-5" />
@@ -517,7 +517,7 @@ export function DraggablePhoneWidget() {
                     style={{ background: '#14191E' }}
                     aria-label="O'chirish"
                   >
-                    <Delete className="w-5 h-5 text-gray-400" />
+                    <Delete className="w-5 h-5 text-[var(--text-secondary)]" />
                   </button>
                   <button
                     onMouseDown={(e) => e.stopPropagation()}
@@ -528,7 +528,7 @@ export function DraggablePhoneWidget() {
                     disabled={!dialNumber.trim()}
                     className="flex-1 h-12 rounded-full text-white font-semibold flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                     style={{
-                      background: 'linear-gradient(135deg, #2FAE6E, #0D9DC7)',
+                      background: 'linear-gradient(135deg, var(--econ-positive), var(--accent-primary))',
                     }}
                   >
                     <Phone className="w-5 h-5" />
@@ -541,11 +541,11 @@ export function DraggablePhoneWidget() {
                     disabled
                     aria-label="Qo'ng'iroqni tugatish"
                   >
-                    <PhoneOff className="w-5 h-5 text-gray-400" />
+                    <PhoneOff className="w-5 h-5 text-[var(--text-secondary)]" />
                   </button>
                 </div>
                 <div className="text-center pb-3 flex-shrink-0">
-                  <span className="text-gray-600 text-[11px]">
+                  <span className="text-[var(--text-secondary)] text-[11px]">
                     {sipExtension || 'operator'} • WebRTC •{' '}
                     {isRegistered ? 'Ulangan' : 'Ulanmagan'}
                   </span>
@@ -566,7 +566,7 @@ export function DraggablePhoneWidget() {
                       outline: 'none',
                     }}
                   >
-                    <Search className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                    <Search className="w-4 h-4 text-[var(--text-secondary)] flex-shrink-0" />
                     <input
                       type="text"
                       value={searchQuery}
@@ -584,7 +584,7 @@ export function DraggablePhoneWidget() {
                     {searchQuery && (
                       <button
                         onClick={() => setSearchQuery('')}
-                        className="text-gray-500 hover:text-white"
+                        className="text-[var(--text-secondary)] hover:text-white"
                         aria-label="Qidiruvni tozalash"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -601,8 +601,8 @@ export function DraggablePhoneWidget() {
                 >
                   {filteredHistory.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full py-8">
-                      <Clock className="w-8 h-8 text-gray-700 mb-2" />
-                      <p className="text-gray-600 text-sm">
+                      <Clock className="w-8 h-8 text-[var(--text-secondary)] mb-2" />
+                      <p className="text-[var(--text-secondary)] text-sm">
                         {searchQuery ? 'Topilmadi' : "Tarix bo'sh"}
                       </p>
                     </div>
@@ -614,15 +614,15 @@ export function DraggablePhoneWidget() {
                           setDialNumber(item.number);
                           setActiveTab('dialer');
                         }}
-                        className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-800/60 transition-colors text-left group"
+                        className="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-[var(--bg-surface)] transition-colors text-left group"
                       >
                         <div
                           className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
                             item.type === 'outgoing'
-                              ? 'bg-emerald-500/15 text-emerald-400'
+                              ? 'bg-[var(--success-soft)] text-[var(--econ-positive)]'
                               : item.type === 'incoming'
-                                ? 'bg-blue-500/15 text-blue-400'
-                                : 'bg-red-500/15 text-red-400'
+                                ? 'bg-[var(--accent-muted)] text-[var(--accent-primary)]'
+                                : 'bg-[var(--error-soft)] text-[var(--econ-negative)]'
                           }`}
                         >
                           {item.type === 'outgoing' ? (
@@ -637,11 +637,11 @@ export function DraggablePhoneWidget() {
                           <p className="text-white text-sm font-medium truncate">
                             {item.name || item.number}
                           </p>
-                          <p className="text-gray-500 text-xs">
+                          <p className="text-[var(--text-secondary)] text-xs">
                             {fmtTime(item.time)} · {fmt(item.duration)}
                           </p>
                         </div>
-                        <Phone className="w-4 h-4 text-gray-600 group-hover:text-emerald-400 transition-colors" />
+                        <Phone className="w-4 h-4 text-[var(--text-secondary)] group-hover:text-[var(--econ-positive)] transition-colors" />
                       </button>
                     ))
                   )}
@@ -650,7 +650,7 @@ export function DraggablePhoneWidget() {
                   className="text-center py-2 flex-shrink-0"
                   style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}
                 >
-                  <span className="text-gray-600 text-[11px]">
+                  <span className="text-[var(--text-secondary)] text-[11px]">
                     {sipExtension || 'operator'} • WebRTC •{' '}
                     {isRegistered ? 'Ulangan' : 'Ulanmagan'}
                   </span>
@@ -676,24 +676,24 @@ export function DraggablePhoneWidget() {
                   className="p-5 text-center"
                   style={{ background: '#0C1014' }}
                 >
-                  <div className="w-16 h-16 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-3 animate-pulse">
-                    <PhoneIncoming className="w-8 h-8 text-blue-400" />
+                  <div className="w-16 h-16 rounded-full bg-[var(--accent-muted)] flex items-center justify-center mx-auto mb-3 animate-pulse">
+                    <PhoneIncoming className="w-8 h-8 text-[var(--accent-primary)]" />
                   </div>
                   <p className="text-white font-semibold text-lg">
                     {inc.leadName || inc.number}
                   </p>
-                  <p className="text-gray-400 text-sm mb-4">{inc.number}</p>
+                  <p className="text-[var(--text-secondary)] text-sm mb-4">{inc.number}</p>
                   <div className="flex gap-4 justify-center">
                     <button
                       onClick={() => rejectIncoming(inc.callId)}
-                      className="w-14 h-14 rounded-full bg-red-500 hover:bg-red-600 flex items-center justify-center shadow-lg shadow-red-500/30 transition active:scale-95"
+                      className="w-14 h-14 rounded-full bg-[var(--error-soft)] hover:bg-[var(--error-soft)] flex items-center justify-center shadow-lg  transition active:scale-95"
                       aria-label="Rad etish"
                     >
                       <PhoneOff className="w-6 h-6 text-white" />
                     </button>
                     <button
                       onClick={() => answerIncoming(inc.callId)}
-                      className="w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/30 transition active:scale-95"
+                      className="w-14 h-14 rounded-full bg-[var(--success-soft)] hover:bg-[var(--success-soft)] flex items-center justify-center shadow-lg  transition active:scale-95"
                       aria-label="Javob berish"
                     >
                       <Phone className="w-6 h-6 text-white" />
@@ -707,14 +707,14 @@ export function DraggablePhoneWidget() {
                 style={{ background: '#0C1014' }}
               >
                 <div className="relative w-16 h-16 mx-auto mb-3">
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center">
                     <User className="w-8 h-8 text-white" />
                   </div>
                   {callState === 'active' && !isMuted && !isHeld && (
                     <>
-                      <div className="absolute inset-0 -m-1.5 border-2 border-emerald-400/50 rounded-full animate-ping" />
+                      <div className="absolute inset-0 -m-1.5 border-2 border-[var(--success)]/40 rounded-full animate-ping" />
                       <div
-                        className="absolute inset-0 -m-3 border-2 border-emerald-400/25 rounded-full animate-ping"
+                        className="absolute inset-0 -m-3 border-2 border-[var(--success)]/40 rounded-full animate-ping"
                         style={{ animationDelay: '0.3s' }}
                       />
                     </>
@@ -723,11 +723,11 @@ export function DraggablePhoneWidget() {
                 <p className="text-white font-semibold">
                   {callLeadName || callNumber}
                 </p>
-                <p className="text-gray-400 text-xs mb-1">{callNumber}</p>
-                <p className="text-emerald-400 text-2xl font-bold mb-1">
+                <p className="text-[var(--text-secondary)] text-xs mb-1">{callNumber}</p>
+                <p className="text-[var(--econ-positive)] text-2xl font-bold mb-1">
                   {fmt(callDuration)}
                 </p>
-                <p className="text-gray-500 text-xs uppercase tracking-wider mb-4">
+                <p className="text-[var(--text-secondary)] text-xs uppercase tracking-wider mb-4">
                   {callState === 'active'
                     ? 'Aktiv'
                     : callState === 'connecting'
@@ -737,7 +737,7 @@ export function DraggablePhoneWidget() {
                 <div className="flex items-center justify-center gap-3">
                   <button
                     onClick={toggleMute}
-                    className={`w-12 h-12 rounded-full flex items-center justify-center transition ${isMuted ? 'bg-red-500 shadow-red-500/30' : 'bg-gray-700 hover:bg-gray-600'} shadow-lg`}
+                    className={`w-12 h-12 rounded-full flex items-center justify-center transition ${isMuted ? 'bg-[var(--error-soft)] ' : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-surface)]'} shadow-lg`}
                     aria-label={isMuted ? 'Ovozni yoqish' : "Ovozni o'chirish"}
                   >
                     {isMuted ? (
@@ -748,15 +748,15 @@ export function DraggablePhoneWidget() {
                   </button>
                   <button
                     onClick={hangup}
-                    className="w-13 h-13 rounded-full flex items-center justify-center transition active:scale-95 shadow-lg shadow-red-500/30"
-                    style={{ width: 52, height: 52, background: '#E25B55' }}
+                    className="w-13 h-13 rounded-full flex items-center justify-center transition active:scale-95 shadow-lg "
+                    style={{ width: 52, height: 52, background: 'var(--econ-negative)' }}
                     aria-label="Qo'ng'iroqni tugatish"
                   >
                     <PhoneOff className="w-5 h-5 text-white" />
                   </button>
                   <button
                     onClick={isHeld ? unholdCall : holdCall}
-                    className={`w-12 h-12 rounded-full flex items-center justify-center transition ${isHeld ? 'bg-amber-500 shadow-amber-500/30' : 'bg-gray-700 hover:bg-gray-600'} shadow-lg`}
+                    className={`w-12 h-12 rounded-full flex items-center justify-center transition ${isHeld ? 'bg-[var(--warning-soft)] ' : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-surface)]'} shadow-lg`}
                     aria-label={isHeld ? 'Davom ettirish' : "Kutishga qo'yish"}
                   >
                     {isHeld ? (

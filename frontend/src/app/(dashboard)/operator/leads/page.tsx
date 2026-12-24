@@ -216,42 +216,42 @@ const COLUMNS: ColumnDef[] = [
   {
     id: 'new',
     label: 'Yangi',
-    color: '#22C4EE',
+    color: 'var(--accent-primary)',
     icon: Target,
     statuses: ['new', 'assigned_to_operator'],
   },
   {
     id: 'no_answer',
     label: 'Javob bermadi',
-    color: '#8FA1B3',
+    color: 'var(--text-muted)',
     icon: Clock,
     statuses: ['no_answer'],
   },
   {
     id: 'reprocess',
     label: 'Qayta ishlash',
-    color: '#7094B8',
+    color: 'var(--text-secondary)',
     icon: RefreshCw,
     statuses: ['reprocess'],
   },
   {
     id: 'success',
     label: 'Muvaffaqiyatli',
-    color: '#2FAE6E',
+    color: 'var(--econ-positive)',
     icon: CheckCircle2,
     statuses: ['success_by_operator'],
   },
   {
     id: 'cancelled',
     label: 'Bekor qilindi',
-    color: '#7094B8',
+    color: 'var(--text-secondary)',
     icon: XCircle,
     statuses: ['cancelled'],
   },
   {
     id: 'blocked',
     label: 'Bloklangan',
-    color: '#E25B55',
+    color: 'var(--econ-negative)',
     icon: XCircle,
     statuses: ['blocked'],
   },
@@ -264,13 +264,13 @@ const ITEMS_PER_PAGE = 10;
    в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
 
 const AVATAR_GRADIENTS = [
-  'from-pink-500 via-red-500 to-yellow-500',
-  'from-purple-500 via-pink-500 to-red-500',
-  'from-blue-500 via-cyan-500 to-teal-500',
-  'from-green-500 via-emerald-500 to-teal-500',
-  'from-orange-500 via-amber-500 to-yellow-500',
-  'from-indigo-500 via-purple-500 to-pink-500',
-  'from-rose-500 via-pink-500 to-fuchsia-500',
+  'from-[var(--accent-primary)] via-[var(--error)] to-[var(--warning)]',
+  'from-[var(--accent-primary)] via-[var(--accent-primary)] to-[var(--error)]',
+  'from-[var(--accent-primary)] via-[var(--accent-primary)] to-[var(--success)]',
+  'from-[var(--success)] via-[var(--success)] to-[var(--success)]',
+  'from-[var(--warning)] via-[var(--warning)] to-[var(--warning)]',
+  'from-[var(--accent-primary)] via-[var(--accent-primary)] to-[var(--accent-primary)]',
+  'from-[var(--error)] via-[var(--accent-primary)] to-[var(--accent-primary)]',
 ];
 
 function getAvatarGradient(name: string): string {
@@ -281,18 +281,18 @@ function getAvatarGradient(name: string): string {
 }
 
 const STATUS_BADGE: Record<string, { bg: string; text: string }> = {
-  new: { bg: 'bg-blue-500/15', text: 'text-blue-400' },
-  assigned_to_operator: { bg: 'bg-sky-500/15', text: 'text-sky-400' },
-  no_answer: { bg: 'bg-amber-500/15', text: 'text-amber-400' },
-  reprocess: { bg: 'bg-orange-500/15', text: 'text-orange-400' },
-  success_by_operator: { bg: 'bg-emerald-500/15', text: 'text-emerald-400' },
-  assigned_to_admin: { bg: 'bg-violet-500/15', text: 'text-violet-400' },
-  in_progress: { bg: 'bg-violet-500/15', text: 'text-violet-400' },
-  waiting_documents: { bg: 'bg-violet-500/15', text: 'text-violet-400' },
-  successfully: { bg: 'bg-green-500/15', text: 'text-green-400' },
-  reject_by_admin: { bg: 'bg-rose-500/15', text: 'text-rose-400' },
-  cancelled: { bg: 'bg-orange-500/15', text: 'text-orange-400' },
-  blocked: { bg: 'bg-red-500/15', text: 'text-red-400' },
+  new: { bg: 'bg-[var(--accent-muted)]', text: 'text-[var(--accent-primary)]' },
+  assigned_to_operator: { bg: 'bg-[var(--accent-muted)]', text: 'text-[var(--accent-primary)]' },
+  no_answer: { bg: 'bg-[var(--warning-soft)]', text: 'text-[var(--warning)]' },
+  reprocess: { bg: 'bg-[var(--warning-soft)]', text: 'text-[var(--warning)]' },
+  success_by_operator: { bg: 'bg-[var(--success-soft)]', text: 'text-[var(--econ-positive)]' },
+  assigned_to_admin: { bg: 'bg-[var(--accent-muted)]', text: 'text-[var(--accent-primary)]' },
+  in_progress: { bg: 'bg-[var(--accent-muted)]', text: 'text-[var(--accent-primary)]' },
+  waiting_documents: { bg: 'bg-[var(--accent-muted)]', text: 'text-[var(--accent-primary)]' },
+  successfully: { bg: 'bg-[var(--success-soft)]', text: 'text-[var(--econ-positive)]' },
+  reject_by_admin: { bg: 'bg-[var(--error-soft)]', text: 'text-[var(--econ-negative)]' },
+  cancelled: { bg: 'bg-[var(--warning-soft)]', text: 'text-[var(--warning)]' },
+  blocked: { bg: 'bg-[var(--error-soft)]', text: 'text-[var(--econ-negative)]' },
 };
 
 function getDisplayName(lead: Lead): string {
@@ -383,8 +383,8 @@ const LeadCard = memo(function LeadCard({
         : null;
   const statusLabel = STATUS_LABELS[lead.status] || lead.status;
   const sc = STATUS_BADGE[lead.status] || {
-    bg: 'bg-gray-500/15',
-    text: 'text-gray-400',
+    bg: 'bg-[var(--bg-surface)]',
+    text: 'text-[var(--text-secondary)]',
   };
 
   return (
@@ -396,10 +396,10 @@ const LeadCard = memo(function LeadCard({
     >
       {/* Reminder banner on card */}
       {dueReminder && (
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-red-500/15 border-b border-red-500/20 rounded-t-xl">
+        <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-[var(--error-soft)] border-b border-[var(--error)]/40 rounded-t-xl">
           <div className="flex items-center gap-1.5 min-w-0">
-            <Bell className="w-3 h-3 text-red-400 flex-shrink-0 animate-bounce" />
-            <span className="text-[10px] font-semibold text-red-400 truncate">
+            <Bell className="w-3 h-3 text-[var(--econ-negative)] flex-shrink-0 animate-bounce" />
+            <span className="text-[10px] font-semibold text-[var(--econ-negative)] truncate">
               {dueReminder.title}
             </span>
           </div>
@@ -410,10 +410,10 @@ const LeadCard = memo(function LeadCard({
               if (onCompleteReminder) onCompleteReminder(dueReminder.id);
             }}
             disabled={isCompletingReminder}
-            className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/30 text-[10px] font-semibold transition flex-shrink-0 disabled:opacity-50"
+            className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--error-soft)] text-[var(--econ-negative)] hover:bg-[var(--error-soft)] text-[10px] font-semibold transition flex-shrink-0 disabled:opacity-50"
           >
             {isCompletingReminder ? (
-              <span className="w-3 h-3 border-2 border-red-300/50 border-t-red-300 rounded-full animate-spin" />
+              <span className="w-3 h-3 border-2 border-[var(--error)]/40 border-t-red-300 rounded-full animate-spin" />
             ) : (
               <CheckCircle className="w-3 h-3" />
             )}
@@ -431,7 +431,7 @@ const LeadCard = memo(function LeadCard({
               <div className="w-full h-full rounded-full bg-[var(--bg-primary)] p-[2px]">
                 <div className="w-full h-full rounded-full bg-gradient-to-b from-gray-600 to-gray-700 flex items-center justify-center">
                   <User
-                    className="w-5 h-5 text-gray-300 translate-y-[1px]"
+                    className="w-5 h-5 text-[var(--text-primary)] translate-y-[1px]"
                     strokeWidth={1.5}
                   />
                 </div>
@@ -440,10 +440,10 @@ const LeadCard = memo(function LeadCard({
           </Link>
           <div className="flex-1 min-w-0">
             <Link href={`/operator/leads/${lead.id}`}>
-              <p className="text-[13px] font-semibold text-[var(--text-primary)] truncate leading-tight hover:text-blue-400 transition-colors">
+              <p className="text-[13px] font-semibold text-[var(--text-primary)] truncate leading-tight hover:text-[var(--accent-primary)] transition-colors">
                 {lead.firstName || name.split(' ')[0] || name}
                 {computedAge != null && computedAge > 0 && (
-                  <span className="text-red-500 font-bold ml-1.5 text-[12px]">
+                  <span className="text-[var(--econ-negative)] font-bold ml-1.5 text-[12px]">
                     {computedAge} yosh
                   </span>
                 )}
@@ -460,7 +460,7 @@ const LeadCard = memo(function LeadCard({
                 e.stopPropagation();
                 onReminder(lead);
               }}
-              className="p-1.5 rounded-lg bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 transition"
+              className="p-1.5 rounded-lg bg-[var(--warning-soft)] text-[var(--warning)] hover:bg-[var(--warning-soft)] transition"
               title="Eslatma qo'shish"
               aria-label="Eslatma qo'shish"
             >
@@ -473,7 +473,7 @@ const LeadCard = memo(function LeadCard({
                 onCall(lead);
               }}
               disabled={!isCallable}
-              className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              className="p-1.5 rounded-lg bg-[var(--success-soft)] text-[var(--econ-positive)] hover:bg-[var(--success-soft)] disabled:opacity-40 disabled:cursor-not-allowed transition"
               title={
                 !isCallable
                   ? 'Telefon tayyor emas'
@@ -488,7 +488,7 @@ const LeadCard = memo(function LeadCard({
 
         {/* Phone */}
         <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] mb-1">
-          <Phone className="w-3 h-3 text-blue-400 flex-shrink-0" />
+          <Phone className="w-3 h-3 text-[var(--accent-primary)] flex-shrink-0" />
           <span className="font-medium">{lead.phone}</span>
         </div>
 
@@ -498,7 +498,7 @@ const LeadCard = memo(function LeadCard({
             {countryIso ? (
               <FlagIcon code={countryIso} size={14} />
             ) : (
-              <Globe className="w-3 h-3 text-emerald-400 flex-shrink-0" />
+              <Globe className="w-3 h-3 text-[var(--econ-positive)] flex-shrink-0" />
             )}
             {country && <span>{country}</span>}
           </div>
@@ -507,11 +507,11 @@ const LeadCard = memo(function LeadCard({
         {/* Job */}
         {jobTitle && (
           <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-            <Briefcase className="w-3 h-3 text-amber-400 flex-shrink-0" />
+            <Briefcase className="w-3 h-3 text-[var(--warning)] flex-shrink-0" />
             <span className="truncate" title={jobTitle} data-job={jobTitle}>
               ({jobTitle})
               {lead.selectedJobTypes && lead.selectedJobTypes.length > 0 && (
-                <span className="text-[10px] text-blue-400 ml-1">
+                <span className="text-[10px] text-[var(--accent-primary)] ml-1">
                   ({lead.selectedJobTypes.join(', ')})
                 </span>
               )}
@@ -522,8 +522,8 @@ const LeadCard = memo(function LeadCard({
           lead.selectedJobTypes &&
           lead.selectedJobTypes.length > 0 && (
             <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-              <Briefcase className="w-3 h-3 text-amber-400 flex-shrink-0" />
-              <span className="truncate text-blue-400">
+              <Briefcase className="w-3 h-3 text-[var(--warning)] flex-shrink-0" />
+              <span className="truncate text-[var(--accent-primary)]">
                 ({lead.selectedJobTypes.join(', ')})
               </span>
             </div>
@@ -534,7 +534,7 @@ const LeadCard = memo(function LeadCard({
           lead.source !== 'web_form' &&
           lead.source !== 'operator_manual' && (
             <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-              <Users className="w-3 h-3 text-purple-400 flex-shrink-0" />
+              <Users className="w-3 h-3 text-[var(--accent-primary)] flex-shrink-0" />
               <span className="truncate" title={lead.source}>
                 {{
                   incoming_call: "Kiruvchi qo'ng'iroq",
@@ -549,9 +549,9 @@ const LeadCard = memo(function LeadCard({
         {/* Reprocess callback date */}
         {lead.status === 'reprocess' &&
           (lead.nextContactDate || lead.callbackDate) && (
-            <div className="flex items-center gap-1.5 mt-1.5 px-2 py-1 rounded-lg bg-orange-500/10 border border-orange-500/15">
-              <Calendar className="w-3 h-3 text-orange-400 flex-shrink-0" />
-              <span className="text-[10px] font-semibold text-orange-400">
+            <div className="flex items-center gap-1.5 mt-1.5 px-2 py-1 rounded-lg bg-[var(--warning-soft)] border border-[var(--warning)]/40">
+              <Calendar className="w-3 h-3 text-[var(--warning)] flex-shrink-0" />
+              <span className="text-[10px] font-semibold text-[var(--warning)]">
                 Qayta aloqa:{' '}
                 {new Date(
                   lead.nextContactDate || lead.callbackDate!,
@@ -1004,13 +1004,13 @@ export default function OperatorLeadsPage() {
           <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
             <button
               onClick={() => setShowNewLeadModal(true)}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition-colors"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent-muted)] text-[var(--accent-primary)] border border-[var(--accent-primary)]/40 hover:bg-[var(--accent-muted)] transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Yangi lead</span>
             </button>
             <div
-              className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium ${phone?.isRegistered ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`}
+              className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium ${phone?.isRegistered ? 'bg-[var(--success-soft)] text-[var(--econ-positive)] border border-[var(--success)]/40' : 'bg-[var(--error-soft)] text-[var(--econ-negative)] border border-[var(--error)]/40'}`}
             >
               {phone?.isRegistered ? (
                 <Wifi className="w-3.5 h-3.5" />
@@ -1052,7 +1052,7 @@ export default function OperatorLeadsPage() {
         </div>
         {/* Mobile WebRTC indicator */}
         <div
-          className={`flex sm:hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium w-fit ${phone?.isRegistered ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}`}
+          className={`flex sm:hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium w-fit ${phone?.isRegistered ? 'bg-[var(--success-soft)] text-[var(--econ-positive)] border border-[var(--success)]/40' : 'bg-[var(--error-soft)] text-[var(--econ-negative)] border border-[var(--error)]/40'}`}
         >
           {phone?.isRegistered ? (
             <Wifi className="w-3.5 h-3.5" />
@@ -1085,7 +1085,7 @@ export default function OperatorLeadsPage() {
                 handleSearch();
               }
             }}
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] text-sm text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500/50 outline-none transition"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] text-sm text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 outline-none transition"
           />
         </div>
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-thin">
@@ -1127,12 +1127,12 @@ export default function OperatorLeadsPage() {
 
       {/* ERROR */}
       {error && (
-        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20">
-          <XCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
-          <p className="text-sm text-red-400 flex-1">{error}</p>
+        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[var(--error-soft)] border border-[var(--error)]/40">
+          <XCircle className="w-5 h-5 text-[var(--econ-negative)] flex-shrink-0" />
+          <p className="text-sm text-[var(--econ-negative)] flex-1">{error}</p>
           <button
             onClick={() => fetchLeads()}
-            className="text-xs text-red-300 underline hover:text-red-200"
+            className="text-xs text-[var(--econ-negative)] underline hover:text-[var(--econ-negative)]"
           >
             Qayta urinish
           </button>
@@ -1166,7 +1166,7 @@ export default function OperatorLeadsPage() {
                 key={col.id}
                 className={`min-w-[75vw] sm:min-w-[260px] flex-1 rounded-2xl border flex flex-col transition duration-150 snap-start ${
                   dragOverCol === col.id
-                    ? 'border-blue-500/60 bg-blue-500/5 shadow-lg shadow-blue-500/10'
+                    ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-muted)] shadow-lg '
                     : canDrop
                       ? 'border-dashed border-[var(--border-primary)] bg-[var(--bg-card)]'
                       : 'border-[var(--border-primary)] bg-[var(--bg-card)]'
@@ -1273,8 +1273,8 @@ export default function OperatorLeadsPage() {
               pagedTableLeads.map((lead, idx) => {
                 const fullName = getDisplayName(lead);
                 const sc2 = STATUS_BADGE[lead.status] || {
-                  bg: 'bg-gray-500/15',
-                  text: 'text-gray-400',
+                  bg: 'bg-[var(--bg-surface)]',
+                  text: 'text-[var(--text-secondary)]',
                 };
                 const sl2 = STATUS_LABELS[lead.status] || lead.status;
                 const ct = lead.targetCountry || lead.country?.name || null;
@@ -1294,8 +1294,8 @@ export default function OperatorLeadsPage() {
                         href={`/operator/leads/${lead.id}`}
                         className="flex items-center gap-2.5 min-w-0 flex-1"
                       >
-                        <div className="w-8 h-8 rounded-full bg-indigo-500/15 flex items-center justify-center flex-shrink-0">
-                          <User className="h-3.5 w-3.5 text-indigo-400" />
+                        <div className="w-8 h-8 rounded-full bg-[var(--accent-muted)] flex items-center justify-center flex-shrink-0">
+                          <User className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-[var(--text-primary)] truncate">
@@ -1329,7 +1329,7 @@ export default function OperatorLeadsPage() {
                           {jt}
                           {lead.selectedJobTypes &&
                             lead.selectedJobTypes.length > 0 && (
-                              <span className="text-[10px] text-blue-400">
+                              <span className="text-[10px] text-[var(--accent-primary)]">
                                 ({lead.selectedJobTypes.join(', ')})
                               </span>
                             )}
@@ -1338,7 +1338,7 @@ export default function OperatorLeadsPage() {
                       {!jt &&
                         lead.selectedJobTypes &&
                         lead.selectedJobTypes.length > 0 && (
-                          <span className="flex items-center gap-1 truncate text-blue-400">
+                          <span className="flex items-center gap-1 truncate text-[var(--accent-primary)]">
                             <Briefcase className="w-3 h-3" />(
                             {lead.selectedJobTypes.join(', ')})
                           </span>
@@ -1346,9 +1346,9 @@ export default function OperatorLeadsPage() {
                     </div>
                     {lead.status === 'reprocess' &&
                       (lead.nextContactDate || lead.callbackDate) && (
-                        <div className="flex items-center gap-1.5 mb-2 px-2 py-1 rounded-lg bg-orange-500/10 border border-orange-500/15">
-                          <Calendar className="w-3 h-3 text-orange-400 flex-shrink-0" />
-                          <span className="text-[10px] font-semibold text-orange-400">
+                        <div className="flex items-center gap-1.5 mb-2 px-2 py-1 rounded-lg bg-[var(--warning-soft)] border border-[var(--warning)]/40">
+                          <Calendar className="w-3 h-3 text-[var(--warning)] flex-shrink-0" />
+                          <span className="text-[10px] font-semibold text-[var(--warning)]">
                             Qayta aloqa:{' '}
                             {new Date(
                               lead.nextContactDate || lead.callbackDate!,
@@ -1373,7 +1373,7 @@ export default function OperatorLeadsPage() {
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => openReminderModal(lead)}
-                          className="p-1.5 rounded-lg text-amber-400 hover:bg-amber-500/15 transition"
+                          className="p-1.5 rounded-lg text-[var(--warning)] hover:bg-[var(--warning-soft)] transition"
                         >
                           <Bell className="w-3.5 h-3.5" />
                         </button>
@@ -1383,7 +1383,7 @@ export default function OperatorLeadsPage() {
                           className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white disabled:opacity-40"
                           style={{
                             background:
-                              'linear-gradient(135deg, #2FAE6E, #2FAE6E)',
+                              'linear-gradient(135deg, var(--econ-positive), var(--econ-positive))',
                           }}
                         >
                           <PhoneCall className="w-3 h-3" />
@@ -1456,8 +1456,8 @@ export default function OperatorLeadsPage() {
                 {pagedTableLeads.map((lead, idx) => {
                   const fullName = getDisplayName(lead);
                   const sc2 = STATUS_BADGE[lead.status] || {
-                    bg: 'bg-gray-500/15',
-                    text: 'text-gray-400',
+                    bg: 'bg-[var(--bg-surface)]',
+                    text: 'text-[var(--text-secondary)]',
                   };
                   const sl2 = STATUS_LABELS[lead.status] || lead.status;
                   const ct = lead.targetCountry || lead.country?.name || null;
@@ -1482,10 +1482,10 @@ export default function OperatorLeadsPage() {
                           href={`/operator/leads/${lead.id}`}
                           className="flex items-center gap-3"
                         >
-                          <div className="w-9 h-9 rounded-full bg-indigo-500/15 flex items-center justify-center flex-shrink-0">
-                            <User className="h-4 w-4 text-indigo-400" />
+                          <div className="w-9 h-9 rounded-full bg-[var(--accent-muted)] flex items-center justify-center flex-shrink-0">
+                            <User className="h-4 w-4 text-[var(--accent-primary)]" />
                           </div>
-                          <p className="text-sm font-medium text-[var(--text-primary)] truncate hover:text-blue-400 transition-colors">
+                          <p className="text-sm font-medium text-[var(--text-primary)] truncate hover:text-[var(--accent-primary)] transition-colors">
                             {fullName}
                           </p>
                         </Link>
@@ -1513,7 +1513,7 @@ export default function OperatorLeadsPage() {
                               {jt}
                               {lead.selectedJobTypes &&
                                 lead.selectedJobTypes.length > 0 && (
-                                  <span className="text-[10px] text-blue-400 ml-0.5">
+                                  <span className="text-[10px] text-[var(--accent-primary)] ml-0.5">
                                     ({lead.selectedJobTypes.join(', ')})
                                   </span>
                                 )}
@@ -1522,7 +1522,7 @@ export default function OperatorLeadsPage() {
                           {!jt &&
                             lead.selectedJobTypes &&
                             lead.selectedJobTypes.length > 0 && (
-                              <span className="flex items-center gap-1 text-xs text-blue-400">
+                              <span className="flex items-center gap-1 text-xs text-[var(--accent-primary)]">
                                 <Briefcase className="w-3 h-3" />(
                                 {lead.selectedJobTypes.join(', ')})
                               </span>
@@ -1555,7 +1555,7 @@ export default function OperatorLeadsPage() {
                         <div className="flex items-center justify-center gap-2">
                           <button
                             onClick={() => openReminderModal(lead)}
-                            className="flex items-center justify-center w-8 h-8 rounded-lg text-amber-400 hover:bg-amber-500/15 transition hover:scale-110 active:scale-95"
+                            className="flex items-center justify-center w-8 h-8 rounded-lg text-[var(--warning)] hover:bg-[var(--warning-soft)] transition hover:scale-110 active:scale-95"
                             title="Eslatma qo'shish"
                             aria-label="Eslatma qo'shish"
                           >
@@ -1567,7 +1567,7 @@ export default function OperatorLeadsPage() {
                             className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white transition hover:scale-105 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
                             style={{
                               background:
-                                'linear-gradient(135deg, #2FAE6E, #2FAE6E)',
+                                'linear-gradient(135deg, var(--econ-positive), var(--econ-positive))',
                               boxShadow: '0 2px 8px rgba(5,150,105,0.2)',
                             }}
                             title={
@@ -1647,9 +1647,9 @@ export default function OperatorLeadsPage() {
       >
         <div className="space-y-4">
           {reminderLead && (
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
-              <div className="w-9 h-9 rounded-full bg-amber-500/20 flex items-center justify-center">
-                <User className="w-4 h-4 text-amber-400" />
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--warning-soft)] border border-[var(--warning)]/40">
+              <div className="w-9 h-9 rounded-full bg-[var(--warning-soft)] flex items-center justify-center">
+                <User className="w-4 h-4 text-[var(--warning)]" />
               </div>
               <div>
                 <p className="text-sm font-semibold text-[var(--text-primary)]">
@@ -1672,7 +1672,7 @@ export default function OperatorLeadsPage() {
               onChange={(e) =>
                 setReminderForm((f: any) => ({ ...f, title: e.target.value }))
               }
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-card)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-card)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--warning)]/40"
               placeholder="Eslatma sarlavhasi"
             />
           </div>
@@ -1691,7 +1691,7 @@ export default function OperatorLeadsPage() {
                   reminderDate: e.target.value,
                 }))
               }
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-card)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-card)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--warning)]/40"
             />
           </div>
 
@@ -1708,7 +1708,7 @@ export default function OperatorLeadsPage() {
                 }))
               }
               rows={3}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-card)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-amber-500/40 resize-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-card)] text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--warning)]/40 resize-none"
               placeholder="Qo'shimcha ma'lumot..."
             />
           </div>
@@ -1729,7 +1729,7 @@ export default function OperatorLeadsPage() {
               }
               className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:hover:scale-100"
               style={{
-                background: 'linear-gradient(135deg, #8FA1B3, #8595A6)',
+                background: 'linear-gradient(135deg, var(--text-muted), #8595A6)',
                 boxShadow: '0 2px 8px rgba(143,161,179,0.3)',
               }}
             >

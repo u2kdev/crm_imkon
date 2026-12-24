@@ -112,12 +112,12 @@ export default function OperatorKPIPage() {
           <option value="quarter">Chorak</option>
         </select>
       </div>
-      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl p-6 text-white">
+      <div className="bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] rounded-xl p-6 text-white">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-indigo-100 text-sm">KPI Ball</p>
+            <p className="text-[var(--accent-primary)] text-sm">KPI Ball</p>
             <p className="text-5xl font-bold mt-2">{kpiData?.kpiScore || 0}%</p>
-            <p className="text-indigo-200 text-sm mt-2">
+            <p className="text-[var(--accent-primary)] text-sm mt-2">
               {kpiData?.rank ? `Reyting: #${kpiData.rank}` : ''}
             </p>
           </div>
@@ -137,7 +137,7 @@ export default function OperatorKPIPage() {
         </div>
         <div className="h-3 bg-[var(--bg-surface)] rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 rounded-full transition-[width] duration-700"
+            className="h-full bg-gradient-to-r from-[var(--success)] to-[var(--success)] rounded-full transition-[width] duration-700"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -151,7 +151,7 @@ export default function OperatorKPIPage() {
             <span className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
               Jami lidlar
             </span>
-            <Target className="h-4 w-4 text-blue-500" />
+            <Target className="h-4 w-4 text-[var(--accent-primary)]" />
           </div>
           <p className="text-2xl font-semibold text-[var(--text-primary)]">
             {kpiData?.totalLeads || 0}
@@ -163,9 +163,9 @@ export default function OperatorKPIPage() {
             <span className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
               Muvaffaqiyatli
             </span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            <CheckCircle2 className="h-4 w-4 text-[var(--econ-positive)]" />
           </div>
-          <p className="text-2xl font-semibold text-emerald-400">
+          <p className="text-2xl font-semibold text-[var(--econ-positive)]">
             {kpiData?.successLeads || 0}
           </p>
         </div>
@@ -175,9 +175,9 @@ export default function OperatorKPIPage() {
             <span className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
               Javob yo'q
             </span>
-            <Phone className="h-4 w-4 text-amber-500" />
+            <Phone className="h-4 w-4 text-[var(--warning)]" />
           </div>
-          <p className="text-2xl font-semibold text-amber-400">
+          <p className="text-2xl font-semibold text-[var(--warning)]">
             {kpiData?.noAnswerLeads || 0}
           </p>
         </div>
@@ -187,9 +187,9 @@ export default function OperatorKPIPage() {
             <span className="text-xs font-medium text-[var(--text-muted)] uppercase tracking-wide">
               Bloklangan
             </span>
-            <XCircle className="h-4 w-4 text-red-500" />
+            <XCircle className="h-4 w-4 text-[var(--econ-negative)]" />
           </div>
-          <p className="text-2xl font-semibold text-red-400">
+          <p className="text-2xl font-semibold text-[var(--econ-negative)]">
             {kpiData?.blockedLeads || 0}
           </p>
         </div>
@@ -206,7 +206,7 @@ export default function OperatorKPIPage() {
           <div>
             <div className="flex items-center justify-between text-xs mb-1.5">
               <span className="text-[var(--text-muted)] flex items-center gap-2">
-                <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                <CheckCircle2 className="h-3 w-3 text-[var(--econ-positive)]" />
                 Muvaffaqiyatli
               </span>
               <span className="font-medium text-[var(--text-primary)]">
@@ -215,7 +215,7 @@ export default function OperatorKPIPage() {
             </div>
             <div className="h-2 bg-[var(--bg-surface)] rounded-full overflow-hidden">
               <div
-                className="h-full bg-emerald-500 rounded-full transition-[width] duration-700"
+                className="h-full bg-[var(--success-soft)] rounded-full transition-[width] duration-700"
                 style={{ width: `${kpiData?.conversionRate || 0}%` }}
               />
             </div>
@@ -224,7 +224,7 @@ export default function OperatorKPIPage() {
           <div>
             <div className="flex items-center justify-between text-xs mb-1.5">
               <span className="text-[var(--text-muted)] flex items-center gap-2">
-                <Phone className="h-3 w-3 text-amber-500" />
+                <Phone className="h-3 w-3 text-[var(--warning)]" />
                 Javob yo'q
               </span>
               <span className="font-medium text-[var(--text-primary)]">
@@ -239,7 +239,7 @@ export default function OperatorKPIPage() {
             </div>
             <div className="h-2 bg-[var(--bg-surface)] rounded-full overflow-hidden">
               <div
-                className="h-full bg-amber-500 rounded-full transition-[width] duration-700"
+                className="h-full bg-[var(--warning-soft)] rounded-full transition-[width] duration-700"
                 style={{
                   width: `${kpiData?.totalLeads ? (kpiData.noAnswerLeads / kpiData.totalLeads) * 100 : 0}%`,
                 }}
@@ -250,7 +250,7 @@ export default function OperatorKPIPage() {
           <div>
             <div className="flex items-center justify-between text-xs mb-1.5">
               <span className="text-[var(--text-muted)] flex items-center gap-2">
-                <Clock className="h-3 w-3 text-orange-500" />
+                <Clock className="h-3 w-3 text-[var(--warning)]" />
                 Qayta ishlash
               </span>
               <span className="font-medium text-[var(--text-primary)]">
@@ -265,7 +265,7 @@ export default function OperatorKPIPage() {
             </div>
             <div className="h-2 bg-[var(--bg-surface)] rounded-full overflow-hidden">
               <div
-                className="h-full bg-orange-500 rounded-full transition-[width] duration-700"
+                className="h-full bg-[var(--warning-soft)] rounded-full transition-[width] duration-700"
                 style={{
                   width: `${kpiData?.totalLeads ? (kpiData.reprocessLeads / kpiData.totalLeads) * 100 : 0}%`,
                 }}
@@ -276,7 +276,7 @@ export default function OperatorKPIPage() {
           <div>
             <div className="flex items-center justify-between text-xs mb-1.5">
               <span className="text-[var(--text-muted)] flex items-center gap-2">
-                <XCircle className="h-3 w-3 text-red-500" />
+                <XCircle className="h-3 w-3 text-[var(--econ-negative)]" />
                 Bloklangan
               </span>
               <span className="font-medium text-[var(--text-primary)]">
@@ -290,7 +290,7 @@ export default function OperatorKPIPage() {
             </div>
             <div className="h-2 bg-[var(--bg-surface)] rounded-full overflow-hidden">
               <div
-                className="h-full bg-red-500 rounded-full transition-[width] duration-700"
+                className="h-full bg-[var(--error-soft)] rounded-full transition-[width] duration-700"
                 style={{
                   width: `${kpiData?.totalLeads ? (kpiData.blockedLeads / kpiData.totalLeads) * 100 : 0}%`,
                 }}
@@ -299,14 +299,14 @@ export default function OperatorKPIPage() {
           </div>
         </div>
       </div>
-      <div className="bg-blue-500/10 rounded-xl p-4 border border-blue-500/20">
+      <div className="bg-[var(--accent-muted)] rounded-xl p-4 border border-[var(--accent-primary)]/40">
         <div className="flex items-start gap-3">
-          <TrendingUp className="h-5 w-5 text-blue-400 mt-0.5" />
+          <TrendingUp className="h-5 w-5 text-[var(--accent-primary)] mt-0.5" />
           <div>
-            <p className="text-sm font-medium text-blue-300">
+            <p className="text-sm font-medium text-[var(--accent-primary)]">
               KPI hisoblash formulasi
             </p>
-            <p className="text-xs text-blue-400 mt-1">
+            <p className="text-xs text-[var(--accent-primary)] mt-1">
               KPI = (Muvaffaqiyatli sotuvlar / Jami lidlar) × 100. Admin reject
               qilgan lidlar KPI ga ta'sir qilmaydi.
             </p>

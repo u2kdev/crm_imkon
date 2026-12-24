@@ -177,9 +177,9 @@ const statusConfig: Record<
 > = {
   success_by_operator: {
     label: 'Operator tasdiqladi',
-    bg: 'bg-slate-500/10',
-    text: 'text-slate-400',
-    dot: 'bg-slate-400',
+    bg: 'bg-[var(--bg-surface)]',
+    text: 'text-[var(--text-secondary)]',
+    dot: 'bg-[var(--bg-elevated)]',
     icon: CheckCircle2,
   },
   assigned_to_admin: {
@@ -191,107 +191,107 @@ const statusConfig: Record<
   },
   in_progress: {
     label: 'Jarayonda',
-    bg: 'bg-blue-500/10',
-    text: 'text-blue-400',
-    dot: 'bg-blue-400',
+    bg: 'bg-[var(--accent-muted)]',
+    text: 'text-[var(--accent-primary)]',
+    dot: 'bg-[var(--accent-muted)]',
     icon: TrendingUp,
   },
   contract_given: {
     label: 'Shartnoma berildi',
-    bg: 'bg-cyan-500/10',
-    text: 'text-cyan-400',
-    dot: 'bg-cyan-400',
+    bg: 'bg-[var(--accent-muted)]',
+    text: 'text-[var(--accent-primary)]',
+    dot: 'bg-[var(--accent-muted)]',
     icon: FileText,
   },
   deposit_paid: {
     label: "Depozit to'lov qildi",
-    bg: 'bg-amber-500/10',
-    text: 'text-amber-400',
-    dot: 'bg-amber-400',
+    bg: 'bg-[var(--warning-soft)]',
+    text: 'text-[var(--warning)]',
+    dot: 'bg-[var(--warning-soft)]',
     icon: Scale,
   },
   submitted_migration: {
     label: 'Migratsiyaga topshirildi',
-    bg: 'bg-indigo-500/10',
-    text: 'text-indigo-400',
-    dot: 'bg-indigo-400',
+    bg: 'bg-[var(--accent-muted)]',
+    text: 'text-[var(--accent-primary)]',
+    dot: 'bg-[var(--accent-muted)]',
     icon: Plane,
   },
   permit_received: {
     label: 'Ruxsatnoma keldi',
-    bg: 'bg-purple-500/10',
-    text: 'text-purple-400',
-    dot: 'bg-purple-400',
+    bg: 'bg-[var(--accent-muted)]',
+    text: 'text-[var(--accent-primary)]',
+    dot: 'bg-[var(--accent-muted)]',
     icon: Shield,
   },
   visa_submitted: {
     label: 'Vizaga topshirildi',
-    bg: 'bg-orange-500/10',
-    text: 'text-orange-400',
-    dot: 'bg-orange-400',
+    bg: 'bg-[var(--warning-soft)]',
+    text: 'text-[var(--warning)]',
+    dot: 'bg-[var(--warning-soft)]',
     icon: Send,
   },
   visa_ready: {
     label: 'Viza tayyor',
-    bg: 'bg-green-500/10',
-    text: 'text-green-400',
-    dot: 'bg-green-400',
+    bg: 'bg-[var(--success-soft)]',
+    text: 'text-[var(--econ-positive)]',
+    dot: 'bg-[var(--success-soft)]',
     icon: CheckCircle2,
   },
   departed: {
     label: "Jo'nab ketdi",
-    bg: 'bg-emerald-500/10',
-    text: 'text-emerald-400',
-    dot: 'bg-emerald-400',
+    bg: 'bg-[var(--success-soft)]',
+    text: 'text-[var(--econ-positive)]',
+    dot: 'bg-[var(--success-soft)]',
     icon: Plane,
   },
   visa_rejected: {
     label: 'Viza rad etildi',
-    bg: 'bg-red-500/10',
-    text: 'text-red-400',
-    dot: 'bg-red-400',
+    bg: 'bg-[var(--error-soft)]',
+    text: 'text-[var(--econ-negative)]',
+    dot: 'bg-[var(--error-soft)]',
     icon: XCircle,
   },
   problematic: {
     label: 'Muammolilar',
-    bg: 'bg-pink-500/10',
-    text: 'text-pink-400',
-    dot: 'bg-pink-400',
+    bg: 'bg-[var(--accent-muted)]',
+    text: 'text-[var(--accent-primary)]',
+    dot: 'bg-[var(--accent-muted)]',
     icon: AlertCircle,
   },
   waiting_documents: {
     label: 'Hujjatlar kutilmoqda',
-    bg: 'bg-amber-500/10',
-    text: 'text-amber-400',
-    dot: 'bg-amber-400',
+    bg: 'bg-[var(--warning-soft)]',
+    text: 'text-[var(--warning)]',
+    dot: 'bg-[var(--warning-soft)]',
     icon: Clock,
   },
   reprocess: {
     label: 'Qayta ishlash',
-    bg: 'bg-orange-500/10',
-    text: 'text-orange-400',
-    dot: 'bg-orange-400',
+    bg: 'bg-[var(--warning-soft)]',
+    text: 'text-[var(--warning)]',
+    dot: 'bg-[var(--warning-soft)]',
     icon: AlertCircle,
   },
   successfully: {
     label: 'Yakunlangan',
-    bg: 'bg-emerald-500/10',
-    text: 'text-emerald-400',
-    dot: 'bg-emerald-400',
+    bg: 'bg-[var(--success-soft)]',
+    text: 'text-[var(--econ-positive)]',
+    dot: 'bg-[var(--success-soft)]',
     icon: CheckCircle2,
   },
   reject_by_admin: {
     label: 'Rad etildi',
-    bg: 'bg-rose-500/10',
-    text: 'text-rose-400',
-    dot: 'bg-rose-400',
+    bg: 'bg-[var(--error-soft)]',
+    text: 'text-[var(--econ-negative)]',
+    dot: 'bg-[var(--error-soft)]',
     icon: XCircle,
   },
   payment_returned: {
     label: "To'lov qaytarildi",
-    bg: 'bg-amber-500/10',
-    text: 'text-amber-400',
-    dot: 'bg-amber-400',
+    bg: 'bg-[var(--warning-soft)]',
+    text: 'text-[var(--warning)]',
+    dot: 'bg-[var(--warning-soft)]',
     icon: AlertCircle,
   },
 };
@@ -610,7 +610,7 @@ function AvatarProgress({
           r={radius}
           fill="none"
           stroke={
-            percent >= 100 ? '#2FAE6E' : percent > 0 ? '#2FAE6E' : 'transparent'
+            percent >= 100 ? 'var(--econ-positive)' : percent > 0 ? 'var(--econ-positive)' : 'transparent'
           }
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
@@ -1093,20 +1093,20 @@ export default function AdminLeadDetailPage() {
     > = {
       pending: {
         label: 'Tekshirilmoqda',
-        bg: 'bg-amber-500/15',
-        text: 'text-amber-400',
+        bg: 'bg-[var(--warning-soft)]',
+        text: 'text-[var(--warning)]',
         icon: Clock,
       },
       approved: {
         label: 'Tasdiqlangan',
-        bg: 'bg-emerald-500/15',
-        text: 'text-emerald-400',
+        bg: 'bg-[var(--success-soft)]',
+        text: 'text-[var(--econ-positive)]',
         icon: CheckCircle2,
       },
       rejected: {
         label: 'Rad etilgan',
-        bg: 'bg-rose-500/15',
-        text: 'text-rose-400',
+        bg: 'bg-[var(--error-soft)]',
+        text: 'text-[var(--econ-negative)]',
         icon: XCircle,
       },
     };
@@ -1150,8 +1150,8 @@ export default function AdminLeadDetailPage() {
         <Breadcrumb items={breadcrumbItems} />
         <div className="min-h-[60vh] flex items-center justify-center">
           <div className="text-center max-w-md">
-            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-rose-500/20 flex items-center justify-center">
-              <XCircle className="h-10 w-10 text-rose-500" />
+            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-[var(--error-soft)] flex items-center justify-center">
+              <XCircle className="h-10 w-10 text-[var(--econ-negative)]" />
             </div>
             <h2 className="text-xl font-semibold text-[var(--text-primary)] mb-2">
               {error || 'Lead topilmadi'}
@@ -1233,7 +1233,7 @@ export default function AdminLeadDetailPage() {
                 {config.label}
               </span>
               {lead.userPanelId && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-400 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--accent-muted)] text-[var(--accent-primary)] text-[11px] font-semibold">
                   <Key className="h-3 w-3" /> Panel
                 </span>
               )}
@@ -1442,7 +1442,7 @@ export default function AdminLeadDetailPage() {
                               {lead.selectedJobTypes.map((jt, idx) => (
                                 <span
                                   key={idx}
-                                  className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-500/10 text-blue-400"
+                                  className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--accent-muted)] text-[var(--accent-primary)]"
                                 >
                                   {jt}
                                 </span>
@@ -1479,9 +1479,9 @@ export default function AdminLeadDetailPage() {
                           fill="none"
                           stroke={
                             paymentPercent >= 100
-                              ? '#2FAE6E'
+                              ? 'var(--econ-positive)'
                               : paymentPercent > 0
-                                ? '#2FAE6E'
+                                ? 'var(--econ-positive)'
                                 : 'var(--border-primary)'
                           }
                           strokeWidth="2.5"
@@ -1499,9 +1499,9 @@ export default function AdminLeadDetailPage() {
                         style={{
                           color:
                             paymentPercent >= 100
-                              ? '#2FAE6E'
+                              ? 'var(--econ-positive)'
                               : paymentPercent > 0
-                                ? '#2FAE6E'
+                                ? 'var(--econ-positive)'
                                 : 'var(--text-dim)',
                         }}
                       >
@@ -1562,11 +1562,11 @@ export default function AdminLeadDetailPage() {
                             key={doc.id}
                             className="flex items-center gap-3 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-primary)]/40 group"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
+                            <div className="w-8 h-8 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center flex-shrink-0">
                               {isImage ? (
-                                <ImageIcon className="h-4 w-4 text-blue-400" />
+                                <ImageIcon className="h-4 w-4 text-[var(--accent-primary)]" />
                               ) : isPdf ? (
-                                <FileText className="h-4 w-4 text-rose-400" />
+                                <FileText className="h-4 w-4 text-[var(--econ-negative)]" />
                               ) : (
                                 <File className="h-4 w-4 text-[var(--text-muted)]" />
                               )}
@@ -1587,7 +1587,7 @@ export default function AdminLeadDetailPage() {
                                 href={getFileUrl(doc.filePath)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="p-1.5 rounded-md hover:bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-blue-400 transition-colors"
+                                className="p-1.5 rounded-md hover:bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--accent-primary)] transition-colors"
                                 title="Ko'rish"
                               >
                                 <Eye className="h-3.5 w-3.5" />
@@ -1595,14 +1595,14 @@ export default function AdminLeadDetailPage() {
                               <a
                                 href={getFileUrl(doc.filePath)}
                                 download={doc.fileName}
-                                className="p-1.5 rounded-md hover:bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-emerald-400 transition-colors"
+                                className="p-1.5 rounded-md hover:bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--econ-positive)] transition-colors"
                                 title="Yuklab olish"
                               >
                                 <Download className="h-3.5 w-3.5" />
                               </a>
                               <button
                                 onClick={() => handleDocDelete(doc.id)}
-                                className="p-1.5 rounded-md hover:bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-rose-400 transition-colors"
+                                className="p-1.5 rounded-md hover:bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--econ-negative)] transition-colors"
                                 title="O'chirish"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -1849,8 +1849,8 @@ export default function AdminLeadDetailPage() {
                       key={tmpl.id}
                       className="flex items-center gap-2.5 p-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-primary)]/50 group"
                     >
-                      <div className="w-8 h-8 rounded-md bg-blue-500/10 flex items-center justify-center flex-shrink-0">
-                        <FileText className="h-4 w-4 text-blue-400" />
+                      <div className="w-8 h-8 rounded-md bg-[var(--accent-muted)] flex items-center justify-center flex-shrink-0">
+                        <FileText className="h-4 w-4 text-[var(--accent-primary)]" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium text-[var(--text-primary)] truncate">
@@ -1866,17 +1866,17 @@ export default function AdminLeadDetailPage() {
                           href={tmpl.fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1 rounded hover:bg-blue-500/15 transition-colors"
+                          className="p-1 rounded hover:bg-[var(--accent-muted)] transition-colors"
                           aria-label="Shablonni yuklab olish"
                         >
-                          <Download className="h-3.5 w-3.5 text-blue-400" />
+                          <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                         </a>
                         <button
                           onClick={() => handleDeleteTemplate(tmpl.id)}
-                          className="p-1 rounded hover:bg-rose-500/15 transition-colors"
+                          className="p-1 rounded hover:bg-[var(--error-soft)] transition-colors"
                           aria-label="Shablonni o'chirish"
                         >
-                          <Trash2 className="h-3.5 w-3.5 text-rose-400" />
+                          <Trash2 className="h-3.5 w-3.5 text-[var(--econ-negative)]" />
                         </button>
                       </div>
                     </div>
@@ -1892,7 +1892,7 @@ export default function AdminLeadDetailPage() {
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-dim)] mb-3 flex items-center gap-1.5">
                 <FileText className="h-3 w-3" /> Foydalanuvchi hujjatlari
                 {lead.userDocuments && lead.userDocuments.length > 0 && (
-                  <span className="px-1 text-[9px] font-bold bg-emerald-500/15 text-emerald-400 rounded leading-none">
+                  <span className="px-1 text-[9px] font-bold bg-[var(--success-soft)] text-[var(--econ-positive)] rounded leading-none">
                     {lead.userDocuments.length}
                   </span>
                 )}
@@ -1906,7 +1906,7 @@ export default function AdminLeadDetailPage() {
                     return (
                       <div
                         key={doc.id}
-                        className="flex items-center gap-3 p-3 rounded-lg bg-[var(--bg-surface)] border border-emerald-500/20 group"
+                        className="flex items-center gap-3 p-3 rounded-lg bg-[var(--bg-surface)] border border-[var(--success)]/40 group"
                       >
                         <div
                           className={`w-8 h-8 rounded-md flex items-center justify-center ${docStatus.bg} ${docStatus.text}`}
@@ -1930,14 +1930,14 @@ export default function AdminLeadDetailPage() {
                             <span className="text-[var(--text-dim)]">
                               &middot;
                             </span>
-                            <span className="text-[10px] text-emerald-400">
+                            <span className="text-[10px] text-[var(--econ-positive)]">
                               {doc.uploadedBy === 'user'
                                 ? 'Foydalanuvchi'
                                 : 'Admin'}
                             </span>
                           </div>
                           {doc.rejectionReason && doc.status === 'rejected' && (
-                            <p className="text-[10px] text-rose-400 mt-0.5">
+                            <p className="text-[10px] text-[var(--econ-negative)] mt-0.5">
                               Sabab: {doc.rejectionReason}
                             </p>
                           )}
@@ -1951,7 +1951,7 @@ export default function AdminLeadDetailPage() {
                                   handleDocStatusChange(doc.id, 'approved')
                                 }
                                 disabled={isLoading}
-                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--success-soft)] text-[var(--econ-positive)] hover:bg-[var(--success-soft)] transition-colors disabled:opacity-50"
                                 title="Tasdiqlash"
                               >
                                 <CheckCircle2 className="h-2.5 w-2.5" />
@@ -1965,7 +1965,7 @@ export default function AdminLeadDetailPage() {
                                   setShowRejectModal(true);
                                 }}
                                 disabled={isLoading}
-                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 transition-colors disabled:opacity-50"
+                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--error-soft)] text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition-colors disabled:opacity-50"
                                 title="Rad etish"
                               >
                                 <XCircle className="h-2.5 w-2.5" />
@@ -2051,7 +2051,7 @@ export default function AdminLeadDetailPage() {
                                 className="p-1 rounded hover:bg-[var(--bg-hover)] transition-colors opacity-0 group-hover:opacity-100"
                                 aria-label="Hujjatni yuklab olish"
                               >
-                                <Download className="h-3.5 w-3.5 text-blue-400" />
+                                <Download className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
                               </button>
                             </>
                           )}
@@ -2092,7 +2092,7 @@ export default function AdminLeadDetailPage() {
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder="Sababni kiriting..."
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border-primary)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-rose-500/30 resize-none"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border-primary)] bg-[var(--bg-primary)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--error)]/40 resize-none"
                   rows={3}
                 />
               </div>
@@ -2117,7 +2117,7 @@ export default function AdminLeadDetailPage() {
                     )
                   }
                   disabled={docStatusLoading !== null}
-                  className="px-4 py-2 text-sm font-medium rounded-lg bg-rose-500 text-white hover:bg-rose-600 transition-colors disabled:opacity-50"
+                  className="px-4 py-2 text-sm font-medium rounded-lg bg-[var(--error-soft)] text-white hover:bg-[var(--error-soft)] transition-colors disabled:opacity-50"
                 >
                   Rad etish
                 </button>
@@ -2234,12 +2234,12 @@ export default function AdminLeadDetailPage() {
                     onClick={() => handleSelectTransition(targetSt)}
                     className={`w-full flex items-center gap-3 p-3 rounded-xl transition text-left border ${
                       isReject
-                        ? 'bg-rose-500/10 hover:bg-rose-500/18 border-rose-500/15'
+                        ? 'bg-[var(--error-soft)] hover:bg-[var(--error-soft)] border-[var(--error)]/40'
                         : `${tc.bg} hover:shadow-sm border-[var(--border-primary)]/30 hover:border-[var(--border-primary)]/60`
                     }`}
                   >
                     <div
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${isReject ? 'bg-rose-500/15' : tc.bg}`}
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${isReject ? 'bg-[var(--error-soft)]' : tc.bg}`}
                     >
                       <TIcon className={`h-4 w-4 ${tc.text}`} />
                     </div>
@@ -2257,23 +2257,23 @@ export default function AdminLeadDetailPage() {
             <button
               onClick={handleCreateUserPanel}
               disabled={isSubmitting}
-              className="w-full flex items-center gap-2.5 p-2.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/15 transition-colors text-left"
+              className="w-full flex items-center gap-2.5 p-2.5 rounded-lg bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] transition-colors text-left"
             >
-              <UserPlus className="h-4 w-4 text-purple-400" />
-              <span className="text-xs font-medium text-purple-400 flex-1">
+              <UserPlus className="h-4 w-4 text-[var(--accent-primary)]" />
+              <span className="text-xs font-medium text-[var(--accent-primary)] flex-1">
                 User Panel yaratish
               </span>
               {isSubmitting ? (
                 <LoadingSpinner size="sm" />
               ) : (
-                <ChevronRight className="h-3.5 w-3.5 text-purple-400/30" />
+                <ChevronRight className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
               )}
             </button>
           )}
           {lead.userPanelId && (
-            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-purple-500/8">
-              <Key className="h-3.5 w-3.5 text-purple-400" />
-              <p className="text-[11px] font-medium text-purple-400">
+            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--accent-muted)]">
+              <Key className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+              <p className="text-[11px] font-medium text-[var(--accent-primary)]">
                 Panel allaqachon mavjud
               </p>
             </div>
@@ -2282,7 +2282,7 @@ export default function AdminLeadDetailPage() {
             !canCreateUserPanel &&
             !lead.userPanelId && (
               <div className="text-center py-4">
-                <CheckCircle2 className="h-5 w-5 text-emerald-400 mx-auto mb-1.5 opacity-50" />
+                <CheckCircle2 className="h-5 w-5 text-[var(--econ-positive)] mx-auto mb-1.5 opacity-50" />
                 <p className="text-xs text-[var(--text-muted)]">
                   Bu statusdan boshqa amal mavjud emas
                 </p>
@@ -2347,7 +2347,7 @@ export default function AdminLeadDetailPage() {
                   Rad etish skrinshoti
                 </p>
                 <label className="flex items-center gap-3 cursor-pointer">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white text-xs font-semibold transition-colors">
                     <Upload className="h-3.5 w-3.5" />
                     Rasm tanlash
                   </span>
@@ -2362,7 +2362,7 @@ export default function AdminLeadDetailPage() {
                   />
                 </label>
                 {rejectScreenshot && (
-                  <p className="text-xs text-emerald-400 mt-1">✓ {rejectScreenshot.name}</p>
+                  <p className="text-xs text-[var(--econ-positive)] mt-1">✓ {rejectScreenshot.name}</p>
                 )}
               </div>
               <div>
@@ -2370,7 +2370,7 @@ export default function AdminLeadDetailPage() {
                   To&apos;lov qaytarish kvitansiyasi
                 </p>
                 <label className="flex items-center gap-3 cursor-pointer">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white text-xs font-semibold transition-colors">
                     <Upload className="h-3.5 w-3.5" />
                     Rasm tanlash
                   </span>
@@ -2385,7 +2385,7 @@ export default function AdminLeadDetailPage() {
                   />
                 </label>
                 {paymentReturnReceipt && (
-                  <p className="text-xs text-emerald-400 mt-1">✓ {paymentReturnReceipt.name}</p>
+                  <p className="text-xs text-[var(--econ-positive)] mt-1">✓ {paymentReturnReceipt.name}</p>
                 )}
               </div>
             </div>
@@ -2400,9 +2400,9 @@ export default function AdminLeadDetailPage() {
             <Button
               className={`flex-1 h-8 text-xs ${
                 selectedTargetStatus === 'reject_by_admin'
-                  ? 'bg-rose-600 hover:bg-rose-700'
+                  ? 'bg-[var(--error-soft)] hover:bg-[var(--error-soft)]'
                   : selectedTargetStatus === 'successfully' || selectedTargetStatus === 'departed'
-                    ? 'bg-emerald-600 hover:bg-emerald-700'
+                    ? 'bg-[var(--success-soft)] hover:bg-[var(--success-soft)]'
                     : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)]'
               } text-white`}
               onClick={submitAction}
@@ -2493,7 +2493,7 @@ export default function AdminLeadDetailPage() {
               Bekor
             </Button>
             <Button
-              className="flex-1 h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="flex-1 h-8 text-xs bg-[var(--success-soft)] hover:bg-[var(--success-soft)] text-white"
               onClick={handlePaymentSave}
               disabled={
                 isSubmitting ||
@@ -2598,7 +2598,7 @@ export default function AdminLeadDetailPage() {
               Bekor
             </Button>
             <Button
-              className="flex-1 h-8 text-xs bg-blue-600 hover:bg-blue-700 text-white"
+              className="flex-1 h-8 text-xs bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
               onClick={handleDocUpload}
               disabled={isUploadingDoc || !docName.trim() || !docFile}
             >
@@ -2626,10 +2626,10 @@ export default function AdminLeadDetailPage() {
       >
         {userPanelCredentials && (
           <div className="space-y-3">
-            <div className="p-3 bg-emerald-500/10 rounded-lg">
+            <div className="p-3 bg-[var(--success-soft)] rounded-lg">
               <div className="flex items-center gap-2 mb-3">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                <p className="text-sm font-medium text-emerald-400">
+                <CheckCircle2 className="h-4 w-4 text-[var(--econ-positive)]" />
+                <p className="text-sm font-medium text-[var(--econ-positive)]">
                   Muvaffaqiyatli!
                 </p>
               </div>
@@ -2663,7 +2663,7 @@ export default function AdminLeadDetailPage() {
                       className="p-1.5 rounded hover:bg-[var(--bg-hover)] transition-colors"
                     >
                       {copiedField === cred.field ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        <Check className="h-3.5 w-3.5 text-[var(--econ-positive)]" />
                       ) : (
                         <Copy className="h-3.5 w-3.5 text-[var(--text-dim)]" />
                       )}
@@ -2672,9 +2672,9 @@ export default function AdminLeadDetailPage() {
                 ))}
               </div>
             </div>
-            <div className="flex items-center gap-1.5 p-2 bg-amber-500/10 rounded-lg">
-              <Key className="h-3.5 w-3.5 text-amber-400 flex-shrink-0" />
-              <p className="text-[11px] text-amber-400">
+            <div className="flex items-center gap-1.5 p-2 bg-[var(--warning-soft)] rounded-lg">
+              <Key className="h-3.5 w-3.5 text-[var(--warning)] flex-shrink-0" />
+              <p className="text-[11px] text-[var(--warning)]">
                 Parol endi faqat bir marta ko&apos;rsatiladi. Hozir saqlab
                 oling yoki nusxalang &mdash; yopgandan keyin qayta ko&apos;rinmaydi.
               </p>
@@ -2758,10 +2758,10 @@ export default function AdminLeadDetailPage() {
               accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
             />
             {templateFile ? (
-              <div className="p-2.5 border border-emerald-500/30 bg-emerald-500/8 rounded-lg">
+              <div className="p-2.5 border border-[var(--success)]/40 bg-[var(--success-soft)] rounded-lg">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 text-[var(--econ-positive)]" />
                     <div>
                       <p className="text-xs font-medium text-[var(--text-primary)]">
                         {templateFile.name}
@@ -2773,7 +2773,7 @@ export default function AdminLeadDetailPage() {
                   </div>
                   <button
                     onClick={() => setTemplateFile(null)}
-                    className="p-1 text-[var(--text-dim)] hover:text-rose-400 transition-colors"
+                    className="p-1 text-[var(--text-dim)] hover:text-[var(--econ-negative)] transition-colors"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -2984,7 +2984,7 @@ function DetailField({
           title="Nusxalash"
         >
           {copied ? (
-            <Check className="h-3 w-3 text-emerald-500" />
+            <Check className="h-3 w-3 text-[var(--econ-positive)]" />
           ) : (
             <Copy className="h-3 w-3 text-[var(--text-dim)]" />
           )}

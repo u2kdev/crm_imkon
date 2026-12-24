@@ -405,10 +405,10 @@ export default function OperatorSettingsPage() {
     if (/[A-Z]/.test(newPassword)) score++;
     if (/[0-9]/.test(newPassword)) score++;
     if (/[^A-Za-z0-9]/.test(newPassword)) score++;
-    if (score <= 1) return { level: 1, label: 'Zaif', color: 'bg-red-500' };
+    if (score <= 1) return { level: 1, label: 'Zaif', color: 'bg-[var(--error-soft)]' };
     if (score <= 3)
-      return { level: 2, label: "O'rtacha", color: 'bg-yellow-500' };
-    return { level: 3, label: 'Kuchli', color: 'bg-green-500' };
+      return { level: 2, label: "O'rtacha", color: 'bg-[var(--warning-soft)]' };
+    return { level: 3, label: 'Kuchli', color: 'bg-[var(--success-soft)]' };
   })();
 
   return (
@@ -416,10 +416,10 @@ export default function OperatorSettingsPage() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 mb-6">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-violet-500/5 to-transparent rounded-full -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-[var(--accent-primary)] to-transparent rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="relative flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500/20 to-purple-500/20 flex items-center justify-center ring-1 ring-violet-500/20">
-              <Settings className="w-7 h-7 text-violet-500" />
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center ring-1 ring-[var(--accent-primary)]/40">
+              <Settings className="w-7 h-7 text-[var(--accent-primary)]" />
             </div>
             <div>
               <h1 className="text-2xl font-bold text-[var(--text-primary)]">
@@ -443,17 +443,17 @@ export default function OperatorSettingsPage() {
                     <img
                       src={avatarUrl}
                       alt={user?.fullName || 'Avatar'}
-                      className="w-20 h-20 rounded-full object-cover border-2 border-violet-500/30 shadow-lg"
+                      className="w-20 h-20 rounded-full object-cover border-2 border-[var(--accent-primary)]/40 shadow-lg"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-lg border-2 border-violet-500/30">
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg border-2 border-[var(--accent-primary)]/40">
                       <User className="w-9 h-9 text-white" />
                     </div>
                   )}
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploadingAvatar}
-                    className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-violet-500 text-white flex items-center justify-center shadow-lg hover:bg-violet-600 transition-colors"
+                    className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[var(--accent-muted)] text-white flex items-center justify-center shadow-lg hover:bg-[var(--accent-muted)] transition-colors"
                   >
                     {isUploadingAvatar ? (
                       <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -475,7 +475,7 @@ export default function OperatorSettingsPage() {
                 <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                   {user?.email || ''}
                 </p>
-                <span className="mt-2 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-violet-500/10 to-purple-500/10 text-violet-500 ring-1 ring-violet-500/20">
+                <span className="mt-2 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]/40">
                   {roleLabels[user?.role || ''] ||
                     user?.role?.toUpperCase() ||
                     ''}
@@ -494,20 +494,20 @@ export default function OperatorSettingsPage() {
                     onClick={() => setActiveTab(tab.key)}
                     className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl mb-1 last:mb-0 transition text-left ${
                       isActive
-                        ? 'bg-gradient-to-r from-violet-500/10 to-purple-500/10 text-violet-500 ring-1 ring-violet-500/20'
+                        ? 'bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]/40'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center ${isActive ? 'bg-violet-500/15' : 'bg-[var(--bg-primary)]'}`}
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center ${isActive ? 'bg-[var(--accent-muted)]' : 'bg-[var(--bg-primary)]'}`}
                     >
                       <Icon
-                        className={`w-4 h-4 ${isActive ? 'text-violet-500' : ''}`}
+                        className={`w-4 h-4 ${isActive ? 'text-[var(--accent-primary)]' : ''}`}
                       />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p
-                        className={`text-sm font-medium ${isActive ? 'text-violet-500' : ''}`}
+                        className={`text-sm font-medium ${isActive ? 'text-[var(--accent-primary)]' : ''}`}
                       >
                         {tab.label}
                       </p>
@@ -516,7 +516,7 @@ export default function OperatorSettingsPage() {
                       </p>
                     </div>
                     <ChevronRight
-                      className={`w-4 h-4 flex-shrink-0 transition-transform ${isActive ? 'text-violet-500' : 'opacity-0'}`}
+                      className={`w-4 h-4 flex-shrink-0 transition-transform ${isActive ? 'text-[var(--accent-primary)]' : 'opacity-0'}`}
                     />
                   </button>
                 );
@@ -549,7 +549,7 @@ export default function OperatorSettingsPage() {
                           type="text"
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
-                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
+                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
                           placeholder="Ismingizni kiriting"
                         />
                       </div>
@@ -564,7 +564,7 @@ export default function OperatorSettingsPage() {
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
+                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
                           placeholder="email@example.com"
                         />
                       </div>
@@ -579,7 +579,7 @@ export default function OperatorSettingsPage() {
                           type="tel"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
+                          className="w-full pl-11 pr-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
                           placeholder="+998 90 123 45 67"
                         />
                       </div>
@@ -589,7 +589,7 @@ export default function OperatorSettingsPage() {
                   {/* Notification Preferences */}
                   <div className="pt-4 border-t border-[var(--border-primary)]">
                     <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-4 flex items-center gap-2">
-                      <Bell className="w-4 h-4 text-violet-500" />
+                      <Bell className="w-4 h-4 text-[var(--accent-primary)]" />
                       Bildirishnoma sozlamalari
                     </h3>
                     <div className="space-y-3">
@@ -627,7 +627,7 @@ export default function OperatorSettingsPage() {
                           </div>
                           <button
                             onClick={() => item.setter(!item.state)}
-                            className={`relative w-11 h-6 rounded-full transition-colors ${item.state ? 'bg-violet-500' : 'bg-slate-400'}`}
+                            className={`relative w-11 h-6 rounded-full transition-colors ${item.state ? 'bg-[var(--accent-muted)]' : 'bg-[var(--bg-elevated)]'}`}
                           >
                             <div
                               className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${item.state ? 'left-[22px]' : 'left-0.5'}`}
@@ -652,7 +652,7 @@ export default function OperatorSettingsPage() {
                     <Button
                       onClick={handleSaveProfile}
                       disabled={isSavingProfile}
-                      className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-lg shadow-violet-500/20"
+                      className="bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white shadow-lg "
                     >
                       <Save className="w-4 h-4 mr-2" />
                       {isSavingProfile ? 'Saqlanmoqda...' : 'Saqlash'}
@@ -684,16 +684,16 @@ export default function OperatorSettingsPage() {
                         onClick={() => setTheme('light')}
                         className={`relative p-5 rounded-2xl border-2 transition group ${
                           theme === 'light'
-                            ? 'border-violet-500 bg-violet-500/5 shadow-lg shadow-violet-500/10'
-                            : 'border-[var(--border-primary)] hover:border-violet-500/30 hover:bg-[var(--bg-primary)]'
+                            ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-muted)] shadow-lg '
+                            : 'border-[var(--border-primary)] hover:border-[var(--accent-primary)]/40 hover:bg-[var(--bg-primary)]'
                         }`}
                       >
                         {theme === 'light' && (
-                          <div className="absolute top-3 right-3 w-6 h-6 rounded-full bg-violet-500 flex items-center justify-center">
+                          <div className="absolute top-3 right-3 w-6 h-6 rounded-full bg-[var(--accent-muted)] flex items-center justify-center">
                             <Check className="w-3.5 h-3.5 text-white" />
                           </div>
                         )}
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center mb-3 shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[var(--warning)] to-[var(--warning)] flex items-center justify-center mb-3 shadow-lg  group-hover:scale-105 transition-transform">
                           <Sun className="w-6 h-6 text-white" />
                         </div>
                         <p className="text-sm font-bold text-[var(--text-primary)]">
@@ -707,16 +707,16 @@ export default function OperatorSettingsPage() {
                         onClick={() => setTheme('dark')}
                         className={`relative p-5 rounded-2xl border-2 transition group ${
                           theme === 'dark'
-                            ? 'border-violet-500 bg-violet-500/5 shadow-lg shadow-violet-500/10'
-                            : 'border-[var(--border-primary)] hover:border-violet-500/30 hover:bg-[var(--bg-primary)]'
+                            ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-muted)] shadow-lg '
+                            : 'border-[var(--border-primary)] hover:border-[var(--accent-primary)]/40 hover:bg-[var(--bg-primary)]'
                         }`}
                       >
                         {theme === 'dark' && (
-                          <div className="absolute top-3 right-3 w-6 h-6 rounded-full bg-violet-500 flex items-center justify-center">
+                          <div className="absolute top-3 right-3 w-6 h-6 rounded-full bg-[var(--accent-muted)] flex items-center justify-center">
                             <Check className="w-3.5 h-3.5 text-white" />
                           </div>
                         )}
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mb-3 shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center mb-3 shadow-lg  group-hover:scale-105 transition-transform">
                           <Moon className="w-6 h-6 text-white" />
                         </div>
                         <p className="text-sm font-bold text-[var(--text-primary)]">
@@ -734,7 +734,7 @@ export default function OperatorSettingsPage() {
                     <label className="block text-sm font-semibold text-[var(--text-primary)] mb-3">
                       Til
                     </label>
-                    <select className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition">
+                    <select className="w-full px-4 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition">
                       <option value="uz">O&#39;zbek</option>
                       <option value="ru">Русский</option>
                       <option value="en">English</option>
@@ -762,8 +762,8 @@ export default function OperatorSettingsPage() {
                           onClick={() => setAutoLogoutMinutes(opt.value)}
                           className={`py-2.5 rounded-xl text-xs font-medium transition ${
                             autoLogoutMinutes === opt.value
-                              ? 'bg-gradient-to-r from-violet-500 to-purple-500 text-white shadow-lg shadow-violet-500/20'
-                              : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border border-[var(--border-primary)] hover:border-violet-500/30'
+                              ? 'bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white shadow-lg '
+                              : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border border-[var(--border-primary)] hover:border-[var(--accent-primary)]/40'
                           }`}
                         >
                           {opt.label}
@@ -790,7 +790,7 @@ export default function OperatorSettingsPage() {
                   {/* Password Change */}
                   <div>
                     <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-4 flex items-center gap-2">
-                      <Key className="w-4 h-4 text-violet-500" />
+                      <Key className="w-4 h-4 text-[var(--accent-primary)]" />
                       Parolni o&#39;zgartirish
                     </h3>
                     <div className="space-y-4">
@@ -804,7 +804,7 @@ export default function OperatorSettingsPage() {
                             type={showCurrentPassword ? 'text' : 'password'}
                             value={currentPassword}
                             onChange={(e) => setCurrentPassword(e.target.value)}
-                            className="w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
+                            className="w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
                             placeholder="Joriy parolingiz"
                           />
                           <button
@@ -832,7 +832,7 @@ export default function OperatorSettingsPage() {
                             type={showNewPassword ? 'text' : 'password'}
                             value={newPassword}
                             onChange={(e) => setNewPassword(e.target.value)}
-                            className="w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:border-violet-500 transition"
+                            className="w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 transition"
                             placeholder="Yangi parol (kamida 8 ta belgi)"
                           />
                           <button
@@ -858,7 +858,7 @@ export default function OperatorSettingsPage() {
                               ))}
                             </div>
                             <p
-                              className={`text-xs font-medium ${passwordStrength.level === 1 ? 'text-red-500' : passwordStrength.level === 2 ? 'text-yellow-500' : 'text-green-500'}`}
+                              className={`text-xs font-medium ${passwordStrength.level === 1 ? 'text-[var(--econ-negative)]' : passwordStrength.level === 2 ? 'text-[var(--warning)]' : 'text-[var(--econ-positive)]'}`}
                             >
                               {passwordStrength.label}
                             </p>
@@ -875,13 +875,13 @@ export default function OperatorSettingsPage() {
                             type={showConfirmPassword ? 'text' : 'password'}
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
-                            className={`w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/50 transition ${
+                            className={`w-full pl-11 pr-11 py-3 bg-[var(--bg-primary)] border rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40 transition ${
                               confirmPassword && confirmPassword !== newPassword
-                                ? 'border-red-500 focus:border-red-500'
+                                ? 'border-[var(--error)]/40 focus:border-[var(--error)]/40'
                                 : confirmPassword &&
                                     confirmPassword === newPassword
-                                  ? 'border-green-500 focus:border-green-500'
-                                  : 'border-[var(--border-primary)] focus:border-violet-500'
+                                  ? 'border-[var(--success)]/40 focus:border-[var(--success)]/40'
+                                  : 'border-[var(--border-primary)] focus:border-[var(--accent-primary)]/40'
                             }`}
                             placeholder="Yangi parolni takrorlang"
                           />
@@ -900,7 +900,7 @@ export default function OperatorSettingsPage() {
                           </button>
                         </div>
                         {confirmPassword && confirmPassword !== newPassword && (
-                          <p className="text-xs text-red-500 mt-1 flex items-center gap-1">
+                          <p className="text-xs text-[var(--econ-negative)] mt-1 flex items-center gap-1">
                             <AlertTriangle className="w-3 h-3" />
                             Parollar mos kelmadi
                           </p>
@@ -915,7 +915,7 @@ export default function OperatorSettingsPage() {
                           !confirmPassword ||
                           newPassword !== confirmPassword
                         }
-                        className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white shadow-lg shadow-violet-500/20"
+                        className="bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white shadow-lg "
                       >
                         <Lock className="w-4 h-4 mr-2" />
                         {isChangingPassword
@@ -928,16 +928,16 @@ export default function OperatorSettingsPage() {
                   {/* 2FA */}
                   <div className="pt-6 border-t border-[var(--border-primary)]">
                     <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-4 flex items-center gap-2">
-                      <Shield className="w-4 h-4 text-violet-500" />
+                      <Shield className="w-4 h-4 text-[var(--accent-primary)]" />
                       Ikki bosqichli autentifikatsiya
                     </h3>
                     <div className="flex items-center justify-between p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-primary)]">
                       <div className="flex items-center gap-3">
                         <div
-                          className={`w-10 h-10 rounded-xl flex items-center justify-center ${twoFactorEnabled ? 'bg-green-500/10 ring-1 ring-green-500/20' : 'bg-slate-500/10 ring-1 ring-slate-500/20'}`}
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center ${twoFactorEnabled ? 'bg-[var(--success-soft)] ring-1 ring-[var(--success)]/40' : 'bg-[var(--bg-surface)] ring-1 ring-slate-500/20'}`}
                         >
                           <Shield
-                            className={`w-5 h-5 ${twoFactorEnabled ? 'text-green-500' : 'text-slate-500'}`}
+                            className={`w-5 h-5 ${twoFactorEnabled ? 'text-[var(--econ-positive)]' : 'text-[var(--text-secondary)]'}`}
                           />
                         </div>
                         <div>
@@ -953,8 +953,8 @@ export default function OperatorSettingsPage() {
                         onClick={() => setTwoFactorEnabled(!twoFactorEnabled)}
                         className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
                           twoFactorEnabled
-                            ? 'bg-red-500/10 text-red-500 hover:bg-red-500/20 ring-1 ring-red-500/20'
-                            : 'bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-lg shadow-violet-500/20 hover:from-violet-700 hover:to-purple-700'
+                            ? 'bg-[var(--error-soft)] text-[var(--econ-negative)] hover:bg-[var(--error-soft)] ring-1 ring-[var(--error)]/40'
+                            : 'bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white shadow-lg  hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)]'
                         }`}
                       >
                         {twoFactorEnabled ? "O'chirish" : 'Yoqish'}
@@ -981,7 +981,7 @@ export default function OperatorSettingsPage() {
                 <div className="p-6 space-y-4">
                   {isLoadingSessions ? (
                     <div className="flex items-center justify-center py-12">
-                      <div className="w-8 h-8 border-3 border-violet-500 border-t-transparent rounded-full animate-spin" />
+                      <div className="w-8 h-8 border-3 border-[var(--accent-primary)]/40 border-t-transparent rounded-full animate-spin" />
                     </div>
                   ) : sessions.length === 0 ? (
                     <div className="text-center py-12">
@@ -997,22 +997,22 @@ export default function OperatorSettingsPage() {
                           key={session.id}
                           className={`p-4 rounded-xl border transition ${
                             idx === 0
-                              ? 'border-violet-500/30 bg-violet-500/5 ring-1 ring-violet-500/10'
+                              ? 'border-[var(--accent-primary)]/40 bg-[var(--accent-muted)] ring-1 ring-[var(--accent-primary)]/40'
                               : 'border-[var(--border-primary)] hover:border-[var(--border-hover)] hover:shadow-md'
                           }`}
                         >
                           <div className="flex items-start justify-between">
                             <div className="flex gap-3">
                               <div
-                                className={`w-10 h-10 rounded-xl flex items-center justify-center ${idx === 0 ? 'bg-violet-500/15 ring-1 ring-violet-500/20' : 'bg-[var(--bg-primary)] ring-1 ring-[var(--border-primary)]'}`}
+                                className={`w-10 h-10 rounded-xl flex items-center justify-center ${idx === 0 ? 'bg-[var(--accent-muted)] ring-1 ring-[var(--accent-primary)]/40' : 'bg-[var(--bg-primary)] ring-1 ring-[var(--border-primary)]'}`}
                               >
                                 {session.device === 'Telefon' ? (
                                   <Smartphone
-                                    className={`w-5 h-5 ${idx === 0 ? 'text-violet-500' : 'text-[var(--text-dim)]'}`}
+                                    className={`w-5 h-5 ${idx === 0 ? 'text-[var(--accent-primary)]' : 'text-[var(--text-dim)]'}`}
                                   />
                                 ) : (
                                   <Monitor
-                                    className={`w-5 h-5 ${idx === 0 ? 'text-violet-500' : 'text-[var(--text-dim)]'}`}
+                                    className={`w-5 h-5 ${idx === 0 ? 'text-[var(--accent-primary)]' : 'text-[var(--text-dim)]'}`}
                                   />
                                 )}
                               </div>
@@ -1022,7 +1022,7 @@ export default function OperatorSettingsPage() {
                                     {session.os || session.device}
                                   </p>
                                   {idx === 0 && (
-                                    <span className="px-2 py-0.5 text-[10px] font-bold bg-gradient-to-r from-violet-500/10 to-purple-500/10 text-violet-500 rounded-full ring-1 ring-violet-500/20">
+                                    <span className="px-2 py-0.5 text-[10px] font-bold bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-[var(--accent-primary)] rounded-full ring-1 ring-[var(--accent-primary)]/40">
                                       Joriy
                                     </span>
                                   )}
@@ -1045,7 +1045,7 @@ export default function OperatorSettingsPage() {
                             {idx !== 0 && (
                               <button
                                 onClick={() => handleLogoutSession(session.id)}
-                                className="p-2 rounded-xl text-red-500 hover:bg-red-500/10 transition-colors ring-1 ring-transparent hover:ring-red-500/20"
+                                className="p-2 rounded-xl text-[var(--econ-negative)] hover:bg-[var(--error-soft)] transition-colors ring-1 ring-transparent hover:ring-[var(--error)]/40"
                                 title="Sessiyani tugatish"
                               >
                                 <LogOut className="w-4 h-4" />
@@ -1061,7 +1061,7 @@ export default function OperatorSettingsPage() {
                     <div className="pt-4 border-t border-[var(--border-primary)]">
                       <button
                         onClick={handleLogoutAllSessions}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-red-500 bg-red-500/5 hover:bg-red-500/10 transition-colors ring-1 ring-red-500/20"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-[var(--econ-negative)] bg-[var(--error-soft)] hover:bg-[var(--error-soft)] transition-colors ring-1 ring-[var(--error)]/40"
                       >
                         <LogOut className="w-4 h-4" />
                         Barcha sessiyalarni tugatish
@@ -1077,7 +1077,7 @@ export default function OperatorSettingsPage() {
               <div>
                 <div className="p-6 border-b border-[var(--border-primary)]">
                   <h2 className="text-lg font-bold text-[var(--text-primary)] flex items-center gap-2">
-                    <Wallet className="w-5 h-5 text-violet-500" />
+                    <Wallet className="w-5 h-5 text-[var(--accent-primary)]" />
                     Oylik maosh
                   </h2>
                   <p className="text-sm text-[var(--text-secondary)] mt-1">
@@ -1088,8 +1088,8 @@ export default function OperatorSettingsPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="p-5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-primary)]">
                       <div className="flex items-center gap-2 mb-3">
-                        <div className="p-2 rounded-lg bg-violet-500/10">
-                          <DollarSign className="w-5 h-5 text-violet-500" />
+                        <div className="p-2 rounded-lg bg-[var(--accent-muted)]">
+                          <DollarSign className="w-5 h-5 text-[var(--accent-primary)]" />
                         </div>
                         <span className="text-sm font-medium text-[var(--text-secondary)]">
                           Fiksa maosh
@@ -1104,8 +1104,8 @@ export default function OperatorSettingsPage() {
                     </div>
                     <div className="p-5 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-primary)]">
                       <div className="flex items-center gap-2 mb-3">
-                        <div className="p-2 rounded-lg bg-orange-500/10">
-                          <TrendingUp className="w-5 h-5 text-orange-500" />
+                        <div className="p-2 rounded-lg bg-[var(--warning-soft)]">
+                          <TrendingUp className="w-5 h-5 text-[var(--warning)]" />
                         </div>
                         <div>
                           <span className="text-sm font-medium text-[var(--text-secondary)]">
@@ -1126,19 +1126,19 @@ export default function OperatorSettingsPage() {
                         <button
                           type="button"
                           onClick={() => handleShowSuccessLeads()}
-                          className="inline-flex items-center gap-1 hover:underline cursor-pointer transition-colors hover:text-green-500"
+                          className="inline-flex items-center gap-1 hover:underline cursor-pointer transition-colors hover:text-[var(--econ-positive)]"
                         >
                           Muvaffaqiyatli lidlar:{' '}
-                          <span className="font-bold text-green-500">
+                          <span className="font-bold text-[var(--econ-positive)]">
                             {successLeads}
                           </span>
-                          <ExternalLink className="w-3 h-3 text-green-500" />
+                          <ExternalLink className="w-3 h-3 text-[var(--econ-positive)]" />
                         </button>
                         {bonusPerLead > 0 && successLeads > 0 && (
                           <>
                             {' '}
                             ={' '}
-                            <span className="font-bold text-orange-500">
+                            <span className="font-bold text-[var(--warning)]">
                               {(bonusPerLead * successLeads).toLocaleString(
                                 'uz-UZ',
                               )}{' '}
@@ -1148,10 +1148,10 @@ export default function OperatorSettingsPage() {
                         )}
                       </p>
                     </div>
-                    <div className="p-5 rounded-xl bg-gradient-to-br from-green-500/10 to-emerald-500/5 border border-green-500/20">
+                    <div className="p-5 rounded-xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] border border-[var(--success)]/40">
                       <div className="flex items-center gap-2 mb-3">
-                        <div className="p-2 rounded-lg bg-green-500/10">
-                          <Award className="w-5 h-5 text-green-500" />
+                        <div className="p-2 rounded-lg bg-[var(--success-soft)]">
+                          <Award className="w-5 h-5 text-[var(--econ-positive)]" />
                         </div>
                         <span className="text-sm font-medium text-[var(--text-secondary)]">
                           Jami oylik
@@ -1160,9 +1160,9 @@ export default function OperatorSettingsPage() {
                           ({['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'][new Date().getMonth()]})
                         </span>
                       </div>
-                      <p className="text-2xl font-bold text-green-500 tabular-nums">
+                      <p className="text-2xl font-bold text-[var(--econ-positive)] tabular-nums">
                         {totalSalary.toLocaleString('uz-UZ')}
-                        <span className="text-sm text-green-500/70 font-normal ml-1">
+                        <span className="text-sm text-[var(--econ-positive)] font-normal ml-1">
                           so&#39;m
                         </span>
                       </p>
@@ -1187,8 +1187,8 @@ export default function OperatorSettingsPage() {
                             className="flex items-center justify-between p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-primary)]"
                           >
                             <div className="flex items-center gap-3">
-                              <div className="p-2 rounded-lg bg-orange-500/10">
-                                <TrendingUp className="w-4 h-4 text-orange-500" />
+                              <div className="p-2 rounded-lg bg-[var(--warning-soft)]">
+                                <TrendingUp className="w-4 h-4 text-[var(--warning)]" />
                               </div>
                               <div>
                                 <p className="text-sm font-medium text-[var(--text-primary)]">
@@ -1198,19 +1198,19 @@ export default function OperatorSettingsPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleShowSuccessLeads(m.dateFrom, m.dateTo, m.label)}
-                                    className="inline-flex items-center gap-1 hover:underline cursor-pointer transition-colors hover:text-green-500"
+                                    className="inline-flex items-center gap-1 hover:underline cursor-pointer transition-colors hover:text-[var(--econ-positive)]"
                                   >
                                     Muvaffaqiyatli lidlar:{' '}
-                                    <span className="font-bold text-green-500">{m.count}</span>
-                                    <ExternalLink className="w-3 h-3 text-green-500" />
+                                    <span className="font-bold text-[var(--econ-positive)]">{m.count}</span>
+                                    <ExternalLink className="w-3 h-3 text-[var(--econ-positive)]" />
                                   </button>
                                 </p>
                               </div>
                             </div>
                             <div className="text-right">
-                              <p className="text-lg font-bold text-green-500 tabular-nums">
+                              <p className="text-lg font-bold text-[var(--econ-positive)] tabular-nums">
                                 {m.total.toLocaleString('uz-UZ')}
-                                <span className="text-[10px] text-green-500/70 font-normal ml-1">so&#39;m</span>
+                                <span className="text-[10px] text-[var(--econ-positive)] font-normal ml-1">so&#39;m</span>
                               </p>
                               <p className="text-[10px] text-[var(--text-dim)]">
                                 {m.salary.toLocaleString('uz-UZ')} + {m.count} × {m.bonusPerLead.toLocaleString('uz-UZ')}
@@ -1255,7 +1255,7 @@ export default function OperatorSettingsPage() {
             <div className="overflow-y-auto flex-1 p-3">
               {isLoadingLeads ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 text-green-500 animate-spin" />
+                  <Loader2 className="w-8 h-8 text-[var(--econ-positive)] animate-spin" />
                 </div>
               ) : successLeadsList.length === 0 ? (
                 <div className="text-center py-12">
@@ -1284,7 +1284,7 @@ export default function OperatorSettingsPage() {
                             {lead.phone && (
                               <p className="text-xs text-[var(--text-dim)]">{lead.phone}</p>
                             )}
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-green-500/10 text-green-500">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--success-soft)] text-[var(--econ-positive)]">
                               {lead.status === 'success_by_operator' ? 'Operator muvaffaqiyat'
                                 : lead.status === 'assigned_to_admin' ? 'Adminga tayinlangan'
                                 : lead.status === 'in_progress' ? 'Jarayonda'

@@ -144,7 +144,7 @@ export function NewLeadModal({
   };
 
   const inputClass =
-    'w-full px-3.5 py-2.5 rounded-xl text-sm transition duration-200 outline-none bg-[var(--bg-surface)] border border-[var(--border-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20';
+    'w-full px-3.5 py-2.5 rounded-xl text-sm transition duration-200 outline-none bg-[var(--bg-surface)] border border-[var(--border-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-dim)] focus:border-[var(--accent-primary)]/40 focus:ring-2 focus:ring-[var(--accent-primary)]/40';
 
   return (
     <Dialog open={isOpen} onClose={onClose} className="relative z-[9999]">
@@ -165,10 +165,10 @@ export function NewLeadModal({
             {/* Success overlay */}
             {success && (
               <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[var(--bg-modal)] rounded-2xl">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mb-3 animate-[bounceIn_0.5s_ease-out]">
-                  <CheckCircle className="w-8 h-8 text-emerald-400" />
+                <div className="w-16 h-16 rounded-full bg-[var(--success-soft)] flex items-center justify-center mb-3 animate-[bounceIn_0.5s_ease-out]">
+                  <CheckCircle className="w-8 h-8 text-[var(--econ-positive)]" />
                 </div>
-                <p className="text-lg font-semibold text-emerald-400">
+                <p className="text-lg font-semibold text-[var(--econ-positive)]">
                   Lead muvaffaqiyatli yaratildi!
                 </p>
               </div>
@@ -176,10 +176,10 @@ export function NewLeadModal({
 
             {/* Header */}
             <div className="relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-indigo-500/5 to-purple-500/5" />
+              <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent-primary)] via-[var(--accent-primary)] to-[var(--accent-primary)]" />
               <div className="relative px-6 pt-5 pb-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-500/25">
+                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg ">
                     <UserPlus className="w-5 h-5 text-white" />
                   </div>
                   <div>
@@ -209,7 +209,7 @@ export function NewLeadModal({
             {/* Form */}
             <form onSubmit={handleSubmit} className="px-6 pb-6 pt-2">
               {error && (
-                <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+                <div className="mb-4 p-3 rounded-xl bg-[var(--error-soft)] border border-[var(--error)]/40 text-[var(--econ-negative)] text-sm">
                   {error}
                 </div>
               )}
@@ -219,7 +219,7 @@ export function NewLeadModal({
                 <div>
                   <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 flex items-center gap-1.5">
                     <User className="w-3 h-3" />
-                    Ism <span className="text-red-400">*</span>
+                    Ism <span className="text-[var(--econ-negative)]">*</span>
                   </label>
                   <input
                     ref={firstNameRef}
@@ -235,7 +235,7 @@ export function NewLeadModal({
                 <div>
                   <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 flex items-center gap-1.5">
                     <User className="w-3 h-3" />
-                    Familiya <span className="text-red-400">*</span>
+                    Familiya <span className="text-[var(--econ-negative)]">*</span>
                   </label>
                   <input
                     type="text"
@@ -268,7 +268,7 @@ export function NewLeadModal({
                 <div>
                   <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 flex items-center gap-1.5">
                     <Phone className="w-3 h-3" />
-                    Telefon <span className="text-red-400">*</span>
+                    Telefon <span className="text-[var(--econ-negative)]">*</span>
                   </label>
                   <input
                     type="tel"
@@ -388,7 +388,7 @@ export function NewLeadModal({
                 <button
                   type="submit"
                   disabled={isSubmitting || success}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-blue-500/20 transition"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] disabled:opacity-50 disabled:cursor-not-allowed shadow-lg  transition"
                 >
                   {isSubmitting ? (
                     <>

@@ -262,7 +262,7 @@ export function VoicePlayer({
         {state === 'loading' ? (
           <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
         ) : state === 'error' ? (
-          <span className="text-red-300 text-[9px] font-bold" title="Yozuv topilmadi yoki yuklab bo'lmadi">!</span>
+          <span className="text-[var(--econ-negative)] text-[9px] font-bold" title="Yozuv topilmadi yoki yuklab bo'lmadi">!</span>
         ) : isPlaying ? (
           <Pause className="w-4 h-4 text-white fill-white" />
         ) : (
@@ -298,7 +298,7 @@ export function VoicePlayer({
         <div className="flex items-center justify-between mt-1">
           <span className="text-[10px] text-white/70 font-mono">
             {state === 'error' ? (
-              <span className="text-red-300">Yozuv topilmadi</span>
+              <span className="text-[var(--econ-negative)]">Yozuv topilmadi</span>
             ) : (
               <>
                 {formatDur(displayDur)}

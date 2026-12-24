@@ -103,12 +103,12 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
           })}
           <defs>
             <radialGradient id="sunGrad" cx="0.35" cy="0.35" r="0.65">
-              <stop offset="0%" stopColor="#55D4F6" />
-              <stop offset="100%" stopColor="#8FA1B3" />
+              <stop offset="0%" stopColor="var(--accent-primary-hover)" />
+              <stop offset="100%" stopColor="var(--text-muted)" />
             </radialGradient>
             <linearGradient id="sunRayGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#8FA1B3" />
-              <stop offset="100%" stopColor="#8FA1B3" />
+              <stop offset="0%" stopColor="var(--text-muted)" />
+              <stop offset="100%" stopColor="var(--text-muted)" />
             </linearGradient>
           </defs>
         </svg>
@@ -117,7 +117,7 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
     case 'cloudy':
       return (
         <svg width={s} height={s} viewBox="0 0 64 64" fill="none">
-          <circle cx="44" cy="20" r="8" fill="#8FA1B3" opacity="0.8">
+          <circle cx="44" cy="20" r="8" fill="var(--text-muted)" opacity="0.8">
             <animate
               attributeName="opacity"
               values="0.6;0.9;0.6"
@@ -191,8 +191,8 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
               <stop offset="100%" stopColor="#6B7681" />
             </linearGradient>
             <linearGradient id="rainDrop" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#55D4F6" />
-              <stop offset="100%" stopColor="#22C4EE" />
+              <stop offset="0%" stopColor="var(--accent-primary-hover)" />
+              <stop offset="100%" stopColor="var(--accent-primary)" />
             </linearGradient>
           </defs>
         </svg>
@@ -212,7 +212,7 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
               y={52}
               textAnchor="middle"
               fontSize="10"
-              fill="#22C4EE"
+              fill="var(--accent-primary)"
             >
               <animate
                 attributeName="y"
@@ -247,8 +247,8 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
           />
           <path
             d="M30 36 L26 46 L32 44 L28 56 L38 42 L32 44 L36 36Z"
-            fill="#8FA1B3"
-            stroke="#8FA1B3"
+            fill="var(--text-muted)"
+            stroke="var(--text-muted)"
             strokeWidth="0.5"
           >
             <animate
@@ -275,7 +275,7 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
             fill="url(#drizzleCloudGrad)"
           />
           {[24, 34].map((x, i) => (
-            <circle key={i} cx={x} cy={46} r="1.5" fill="#22C4EE">
+            <circle key={i} cx={x} cy={46} r="1.5" fill="var(--accent-primary)">
               <animate
                 attributeName="cy"
                 values="44;52;44"
@@ -334,7 +334,7 @@ const WeatherIcon = ({ type, size = 32 }: { type: string; size?: number }) => {
     default:
       return (
         <svg width={s} height={s} viewBox="0 0 64 64" fill="none">
-          <circle cx="32" cy="32" r="14" fill="#8FA1B3" />
+          <circle cx="32" cy="32" r="14" fill="var(--text-muted)" />
         </svg>
       );
   }

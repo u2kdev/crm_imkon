@@ -158,7 +158,7 @@ function FlagImage({
         className={`bg-[#EFFBFF] flex items-center justify-center rounded ${className}`}
       >
         <svg
-          className="w-4 h-4 text-[#0A7C9F]/40"
+          className="w-4 h-4 text-[var(--accent-solid)]/40"
           fill="none"
           stroke="currentColor"
           strokeWidth={1.5}
@@ -196,13 +196,13 @@ function PageHeader({ step, vacancy }: { step: number; vacancy?: any }) {
         {/* Davlat nomi + bayroq — logo ostida, markazda */}
         {vacancy?.country && (
           <div className="flex justify-center mb-4">
-            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#EFFBFF] to-[#F2FBFE] px-4 py-2 rounded-full border border-[#0A7C9F]/10 shadow-sm">
+            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#EFFBFF] to-[#F2FBFE] px-4 py-2 rounded-full border border-[var(--accent-solid)]/10 shadow-sm">
               <FlagImage
                 src={getFlagUrl(vacancy.country, vacancy.countryCode)}
                 alt={vacancy.country}
                 className="w-6 h-4 rounded-sm object-cover shadow-sm"
               />
-              <span className="text-sm font-semibold text-[#0A7C9F]">
+              <span className="text-sm font-semibold text-[var(--accent-solid)]">
                 {vacancy.country}
               </span>
             </div>
@@ -217,7 +217,7 @@ function PageHeader({ step, vacancy }: { step: number; vacancy?: any }) {
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition duration-300 ${
                     step >= s.num
-                      ? 'bg-[#0A7C9F] text-white shadow-md shadow-[#0A7C9F]/30'
+                      ? 'bg-[var(--accent-solid)] text-white shadow-md shadow-[var(--accent-solid)]/30'
                       : 'bg-[#F3F5F6] text-[#98A2AB]'
                   }`}
                 >
@@ -240,14 +240,14 @@ function PageHeader({ step, vacancy }: { step: number; vacancy?: any }) {
                   )}
                 </div>
                 <span
-                  className={`text-[10px] mt-1.5 font-medium transition-colors ${step >= s.num ? 'text-[#0A7C9F]' : 'text-[#98A2AB]'}`}
+                  className={`text-[10px] mt-1.5 font-medium transition-colors ${step >= s.num ? 'text-[var(--accent-solid)]' : 'text-[#98A2AB]'}`}
                 >
                   {s.label}
                 </span>
               </div>
               {i < stepLabels.length - 1 && (
                 <div
-                  className={`h-0.5 flex-1 mx-2 rounded-full transition-colors duration-500 ${step > s.num ? 'bg-[#0A7C9F]' : 'bg-[#E7EBEE]'}`}
+                  className={`h-0.5 flex-1 mx-2 rounded-full transition-colors duration-500 ${step > s.num ? 'bg-[var(--accent-solid)]' : 'bg-[#E7EBEE]'}`}
                 />
               )}
             </div>
@@ -531,9 +531,9 @@ export default function VacancyApplyPage() {
           className="h-14 w-auto opacity-90 mb-6"
         />
         <div className="flex items-center gap-1.5">
-          <div className="w-2 h-2 bg-[#0A7C9F] rounded-full animate-bounce [animation-delay:0ms]" />
-          <div className="w-2 h-2 bg-[#0A7C9F] rounded-full animate-bounce [animation-delay:150ms]" />
-          <div className="w-2 h-2 bg-[#0A7C9F] rounded-full animate-bounce [animation-delay:300ms]" />
+          <div className="w-2 h-2 bg-[var(--accent-solid)] rounded-full animate-bounce [animation-delay:0ms]" />
+          <div className="w-2 h-2 bg-[var(--accent-solid)] rounded-full animate-bounce [animation-delay:150ms]" />
+          <div className="w-2 h-2 bg-[var(--accent-solid)] rounded-full animate-bounce [animation-delay:300ms]" />
         </div>
       </div>
     );
@@ -548,9 +548,9 @@ export default function VacancyApplyPage() {
           className="h-14 w-auto opacity-90 mb-8"
         />
         <div className="max-w-sm w-full text-center">
-          <div className="w-16 h-16 mx-auto mb-5 bg-red-50 rounded-2xl flex items-center justify-center">
+          <div className="w-16 h-16 mx-auto mb-5 bg-[var(--error-soft)] rounded-2xl flex items-center justify-center">
             <svg
-              className="w-8 h-8 text-red-400"
+              className="w-8 h-8 text-[var(--econ-negative)]"
               fill="none"
               stroke="currentColor"
               strokeWidth={1.5}
@@ -570,7 +570,7 @@ export default function VacancyApplyPage() {
           </p>
           <Link
             href="/apply"
-            className="inline-block w-full py-4 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-xl text-center hover:shadow-lg hover:shadow-[#0A7C9F]/25 transition active:scale-[0.98]"
+            className="inline-block w-full py-4 bg-gradient-to-r from-[var(--accent-solid)] to-[var(--accent-primary)] text-white font-semibold rounded-xl text-center hover:shadow-lg hover:shadow-[var(--accent-solid)]/25 transition active:scale-[0.98]"
           >
             Asosiy formaga o&apos;tish
           </Link>
@@ -588,9 +588,9 @@ export default function VacancyApplyPage() {
     };
     const platformColors: Record<string, string> = {
       Telegram: '#5A80A0',
-      Instagram: '#0A7C9F',
-      Facebook: '#0D9DC7',
-      WhatsApp: '#0A7C9F',
+      Instagram: 'var(--accent-solid)',
+      Facebook: 'var(--accent-primary)',
+      WhatsApp: 'var(--accent-solid)',
     };
     const icon = platformIcons[platformMismatch] || 'рџ”—';
     const color = platformColors[platformMismatch] || '#6B7681';
@@ -636,7 +636,7 @@ export default function VacancyApplyPage() {
           </div>
           <Link
             href="/apply"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#0A7C9F] hover:text-[#0A7C9F]/80 transition"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[var(--accent-solid)] hover:text-[var(--accent-solid)]/80 transition"
           >
             <svg
               className="w-4 h-4"
@@ -676,12 +676,12 @@ export default function VacancyApplyPage() {
           <div className="max-w-sm w-full text-center animate-fade-in">
             <div className="relative mb-8">
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-32 h-32 rounded-full border-4 border-[#0A7C9F]/10 animate-success-ring" />
+                <div className="w-32 h-32 rounded-full border-4 border-[var(--accent-solid)]/10 animate-success-ring" />
               </div>
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-28 h-28 rounded-full border-2 border-[#0A7C9F]/20" />
+                <div className="w-28 h-28 rounded-full border-2 border-[var(--accent-solid)]/20" />
               </div>
-              <div className="relative w-24 h-24 mx-auto bg-gradient-to-br from-[#0A7C9F] via-[#0D9DC7] to-[#0A7C9F] rounded-full flex items-center justify-center shadow-2xl shadow-[#0A7C9F]/40">
+              <div className="relative w-24 h-24 mx-auto bg-gradient-to-br from-[var(--accent-solid)] via-[var(--accent-primary)] to-[var(--accent-solid)] rounded-full flex items-center justify-center shadow-2xl shadow-[var(--accent-solid)]/40">
                 <svg
                   className="w-11 h-11 text-white drop-shadow-sm"
                   fill="none"
@@ -707,7 +707,7 @@ export default function VacancyApplyPage() {
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="w-full py-4 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-2xl hover:shadow-xl hover:shadow-[#0A7C9F]/30 transition-shadow active:scale-[0.98]"
+              className="w-full py-4 bg-gradient-to-r from-[var(--accent-solid)] to-[var(--accent-primary)] text-white font-semibold rounded-2xl hover:shadow-xl hover:shadow-[var(--accent-solid)]/30 transition-shadow active:scale-[0.98]"
             >
               Yangi ariza yuborish
             </button>
@@ -716,7 +716,7 @@ export default function VacancyApplyPage() {
         <p className="text-center text-[10px] text-[#C8D0D7] pb-4">
           Imkon Xususiy Bandlik Agentligi &copy; {new Date().getFullYear()}
         </p>
-        <div className="h-1.5 bg-gradient-to-r from-[#0A7C9F] via-[#0D9DC7] to-[#0A7C9F]" />
+        <div className="h-1.5 bg-gradient-to-r from-[var(--accent-solid)] via-[var(--accent-primary)] to-[var(--accent-solid)]" />
       </div>
     );
   }
@@ -735,7 +735,7 @@ export default function VacancyApplyPage() {
                     <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#0A7C9F]"
+                          className="w-4 h-4 text-[var(--accent-solid)]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -752,12 +752,12 @@ export default function VacancyApplyPage() {
                       placeholder="Ismingizni kiriting"
                       className={`w-full px-4 py-2.5 bg-[#F9FAFB] rounded-xl border ${
                         globalForm.formState.errors.firstName
-                          ? 'border-red-300 bg-red-50/50'
+                          ? 'border-[var(--error)]/40 bg-[var(--error-soft)]'
                           : 'border-[#E7EBEE]'
-                      } focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
+                      } focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
                     />
                     {globalForm.formState.errors.firstName && (
-                      <p className="text-red-500 text-xs mt-1">
+                      <p className="text-[var(--econ-negative)] text-xs mt-1">
                         {globalForm.formState.errors.firstName.message}
                       </p>
                     )}
@@ -768,7 +768,7 @@ export default function VacancyApplyPage() {
                     <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#0A7C9F]"
+                          className="w-4 h-4 text-[var(--accent-solid)]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -785,12 +785,12 @@ export default function VacancyApplyPage() {
                       placeholder="Familiyangizni kiriting"
                       className={`w-full px-4 py-2.5 bg-[#F9FAFB] rounded-xl border ${
                         globalForm.formState.errors.lastName
-                          ? 'border-red-300 bg-red-50/50'
+                          ? 'border-[var(--error)]/40 bg-[var(--error-soft)]'
                           : 'border-[#E7EBEE]'
-                      } focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
+                      } focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
                     />
                     {globalForm.formState.errors.lastName && (
-                      <p className="text-red-500 text-xs mt-1">
+                      <p className="text-[var(--econ-negative)] text-xs mt-1">
                         {globalForm.formState.errors.lastName.message}
                       </p>
                     )}
@@ -801,7 +801,7 @@ export default function VacancyApplyPage() {
                     <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#0A7C9F]"
+                          className="w-4 h-4 text-[var(--accent-solid)]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -826,15 +826,15 @@ export default function VacancyApplyPage() {
                         maxLength={10}
                         className={`w-full px-4 py-2.5 pr-14 bg-[#F9FAFB] rounded-xl border ${
                           globalForm.formState.errors.birthDate
-                            ? 'border-red-300 bg-red-50/50'
+                            ? 'border-[var(--error)]/40 bg-[var(--error-soft)]'
                             : 'border-[#E7EBEE]'
-                        } focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
+                        } focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
                       />
                       <button
                         type="button"
                         onClick={() => setShowCalendar(true)}
                         aria-label="Kalendardan tanlash"
-                        className="absolute right-2 w-10 h-10 bg-gradient-to-br from-[#0A7C9F] to-[#09627E] rounded-xl flex items-center justify-center hover:shadow-md transition-shadow"
+                        className="absolute right-2 w-10 h-10 bg-gradient-to-br from-[var(--accent-solid)] to-[#09627E] rounded-xl flex items-center justify-center hover:shadow-md transition-shadow"
                       >
                         <svg
                           className="w-5 h-5 text-white"
@@ -848,7 +848,7 @@ export default function VacancyApplyPage() {
                       </button>
                     </div>
                     {globalForm.formState.errors.birthDate && (
-                      <p className="text-red-500 text-xs mt-1">
+                      <p className="text-[var(--econ-negative)] text-xs mt-1">
                         {globalForm.formState.errors.birthDate.message}
                       </p>
                     )}
@@ -859,7 +859,7 @@ export default function VacancyApplyPage() {
                     <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#0A7C9F]"
+                          className="w-4 h-4 text-[var(--accent-solid)]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -873,9 +873,9 @@ export default function VacancyApplyPage() {
                     <div
                       className={`flex items-center px-4 py-2.5 bg-[#F9FAFB] rounded-xl border ${
                         globalForm.formState.errors.phone
-                          ? 'border-red-300 bg-red-50/50'
+                          ? 'border-[var(--error)]/40 bg-[var(--error-soft)]'
                           : 'border-[#E7EBEE]'
-                      } focus-within:border-[#0A7C9F] focus-within:ring-2 focus-within:ring-[#0A7C9F]/10 transition-[border-color,box-shadow] overflow-hidden`}
+                      } focus-within:border-[var(--accent-solid)] focus-within:ring-2 focus-within:ring-[var(--accent-solid)]/10 transition-[border-color,box-shadow] overflow-hidden`}
                     >
                       <img
                         src="/proxy/flags/w40/uz.png"
@@ -905,7 +905,7 @@ export default function VacancyApplyPage() {
                       />
                     </div>
                     {globalForm.formState.errors.phone && (
-                      <p className="text-red-500 text-xs mt-1">
+                      <p className="text-[var(--econ-negative)] text-xs mt-1">
                         {globalForm.formState.errors.phone.message}
                       </p>
                     )}
@@ -920,7 +920,7 @@ export default function VacancyApplyPage() {
                     <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#0A7C9F]"
+                          className="w-4 h-4 text-[var(--accent-solid)]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -937,12 +937,12 @@ export default function VacancyApplyPage() {
                       placeholder="Ismingizni kiriting"
                       className={`w-full px-4 py-2.5 bg-[#F9FAFB] rounded-xl border ${
                         form.formState.errors.firstName
-                          ? 'border-red-300 bg-red-50/50'
+                          ? 'border-[var(--error)]/40 bg-[var(--error-soft)]'
                           : 'border-[#E7EBEE]'
-                      } focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
+                      } focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
                     />
                     {form.formState.errors.firstName && (
-                      <p className="text-red-500 text-xs mt-1">
+                      <p className="text-[var(--econ-negative)] text-xs mt-1">
                         {form.formState.errors.firstName.message}
                       </p>
                     )}
@@ -953,7 +953,7 @@ export default function VacancyApplyPage() {
                     <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#0A7C9F]"
+                          className="w-4 h-4 text-[var(--accent-solid)]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -970,12 +970,12 @@ export default function VacancyApplyPage() {
                       placeholder="Familiyangizni kiriting"
                       className={`w-full px-4 py-2.5 bg-[#F9FAFB] rounded-xl border ${
                         form.formState.errors.lastName
-                          ? 'border-red-300 bg-red-50/50'
+                          ? 'border-[var(--error)]/40 bg-[var(--error-soft)]'
                           : 'border-[#E7EBEE]'
-                      } focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
+                      } focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
                     />
                     {form.formState.errors.lastName && (
-                      <p className="text-red-500 text-xs mt-1">
+                      <p className="text-[var(--econ-negative)] text-xs mt-1">
                         {form.formState.errors.lastName.message}
                       </p>
                     )}
@@ -986,7 +986,7 @@ export default function VacancyApplyPage() {
                     <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#0A7C9F]"
+                          className="w-4 h-4 text-[var(--accent-solid)]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -1011,15 +1011,15 @@ export default function VacancyApplyPage() {
                         maxLength={10}
                         className={`w-full px-4 py-2.5 pr-14 bg-[#F9FAFB] rounded-xl border ${
                           form.formState.errors.birthDate
-                            ? 'border-red-300 bg-red-50/50'
+                            ? 'border-[var(--error)]/40 bg-[var(--error-soft)]'
                             : 'border-[#E7EBEE]'
-                        } focus:border-[#0A7C9F] focus:ring-2 focus:ring-[#0A7C9F]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
+                        } focus:border-[var(--accent-solid)] focus:ring-2 focus:ring-[var(--accent-solid)]/10 outline-none text-base text-[#0C1014] placeholder:text-[#98A2AB] transition-[border-color,box-shadow]`}
                       />
                       <button
                         type="button"
                         onClick={() => setShowCalendar(true)}
                         aria-label="Kalendardan tanlash"
-                        className="absolute right-2 w-10 h-10 bg-gradient-to-br from-[#0A7C9F] to-[#09627E] rounded-xl flex items-center justify-center hover:shadow-md transition-shadow"
+                        className="absolute right-2 w-10 h-10 bg-gradient-to-br from-[var(--accent-solid)] to-[#09627E] rounded-xl flex items-center justify-center hover:shadow-md transition-shadow"
                       >
                         <svg
                           className="w-5 h-5 text-white"
@@ -1033,7 +1033,7 @@ export default function VacancyApplyPage() {
                       </button>
                     </div>
                     {form.formState.errors.birthDate && (
-                      <p className="text-red-500 text-xs mt-1">
+                      <p className="text-[var(--econ-negative)] text-xs mt-1">
                         {form.formState.errors.birthDate.message}
                       </p>
                     )}
@@ -1044,7 +1044,7 @@ export default function VacancyApplyPage() {
                     <label className="block text-sm font-medium text-[#3F4A54] mb-1.5">
                       <span className="flex items-center gap-2">
                         <svg
-                          className="w-4 h-4 text-[#0A7C9F]"
+                          className="w-4 h-4 text-[var(--accent-solid)]"
                           fill="none"
                           stroke="currentColor"
                           strokeWidth={2}
@@ -1058,9 +1058,9 @@ export default function VacancyApplyPage() {
                     <div
                       className={`flex items-center px-4 py-2.5 bg-[#F9FAFB] rounded-xl border ${
                         form.formState.errors.phone
-                          ? 'border-red-300 bg-red-50/50'
+                          ? 'border-[var(--error)]/40 bg-[var(--error-soft)]'
                           : 'border-[#E7EBEE]'
-                      } focus-within:border-[#0A7C9F] focus-within:ring-2 focus-within:ring-[#0A7C9F]/10 transition-[border-color,box-shadow] overflow-hidden`}
+                      } focus-within:border-[var(--accent-solid)] focus-within:ring-2 focus-within:ring-[var(--accent-solid)]/10 transition-[border-color,box-shadow] overflow-hidden`}
                     >
                       <img
                         src="/proxy/flags/w40/uz.png"
@@ -1088,7 +1088,7 @@ export default function VacancyApplyPage() {
                       />
                     </div>
                     {form.formState.errors.phone && (
-                      <p className="text-red-500 text-xs mt-1">
+                      <p className="text-[var(--econ-negative)] text-xs mt-1">
                         {form.formState.errors.phone.message}
                       </p>
                     )}
@@ -1104,7 +1104,7 @@ export default function VacancyApplyPage() {
                 {...(isGlobal
                   ? globalForm.register('agreeTerms')
                   : form.register('agreeTerms'))}
-                className="mt-0.5 w-5 h-5 rounded-md border-[#C8D0D7] text-[#0A7C9F] focus:ring-[#0A7C9F] focus:ring-offset-0 cursor-pointer accent-[#0A7C9F]"
+                className="mt-0.5 w-5 h-5 rounded-md border-[#C8D0D7] text-[var(--accent-solid)] focus:ring-[var(--accent-solid)] focus:ring-offset-0 cursor-pointer accent-[var(--accent-solid)]"
               />
               <span className="text-sm text-[#6B7681] group-hover:text-[#3F4A54] transition-colors leading-relaxed">
                 Men shaxsiy ma&apos;lumotlarimni qayta ishlashga rozilik
@@ -1112,12 +1112,12 @@ export default function VacancyApplyPage() {
               </span>
             </label>
             {isGlobal && globalForm.formState.errors.agreeTerms && (
-              <p className="text-xs text-red-500 mt-1 ml-1">
+              <p className="text-xs text-[var(--econ-negative)] mt-1 ml-1">
                 {globalForm.formState.errors.agreeTerms.message}
               </p>
             )}
             {!isGlobal && form.formState.errors.agreeTerms && (
-              <p className="text-xs text-red-500 mt-1 ml-1">
+              <p className="text-xs text-[var(--econ-negative)] mt-1 ml-1">
                 {form.formState.errors.agreeTerms.message}
               </p>
             )}
@@ -1126,7 +1126,7 @@ export default function VacancyApplyPage() {
             <button
               type="button"
               onClick={isGlobal ? goToStep2Global : goToStep2}
-              className="mt-4 w-full py-3.5 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-2xl hover:shadow-lg hover:shadow-[#0A7C9F]/25 transition active:scale-[0.98] flex items-center justify-center gap-2 text-[15px]"
+              className="mt-4 w-full py-3.5 bg-gradient-to-r from-[var(--accent-solid)] to-[var(--accent-primary)] text-white font-semibold rounded-2xl hover:shadow-lg hover:shadow-[var(--accent-solid)]/25 transition active:scale-[0.98] flex items-center justify-center gap-2 text-[15px]"
             >
               Davom etish
               <svg
@@ -1150,7 +1150,7 @@ export default function VacancyApplyPage() {
         <p className="text-center text-[10px] text-[#C8D0D7] pb-4">
           Imkon Xususiy Bandlik Agentligi &copy; {new Date().getFullYear()}
         </p>
-        <div className="h-1.5 bg-gradient-to-r from-[#0A7C9F] via-[#0D9DC7] to-[#0A7C9F]" />
+        <div className="h-1.5 bg-gradient-to-r from-[var(--accent-solid)] via-[var(--accent-primary)] to-[var(--accent-solid)]" />
 
         {/* Calendar Modal */}
         {showCalendar && (
@@ -1201,7 +1201,7 @@ export default function VacancyApplyPage() {
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 bg-[#F2FBFE] rounded-lg flex items-center justify-center">
                   <svg
-                    className="w-4 h-4 text-[#0A7C9F]"
+                    className="w-4 h-4 text-[var(--accent-solid)]"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={2}
@@ -1225,8 +1225,8 @@ export default function VacancyApplyPage() {
                       key={job.id}
                       className={`flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
                         selectedJobId === job.id
-                          ? 'border-[#0A7C9F] bg-[#F2FBFE]'
-                          : 'border-[#E7EBEE] bg-[#F9FAFB] hover:border-[#0A7C9F]/40'
+                          ? 'border-[var(--accent-solid)] bg-[#F2FBFE]'
+                          : 'border-[#E7EBEE] bg-[#F9FAFB] hover:border-[var(--accent-solid)]/40'
                       }`}
                     >
                       <input
@@ -1239,10 +1239,10 @@ export default function VacancyApplyPage() {
                           setSelectedJobTypeIds([]);
                           setAdminAnswers({});
                         }}
-                        className="accent-[#0A7C9F] w-4 h-4 flex-shrink-0"
+                        className="accent-[var(--accent-solid)] w-4 h-4 flex-shrink-0"
                       />
                       <span
-                        className={`text-sm font-medium ${selectedJobId === job.id ? 'text-[#0A7C9F]' : 'text-[#3F4A54]'}`}
+                        className={`text-sm font-medium ${selectedJobId === job.id ? 'text-[var(--accent-solid)]' : 'text-[#3F4A54]'}`}
                       >
                         {job.title}
                       </span>
@@ -1257,7 +1257,7 @@ export default function VacancyApplyPage() {
                 )}
               </div>
               {selectedJobError && (
-                <p className="text-red-500 text-xs mt-2">{selectedJobError}</p>
+                <p className="text-[var(--econ-negative)] text-xs mt-2">{selectedJobError}</p>
               )}
             </div>
           )}
@@ -1269,7 +1269,7 @@ export default function VacancyApplyPage() {
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 bg-[#F2FBFE] rounded-lg flex items-center justify-center">
                     <svg
-                      className="w-4 h-4 text-[#0A7C9F]"
+                      className="w-4 h-4 text-[var(--accent-solid)]"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth={2}
@@ -1305,10 +1305,10 @@ export default function VacancyApplyPage() {
                       key={jt.id}
                       className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition duration-200 ${
                         isChecked
-                          ? 'border-[#0A7C9F] bg-[#F2FBFE]'
+                          ? 'border-[var(--accent-solid)] bg-[#F2FBFE]'
                           : isDisabled
                             ? 'border-[#E7EBEE] bg-[#F9FAFB] opacity-50 cursor-not-allowed'
-                            : 'border-[#E7EBEE] bg-[#F9FAFB] hover:border-[#0A7C9F]/40'
+                            : 'border-[#E7EBEE] bg-[#F9FAFB] hover:border-[var(--accent-solid)]/40'
                       }`}
                     >
                       <input
@@ -1324,11 +1324,11 @@ export default function VacancyApplyPage() {
                             setSelectedJobTypeIds((prev) => [...prev, jt.id]);
                           }
                         }}
-                        className="accent-[#0A7C9F] w-4 h-4 flex-shrink-0 rounded"
+                        className="accent-[var(--accent-solid)] w-4 h-4 flex-shrink-0 rounded"
                       />
                       <span
                         className={`text-sm font-medium ${
-                          isChecked ? 'text-[#0A7C9F]' : 'text-[#3F4A54]'
+                          isChecked ? 'text-[var(--accent-solid)]' : 'text-[#3F4A54]'
                         }`}
                       >
                         {jt.title}
@@ -1351,7 +1351,7 @@ export default function VacancyApplyPage() {
               <div className="flex items-center gap-2 mb-4">
                 <div className="w-8 h-8 bg-[#EFFBFF] rounded-lg flex items-center justify-center">
                   <svg
-                    className="w-4 h-4 text-[#0A7C9F]"
+                    className="w-4 h-4 text-[var(--accent-solid)]"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={2}
@@ -1373,7 +1373,7 @@ export default function VacancyApplyPage() {
                   <div key={q.id}>
                     <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                       {q.question}{' '}
-                      {q.isRequired && <span className="text-red-400">*</span>}
+                      {q.isRequired && <span className="text-[var(--econ-negative)]">*</span>}
                     </label>
 
                     {q.fieldType === 'text' && (
@@ -1386,7 +1386,7 @@ export default function VacancyApplyPage() {
                           }))
                         }
                         placeholder={q.question}
-                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[var(--accent-solid)]/10 focus:border-[var(--accent-solid)] transition-[border-color,box-shadow]"
                       />
                     )}
 
@@ -1402,7 +1402,7 @@ export default function VacancyApplyPage() {
                           }))
                         }
                         placeholder={q.question}
-                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[var(--accent-solid)]/10 focus:border-[var(--accent-solid)] transition-[border-color,box-shadow]"
                       />
                     )}
 
@@ -1415,7 +1415,7 @@ export default function VacancyApplyPage() {
                             [q.id]: e.target.value,
                           }))
                         }
-                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] focus:outline-none focus:ring-2 focus:ring-[var(--accent-solid)]/10 focus:border-[var(--accent-solid)] transition-[border-color,box-shadow]"
                       >
                         <option value="">Tanlang...</option>
                         {(q.options || []).map((o: string) => (
@@ -1437,7 +1437,7 @@ export default function VacancyApplyPage() {
                               key={o}
                               className={`flex items-center gap-3 py-2.5 px-3.5 rounded-xl border cursor-pointer transition ${
                                 isChecked
-                                  ? 'border-[#0A7C9F] bg-[#EFFBFF]'
+                                  ? 'border-[var(--accent-solid)] bg-[#EFFBFF]'
                                   : 'border-[#E7EBEE] bg-[#F9FAFB] hover:bg-[#F3F5F6]'
                               }`}
                             >
@@ -1453,10 +1453,10 @@ export default function VacancyApplyPage() {
                                       : cur.filter((x: string) => x !== o),
                                   }));
                                 }}
-                                className="w-4 h-4 rounded border-[#C8D0D7] text-[#0A7C9F] focus:ring-[#0A7C9F] accent-[#0A7C9F]"
+                                className="w-4 h-4 rounded border-[#C8D0D7] text-[var(--accent-solid)] focus:ring-[var(--accent-solid)] accent-[var(--accent-solid)]"
                               />
                               <span
-                                className={`text-sm ${isChecked ? 'text-[#0A7C9F] font-medium' : 'text-[#3F4A54]'}`}
+                                className={`text-sm ${isChecked ? 'text-[var(--accent-solid)] font-medium' : 'text-[#3F4A54]'}`}
                               >
                                 {o}
                               </span>
@@ -1476,7 +1476,7 @@ export default function VacancyApplyPage() {
                             [q.id]: e.target.value,
                           }))
                         }
-                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] focus:outline-none focus:ring-2 focus:ring-[var(--accent-solid)]/10 focus:border-[var(--accent-solid)] transition-[border-color,box-shadow]"
                       />
                     )}
 
@@ -1497,7 +1497,7 @@ export default function VacancyApplyPage() {
                         }
                         placeholder={q.question}
                         rows={3}
-                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow] resize-none"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[var(--accent-solid)]/10 focus:border-[var(--accent-solid)] transition-[border-color,box-shadow] resize-none"
                       />
                     )}
                   </div>
@@ -1533,8 +1533,8 @@ export default function VacancyApplyPage() {
                 <label
                   className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl border-2 cursor-pointer transition font-semibold text-sm ${
                     criminalRecord === 'yoq'
-                      ? 'border-[#0A7C9F] bg-[#EFFBFF] text-[#0A7C9F] shadow-sm'
-                      : 'border-[#E7EBEE] bg-[#F9FAFB] text-[#6B7681] hover:border-[#0A7C9F]/30'
+                      ? 'border-[var(--accent-solid)] bg-[#EFFBFF] text-[var(--accent-solid)] shadow-sm'
+                      : 'border-[#E7EBEE] bg-[#F9FAFB] text-[#6B7681] hover:border-[var(--accent-solid)]/30'
                   }`}
                 >
                   <input
@@ -1565,8 +1565,8 @@ export default function VacancyApplyPage() {
                 <label
                   className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl border-2 cursor-pointer transition font-semibold text-sm ${
                     criminalRecord === 'ha'
-                      ? 'border-red-400 bg-red-50 text-red-600 shadow-sm'
-                      : 'border-[#E7EBEE] bg-[#F9FAFB] text-[#6B7681] hover:border-red-300'
+                      ? 'border-[var(--error)]/40 bg-[var(--error-soft)] text-[var(--econ-negative)] shadow-sm'
+                      : 'border-[#E7EBEE] bg-[#F9FAFB] text-[#6B7681] hover:border-[var(--error)]/40'
                   }`}
                 >
                   <input
@@ -1589,7 +1589,7 @@ export default function VacancyApplyPage() {
                   <div key={q.id}>
                     <label className="block text-sm font-medium text-[#3F4A54] mb-2">
                       {q.question}{' '}
-                      {q.isRequired && <span className="text-red-400">*</span>}
+                      {q.isRequired && <span className="text-[var(--econ-negative)]">*</span>}
                     </label>
 
                     {q.fieldType === 'text' && (
@@ -1602,7 +1602,7 @@ export default function VacancyApplyPage() {
                           }))
                         }
                         placeholder={q.question}
-                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[var(--accent-solid)]/10 focus:border-[var(--accent-solid)] transition-[border-color,box-shadow]"
                       />
                     )}
 
@@ -1618,7 +1618,7 @@ export default function VacancyApplyPage() {
                           }))
                         }
                         placeholder={q.question}
-                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[var(--accent-solid)]/10 focus:border-[var(--accent-solid)] transition-[border-color,box-shadow]"
                       />
                     )}
 
@@ -1631,7 +1631,7 @@ export default function VacancyApplyPage() {
                             [q.id]: e.target.value,
                           }))
                         }
-                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] focus:outline-none focus:ring-2 focus:ring-[var(--accent-solid)]/10 focus:border-[var(--accent-solid)] transition-[border-color,box-shadow]"
                       >
                         <option value="">Tanlang...</option>
                         {(q.options || []).map((o: string) => (
@@ -1651,7 +1651,7 @@ export default function VacancyApplyPage() {
                               key={o}
                               className={`flex items-center gap-3 py-2.5 px-3.5 rounded-xl border cursor-pointer transition ${
                                 isChecked
-                                  ? 'border-[#0A7C9F] bg-[#EFFBFF]'
+                                  ? 'border-[var(--accent-solid)] bg-[#EFFBFF]'
                                   : 'border-[#E7EBEE] bg-[#F9FAFB] hover:bg-[#F3F5F6]'
                               }`}
                             >
@@ -1667,10 +1667,10 @@ export default function VacancyApplyPage() {
                                       : cur.filter((x: string) => x !== o),
                                   }));
                                 }}
-                                className="w-4 h-4 rounded border-[#C8D0D7] text-[#0A7C9F] focus:ring-[#0A7C9F] accent-[#0A7C9F]"
+                                className="w-4 h-4 rounded border-[#C8D0D7] text-[var(--accent-solid)] focus:ring-[var(--accent-solid)] accent-[var(--accent-solid)]"
                               />
                               <span
-                                className={`text-sm ${isChecked ? 'text-[#0A7C9F] font-medium' : 'text-[#3F4A54]'}`}
+                                className={`text-sm ${isChecked ? 'text-[var(--accent-solid)] font-medium' : 'text-[#3F4A54]'}`}
                               >
                                 {o}
                               </span>
@@ -1690,7 +1690,7 @@ export default function VacancyApplyPage() {
                             [q.id]: e.target.value,
                           }))
                         }
-                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow]"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] focus:outline-none focus:ring-2 focus:ring-[var(--accent-solid)]/10 focus:border-[var(--accent-solid)] transition-[border-color,box-shadow]"
                       />
                     )}
 
@@ -1703,7 +1703,7 @@ export default function VacancyApplyPage() {
                             [q.id]: e.target.files?.[0]?.name || '',
                           }))
                         }
-                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-sm text-[#0C1014] file:mr-3 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:bg-[#0A7C9F]/10 file:text-[#0A7C9F] file:font-medium file:text-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-sm text-[#0C1014] file:mr-3 file:py-1.5 file:px-4 file:rounded-lg file:border-0 file:bg-[var(--accent-solid)]/10 file:text-[var(--accent-solid)] file:font-medium file:text-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--accent-solid)]/10"
                       />
                     )}
 
@@ -1725,7 +1725,7 @@ export default function VacancyApplyPage() {
                         }
                         placeholder={q.question}
                         rows={3}
-                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[#0A7C9F]/10 focus:border-[#0A7C9F] transition-[border-color,box-shadow] resize-none"
+                        className="w-full py-3 px-4 border border-[#E7EBEE] bg-[#F9FAFB] rounded-xl text-base text-[#0C1014] placeholder:text-[#98A2AB] focus:outline-none focus:ring-2 focus:ring-[var(--accent-solid)]/10 focus:border-[var(--accent-solid)] transition-[border-color,box-shadow] resize-none"
                       />
                     )}
                   </div>
@@ -1736,7 +1736,7 @@ export default function VacancyApplyPage() {
 
           {/* Submit error */}
           {submitError && (
-            <div className="mt-4 flex items-center gap-2.5 p-3.5 bg-red-50 border border-red-200 rounded-xl text-sm text-red-600">
+            <div className="mt-4 flex items-center gap-2.5 p-3.5 bg-[var(--error-soft)] border border-[var(--error)]/40 rounded-xl text-sm text-[var(--econ-negative)]">
               <svg
                 className="w-4 h-4 flex-shrink-0"
                 fill="none"
@@ -1779,7 +1779,7 @@ export default function VacancyApplyPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex-[2] py-4 bg-gradient-to-r from-[#0A7C9F] to-[#0D9DC7] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[#0A7C9F]/25 transition active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2 text-[15px]"
+              className="flex-[2] py-4 bg-gradient-to-r from-[var(--accent-solid)] to-[var(--accent-primary)] text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-[var(--accent-solid)]/25 transition active:scale-[0.98] disabled:opacity-60 flex items-center justify-center gap-2 text-[15px]"
             >
               {loading ? (
                 <>
@@ -1813,7 +1813,7 @@ export default function VacancyApplyPage() {
       <p className="text-center text-[10px] text-[#C8D0D7] pb-4">
         Imkon Xususiy Bandlik Agentligi &copy; {new Date().getFullYear()}
       </p>
-      <div className="h-1.5 bg-gradient-to-r from-[#0A7C9F] via-[#0D9DC7] to-[#0A7C9F]" />
+      <div className="h-1.5 bg-gradient-to-r from-[var(--accent-solid)] via-[var(--accent-primary)] to-[var(--accent-solid)]" />
 
       {/* Modals */}
       {showRejection && (
