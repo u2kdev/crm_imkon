@@ -167,3 +167,43 @@ If issues arise, revert to commit `63b7c1a` (previous stable mobile fixes):
 git revert 80f44a7
 npx.cmd -y @railway/cli up --detach
 ```
+---
+
+# Phase 2 — Page-by-Page Redesign (In Progress → Verification Stage)
+
+**Date:** 2026-12-24
+**Commits:** `d294bc3`, `9a8c3ee`, `1759810`, `dc8ea78`, `271e659` + mojibake/token fixes
+
+## What was done
+
+### Foundation hardening
+- Restored legacy `--ios-*` CSS variable aliases in `globals.css` (mapped onto live theme tokens) so `MobileShell`, `IOSCallLayer`, `mobile/*` components and `.ios-*` utilities work in dark & light themes.
+- Fixed `tailwind.config.ts` legacy palette remaps (`sky: 'blue'`-style string aliases dropped utilities) → real shared `bluePalette`/`slatePalette` objects; all chromatic legacy classes now render in Apple Blue/neutral tones.
+- `Modal` component rebuilt: **mobile bottom sheet** (rounded-t-3xl, drag handle, backdrop blur, safe-area, 92dvh) / **desktop centered dialog**; `ConfirmModal` uses it. `BottomSheet` max-heights moved to `dvh` + safe-area padding.
+- `Button` gained `outline`/`danger` aliases; `CardTitle` gained `icon` prop; `Badge` gained `style` + `info` variant; `EmptyState` accepts Lucide icon components, `compact`, `description`; `Modal` accepts `maxWidth`; `ProgressRing` accepts `progress/strokeWidth/label/showLabel`; `groupStatusCounts` accepts `Record<string, number>`; global typecheck (`tsc --noEmit`) is clean.
+- Chart palette unified (`dashboard/palette.ts`): single Apple Blue accent + steel ramp; economics-only red/green.
+
+### Fully redesigned screens (deep redesign, structure + tokens)
+| Screen | Notes |
+|---|---|
+| 5× role dashboards (`ceo|rop|admin|operator|user`) | Mobile (Welcome strip, KPI tiles, quick actions, chart previews, recent lists) + desktop branches; real data hooks preserved |
+| Tasks ×3 (`ceo`, `rop`, `admin`) | Apple Reminders style: status filter tiles, tinted status icons, meta chips, desktop table + mobile cards (admin), create/edit as bottom sheets; socket handlers preserved |
+| Reminders ×4 (`ceo`, `rop`, `admin`, `operator`) | Apple Calendar style: iOS calendar cells (selected/today/reminder dots/overdue-red), stat filter tiles, compact list, bottom-sheet forms; month nav, completion, overdue badges preserved |
+| ROP reminders list view | iOS circle toggles, overdue red dates, grouped pending/completed |
+| CEO finance | Apple Wallet: stat cards, econ tokens, mobile transaction cards, chart color bug fixed (`"ECON_POSITIVE"` string literals → real tokens) |
+| Payments (`operator`, `user`) | Wallet-style stats, notice banner, desktop table + mobile cards, tokenized methods/statuses |
+| Shell | `Header` (badge accent, semantic tokens), `Sidebar` (accent active state, ConfirmModal logout, semantic tokens), `MobileShell`/mobile components (tone soft tokens, mojibake fix) |
+
+### Global tokenization pass (62 files)
+All remaining screens (leads, leads/[id], calls, messages, notifications, settings, links, vacancies, jobs, questionnaires, voip, countries, document-types, user-panels, operators, rops, admins, kpi, kpi-settings, reports, documents, progress, login, user-login, apply, auth components, FloatingChat, DraggablePhoneWidget, WeatherWidget, VoicePlayer, modals) were mechanically mapped from raw hex + chromatic Tailwind classes to semantic tokens (`--accent-*`, `--success/warning/error`, `--econ-*`, `--text-*`, `--bg-*`, `--border-*`); gradients converted to flat Apple Blue; colored shadows removed. **Build + typecheck pass; no logic touched (string/class-level replacements only).**
+
+### Mojibake cleanup
+Repaired all cp1251-mojibake artifacts (`в•ђ`→`═`, `в”‚`→`─`, `в†’`→`→`, `Г—`→`×`, `в†ђ`→`←`, garbled emoji in `apply/[code]`, `Kolbэklar`→`Qayta qo'ng'iroqlar`, `Zavqlar`→`Qo'ng'iroqlar`).
+
+## Verification
+- `tsc --noEmit` — clean; `next build` — clean (all routes prerender).
+- Playwright smoke (production): logged-in page visits at 390×844 and 1440×900 — **0 horizontal overflow** on every checked page, no app-level console errors (only known socket.io 404 noise).
+
+## Remaining for final phase
+- Deeper structural redesign (mobile card layouts / bottom-sheet filters) for the biggest legacy screens: `operator/calls`, `rop/calls`, `ceo/calls`, `admin/messages`, `user/messages`, `rop/links`, `operator/settings`, `ceo/settings`, leads list/detail pages (partially done), `admin/voip`, `admin/questionnaires`, `admin/jobs`.
+- Playwright interaction tests per role (filters, forms, sheets) after structural redesigns.

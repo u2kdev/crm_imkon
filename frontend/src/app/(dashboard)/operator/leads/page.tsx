@@ -39,9 +39,9 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ═══════════════════════════════════════
    REMINDER INTERFACE
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ═══════════════════════════════════════ */
 interface DueReminder {
   id: string;
   title: string;
@@ -51,9 +51,9 @@ interface DueReminder {
   leadId?: string;
 }
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ═══════════════════════════════════════
    HELPERS
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ═══════════════════════════════════════ */
 
 const COUNTRY_TO_ISO: Record<string, string> = {
   chekhiya: 'cz',
@@ -174,9 +174,9 @@ function getCountryIso(
   return null;
 }
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ═══════════════════════════════════════
    TYPES
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ═══════════════════════════════════════ */
 
 interface Lead {
   id: string;
@@ -200,9 +200,9 @@ interface Lead {
   nextContactDate?: string;
 }
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ═══════════════════════════════════════
    KANBAN COLUMNS
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ═══════════════════════════════════════ */
 
 interface ColumnDef {
   id: string;
@@ -259,9 +259,9 @@ const COLUMNS: ColumnDef[] = [
 
 const ITEMS_PER_PAGE = 10;
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ═══════════════════════════════════════
    AVATAR GRADIENTS
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ═══════════════════════════════════════ */
 
 const AVATAR_GRADIENTS = [
   'from-[var(--accent-primary)] via-[var(--error)] to-[var(--warning)]',
@@ -303,9 +303,9 @@ function getDisplayName(lead: Lead): string {
   );
 }
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ═══════════════════════════════════════
    SKELETON LOADER
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ═══════════════════════════════════════ */
 
 function LeadsSkeleton() {
   return (
@@ -336,9 +336,9 @@ function LeadsSkeleton() {
   );
 }
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ═══════════════════════════════════════
    LEAD CARD
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ═══════════════════════════════════════ */
 
 interface LeadCardProps {
   lead: Lead;
@@ -586,9 +586,9 @@ const LeadCard = memo(function LeadCard({
   );
 });
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ═══════════════════════════════════════
    COLUMN PAGINATION
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ═══════════════════════════════════════ */
 
 function ColumnPagination({
   total,
@@ -628,9 +628,9 @@ function ColumnPagination({
   );
 }
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ═══════════════════════════════════════
    MAIN PAGE COMPONENT
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ═══════════════════════════════════════ */
 
 export default function OperatorLeadsPage() {
   const phone = usePhoneOptional();
@@ -763,7 +763,7 @@ export default function OperatorLeadsPage() {
     }
   };
 
-  /* в”Ђв”Ђ Drag & Drop в”Ђв”Ђ */
+  /* ── Drag & Drop ── */
   // Qaysi columndan qaysi columnga o'tish ruxsat
   const allowedTransitions: Record<string, string[]> = {
     new: ['no_answer', 'reprocess', 'success', 'cancelled', 'blocked'],
@@ -1406,7 +1406,7 @@ export default function OperatorLeadsPage() {
                     disabled={tablePage === 1}
                     className="px-2.5 py-1 text-xs rounded-lg border border-[var(--border-card)] hover:bg-[var(--bg-hover)] disabled:opacity-40 text-[var(--text-muted)]"
                   >
-                    в†ђ
+                    ←
                   </button>
                   <span className="text-xs text-[var(--text-muted)]">
                     {tablePage}/{tablePageCount}
@@ -1418,7 +1418,7 @@ export default function OperatorLeadsPage() {
                     disabled={tablePage === tablePageCount}
                     className="px-2.5 py-1 text-xs rounded-lg border border-[var(--border-card)] hover:bg-[var(--bg-hover)] disabled:opacity-40 text-[var(--text-muted)]"
                   >
-                    в†’
+                    →
                   </button>
                 </div>
               </div>
@@ -1609,7 +1609,7 @@ export default function OperatorLeadsPage() {
                   disabled={tablePage === 1}
                   className="px-3 py-1.5 text-xs rounded-lg border border-[var(--border-card)] hover:bg-[var(--bg-hover)] disabled:opacity-40 text-[var(--text-muted)] transition-colors"
                 >
-                  в†ђ Oldingi
+                  ← Oldingi
                 </button>
                 <span className="text-xs text-[var(--text-muted)]">
                   {tablePage} / {tablePageCount}
@@ -1621,7 +1621,7 @@ export default function OperatorLeadsPage() {
                   disabled={tablePage === tablePageCount}
                   className="px-3 py-1.5 text-xs rounded-lg border border-[var(--border-card)] hover:bg-[var(--bg-hover)] disabled:opacity-40 text-[var(--text-muted)] transition-colors"
                 >
-                  Keyingi в†’
+                  Keyingi →
                 </button>
               </div>
             </div>

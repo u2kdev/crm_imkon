@@ -581,10 +581,10 @@ export default function VacancyApplyPage() {
 
   if (platformMismatch) {
     const platformIcons: Record<string, string> = {
-      Telegram: 'вњ€пёЏ',
-      Instagram: 'рџ“ё',
-      Facebook: 'рџ“',
-      WhatsApp: 'рџ’¬',
+      Telegram: '✈️',
+      Instagram: '📸',
+      Facebook: '📘',
+      WhatsApp: '💬',
     };
     const platformColors: Record<string, string> = {
       Telegram: '#5A80A0',
@@ -592,7 +592,7 @@ export default function VacancyApplyPage() {
       Facebook: 'var(--accent-primary)',
       WhatsApp: 'var(--accent-solid)',
     };
-    const icon = platformIcons[platformMismatch] || 'рџ”—';
+    const icon = platformIcons[platformMismatch] || '🔗';
     const color = platformColors[platformMismatch] || '#6B7681';
 
     return (
@@ -626,7 +626,7 @@ export default function VacancyApplyPage() {
             }}
           >
             <p className="font-semibold mb-2" style={{ color }}>
-              рџ“‹ Qanday ochish kerak:
+              📋 Qanday ochish kerak:
             </p>
             <ol className="list-decimal list-inside space-y-1.5 text-[#46525E]">
               <li>{platformMismatch} ilovasini oching</li>

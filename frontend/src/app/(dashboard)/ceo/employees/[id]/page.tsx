@@ -17,7 +17,7 @@ import {
   PieChart, Pie, Cell, AreaChart, Area,
 } from 'recharts';
 
-/* в”Ђв”Ђ Config в”Ђв”Ђ */
+/* ── Config ── */
 const ROLE_CONFIG: Record<string, { label: string; accent: string; icon: any; desc: string }> = {
   ceo:      { label: 'CEO',      accent: 'var(--econ-negative)', icon: Crown,      desc: 'Bosh direktor' },
   rop:      { label: 'ROP',      accent: 'var(--accent-primary)', icon: Shield,     desc: "Savdo bo'limi rahbari" },
@@ -53,7 +53,7 @@ const tipStyle = {
   boxShadow: '0 4px 20px rgba(0,0,0,0.15)', padding: '8px 12px',
 };
 
-/* в”Ђв”Ђ Avatar в”Ђв”Ђ */
+/* ── Avatar ── */
 function Avatar({ src, name, size = 40, className = '' }: { src?: string | null; name: string; size?: number; className?: string }) {
   const [err, setErr] = useState(false);
   const url = src ? getFileUrl(src) : null;
@@ -73,7 +73,7 @@ function Avatar({ src, name, size = 40, className = '' }: { src?: string | null;
   );
 }
 
-/* в”Ђв”Ђ Stat в”Ђв”Ђ */
+/* ── Stat ── */
 function Stat({ label, value, sub, accent }: { label: string; value: string | number; sub?: string; accent?: string }) {
   return (
     <div className="p-4 rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)]">
@@ -84,7 +84,7 @@ function Stat({ label, value, sub, accent }: { label: string; value: string | nu
   );
 }
 
-/* в”Ђв”Ђ Section в”Ђв”Ђ */
+/* ── Section ── */
 function Section({ title, children, className = '' }: { title?: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={`rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] ${className}`}>
@@ -94,9 +94,9 @@ function Section({ title, children, className = '' }: { title?: string; children
   );
 }
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ══════════════════════════════════════
    MAIN PAGE
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ══════════════════════════════════════ */
 export default function EmployeeDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -132,7 +132,7 @@ export default function EmployeeDetailPage() {
     finally { setSending(false); }
   };
 
-  /* в”Ђв”Ђ Loading в”Ђв”Ђ */
+  /* ── Loading ── */
   if (loading) return (
     <div className="space-y-4 animate-fade-in">
       <div className="flex items-center gap-3">
@@ -150,7 +150,7 @@ export default function EmployeeDetailPage() {
     </div>
   );
 
-  /* в”Ђв”Ђ Not found в”Ђв”Ђ */
+  /* ── Not found ── */
   if (!data) return (
     <div className="flex flex-col items-center justify-center py-24 gap-3 animate-fade-in">
       <div className="w-16 h-16 rounded-full bg-[var(--bg-card)] border border-[var(--border-primary)] flex items-center justify-center">
@@ -185,7 +185,7 @@ export default function EmployeeDetailPage() {
       const d = act.details;
       if (d.message) return d.message;
       if (d.leadName) return `${ACTION_LABELS[act.action] || act.action}: ${d.leadName}`;
-      if (d.oldStatus && d.newStatus) return `Status: ${STATUS_MAP[d.oldStatus]?.label || d.oldStatus} в†’ ${STATUS_MAP[d.newStatus]?.label || d.newStatus}`;
+      if (d.oldStatus && d.newStatus) return `Status: ${STATUS_MAP[d.oldStatus]?.label || d.oldStatus} → ${STATUS_MAP[d.newStatus]?.label || d.newStatus}`;
       if (d.targetName) return `${ACTION_LABELS[act.action] || act.action}: ${d.targetName}`;
     }
     if (typeof act.details === 'string' && act.details) return act.details;
@@ -194,7 +194,7 @@ export default function EmployeeDetailPage() {
 
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* в”Ђв”Ђ Header в”Ђв”Ђ */}
+      {/* ── Header ── */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <button onClick={() => router.back()}
@@ -209,7 +209,7 @@ export default function EmployeeDetailPage() {
         </button>
       </div>
 
-      {/* в”Ђв”Ђ Profile Card в”Ђв”Ђ */}
+      {/* ── Profile Card ── */}
       <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-primary)] overflow-hidden">
         <div className="h-16 sm:h-20 relative" style={{ background: `linear-gradient(135deg, ${rc.accent}22, ${rc.accent}08)` }}>
           <div className="absolute top-3 right-3">
@@ -257,7 +257,7 @@ export default function EmployeeDetailPage() {
         </div>
       </div>
 
-      {/* в”Ђв”Ђ Stats Grid в”Ђв”Ђ */}
+      {/* ── Stats Grid ── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <Stat label="Jami" value={stats?.totalLeads || 0} />
         <Stat label="Oylik" value={stats?.monthlyLeads || 0} accent="var(--accent-primary)" />
@@ -268,7 +268,7 @@ export default function EmployeeDetailPage() {
           sub={conv >= 50 ? 'Yaxshi' : conv >= 25 ? "O'rtacha" : 'Past'} />
       </div>
 
-      {/* в”Ђв”Ђ ROP: Team в”Ђв”Ђ */}
+      {/* ── ROP: Team ── */}
       {role === 'rop' && employee.subordinates?.length > 0 && (
         <Section title={`Jamoa — ${employee.subordinates.length} ta operator`}>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-1">
@@ -289,7 +289,7 @@ export default function EmployeeDetailPage() {
         </Section>
       )}
 
-      {/* в”Ђв”Ђ Admin: Workflow в”Ђв”Ђ */}
+      {/* ── Admin: Workflow ── */}
       {role === 'admin' && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {[
@@ -308,7 +308,7 @@ export default function EmployeeDetailPage() {
         </div>
       )}
 
-      {/* в”Ђв”Ђ Charts Row в”Ђв”Ђ */}
+      {/* ── Charts Row ── */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-3">
         {/* Area Chart */}
         <Section title="Oylik dinamika" className="lg:col-span-3">
@@ -377,7 +377,7 @@ export default function EmployeeDetailPage() {
         </Section>
       </div>
 
-      {/* в”Ђв”Ђ Bottom Row: Leads + Activity + Message в”Ђв”Ђ */}
+      {/* ── Bottom Row: Leads + Activity + Message ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
 
         {/* Recent Leads */}

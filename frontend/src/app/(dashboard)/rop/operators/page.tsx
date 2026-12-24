@@ -37,9 +37,9 @@ import {
   Calendar,
 } from 'lucide-react';
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ════════════════════════════════════
    TYPES
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ════════════════════════════════════ */
 interface Operator {
   id: string;
   fullName: string;
@@ -83,9 +83,9 @@ function sipExtKey(raw?: string): string {
   return /^\d+$/.test(raw) ? `operator${raw}` : raw.replace(/\s+/g, '');
 }
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ════════════════════════════════════
    HELPERS
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ════════════════════════════════════ */
 function formatDurationShort(seconds: number): string {
   if (!seconds) return '0m';
   const h = Math.floor(seconds / 3600);
@@ -132,9 +132,9 @@ function getAvatarUrl(op: Operator): string | null {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
-/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+/* ════════════════════════════════════
    MAIN PAGE
-   в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+   ════════════════════════════════════ */
 export default function RopOperatorsPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
@@ -175,7 +175,7 @@ export default function RopOperatorsPage() {
   const [notifForm, setNotifForm] = useState({ title: '', message: '', type: 'notification' });
   const [isNotifSubmitting, setIsNotifSubmitting] = useState(false);
 
-  /* в”Ђв”Ђв”Ђ FETCH в”Ђв”Ђв”Ђ */
+  /* ─── FETCH ─── */
   const fetchOperators = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -256,7 +256,7 @@ export default function RopOperatorsPage() {
   const WEEKDAYS = ['Du', 'Se', 'Cho', 'Pa', 'Ju', 'Sha', 'Ya'];
   const todayStr = (() => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; })();
 
-  /* в”Ђв”Ђв”Ђ CRUD в”Ђв”Ђв”Ђ */
+  /* ─── CRUD ─── */
   const handleCreate = async () => {
     setIsSubmitting(true);
     try {
@@ -333,7 +333,7 @@ export default function RopOperatorsPage() {
     setShowDeleteModal(true);
   };
 
-  /* в”Ђв”Ђв”Ђ TASK / NOTIF в”Ђв”Ђв”Ђ */
+  /* ─── TASK / NOTIF ─── */
   const openTaskModal = (op: Operator) => {
     setTaskOperator(op);
     setTaskForm({ title: '', description: '', priority: 'medium', dueDate: '' });
@@ -381,7 +381,7 @@ export default function RopOperatorsPage() {
     }
   };
 
-  /* в”Ђв”Ђв”Ђ FILTER в”Ђв”Ђв”Ђ */
+  /* ─── FILTER ─── */
   const filteredOperators = operators.filter((op) => {
     const matchSearch =
       op.fullName.toLowerCase().includes(search.toLowerCase()) ||
@@ -392,7 +392,7 @@ export default function RopOperatorsPage() {
     return matchSearch;
   });
 
-  /* в”Ђв”Ђв”Ђ STATS в”Ђв”Ђв”Ђ */
+  /* ─── STATS ─── */
   const totalOps = operators.length;
   const onlineOps = operators.filter((o) => o.isOnline).length;
   const avgKpi = totalOps > 0 ? Math.round(operators.reduce((s, o) => s + (o.kpi || 0), 0) / totalOps) : 0;
@@ -400,7 +400,7 @@ export default function RopOperatorsPage() {
   const todayCallsTotal = operators.reduce((s, o) => s + (o.todayCalls || 0), 0);
   const missingPhoneCount = operators.filter((o) => !(o.phone || '').trim()).length;
 
-  /* в”Ђв”Ђв”Ђ COPY HELPER в”Ђв”Ђв”Ђ */
+  /* ─── COPY HELPER ─── */
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const copyToClipboard = (text: string, fieldId: string) => {
     navigator.clipboard.writeText(text);
@@ -408,7 +408,7 @@ export default function RopOperatorsPage() {
     setTimeout(() => setCopiedField(null), 2000);
   };
 
-  /* в”Ђв”Ђв”Ђ LOGIN INFO TOGGLE в”Ђв”Ђв”Ђ */
+  /* ─── LOGIN INFO TOGGLE ─── */
   const [expandedLoginCards, setExpandedLoginCards] = useState<Set<string>>(new Set());
   const toggleLoginInfo = (opId: string) => {
     setExpandedLoginCards((prev) => {
@@ -419,12 +419,12 @@ export default function RopOperatorsPage() {
     });
   };
 
-  /* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ
+  /* ════════════════════════════════════
      RENDER
-     в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */
+     ════════════════════════════════════ */
   return (
     <div className="space-y-4 animate-fade-in">
-      {/* в”Ђв”Ђ Header в”Ђв”Ђ */}
+      {/* ── Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center shadow-lg">
@@ -556,7 +556,7 @@ export default function RopOperatorsPage() {
               onClick={() => setSelectedDate('')}
               className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-xl bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition"
             >
-              вњ•
+              ✕
             </button>
           )}
           <button
@@ -579,7 +579,7 @@ export default function RopOperatorsPage() {
         </div>
       </div>
 
-      {/* в”Ђв”Ђ Stats в”Ђв”Ђ */}
+      {/* ── Stats ── */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
         {[
           { icon: <Users className="w-4 h-4 text-[var(--accent-primary)]" />, label: 'Jami', value: totalOps, bg: 'bg-[var(--accent-muted)]' },
@@ -604,7 +604,7 @@ export default function RopOperatorsPage() {
         ))}
       </div>
 
-      {/* в”Ђв”Ђ Search & Filter в”Ђв”Ђ */}
+      {/* ── Search & Filter ── */}
       {missingPhoneCount > 0 && (
         <div
           role="status"
@@ -651,7 +651,7 @@ export default function RopOperatorsPage() {
         </div>
       </div>
 
-      {/* в”Ђв”Ђ Grid в”Ђв”Ђ */}
+      {/* ── Grid ── */}
       {isLoading ? (
         <div className="flex items-center justify-center py-16">
           <div className="w-7 h-7 border-2 border-[var(--accent-primary)]/40 border-t-transparent rounded-full animate-spin" />
@@ -690,7 +690,7 @@ export default function RopOperatorsPage() {
                 className="rounded-xl border border-[var(--border-primary)] overflow-hidden transition hover:shadow-lg hover:border-[var(--border-active)] group"
                 style={{ background: 'var(--bg-card)' }}
               >
-                {/* в”Ђв”Ђ Top: Avatar + Name + Status + Action Icons в”Ђв”Ђ */}
+                {/* ── Top: Avatar + Name + Status + Action Icons ── */}
                 <div className="p-4 pb-0">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-3">
@@ -774,13 +774,13 @@ export default function RopOperatorsPage() {
                     </div>
                   </div>
 
-                  {/* в”Ђв”Ђ Phone в”Ђв”Ђ */}
+                  {/* ── Phone ── */}
                   <div className="flex items-center gap-2 mb-3 text-[12px]" style={{ color: 'var(--text-secondary)' }}>
                     <Phone className="w-3.5 h-3.5 text-[var(--econ-positive)] flex-shrink-0" />
                     <span>{op.phone || '—'}</span>
                   </div>
 
-                  {/* в”Ђв”Ђ Today Stats: Calls + Duration в”Ђв”Ђ */}
+                  {/* ── Today Stats: Calls + Duration ── */}
                   <div className="grid grid-cols-2 gap-2 mb-3">
                     <div className="flex items-center gap-2 p-2 rounded-lg" style={{ background: 'var(--bg-surface)' }}>
                       <PhoneCall className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
@@ -798,10 +798,10 @@ export default function RopOperatorsPage() {
                     </div>
                   </div>
 
-                  {/* в”Ђв”Ђ Separator в”Ђв”Ђ */}
+                  {/* ── Separator ── */}
                   <div className="h-px w-full" style={{ background: 'var(--border-primary)' }} />
 
-                  {/* в”Ђв”Ђ Konversiya в”Ђв”Ђ */}
+                  {/* ── Konversiya ── */}
                   <div className="py-3">
                     <div className="flex items-center justify-between mb-1.5">
                       <div className="flex items-center gap-1.5">
@@ -824,10 +824,10 @@ export default function RopOperatorsPage() {
                     </div>
                   </div>
 
-                  {/* в”Ђв”Ђ Separator в”Ђв”Ђ */}
+                  {/* ── Separator ── */}
                   <div className="h-px w-full" style={{ background: 'var(--border-primary)' }} />
 
-                  {/* в”Ђв”Ђ Last Activity: Online time + Last call lead в”Ђв”Ђ */}
+                  {/* ── Last Activity: Online time + Last call lead ── */}
                   <div className="py-3 space-y-2">
                     {/* Oxirgi online vaqti */}
                     <div className="flex items-center justify-between text-[10px]" style={{ color: 'var(--text-muted)' }}>
@@ -853,10 +853,10 @@ export default function RopOperatorsPage() {
                     )}
                   </div>
 
-                  {/* в”Ђв”Ђ Separator в”Ђв”Ђ */}
+                  {/* ── Separator ── */}
                   <div className="h-px w-full" style={{ background: 'var(--border-primary)' }} />
 
-                  {/* в”Ђв”Ђ Login ma'lumotlari в”Ђв”Ђ */}
+                  {/* ── Login ma'lumotlari ── */}
                   <div className="py-3">
                     <button
                       onClick={(e) => { e.stopPropagation(); toggleLoginInfo(op.id); }}
@@ -898,7 +898,7 @@ export default function RopOperatorsPage() {
                   </div>
                 </div>
 
-                {/* в”Ђв”Ђ Footer: Created date + Batafsil в”Ђв”Ђ */}
+                {/* ── Footer: Created date + Batafsil ── */}
                 <div
                   className="px-4 py-2.5 text-[10px] flex items-center justify-between"
                   style={{ background: 'var(--bg-surface)', color: 'var(--text-muted)' }}
@@ -917,7 +917,7 @@ export default function RopOperatorsPage() {
         </div>
       )}
 
-      {/* в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ MODALS в•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђв•ђ */}
+      {/* ══════════════ MODALS ══════════════ */}
 
       {/* Create */}
       <Modal isOpen={showCreateModal} onClose={() => setShowCreateModal(false)} title="Yangi operator">
@@ -998,7 +998,7 @@ export default function RopOperatorsPage() {
       />
 
       {/* Created Credentials */}
-      <Modal isOpen={!!createdCredentials} onClose={() => setCreatedCredentials(null)} title="вњ… Operator yaratildi">
+      <Modal isOpen={!!createdCredentials} onClose={() => setCreatedCredentials(null)} title="✅ Operator yaratildi">
         {createdCredentials && (
           <div className="space-y-4">
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>

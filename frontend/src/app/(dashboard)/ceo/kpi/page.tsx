@@ -774,7 +774,7 @@ export default function CEOKPIPage() {
                           </span>
                           {isOpOrAdmin && (
                             <span className="text-[10px] text-[var(--text-dim)]">
-                              {op.successLeads} lid Г— {formatMoney(op.bonusPerLead || 0)}
+                              {op.successLeads} lid × {formatMoney(op.bonusPerLead || 0)}
                             </span>
                           )}
                         </div>
@@ -841,7 +841,7 @@ export default function CEOKPIPage() {
                                 <span className="text-[10px] text-[var(--text-dim)] ml-0.5">so'm</span>
                               </span>
                               <span className="text-[10px] text-[var(--text-dim)]">
-                                {op.monthSuccess} lid Г— {op.bonusPerLead ? formatMoney(op.bonusPerLead) : '0'}
+                                {op.monthSuccess} lid × {op.bonusPerLead ? formatMoney(op.bonusPerLead) : '0'}
                               </span>
                             </div>
                           </td>
