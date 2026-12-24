@@ -144,7 +144,7 @@ function UserAvatar({
 
   // Role-based icon fallback
   const IconComp = role === 'admin' ? Shield : role === 'rop' ? BarChart3 : User;
-  const bg = role === 'admin' ? 'bg-orange-500/15 text-orange-400' : role === 'rop' ? 'bg-purple-500/15 text-purple-400' : 'bg-blue-500/15 text-blue-400';
+  const bg = role === 'admin' ? 'bg-[var(--accent-muted)] text-[var(--accent-primary)]' : role === 'rop' ? 'bg-[var(--accent-muted)] text-[var(--accent-primary)]' : 'bg-[var(--accent-muted)] text-[var(--accent-primary)]';
   return (
     <div
       className={`rounded-full flex-shrink-0 flex items-center justify-center ${bg} border-2 border-[var(--border-primary)] ${className}`}
@@ -254,21 +254,21 @@ export default function CEOKPIPage() {
   };
 
   const getKPIColor = (score: number) => {
-    if (score >= 80) return 'text-emerald-400';
-    if (score >= 60) return 'text-amber-400';
-    return 'text-red-400';
+    if (score >= 80) return 'text-[var(--econ-positive)]';
+    if (score >= 60) return 'text-[var(--warning)]';
+    return 'text-[var(--econ-negative)]';
   };
 
   const getKPIGradient = (score: number) => {
-    if (score >= 80) return 'from-emerald-500 to-green-600';
-    if (score >= 60) return 'from-amber-500 to-orange-600';
-    return 'from-red-500 to-rose-600';
+    if (score >= 80) return 'bg-[var(--success)]';
+    if (score >= 60) return 'bg-[var(--warning)]';
+    return 'bg-[var(--error)]';
   };
 
   const getKPIBg = (score: number) => {
-    if (score >= 80) return 'bg-emerald-500';
-    if (score >= 60) return 'bg-amber-500';
-    return 'bg-red-500';
+    if (score >= 80) return 'bg-[var(--success)]';
+    if (score >= 60) return 'bg-[var(--warning)]';
+    return 'bg-[var(--error)]';
   };
 
   if (isLoading) return <KPIPageSkeleton />;
@@ -302,12 +302,10 @@ export default function CEOKPIPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-amber-500/[0.04] to-orange-500/[0.02]" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-orange-500/[0.03] to-amber-500/[0.01]" />
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 ring-2 ring-amber-500/10">
+              <div className="w-11 h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center">
                 <TrendingUp className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -339,28 +337,28 @@ export default function CEOKPIPage() {
             label: "O'rtacha KPI",
             value: `${avgKpi}%`,
             icon: TrendingUp,
-            gradient: 'from-emerald-500 to-green-600',
+            color: 'bg-[var(--success)]',
             sub: `${highPerformers} ta yuqori darajali`,
           },
           {
             label: 'Eng yaxshi operator',
             value: topOperator?.fullName?.split(' ')[0] || '-',
             icon: Award,
-            gradient: 'from-yellow-500 to-amber-600',
+            color: 'bg-[var(--warning)]',
             sub: `${topOperator?.kpiScore || 0}% KPI`,
           },
           {
             label: 'Operatorlar',
             value: String(operators.length),
             icon: Users,
-            gradient: 'from-blue-500 to-sky-600',
+            color: 'bg-[var(--accent-primary)]',
             sub: `${rops.length} ta ROP`,
           },
           {
             label: "O'rtacha konversiya",
             value: `${avgConversion}%`,
             icon: Target,
-            gradient: 'from-purple-500 to-violet-600',
+            color: 'bg-[var(--accent-primary)]',
             sub: `${operators.reduce((s, o) => s + o.totalLeads, 0)} ta lid`,
           },
         ].map((card) => (
@@ -373,14 +371,14 @@ export default function CEOKPIPage() {
             }}
           >
             <div
-              className={`absolute -right-2 -top-2 w-12 h-12 rounded-full bg-gradient-to-br ${card.gradient} opacity-[0.06]`}
+              className={`absolute -right-2 -top-2 w-12 h-12 rounded-full ${card.color} opacity-[0.06]`}
             />
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wide">
                 {card.label}
               </span>
               <div
-                className={`w-8 h-8 rounded-lg bg-gradient-to-br ${card.gradient} flex items-center justify-center shadow-sm`}
+                className={`w-8 h-8 rounded-lg ${card.color} flex items-center justify-center shadow-sm`}
               >
                 <card.icon className="h-3.5 w-3.5 text-white" />
               </div>
@@ -402,7 +400,7 @@ export default function CEOKPIPage() {
           onClick={() => setView('operators')}
           className={`flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
             view === 'operators'
-              ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/25'
+              ? 'bg-[var(--accent-primary)] text-white shadow-[var(--shadow-md)]'
               : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
           }`}
         >
@@ -412,7 +410,7 @@ export default function CEOKPIPage() {
           onClick={() => setView('rops')}
           className={`flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
             view === 'rops'
-              ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/25'
+              ? 'bg-[var(--accent-solid)] text-white shadow-[var(--shadow-md)]'
               : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
           }`}
         >
@@ -422,7 +420,7 @@ export default function CEOKPIPage() {
           onClick={() => setView('admins')}
           className={`flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
             view === 'admins'
-              ? 'bg-orange-600 text-white shadow-lg shadow-orange-500/25'
+              ? 'bg-[var(--accent-solid)] text-white shadow-[var(--shadow-md)]'
               : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
           }`}
         >
@@ -438,8 +436,8 @@ export default function CEOKPIPage() {
           }}
         >
           <div className="flex items-center gap-3 mb-5">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
-              <Award className="h-4 w-4 text-amber-400" />
+            <div className="w-9 h-9 rounded-xl bg-[var(--warning-soft)] flex items-center justify-center">
+              <Award className="h-4 w-4 text-[var(--warning)]" />
             </div>
             <div>
               <h3 className="font-semibold text-sm text-[var(--text-primary)]">
@@ -464,21 +462,21 @@ export default function CEOKPIPage() {
                 const medals = [
                   {
                     icon: Crown,
-                    gradient: 'from-yellow-400 to-amber-500',
-                    shadow: 'shadow-yellow-500/25',
-                    ring: 'ring-yellow-500/30',
+                    color: 'bg-[var(--warning)]',
+                    shadow: '',
+                    ring: '',
                   },
                   {
                     icon: Medal,
-                    gradient: 'from-gray-300 to-gray-400',
-                    shadow: 'shadow-gray-400/20',
-                    ring: 'ring-gray-400/20',
+                    color: 'bg-[var(--text-secondary)]',
+                    shadow: '',
+                    ring: '',
                   },
                   {
                     icon: Medal,
-                    gradient: 'from-amber-600 to-orange-700',
-                    shadow: 'shadow-amber-600/20',
-                    ring: 'ring-amber-600/20',
+                    color: 'bg-[var(--accent-solid)]',
+                    shadow: '',
+                    ring: '',
                   },
                 ];
                 const m = medals[idx];
@@ -487,7 +485,7 @@ export default function CEOKPIPage() {
                     key={person.id}
                     className={`flex items-center gap-3.5 p-3.5 rounded-xl border transition ${
                       idx === 0
-                        ? 'border-yellow-500/20 bg-yellow-500/[0.03]'
+                        ? 'border-[var(--warning)]/40 bg-[var(--warning-soft)]'
                         : 'border-[var(--border-primary)] hover:bg-[var(--bg-surface)]/50'
                     }`}
                   >
@@ -500,7 +498,7 @@ export default function CEOKPIPage() {
                         role={view === 'operators' ? 'operator' : view === 'rops' ? 'rop' : 'admin'}
                       />
                       <div
-                        className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-md bg-gradient-to-br ${m.gradient} ${m.shadow} shadow-md flex items-center justify-center`}
+                        className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-md ${m.color} shadow-md flex items-center justify-center`}
                       >
                         <m.icon className="h-3 w-3 text-white" />
                       </div>
@@ -513,7 +511,7 @@ export default function CEOKPIPage() {
                         <span className="text-[10px] text-[var(--text-dim)] flex items-center gap-1">
                           <Target className="h-3 w-3" /> {person.totalLeads} lid
                         </span>
-                        <span className="text-[10px] text-emerald-400 flex items-center gap-1">
+                        <span className="text-[10px] text-[var(--econ-positive)] flex items-center gap-1">
                           <CheckCircle className="h-3 w-3" />{' '}
                           {person.successLeads}
                         </span>
@@ -541,8 +539,8 @@ export default function CEOKPIPage() {
           }}
         >
           <div className="flex items-center gap-3 mb-5">
-            <div className="w-9 h-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
-              <BarChart3 className="h-4 w-4 text-blue-400" />
+            <div className="w-9 h-9 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center">
+              <BarChart3 className="h-4 w-4 text-[var(--accent-primary)]" />
             </div>
             <div>
               <h3 className="font-semibold text-sm text-[var(--text-primary)]">
@@ -570,12 +568,12 @@ export default function CEOKPIPage() {
                 />
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 10, fill: '#7094B8' }}
+                  tick={{ fontSize: 10, fill: 'var(--text-secondary)' }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 10, fill: '#7094B8' }}
+                  tick={{ fontSize: 10, fill: 'var(--text-secondary)' }}
                   axisLine={false}
                   tickLine={false}
                   width={30}
@@ -584,20 +582,20 @@ export default function CEOKPIPage() {
                 <Tooltip contentStyle={tooltipStyleFlat} />
                 <Bar
                   dataKey="kpi"
-                  fill="#22C4EE"
+                  fill="var(--accent-primary)"
                   radius={[6, 6, 0, 0]}
                   name="KPI %"
                 />
                 <Bar
                   dataKey="konversiya"
-                  fill="#2FAE6E"
+                  fill="var(--econ-positive)"
                   radius={[6, 6, 0, 0]}
                   name="Konversiya %"
                 />
                 <Legend
                   wrapperStyle={{
                     fontSize: '11px',
-                    color: '#7094B8',
+                    color: 'var(--text-secondary)',
                     paddingTop: '8px',
                   }}
                 />
@@ -690,17 +688,17 @@ export default function CEOKPIPage() {
                         {person.rank <= 3 ? (
                           <div className="flex items-center justify-center">
                             {person.rank === 1 && (
-                              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center shadow-md shadow-yellow-500/20">
+                              <div className="w-7 h-7 rounded-lg bg-[var(--warning)] flex items-center justify-center">
                                 <Crown className="h-3.5 w-3.5 text-white" />
                               </div>
                             )}
                             {person.rank === 2 && (
-                              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center shadow-md">
+                              <div className="w-7 h-7 rounded-lg bg-[var(--text-secondary)] flex items-center justify-center">
                                 <Medal className="h-3.5 w-3.5 text-white" />
                               </div>
                             )}
                             {person.rank === 3 && (
-                              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-600 to-orange-700 flex items-center justify-center shadow-md">
+                              <div className="w-7 h-7 rounded-lg bg-[var(--accent-solid)] flex items-center justify-center">
                                 <Medal className="h-3.5 w-3.5 text-white" />
                               </div>
                             )}
@@ -738,14 +736,14 @@ export default function CEOKPIPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3.5 text-center">
-                        <span className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-400">
+                        <span className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--econ-positive)]">
                           <ArrowUp className="h-3 w-3" />
                           {person.successLeads}
                         </span>
                       </td>
                       {isOpOrAdmin && (
                         <td className="px-4 py-3.5 text-center">
-                          <span className="inline-flex items-center gap-1 text-sm font-semibold text-red-400">
+                          <span className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--econ-negative)]">
                             <ArrowDown className="h-3 w-3" />
                             {op.blockedLeads}
                           </span>
@@ -753,7 +751,7 @@ export default function CEOKPIPage() {
                       )}
                       {!isOpOrAdmin && (
                         <td className="px-4 py-3.5 text-center">
-                          <span className="inline-flex items-center gap-1 text-sm font-semibold text-blue-400">
+                          <span className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)]">
                             <Users className="h-3 w-3" />
                             {rop.operatorsCount}
                           </span>
@@ -768,7 +766,7 @@ export default function CEOKPIPage() {
                       </td>
                       <td className="px-4 py-3.5 text-center">
                         <div className="flex flex-col items-center">
-                          <span className="text-sm font-black text-emerald-400">
+                          <span className="text-sm font-black text-[var(--econ-positive)]">
                             {isOpOrAdmin
                               ? formatMoney(op.successLeads * (op.bonusPerLead || 0))
                               : formatMoney(person.successLeads * 0)}
@@ -808,13 +806,13 @@ export default function CEOKPIPage() {
                                   <button
                                     onClick={() => saveEdit(person.id)}
                                     disabled={saving}
-                                    className="w-6 h-6 rounded-md bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 flex items-center justify-center transition-colors"
+                                    className="w-6 h-6 rounded-md bg-[var(--success-soft)] text-[var(--success)] hover:bg-[var(--success-soft)] flex items-center justify-center transition-colors"
                                   >
                                     <Check className="h-3.5 w-3.5" />
                                   </button>
                                   <button
                                     onClick={cancelEdit}
-                                    className="w-6 h-6 rounded-md bg-red-500/15 text-red-400 hover:bg-red-500/25 flex items-center justify-center transition-colors"
+                                    className="w-6 h-6 rounded-md bg-[var(--error-soft)] text-[var(--error)] hover:bg-[var(--error-soft)] flex items-center justify-center transition-colors"
                                   >
                                     <X className="h-3.5 w-3.5" />
                                   </button>
@@ -838,7 +836,7 @@ export default function CEOKPIPage() {
                           </td>
                           <td className="px-4 py-3.5 text-center">
                             <div className="flex flex-col items-center">
-                              <span className="text-sm font-bold text-emerald-400">
+                              <span className="text-sm font-bold text-[var(--econ-positive)]">
                                 {op.earnedThisMonth ? formatMoney(op.earnedThisMonth) : '0'}
                                 <span className="text-[10px] text-[var(--text-dim)] ml-0.5">so'm</span>
                               </span>
@@ -848,7 +846,7 @@ export default function CEOKPIPage() {
                             </div>
                           </td>
                           <td className="px-4 py-3.5 text-center">
-                            <span className="inline-flex items-center gap-1 text-sm font-semibold text-blue-400">
+                            <span className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)]">
                               {op.workDays} <span className="text-[10px] text-[var(--text-dim)]">kun</span>
                             </span>
                           </td>

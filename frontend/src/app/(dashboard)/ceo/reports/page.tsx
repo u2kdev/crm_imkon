@@ -68,32 +68,32 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
-  new: '#22C4EE',
-  assigned_to_operator: '#0D9DC7',
-  assigned_to_admin: '#7094B8',
-  success_by_operator: '#22C4EE',
-  successfully: '#2FAE6E',
-  reject_by_admin: '#E25B55',
-  blocked: '#6b7280',
-  reprocess: '#8FA1B3',
-  no_answer: '#7094B8',
-  in_progress: '#0A7C9F',
-  waiting_documents: '#8FA1B3',
+  new: 'var(--accent-primary)',
+  assigned_to_operator: 'var(--accent-primary)',
+  assigned_to_admin: 'var(--text-secondary)',
+  success_by_operator: 'var(--accent-primary)',
+  successfully: 'var(--econ-positive)',
+  reject_by_admin: 'var(--econ-negative)',
+  blocked: 'var(--text-secondary)',
+  reprocess: 'var(--text-muted)',
+  no_answer: 'var(--text-secondary)',
+  in_progress: 'var(--accent-solid)',
+  waiting_documents: 'var(--text-muted)',
 };
 
 const PIE_COLORS = [
-  '#22C4EE',
-  '#7094B8',
-  '#8FA1B3',
-  '#2FAE6E',
-  '#E25B55',
-  '#7094B8',
-  '#6b7280',
-  '#7094B8',
-  '#22C4EE',
-  '#0A7C9F',
-  '#55D4F6',
-  '#7094B8',
+  'var(--accent-primary)',
+  'var(--text-secondary)',
+  'var(--text-muted)',
+  'var(--econ-positive)',
+  'var(--econ-negative)',
+  'var(--text-secondary)',
+  'var(--text-secondary)',
+  'var(--text-secondary)',
+  'var(--accent-primary)',
+  'var(--accent-solid)',
+  'var(--accent-primary-hover)',
+  'var(--text-secondary)',
 ];
 
 const categoryLabels: Record<string, string> = {
@@ -364,7 +364,7 @@ function StatCard({
           )}
           {ch && (
             <span
-              className={`text-[10px] font-bold flex items-center gap-0.5 ${ch.positive ? 'text-emerald-400' : 'text-red-400'}`}
+              className={`text-[10px] font-bold flex items-center gap-0.5 ${ch.positive ? 'text-[var(--econ-positive)]' : 'text-[var(--econ-negative)]'}`}
             >
               {ch.positive ? (
                 <ArrowUpRight className="h-3 w-3" />
@@ -531,11 +531,10 @@ export default function CEOReportsPage() {
         className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
         style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-blue-500/[0.04] to-sky-500/[0.02]" />
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-sky-600 flex items-center justify-center shadow-lg shadow-blue-500/20 ring-2 ring-blue-500/10">
+              <div className="w-11 h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center">
                 <FileText className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -586,7 +585,7 @@ export default function CEOReportsPage() {
             onClick={() => setActiveTab(key)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition whitespace-nowrap ${
               activeTab === key
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20'
+                ? 'bg-[var(--accent-primary)] text-white shadow-[var(--shadow-md)]'
                 : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-[var(--bg-card)] hover:text-[var(--text-secondary)]'
             }`}
           >
@@ -606,7 +605,7 @@ export default function CEOReportsPage() {
               label="Jami lidlar"
               value={data.leads?.total || 0}
               change={data.leads?.change}
-              color="#22C4EE"
+              color="var(--accent-primary)"
               bgColor="rgba(34,196,238,0.05)"
             />
             <StatCard
@@ -614,7 +613,7 @@ export default function CEOReportsPage() {
               label="Muvaffaqiyatli"
               value={data.leads?.successful || 0}
               subValue={`${data.leads?.conversionRate || 0}% konversiya`}
-              color="#2FAE6E"
+              color="var(--econ-positive)"
               bgColor="rgba(47,174,110,0.05)"
             />
             <StatCard
@@ -623,7 +622,7 @@ export default function CEOReportsPage() {
               value={formatCurrency(data.finance?.income || 0)}
               subValue="so'm"
               change={data.finance?.incomeChange}
-              color="#2FAE6E"
+              color="var(--econ-positive)"
               bgColor="rgba(47,174,110,0.05)"
             />
             <StatCard
@@ -631,7 +630,7 @@ export default function CEOReportsPage() {
               label="Xarajat"
               value={formatCurrency(data.finance?.expense || 0)}
               subValue="so'm"
-              color="#E25B55"
+              color="var(--econ-negative)"
               bgColor="rgba(226,91,85,0.05)"
             />
             <StatCard
@@ -639,7 +638,7 @@ export default function CEOReportsPage() {
               label="Foyda"
               value={formatCurrency(data.finance?.profit || 0)}
               subValue="so'm"
-              color={data.finance?.profit >= 0 ? '#22C4EE' : '#E25B55'}
+              color={data.finance?.profit >= 0 ? 'var(--accent-primary)' : 'var(--econ-negative)'}
               bgColor={
                 data.finance?.profit >= 0
                   ? 'rgba(34,196,238,0.05)'
@@ -653,7 +652,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Kunlik lidlar trendi"
               icon={Activity}
-              iconColor="#22C4EE"
+              iconColor="var(--accent-primary)"
               className="lg:col-span-2"
             >
               {data.dailyLeads?.length > 0 ? (
@@ -676,12 +675,12 @@ export default function CEOReportsPage() {
                       >
                         <stop
                           offset="5%"
-                          stopColor="#22C4EE"
+                          stopColor="var(--accent-primary)"
                           stopOpacity={0.3}
                         />
                         <stop
                           offset="95%"
-                          stopColor="#22C4EE"
+                          stopColor="var(--accent-primary)"
                           stopOpacity={0}
                         />
                       </linearGradient>
@@ -694,12 +693,12 @@ export default function CEOReportsPage() {
                       >
                         <stop
                           offset="5%"
-                          stopColor="#2FAE6E"
+                          stopColor="var(--econ-positive)"
                           stopOpacity={0.3}
                         />
                         <stop
                           offset="95%"
-                          stopColor="#2FAE6E"
+                          stopColor="var(--econ-positive)"
                           stopOpacity={0}
                         />
                       </linearGradient>
@@ -725,7 +724,7 @@ export default function CEOReportsPage() {
                     <Area
                       type="monotone"
                       dataKey="total"
-                      stroke="#22C4EE"
+                      stroke="var(--accent-primary)"
                       strokeWidth={2}
                       fill="url(#gradTotal)"
                       name="Jami"
@@ -733,7 +732,7 @@ export default function CEOReportsPage() {
                     <Area
                       type="monotone"
                       dataKey="success"
-                      stroke="#2FAE6E"
+                      stroke="var(--econ-positive)"
                       strokeWidth={2}
                       fill="url(#gradSuccess)"
                       name="Muvaffaqiyatli"
@@ -750,7 +749,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Konversiya huni"
               icon={Layers}
-              iconColor="#7094B8"
+              iconColor="var(--text-secondary)"
             >
               <div className="space-y-3">
                 {[
@@ -758,7 +757,7 @@ export default function CEOReportsPage() {
                     label: 'Jami lidlar',
                     value: data.funnel?.total || 0,
                     pct: 100,
-                    color: '#22C4EE',
+                    color: 'var(--accent-primary)',
                   },
                   {
                     label: 'Operator ishlagan',
@@ -768,7 +767,7 @@ export default function CEOReportsPage() {
                         ? (data.funnel.operatorProcessed / data.funnel.total) *
                           100
                         : 0,
-                    color: '#7094B8',
+                    color: 'var(--text-secondary)',
                   },
                   {
                     label: 'Muvaffaqiyatli',
@@ -777,7 +776,7 @@ export default function CEOReportsPage() {
                       data.funnel?.total > 0
                         ? (data.funnel.successful / data.funnel.total) * 100
                         : 0,
-                    color: '#2FAE6E',
+                    color: 'var(--econ-positive)',
                   },
                 ].map((item, idx) => (
                   <div key={idx}>
@@ -815,7 +814,7 @@ export default function CEOReportsPage() {
                   <span className="text-xs text-[var(--text-dim)]">
                     Umumiy konversiya
                   </span>
-                  <p className="text-3xl font-black text-emerald-400">
+                  <p className="text-3xl font-black text-[var(--econ-positive)]">
                     {data.funnel?.conversionRate || 0}%
                   </p>
                 </div>
@@ -826,14 +825,14 @@ export default function CEOReportsPage() {
           {/* Quick finance + calls + staff */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div
-              className="p-4 rounded-xl border border-emerald-500/20"
+              className="p-4 rounded-xl border border-[var(--econ-positive-line)]"
               style={{ background: 'rgba(47,174,110,0.05)' }}
             >
               <div className="flex items-center gap-2 mb-2">
-                <ArrowUpRight className="h-4 w-4 text-emerald-400" />
-                <span className="text-xs text-emerald-300">Daromad</span>
+                <ArrowUpRight className="h-4 w-4 text-[var(--econ-positive)]" />
+                <span className="text-xs text-[var(--econ-positive)]">Daromad</span>
               </div>
-              <p className="text-xl font-black text-emerald-400">
+              <p className="text-xl font-black text-[var(--econ-positive)]">
                 {formatCurrency(data.finance?.income || 0)}
               </p>
               {data.finance?.prevIncome > 0 && (
@@ -843,14 +842,14 @@ export default function CEOReportsPage() {
               )}
             </div>
             <div
-              className="p-4 rounded-xl border border-red-500/20"
+              className="p-4 rounded-xl border border-[var(--econ-negative-line)]"
               style={{ background: 'rgba(226,91,85,0.05)' }}
             >
               <div className="flex items-center gap-2 mb-2">
-                <ArrowDownRight className="h-4 w-4 text-red-400" />
-                <span className="text-xs text-red-300">Xarajat</span>
+                <ArrowDownRight className="h-4 w-4 text-[var(--econ-negative)]" />
+                <span className="text-xs text-[var(--econ-negative)]">Xarajat</span>
               </div>
-              <p className="text-xl font-black text-red-400">
+              <p className="text-xl font-black text-[var(--econ-negative)]">
                 {formatCurrency(data.finance?.expense || 0)}
               </p>
               {data.finance?.prevExpense > 0 && (
@@ -860,16 +859,16 @@ export default function CEOReportsPage() {
               )}
             </div>
             <div
-              className="p-4 rounded-xl border border-blue-500/20"
+              className="p-4 rounded-xl border border-[var(--border-active)]"
               style={{ background: 'rgba(34,196,238,0.05)' }}
             >
               <div className="flex items-center gap-2 mb-2">
-                <Phone className="h-4 w-4 text-blue-400" />
-                <span className="text-xs text-blue-300">
+                <Phone className="h-4 w-4 text-[var(--accent-primary)]" />
+                <span className="text-xs text-[var(--accent-primary)]">
                   Qo&apos;ng&apos;iroqlar
                 </span>
               </div>
-              <p className="text-xl font-black text-blue-400">
+              <p className="text-xl font-black text-[var(--accent-primary)]">
                 {data.callStats?.totalCalls || 0}
               </p>
               <p className="text-[10px] text-[var(--text-dim)] mt-1">
@@ -877,14 +876,14 @@ export default function CEOReportsPage() {
               </p>
             </div>
             <div
-              className="p-4 rounded-xl border border-purple-500/20"
+              className="p-4 rounded-xl border border-[var(--border-active)]"
               style={{ background: 'rgba(112,148,184,0.05)' }}
             >
               <div className="flex items-center gap-2 mb-2">
-                <Users className="h-4 w-4 text-purple-400" />
-                <span className="text-xs text-purple-300">Faol xodimlar</span>
+                <Users className="h-4 w-4 text-[var(--accent-primary)]" />
+                <span className="text-xs text-[var(--accent-primary)]">Faol xodimlar</span>
               </div>
-              <p className="text-xl font-black text-purple-400">
+              <p className="text-xl font-black text-[var(--accent-primary)]">
                 {data.activeStaff || 0}
               </p>
               <p className="text-[10px] text-[var(--text-dim)] mt-1">
@@ -912,7 +911,7 @@ export default function CEOReportsPage() {
               </div>
               <div className="h-3 bg-[var(--bg-surface)] rounded-full overflow-hidden">
                 <div
-                  className={`h-full rounded-full transition-[width] ${data.finance.profit >= 0 ? 'bg-gradient-to-r from-emerald-500 to-emerald-400' : 'bg-gradient-to-r from-red-500 to-red-400'}`}
+                  className={`h-full rounded-full transition-[width] ${data.finance.profit >= 0 ? 'bg-[var(--econ-positive)]' : 'bg-[var(--econ-negative)]'}`}
                   style={{
                     width: `${Math.max(0, Math.min(100, (data.finance.profit / data.finance.income) * 100))}%`,
                   }}
@@ -933,28 +932,28 @@ export default function CEOReportsPage() {
               label="Jami"
               value={data.leads?.total || 0}
               change={data.leads?.change}
-              color="#22C4EE"
+              color="var(--accent-primary)"
               bgColor="rgba(34,196,238,0.05)"
             />
             <StatCard
               icon={CheckCircle2}
               label="Muvaffaqiyatli"
               value={data.leads?.successful || 0}
-              color="#2FAE6E"
+              color="var(--econ-positive)"
               bgColor="rgba(47,174,110,0.05)"
             />
             <StatCard
               icon={Clock}
               label="Jarayonda"
               value={data.leads?.inProgress || 0}
-              color="#7094B8"
+              color="var(--text-secondary)"
               bgColor="rgba(112,148,184,0.05)"
             />
             <StatCard
               icon={XOctagon}
               label="Rad etilgan"
               value={data.leads?.rejected || 0}
-              color="#E25B55"
+              color="var(--econ-negative)"
               bgColor="rgba(226,91,85,0.05)"
             />
           </div>
@@ -963,7 +962,7 @@ export default function CEOReportsPage() {
           <SectionCard
             title="Kunlik dinamika"
             icon={Activity}
-            iconColor="#22C4EE"
+            iconColor="var(--accent-primary)"
           >
             {data.dailyLeads?.length > 0 ? (
               <ResponsiveContainer width="100%" height={280}>
@@ -977,8 +976,8 @@ export default function CEOReportsPage() {
                 >
                   <defs>
                     <linearGradient id="gradTotal2" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#22C4EE" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#22C4EE" stopOpacity={0} />
+                      <stop offset="5%" stopColor="var(--accent-primary)" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="var(--accent-primary)" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient
                       id="gradSuccess2"
@@ -987,8 +986,8 @@ export default function CEOReportsPage() {
                       x2="0"
                       y2="1"
                     >
-                      <stop offset="5%" stopColor="#2FAE6E" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#2FAE6E" stopOpacity={0} />
+                      <stop offset="5%" stopColor="var(--econ-positive)" stopOpacity={0.3} />
+                      <stop offset="95%" stopColor="var(--econ-positive)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
@@ -1013,7 +1012,7 @@ export default function CEOReportsPage() {
                   <Area
                     type="monotone"
                     dataKey="total"
-                    stroke="#22C4EE"
+                    stroke="var(--accent-primary)"
                     strokeWidth={2}
                     fill="url(#gradTotal2)"
                     name="Jami lidlar"
@@ -1021,7 +1020,7 @@ export default function CEOReportsPage() {
                   <Area
                     type="monotone"
                     dataKey="success"
-                    stroke="#2FAE6E"
+                    stroke="var(--econ-positive)"
                     strokeWidth={2}
                     fill="url(#gradSuccess2)"
                     name="Muvaffaqiyatli"
@@ -1040,7 +1039,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Status bo'yicha"
               icon={BarChart3}
-              iconColor="#7094B8"
+              iconColor="var(--text-secondary)"
             >
               {data.byStatus?.length > 0 ? (
                 <div className="flex items-center gap-4">
@@ -1125,7 +1124,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Davlat bo'yicha"
               icon={Globe}
-              iconColor="#2FAE6E"
+              iconColor="var(--econ-positive)"
             >
               <div className="space-y-2 max-h-[240px] overflow-y-auto">
                 {data.byCountry?.length > 0 ? (
@@ -1156,7 +1155,7 @@ export default function CEOReportsPage() {
                         <div className="flex items-center gap-3">
                           <div className="w-16 h-1.5 bg-[var(--bg-card)] rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+                              className="h-full bg-[var(--econ-positive)] rounded-full"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -1181,7 +1180,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Manba bo'yicha"
               icon={Layers}
-              iconColor="#8FA1B3"
+              iconColor="var(--text-muted)"
             >
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {data.bySource.map((s: any, idx: number) => (
@@ -1224,7 +1223,7 @@ export default function CEOReportsPage() {
               value={formatCurrency(data.finance?.income || 0)}
               subValue="so'm"
               change={data.finance?.incomeChange}
-              color="#2FAE6E"
+              color="var(--econ-positive)"
               bgColor="rgba(47,174,110,0.05)"
             />
             <StatCard
@@ -1232,7 +1231,7 @@ export default function CEOReportsPage() {
               label="Xarajat"
               value={formatCurrency(data.finance?.expense || 0)}
               subValue="so'm"
-              color="#E25B55"
+              color="var(--econ-negative)"
               bgColor="rgba(226,91,85,0.05)"
             />
             <StatCard
@@ -1240,7 +1239,7 @@ export default function CEOReportsPage() {
               label="Foyda"
               value={formatCurrency(data.finance?.profit || 0)}
               subValue="so'm"
-              color={data.finance?.profit >= 0 ? '#22C4EE' : '#E25B55'}
+              color={data.finance?.profit >= 0 ? 'var(--accent-primary)' : 'var(--econ-negative)'}
               bgColor={
                 data.finance?.profit >= 0
                   ? 'rgba(34,196,238,0.05)'
@@ -1255,13 +1254,13 @@ export default function CEOReportsPage() {
                   ? `${((data.finance.profit / data.finance.income) * 100).toFixed(1)}%`
                   : '0%'
               }
-              color="#0A7C9F"
+              color="var(--accent-solid)"
               bgColor="rgba(10,124,159,0.05)"
             />
           </div>
 
           {/* Monthly trend */}
-          <SectionCard title="Oylik trend" icon={Activity} iconColor="#22C4EE">
+          <SectionCard title="Oylik trend" icon={Activity} iconColor="var(--accent-primary)">
             {data.monthlyTrend?.length > 0 ? (
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart
@@ -1294,19 +1293,19 @@ export default function CEOReportsPage() {
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Bar
                     dataKey="income"
-                    fill="#2FAE6E"
+                    fill="var(--econ-positive)"
                     name="Daromad"
                     radius={[4, 4, 0, 0]}
                   />
                   <Bar
                     dataKey="expense"
-                    fill="#E25B55"
+                    fill="var(--econ-negative)"
                     name="Xarajat"
                     radius={[4, 4, 0, 0]}
                   />
                   <Bar
                     dataKey="profit"
-                    fill="#22C4EE"
+                    fill="var(--accent-primary)"
                     name="Foyda"
                     radius={[4, 4, 0, 0]}
                   />
@@ -1324,7 +1323,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Daromad kategoriyalari"
               icon={ArrowUpRight}
-              iconColor="#2FAE6E"
+              iconColor="var(--econ-positive)"
             >
               <div className="space-y-2">
                 {data.financeByCategory?.income?.length > 0 ? (
@@ -1348,11 +1347,11 @@ export default function CEOReportsPage() {
                         <div className="flex items-center gap-3">
                           <div className="w-20 h-1.5 bg-[var(--bg-card)] rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-gradient-to-r from-emerald-500 to-green-400 rounded-full"
+                              className="h-full bg-[var(--econ-positive)] rounded-full"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
-                          <span className="text-sm font-bold text-emerald-400 w-20 text-right">
+                          <span className="text-sm font-bold text-[var(--econ-positive)] w-20 text-right">
                             {formatCurrency(Number(c.total))}
                           </span>
                         </div>
@@ -1370,7 +1369,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Xarajat kategoriyalari"
               icon={ArrowDownRight}
-              iconColor="#E25B55"
+              iconColor="var(--econ-negative)"
             >
               <div className="space-y-2">
                 {data.financeByCategory?.expense?.length > 0 ? (
@@ -1394,11 +1393,11 @@ export default function CEOReportsPage() {
                         <div className="flex items-center gap-3">
                           <div className="w-20 h-1.5 bg-[var(--bg-card)] rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-gradient-to-r from-red-500 to-orange-400 rounded-full"
+                              className="h-full bg-[var(--econ-negative)] rounded-full"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
-                          <span className="text-sm font-bold text-red-400 w-20 text-right">
+                          <span className="text-sm font-bold text-[var(--econ-negative)] w-20 text-right">
                             {formatCurrency(Number(c.total))}
                           </span>
                         </div>
@@ -1419,7 +1418,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Oldingi davr bilan taqqoslash"
               icon={BarChart3}
-              iconColor="#7094B8"
+              iconColor="var(--text-secondary)"
             >
               <div className="grid grid-cols-3 gap-4">
                 <div
@@ -1430,7 +1429,7 @@ export default function CEOReportsPage() {
                     Daromad o&apos;zgarishi
                   </p>
                   <p
-                    className={`text-2xl font-black ${data.finance.incomeChange >= 0 ? 'text-emerald-400' : 'text-red-400'}`}
+                    className={`text-2xl font-black ${data.finance.incomeChange >= 0 ? 'text-[var(--econ-positive)]' : 'text-[var(--econ-negative)]'}`}
                   >
                     {data.finance.incomeChange >= 0 ? '+' : ''}
                     {data.finance.incomeChange}%
@@ -1459,7 +1458,7 @@ export default function CEOReportsPage() {
                     return (
                       <>
                         <p
-                          className={`text-2xl font-black ${Number(ch) <= 0 ? 'text-emerald-400' : 'text-red-400'}`}
+                          className={`text-2xl font-black ${Number(ch) <= 0 ? 'text-[var(--econ-positive)]' : 'text-[var(--econ-negative)]'}`}
                         >
                           {Number(ch) >= 0 ? '+' : ''}
                           {ch}%
@@ -1492,7 +1491,7 @@ export default function CEOReportsPage() {
                     return (
                       <>
                         <p
-                          className={`text-2xl font-black ${Number(ch) >= 0 ? 'text-emerald-400' : 'text-red-400'}`}
+                          className={`text-2xl font-black ${Number(ch) >= 0 ? 'text-[var(--econ-positive)]' : 'text-[var(--econ-negative)]'}`}
                         >
                           {Number(ch) >= 0 ? '+' : ''}
                           {ch}%
@@ -1519,7 +1518,7 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Operator KPI taqqoslash"
               icon={BarChart3}
-              iconColor="#22C4EE"
+              iconColor="var(--accent-primary)"
             >
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart
@@ -1550,13 +1549,13 @@ export default function CEOReportsPage() {
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Bar
                     dataKey="kpi"
-                    fill="#22C4EE"
+                    fill="var(--accent-primary)"
                     name="KPI ball"
                     radius={[4, 4, 0, 0]}
                   />
                   <Bar
                     dataKey="konversiya"
-                    fill="#2FAE6E"
+                    fill="var(--econ-positive)"
                     name="Konversiya %"
                     radius={[4, 4, 0, 0]}
                   />
@@ -1569,26 +1568,26 @@ export default function CEOReportsPage() {
           <SectionCard
             title="Eng yaxshi operatorlar"
             icon={Award}
-            iconColor="#8FA1B3"
+            iconColor="var(--text-muted)"
           >
             <div className="space-y-2">
               {data.kpi?.operators?.length > 0 ? (
                 data.kpi.operators.map((op: any, idx: number) => {
                   const getGradient = () => {
                     if (op.kpiScore >= 80)
-                      return 'from-emerald-500 to-green-400';
+                      return 'bg-[var(--success)]';
                     if (op.kpiScore >= 60)
-                      return 'from-amber-500 to-yellow-400';
-                    return 'from-red-500 to-orange-400';
+                      return 'bg-[var(--warning)]';
+                    return 'bg-[var(--error)]';
                   };
                   return (
                     <div
                       key={op.id || idx}
-                      className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-primary)] hover:border-amber-500/30 transition"
+                      className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-primary)] hover:border-[var(--warning)]/50 transition"
                       style={{
                         background:
                           idx < 3
-                            ? 'rgba(143,161,179,0.03)'
+                            ? 'var(--accent-subtle)'
                             : 'var(--bg-surface)',
                       }}
                     >
@@ -1596,11 +1595,11 @@ export default function CEOReportsPage() {
                         <div
                           className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold ${
                             idx === 0
-                              ? 'bg-gradient-to-br from-yellow-400 to-amber-500 text-white'
+                              ? 'bg-[var(--warning)] text-white'
                               : idx === 1
-                                ? 'bg-gradient-to-br from-gray-300 to-gray-400 text-white'
+                                ? 'bg-[var(--text-secondary)] text-white'
                                 : idx === 2
-                                  ? 'bg-gradient-to-br from-amber-600 to-orange-700 text-white'
+                                  ? 'bg-[var(--accent-solid)] text-white'
                                   : 'bg-[var(--bg-card)] text-[var(--text-muted)]'
                           }`}
                         >
@@ -1624,12 +1623,12 @@ export default function CEOReportsPage() {
                       <div className="flex items-center gap-3">
                         <div className="w-20 h-2 bg-[var(--bg-card)] rounded-full overflow-hidden">
                           <div
-                            className={`h-full rounded-full bg-gradient-to-r ${getGradient()}`}
+                            className={`h-full rounded-full ${getGradient()}`}
                             style={{ width: `${op.kpiScore}%` }}
                           />
                         </div>
                         <span
-                          className={`text-sm font-black w-12 text-right ${op.kpiScore >= 80 ? 'text-emerald-400' : op.kpiScore >= 60 ? 'text-amber-400' : 'text-red-400'}`}
+                          className={`text-sm font-black w-12 text-right ${op.kpiScore >= 80 ? 'text-[var(--econ-positive)]' : op.kpiScore >= 60 ? 'text-[var(--warning)]' : 'text-[var(--econ-negative)]'}`}
                         >
                           {op.kpiScore}%
                         </span>
@@ -1650,21 +1649,21 @@ export default function CEOReportsPage() {
             <SectionCard
               title="Eng yaxshi ROPlar"
               icon={Medal}
-              iconColor="#0A7C9F"
+              iconColor="var(--accent-solid)"
             >
               <div className="space-y-2">
                 {data.kpi.rops.map((rop: any, idx: number) => {
                   const getGradient = () => {
                     if (rop.kpiScore >= 80)
-                      return 'from-emerald-500 to-green-400';
+                      return 'bg-[var(--success)]';
                     if (rop.kpiScore >= 60)
-                      return 'from-amber-500 to-yellow-400';
-                    return 'from-red-500 to-orange-400';
+                      return 'bg-[var(--warning)]';
+                    return 'bg-[var(--error)]';
                   };
                   return (
                     <div
                       key={rop.id || idx}
-                      className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-primary)] hover:border-purple-500/30 transition"
+                      className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-primary)] hover:border-[var(--border-active)] transition"
                       style={{
                         background:
                           idx < 3
@@ -1676,11 +1675,11 @@ export default function CEOReportsPage() {
                         <div
                           className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold ${
                             idx === 0
-                              ? 'bg-gradient-to-br from-yellow-400 to-amber-500 text-white'
+                              ? 'bg-[var(--warning)] text-white'
                               : idx === 1
-                                ? 'bg-gradient-to-br from-gray-300 to-gray-400 text-white'
+                                ? 'bg-[var(--text-secondary)] text-white'
                                 : idx === 2
-                                  ? 'bg-gradient-to-br from-amber-600 to-orange-700 text-white'
+                                  ? 'bg-[var(--accent-solid)] text-white'
                                   : 'bg-[var(--bg-card)] text-[var(--text-muted)]'
                           }`}
                         >
@@ -1703,12 +1702,12 @@ export default function CEOReportsPage() {
                       <div className="flex items-center gap-3">
                         <div className="w-20 h-2 bg-[var(--bg-card)] rounded-full overflow-hidden">
                           <div
-                            className={`h-full rounded-full bg-gradient-to-r ${getGradient()}`}
+                            className={`h-full rounded-full ${getGradient()}`}
                             style={{ width: `${rop.kpiScore}%` }}
                           />
                         </div>
                         <span
-                          className={`text-sm font-black w-12 text-right ${rop.kpiScore >= 80 ? 'text-emerald-400' : rop.kpiScore >= 60 ? 'text-amber-400' : 'text-red-400'}`}
+                          className={`text-sm font-black w-12 text-right ${rop.kpiScore >= 80 ? 'text-[var(--econ-positive)]' : rop.kpiScore >= 60 ? 'text-[var(--warning)]' : 'text-[var(--econ-negative)]'}`}
                         >
                           {rop.kpiScore}%
                         </span>
@@ -1730,7 +1729,7 @@ export default function CEOReportsPage() {
               icon={Phone}
               label="Jami qo'ng'iroqlar"
               value={data.callStats?.totalCalls || 0}
-              color="#22C4EE"
+              color="var(--accent-primary)"
               bgColor="rgba(34,196,238,0.05)"
             />
             <StatCard
@@ -1738,21 +1737,21 @@ export default function CEOReportsPage() {
               label="Javob berilgan"
               value={data.callStats?.answeredCalls || 0}
               subValue={`${data.callStats?.answerRate || 0}%`}
-              color="#2FAE6E"
+              color="var(--econ-positive)"
               bgColor="rgba(47,174,110,0.05)"
             />
             <StatCard
               icon={Clock}
               label="Umumiy davomiylik"
               value={formatDuration(data.callStats?.totalDuration || 0)}
-              color="#7094B8"
+              color="var(--text-secondary)"
               bgColor="rgba(112,148,184,0.05)"
             />
             <StatCard
               icon={Percent}
               label="Javob darajasi"
               value={`${data.callStats?.answerRate || 0}%`}
-              color="#8FA1B3"
+              color="var(--text-muted)"
               bgColor="rgba(143,161,179,0.05)"
             />
           </div>
@@ -1761,7 +1760,7 @@ export default function CEOReportsPage() {
           <SectionCard
             title="Qo'ng'iroqlar statistikasi"
             icon={Phone}
-            iconColor="#22C4EE"
+            iconColor="var(--accent-primary)"
           >
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Donut chart */}
@@ -1792,8 +1791,8 @@ export default function CEOReportsPage() {
                         stroke="none"
                         paddingAngle={3}
                       >
-                        <Cell fill="#2FAE6E" />
-                        <Cell fill="#E25B55" />
+                        <Cell fill="var(--econ-positive)" />
+                        <Cell fill="var(--econ-negative)" />
                       </Pie>
                       <Tooltip {...tooltipStyle} />
                     </PieChart>
@@ -1801,7 +1800,7 @@ export default function CEOReportsPage() {
                 </div>
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-3 h-3 rounded-full bg-emerald-500" />
+                    <div className="w-3 h-3 rounded-full bg-[var(--success)]" />
                     <div>
                       <p className="text-sm font-semibold text-[var(--text-primary)]">
                         {data.callStats?.answeredCalls || 0}
@@ -1812,7 +1811,7 @@ export default function CEOReportsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="w-3 h-3 rounded-full bg-red-500" />
+                    <div className="w-3 h-3 rounded-full bg-[var(--error)]" />
                     <div>
                       <p className="text-sm font-semibold text-[var(--text-primary)]">
                         {Math.max(
@@ -1850,7 +1849,7 @@ export default function CEOReportsPage() {
                   </div>
                   <div className="h-1.5 bg-[var(--bg-card)] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-blue-500 to-sky-400 rounded-full"
+                      className="h-full bg-[var(--accent-primary)] rounded-full"
                       style={{
                         width: `${Math.min(100, data.callStats?.answerRate || 0)}%`,
                       }}
@@ -1881,10 +1880,10 @@ export default function CEOReportsPage() {
                       style={{
                         color:
                           (data.callStats?.answerRate || 0) >= 70
-                            ? '#2FAE6E'
+                            ? 'var(--econ-positive)'
                             : (data.callStats?.answerRate || 0) >= 50
-                              ? '#8FA1B3'
-                              : '#E25B55',
+                              ? 'var(--text-muted)'
+                              : 'var(--econ-negative)',
                       }}
                     >
                       {data.callStats?.answerRate || 0}%
@@ -1892,10 +1891,10 @@ export default function CEOReportsPage() {
                     <span
                       className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                         (data.callStats?.answerRate || 0) >= 70
-                          ? 'bg-emerald-500/15 text-emerald-400'
+                          ? 'bg-[var(--success-soft)] text-[var(--success)]'
                           : (data.callStats?.answerRate || 0) >= 50
-                            ? 'bg-amber-500/15 text-amber-400'
-                            : 'bg-red-500/15 text-red-400'
+                            ? 'bg-[var(--warning-soft)] text-[var(--warning)]'
+                            : 'bg-[var(--error-soft)] text-[var(--error)]'
                       }`}
                     >
                       {(data.callStats?.answerRate || 0) >= 70

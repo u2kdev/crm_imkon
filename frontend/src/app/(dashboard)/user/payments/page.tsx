@@ -35,13 +35,13 @@ interface PaymentSummary {
 }
 
 const statusConfig = {
-  pending: { label: 'Kutilmoqda', color: 'text-amber-500', icon: Clock },
+  pending: { label: 'Kutilmoqda', color: 'text-[var(--warning)]', icon: Clock },
   completed: {
     label: "To'langan",
-    color: 'text-emerald-500',
+    color: 'text-[var(--success)]',
     icon: CheckCircle2,
   },
-  failed: { label: 'Muvaffaqiyatsiz', color: 'text-red-500', icon: XCircle },
+  failed: { label: 'Muvaffaqiyatsiz', color: 'text-[var(--error)]', icon: XCircle },
 };
 
 const formatCurrency = (amount: number) =>
@@ -135,17 +135,14 @@ export default function UserPaymentsPage() {
   return (
     <div className="space-y-3 max-w-5xl mx-auto">
       <div
-        className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
-        style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
+        className="rounded-2xl border border-[var(--border-card)]"
+        style={{ background: 'var(--bg-card)' }}
       >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-emerald-500/[0.04] to-teal-500/[0.02]" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-teal-500/[0.03] to-emerald-500/[0.01]" />
-
-        <div className="relative px-4 py-3 sm:px-5 sm:py-4">
+        <div className="px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 ring-2 ring-emerald-500/10 flex-shrink-0">
-                <CreditCard className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-white" />
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center flex-shrink-0">
+                <CreditCard className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-[var(--accent-primary)]" />
               </div>
               <div className="min-w-0">
                 <h1 className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)] tracking-tight leading-none">
@@ -181,12 +178,12 @@ export default function UserPaymentsPage() {
           {
             label: "To'langan",
             value: summary.totalPaid,
-            color: 'text-emerald-500',
+            color: 'text-[var(--econ-positive)]',
           },
           {
             label: 'Kutilmoqda',
             value: summary.totalPending,
-            color: 'text-amber-500',
+            color: 'text-[var(--warning)]',
           },
           {
             label: 'Qoldiq',
@@ -215,8 +212,8 @@ export default function UserPaymentsPage() {
         </p>
         <div className="flex gap-2 sm:gap-3">
           {[
-            { name: 'Payme', color: 'text-[#22C4EE]' },
-            { name: 'Click', color: 'text-[#55D4F6]' },
+            { name: 'Payme', color: 'text-[var(--accent-primary)]' },
+            { name: 'Click', color: 'text-[var(--accent-secondary)]' },
           ].map((m) => (
             <div
               key={m.name}
@@ -430,7 +427,7 @@ export default function UserPaymentsPage() {
                   aria-label="Tranzaksiya ID nusxalash"
                 >
                   {copiedId ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                    <CheckCircle2 className="h-4 w-4 text-[var(--success)]" />
                   ) : (
                     <Copy className="h-4 w-4" />
                   )}
