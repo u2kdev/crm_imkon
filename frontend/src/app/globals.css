@@ -145,6 +145,51 @@
   --z-sheet: 1100;
   --z-alert: 1200;
   --z-call: 2000;
+
+  /* === Legacy --ios-* aliases (resolve against live theme tokens) === */
+  --ios-bg-primary: var(--bg-primary);
+  --ios-bg-secondary: var(--bg-secondary);
+  --ios-bg-card: var(--bg-card);
+  --ios-bg-card-hover: var(--bg-card-hover);
+  --ios-bg-surface: var(--bg-surface);
+  --ios-bg-input: var(--bg-input);
+  --ios-bg-hover: var(--bg-hover);
+  --ios-bg-glass-strong: var(--bg-glass-strong);
+  --ios-border-primary: var(--border-primary);
+  --ios-border-card: var(--border-card);
+  --ios-border-hover: var(--border-hover);
+  --ios-border-active: var(--border-active);
+  --ios-text-primary: var(--text-primary);
+  --ios-text-secondary: var(--text-secondary);
+  --ios-text-muted: var(--text-muted);
+  --ios-text-dim: var(--text-dim);
+  --ios-text-inverse: var(--text-inverse);
+  --ios-accent-primary: var(--accent-primary);
+  --ios-accent-primary-hover: var(--accent-primary-hover);
+  --ios-accent-muted: var(--accent-muted);
+  --ios-success: var(--success);
+  --ios-warning: var(--warning);
+  --ios-error: var(--error);
+  --ios-error-dark: var(--error-dark);
+  --ios-radius-md: var(--radius-md);
+  --ios-radius-lg: var(--radius-lg);
+  --ios-radius-xl: var(--radius-xl);
+  --ios-radius-2xl: var(--radius-2xl);
+  --ios-radius-full: var(--radius-full);
+  --ios-space-2: var(--space-2);
+  --ios-space-3: var(--space-3);
+  --ios-space-4: var(--space-4);
+  --ios-space-5: var(--space-5);
+  --ios-space-6: var(--space-6);
+  --ios-shadow-lg: var(--shadow-lg);
+  --ios-shadow-xl: var(--shadow-xl);
+  --ios-shadow-sheet: var(--shadow-sheet);
+  --ios-transition-fast: var(--transition-fast);
+  --ios-transition-base: var(--transition-base);
+  --ios-transition-spring: var(--transition-spring);
+  --ios-z-toast: var(--z-toast);
+  --ios-z-sheet: var(--z-sheet);
+  --ios-z-alert: var(--z-alert);
 }
 
 /* === LIGHT MODE === */
@@ -827,5 +872,67 @@ button, input, select, textarea {
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+/* ============================================================
+   PHASE 2 — COMPATIBILITY & UTILITY HELPERS
+   ============================================================ */
+
+.glass,
+.glass-strong {
+  background: var(--bg-glass-strong);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-outline {
+  background: var(--bg-surface);
+  color: var(--accent-primary);
+  border: 1px solid var(--border-primary);
+}
+.btn-outline:hover { background: var(--bg-hover); }
+
+/* Tailwind's fontSize tuple API cannot express text-transform; keep it here */
+.text-section-title {
+  text-transform: uppercase;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+.scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: var(--border-primary);
+  border-radius: 999px;
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(16px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.animate-slide-in-right {
+  animation: slide-in-right 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Ensure dialog/sheet content never causes page-level horizontal scroll */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slide-in-right,
+  .animate-fade-in,
+  .animate-scale-in,
+  .animate-slide-up {
+    animation-duration: 0.01ms !important;
   }
 }

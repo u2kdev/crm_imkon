@@ -6,7 +6,7 @@ import { formatDate } from '@/lib/utils';
 import { useToast } from '@/components/ui/Toast';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Button, LoadingSpinner, Modal } from '@/components/ui';
+import { Button, LoadingSpinner, Modal, SegmentedControl } from '@/components/ui';
 import {
   ClipboardList,
   CheckCircle2,
@@ -49,20 +49,20 @@ const statusMap: Record<
 > = {
   task: {
     label: 'Yangi',
-    bg: 'bg-blue-500/15',
-    text: 'text-blue-400',
+    bg: 'bg-[var(--accent-muted)]',
+    text: 'text-[var(--accent-primary)]',
     icon: AlertCircle,
   },
   task_in_progress: {
     label: 'Jarayonda',
-    bg: 'bg-amber-500/15',
-    text: 'text-amber-400',
+    bg: 'bg-[var(--warning-soft)]',
+    text: 'text-[var(--warning)]',
     icon: Clock,
   },
   task_done: {
     label: 'Bajarildi',
-    bg: 'bg-emerald-500/15',
-    text: 'text-emerald-400',
+    bg: 'bg-[var(--success-soft)]',
+    text: 'text-[var(--success)]',
     icon: CheckCircle2,
   },
 };
@@ -142,11 +142,13 @@ function FlagImage({ iso, size = 20 }: { iso?: string | null; size?: number }) {
 }
 
 
+type FilterKey = 'all' | 'task' | 'task_in_progress' | 'task_done';
+
 export default function RopTasksPage() {
   const { success, error: toastError } = useToast();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [filter, setFilter] = useState<'all' | 'task' | 'task_in_progress' | 'task_done'>('all');
+  const [filter, setFilter] = useState<FilterKey>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
   /* Detail modal */
@@ -224,76 +226,86 @@ export default function RopTasksPage() {
   const inProgressCount = tasks.filter((t) => t.category === 'task_in_progress').length;
   const doneCount = tasks.filter((t) => t.category === 'task_done').length;
 
+  const statTiles: Array<{
+    key: FilterKey;
+    label: string;
+    value: number;
+    icon: React.ElementType;
+    tone: 'accent' | 'neutral' | 'warning' | 'positive';
+  }> = [
+    { key: 'all', label: 'Jami', value: tasks.length, icon: ClipboardList, tone: 'neutral' },
+    { key: 'task', label: 'Yangi', value: newCount, icon: AlertCircle, tone: 'accent' },
+    { key: 'task_in_progress', label: 'Jarayonda', value: inProgressCount, icon: Clock, tone: 'warning' },
+    { key: 'task_done', label: 'Bajarilgan', value: doneCount, icon: CheckCircle2, tone: 'positive' },
+  ];
+
+  const toneStyles: Record<string, { fg: string; bg: string }> = {
+    accent: { fg: 'text-[var(--accent-primary)]', bg: 'bg-[var(--accent-muted)]' },
+    neutral: { fg: 'text-[var(--text-secondary)]', bg: 'bg-[var(--bg-surface)]' },
+    warning: { fg: 'text-[var(--warning)]', bg: 'bg-[var(--warning-soft)]' },
+    positive: { fg: 'text-[var(--success)]', bg: 'bg-[var(--success-soft)]' },
+  };
+
+  const metaChip =
+    'inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] text-[var(--text-secondary)] text-[11px] font-medium';
+
   return (
     <div className="space-y-4">
       <Breadcrumb items={[{ label: 'ROP', href: '/rop' }, { label: 'Tasklar' }]} />
-      <div
-        className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
-        style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
-      >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-pink-500/[0.04] to-rose-500/[0.02]" />
-        <div className="relative px-5 py-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center shadow-lg shadow-pink-500/20 ring-2 ring-pink-500/10">
-                <ClipboardList className="h-5 w-5 text-white" />
-              </div>
-              <div>
-                <h1 className="text-xl font-extrabold text-[var(--text-primary)] tracking-tight leading-none">
-                  Tasklar
-                </h1>
-                <p className="text-[11px] text-[var(--text-dim)] mt-1 font-medium">
-                  Admin tomonidan tayinlangan vazifalar
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              {newCount > 0 && (
-                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/15">
-                  <AlertCircle className="h-3.5 w-3.5 text-blue-400" />
-                  <span className="text-xs font-semibold text-blue-400">{newCount} yangi</span>
-                </span>
-              )}
-              <Button
-                variant="outline"
-                onClick={fetchTasks}
-                className="h-8 text-xs border-[var(--border-primary)]"
-                aria-label="Yangilash"
-              >
-                <RefreshCw className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </div>
+
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
+            Tasklar
+          </h1>
+          <p className="text-[12px] sm:text-[13px] text-[var(--text-muted)] mt-0.5">
+            Admin tomonidan tayinlangan vazifalar
+          </p>
         </div>
+        <Button
+          variant="outline"
+          onClick={fetchTasks}
+          className="h-9 min-h-[36px] px-3 text-xs"
+          aria-label="Yangilash"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+        </Button>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        {[
-          { label: 'Jami', value: tasks.length, color: 'text-violet-400', bg: 'bg-violet-500/15', icon: ClipboardList, key: 'all' as const },
-          { label: 'Yangi', value: newCount, color: 'text-blue-400', bg: 'bg-blue-500/15', icon: AlertCircle, key: 'task' as const },
-          { label: 'Jarayonda', value: inProgressCount, color: 'text-amber-400', bg: 'bg-amber-500/15', icon: Clock, key: 'task_in_progress' as const },
-          { label: 'Bajarilgan', value: doneCount, color: 'text-emerald-400', bg: 'bg-emerald-500/15', icon: CheckCircle2, key: 'task_done' as const },
-        ].map((stat) => (
-          <button
-            key={stat.label}
-            onClick={() => setFilter(stat.key)}
-            className={`bg-[var(--bg-card)] rounded-xl p-3.5 border transition text-left ${
-              filter === stat.key
-                ? 'border-pink-500/40 ring-2 ring-pink-500/20'
-                : 'border-[var(--border-primary)] hover:bg-[var(--bg-hover)]'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-[var(--text-muted)] uppercase tracking-wide">
-                {stat.label}
-              </span>
-              <div className={`p-1.5 rounded-lg ${stat.bg}`}>
-                <stat.icon className={`h-3.5 w-3.5 ${stat.color}`} />
+
+      {/* Status filter tiles */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        {statTiles.map((stat) => {
+          const tone = toneStyles[stat.tone];
+          const active = filter === stat.key;
+          return (
+            <button
+              key={stat.key}
+              onClick={() => setFilter(stat.key)}
+              aria-pressed={active}
+              className={`rounded-2xl border p-3.5 text-left transition-colors ${
+                active
+                  ? 'border-[var(--accent-primary)]/50 bg-[var(--accent-subtle)]'
+                  : 'border-[var(--border-card)] bg-[var(--bg-card)] hover:bg-[var(--bg-hover)]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium text-[var(--text-muted)] uppercase tracking-wide truncate">
+                  {stat.label}
+                </span>
+                <span className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg ${tone.bg}`}>
+                  <stat.icon className={`h-3.5 w-3.5 ${tone.fg}`} />
+                </span>
               </div>
-            </div>
-            <p className={`text-2xl font-semibold mt-1.5 ${stat.color}`}>{stat.value}</p>
-          </button>
-        ))}
+              <p className="mt-1.5 text-[22px] font-semibold leading-none tracking-[-0.02em] text-[var(--text-primary)] tabular-nums">
+                {stat.value}
+              </p>
+            </button>
+          );
+        })}
       </div>
+
+      {/* Search */}
       <div className="relative max-w-xs">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-dim)]" />
         <input
@@ -301,33 +313,44 @@ export default function RopTasksPage() {
           placeholder="Qidirish..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 bg-[var(--bg-input)] border border-[var(--border-primary)] rounded-lg text-sm text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-pink-500/40"
+          className="input w-full pl-10 pr-4"
         />
       </div>
-      <div className="crm-card rounded-2xl overflow-hidden">
-        <div className="p-4 border-b border-[var(--border-primary)]">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+
+      {/* Task list */}
+      <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[var(--border-card)]">
+          <h2 className="text-[13px] sm:text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
             <ClipboardList className="h-4 w-4 text-[var(--text-muted)]" />
             {filter === 'all' ? 'Barcha tasklar' : statusMap[filter]?.label || 'Tasklar'}
-            <span className="text-xs text-[var(--text-dim)] font-normal">({filteredTasks.length})</span>
+            <span className="text-xs text-[var(--text-dim)] font-normal tabular-nums">
+              ({filteredTasks.length})
+            </span>
           </h2>
         </div>
 
         {isLoading ? (
-          <div className="p-6 space-y-4">
+          <div className="p-4 space-y-2.5">
             {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-xl" />
+              <Skeleton key={i} className="h-[68px] w-full rounded-xl" />
             ))}
           </div>
         ) : filteredTasks.length === 0 ? (
-          <div className="text-center py-16">
-            <ClipboardList className="h-12 w-12 text-[var(--text-dim)] mx-auto mb-4 opacity-50" />
-            <p className="text-sm text-[var(--text-muted)]">
+          <div className="flex flex-col items-center justify-center py-14 px-6 text-center">
+            <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] text-[var(--text-muted)]">
+              <ClipboardList className="h-5 w-5" />
+            </span>
+            <p className="text-[13.5px] font-medium text-[var(--text-secondary)]">
               {filter === 'all' ? 'Hali tasklar mavjud emas' : "Bu kategoriyada tasklar yo'q"}
             </p>
+            {searchQuery && (
+              <p className="mt-1 text-[12px] text-[var(--text-muted)]">
+                Qidiruv so&apos;zini o&apos;zgartirib ko&apos;ring
+              </p>
+            )}
           </div>
         ) : (
-          <div className="divide-y divide-[var(--border-primary)]">
+          <div className="divide-y divide-[var(--border-card)]">
             {filteredTasks.map((task) => {
               const cfg = statusMap[task.category] || statusMap.task;
               const StatusIcon = cfg.icon;
@@ -342,47 +365,47 @@ export default function RopTasksPage() {
                     setSelectedTask(task);
                     setShowDetailModal(true);
                   }}
-                  className="w-full flex items-start gap-4 p-5 hover:bg-[var(--bg-hover)] transition-colors text-left"
+                  className="w-full flex items-start gap-3.5 px-4 py-3.5 sm:px-5 hover:bg-[var(--bg-hover)] active:bg-[var(--bg-hover)] transition-colors text-left"
                 >
-                  <div className={`w-10 h-10 rounded-xl ${cfg.bg} flex items-center justify-center flex-shrink-0 mt-0.5`}>
+                  <div className={`w-10 h-10 rounded-xl ${cfg.bg} flex items-center justify-center flex-shrink-0`}>
                     <StatusIcon className={`h-5 w-5 ${cfg.text}`} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex items-center gap-2">
                       <p className="text-sm font-semibold text-[var(--text-primary)] truncate">
                         {task.title}
                       </p>
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold ${cfg.bg} ${cfg.text}`}>
+                      <span className={`hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold ${cfg.bg} ${cfg.text}`}>
                         {cfg.label}
                       </span>
                     </div>
                     {task.message && task.message.trim() !== '' && (
-                      <p className="text-xs text-[var(--text-muted)] line-clamp-1 mb-2">
+                      <p className="text-xs text-[var(--text-muted)] line-clamp-1 mt-0.5">
                         {task.message}
                       </p>
                     )}
                     {hasVacancyInfo && (
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         {meta?.countryName && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 text-[11px] font-medium">
+                          <span className={metaChip}>
                             {iso ? <FlagImage iso={iso} size={14} /> : <Globe className="h-3 w-3" />}
                             {meta.countryName}
                           </span>
                         )}
                         {meta?.jobType && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 text-[11px] font-medium">
+                          <span className={metaChip}>
                             <Briefcase className="h-3 w-3" />
                             {meta.jobType}
                           </span>
                         )}
                         {meta?.workerCount && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-violet-500/10 text-violet-400 text-[11px] font-medium">
+                          <span className={metaChip}>
                             <Users className="h-3 w-3" />
                             {meta.workerCount} kishi
                           </span>
                         )}
                         {meta?.salary && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 text-[11px] font-medium">
+                          <span className={metaChip}>
                             <DollarSign className="h-3 w-3" />
                             ${meta.salary}
                           </span>
@@ -390,18 +413,20 @@ export default function RopTasksPage() {
                       </div>
                     )}
                   </div>
-                  <div className="text-right flex-shrink-0">
+                  <div className="hidden sm:block text-right flex-shrink-0">
                     <p className="text-[11px] text-[var(--text-dim)]">
                       {formatDate(task.createdAt)}
                     </p>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-[var(--text-dim)] flex-shrink-0 mt-1" />
+                  <ChevronRight className="h-4 w-4 text-[var(--text-tertiary)] flex-shrink-0 mt-1" />
                 </button>
               );
             })}
           </div>
         )}
       </div>
+
+      {/* Detail modal (bottom sheet on mobile, dialog on desktop) */}
       <Modal
         isOpen={showDetailModal}
         onClose={() => setShowDetailModal(false)}
@@ -416,7 +441,7 @@ export default function RopTasksPage() {
               <div className="p-4 rounded-xl bg-[var(--bg-surface)]">
                 <div className="flex items-start gap-3">
                   <div className={`w-10 h-10 rounded-xl ${cfg.bg} flex items-center justify-center flex-shrink-0`}>
-                    <Target className="h-5 w-5 text-blue-400" />
+                    <Target className={`h-5 w-5 ${cfg.text}`} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -426,7 +451,7 @@ export default function RopTasksPage() {
                       {formatDate(selectedTask.createdAt)}
                     </p>
                   </div>
-                  <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold ${cfg.bg} ${cfg.text}`}>
+                  <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold ${cfg.bg} ${cfg.text}`}>
                     {cfg.label}
                   </span>
                 </div>
@@ -450,36 +475,36 @@ export default function RopTasksPage() {
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     {meta.countryName && (
-                      <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-primary)]">
-                        {iso ? <FlagImage iso={iso} size={22} /> : <Globe className="h-5 w-5 text-emerald-400" />}
-                        <div>
+                      <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-card)]">
+                        {iso ? <FlagImage iso={iso} size={22} /> : <Globe className="h-5 w-5 text-[var(--text-secondary)]" />}
+                        <div className="min-w-0">
                           <p className="text-[10px] text-[var(--text-dim)] uppercase">Davlat</p>
-                          <p className="text-xs font-semibold text-[var(--text-primary)]">{meta.countryName}</p>
+                          <p className="text-xs font-semibold text-[var(--text-primary)] truncate">{meta.countryName}</p>
                         </div>
                       </div>
                     )}
                     {meta.jobType && (
-                      <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-primary)]">
-                        <Briefcase className="h-4 w-4 text-blue-400" />
-                        <div>
+                      <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-card)]">
+                        <Briefcase className="h-4 w-4 text-[var(--text-secondary)]" />
+                        <div className="min-w-0">
                           <p className="text-[10px] text-[var(--text-dim)] uppercase">Kasb</p>
-                          <p className="text-xs font-semibold text-[var(--text-primary)]">{meta.jobType}</p>
+                          <p className="text-xs font-semibold text-[var(--text-primary)] truncate">{meta.jobType}</p>
                         </div>
                       </div>
                     )}
                     {meta.workerCount && (
-                      <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-primary)]">
-                        <Users className="h-4 w-4 text-violet-400" />
-                        <div>
+                      <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-card)]">
+                        <Users className="h-4 w-4 text-[var(--text-secondary)]" />
+                        <div className="min-w-0">
                           <p className="text-[10px] text-[var(--text-dim)] uppercase">Ishchi soni</p>
                           <p className="text-xs font-semibold text-[var(--text-primary)]">{meta.workerCount} kishi</p>
                         </div>
                       </div>
                     )}
                     {meta.salary && (
-                      <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-primary)]">
-                        <DollarSign className="h-4 w-4 text-emerald-400" />
-                        <div>
+                      <div className="flex items-center gap-2 p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-card)]">
+                        <DollarSign className="h-4 w-4 text-[var(--econ-positive)]" />
+                        <div className="min-w-0">
                           <p className="text-[10px] text-[var(--text-dim)] uppercase">Oylik</p>
                           <p className="text-xs font-semibold text-[var(--text-primary)]">${meta.salary}</p>
                         </div>
@@ -493,19 +518,19 @@ export default function RopTasksPage() {
                   <button
                     onClick={() => handleStatusUpdate(selectedTask.id, 'in_progress')}
                     disabled={isUpdating}
-                    className="w-full flex items-center gap-3 p-4 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 transition-colors text-left"
+                    className="w-full flex items-center gap-3 p-4 rounded-xl bg-[var(--warning-soft)] hover:bg-[var(--warning-soft)]/70 transition-colors text-left disabled:opacity-60"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center">
-                      <Play className="h-5 w-5 text-amber-400" />
+                    <div className="w-10 h-10 rounded-lg bg-[var(--warning)]/15 flex items-center justify-center">
+                      <Play className="h-5 w-5 text-[var(--warning)]" />
                     </div>
-                    <div>
-                      <p className="text-sm font-semibold text-amber-400">Jarayonga olish</p>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-[var(--warning)]">Jarayonga olish</p>
                       <p className="text-xs text-[var(--text-dim)]">Taskni bajarishni boshlash</p>
                     </div>
                     {isUpdating ? (
                       <LoadingSpinner size="sm" />
                     ) : (
-                      <ChevronRight className="h-4 w-4 text-amber-400/50 ml-auto" />
+                      <ChevronRight className="h-4 w-4 text-[var(--warning)]/60 ml-auto" />
                     )}
                   </button>
                 )}
@@ -513,26 +538,26 @@ export default function RopTasksPage() {
                   <button
                     onClick={() => handleStatusUpdate(selectedTask.id, 'done')}
                     disabled={isUpdating}
-                    className="w-full flex items-center gap-3 p-4 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors text-left"
+                    className="w-full flex items-center gap-3 p-4 rounded-xl bg-[var(--success-soft)] hover:bg-[var(--success-soft)]/70 transition-colors text-left disabled:opacity-60"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
-                      <Check className="h-5 w-5 text-emerald-400" />
+                    <div className="w-10 h-10 rounded-lg bg-[var(--success)]/15 flex items-center justify-center">
+                      <Check className="h-5 w-5 text-[var(--success)]" />
                     </div>
-                    <div>
-                      <p className="text-sm font-semibold text-emerald-400">Bajarildi</p>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-[var(--success)]">Bajarildi</p>
                       <p className="text-xs text-[var(--text-dim)]">Taskni yakunlangan deb belgilash</p>
                     </div>
                     {isUpdating ? (
                       <LoadingSpinner size="sm" />
                     ) : (
-                      <ChevronRight className="h-4 w-4 text-emerald-400/50 ml-auto" />
+                      <ChevronRight className="h-4 w-4 text-[var(--success)]/60 ml-auto" />
                     )}
                   </button>
                 )}
                 {selectedTask.category === 'task_done' && (
-                  <div className="flex items-center gap-3 p-4 rounded-xl bg-emerald-500/10">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-                    <p className="text-sm font-medium text-emerald-400">
+                  <div className="flex items-center gap-3 p-4 rounded-xl bg-[var(--success-soft)]">
+                    <CheckCircle2 className="h-5 w-5 text-[var(--success)]" />
+                    <p className="text-sm font-medium text-[var(--success)]">
                       Bu task allaqachon bajarilgan
                     </p>
                   </div>

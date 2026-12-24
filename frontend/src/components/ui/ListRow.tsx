@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode, forwardRef } from 'react';
+import React, { ReactNode, forwardRef } from 'react';
 import { cn } from '@/lib/utils';
 import { ChevronRight } from 'lucide-react';
 
@@ -42,7 +42,7 @@ const ListRow = forwardRef<HTMLAnchorElement | HTMLDivElement, ListRowProps>(
 
     return (
       <Component
-        ref={ref}
+        ref={ref as React.Ref<any>}
         href={href}
         onClick={onClick}
         disabled={disabled}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef, useMemo, memo } from 'react';
 import Link from 'next/link';
-import { Button, Modal } from '@/components/ui';
+import { Button, Modal, BottomSheet, SegmentedControl } from '@/components/ui';
 import { adminApi } from '@/lib/api';
 import { useUrlFilters, readUrlFilters, parseUrlList, parseUrlPage } from '@/lib/use-url-filters';
 import { formatDate } from '@/lib/utils';
@@ -121,7 +121,6 @@ interface ColumnDef {
   id: string;
   label: string;
   color: string;
-  bg: string;
   icon: React.ElementType;
   isSystem: boolean;
   parentStatus?: string; // for custom stages
@@ -133,7 +132,6 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
     id: 'assigned_to_admin',
     label: 'Yangi lid',
     color: '#22C4EE',
-    bg: 'bg-blue-500',
     icon: Clock,
     isSystem: true,
   },
@@ -141,7 +139,6 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
     id: 'in_progress',
     label: 'Jarayonda',
     color: '#7094B8',
-    bg: 'bg-violet-500',
     icon: TrendingUp,
     isSystem: true,
   },
@@ -149,7 +146,6 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
     id: 'contract_given',
     label: 'Shartnoma berildi',
     color: '#55D4F6',
-    bg: 'bg-cyan-500',
     icon: FileSignature,
     isSystem: true,
   },
@@ -157,7 +153,6 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
     id: 'deposit_paid',
     label: "Depozit to'lov qildi",
     color: '#8FA1B3',
-    bg: 'bg-amber-500',
     icon: Banknote,
     isSystem: true,
   },
@@ -165,7 +160,6 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
     id: 'submitted_migration',
     label: 'Migratsiyaga topshirildi',
     color: '#0D9DC7',
-    bg: 'bg-indigo-500',
     icon: Plane,
     isSystem: true,
   },
@@ -173,7 +167,6 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
     id: 'permit_received',
     label: 'Ruxsatnoma keldi',
     color: '#0A7C9F',
-    bg: 'bg-purple-500',
     icon: ShieldCheck,
     isSystem: true,
   },
@@ -181,7 +174,6 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
     id: 'visa_submitted',
     label: 'Vizaga topshirildi',
     color: '#7094B8',
-    bg: 'bg-orange-500',
     icon: Stamp,
     isSystem: true,
   },
@@ -189,7 +181,6 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
     id: 'visa_ready',
     label: 'Viza tayyor',
     color: '#2FAE6E',
-    bg: 'bg-green-500',
     icon: BadgeCheck,
     isSystem: true,
   },
@@ -197,7 +188,6 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
     id: 'departed',
     label: "Jo'nab ketdi",
     color: '#2FAE6E',
-    bg: 'bg-emerald-500',
     icon: PlaneTakeoff,
     isSystem: true,
   },
@@ -205,7 +195,6 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
     id: 'visa_rejected',
     label: 'Viza rad etildi',
     color: '#E25B55',
-    bg: 'bg-red-500',
     icon: Ban,
     isSystem: true,
   },
@@ -213,7 +202,6 @@ const SYSTEM_COLUMNS: ColumnDef[] = [
     id: 'problematic',
     label: 'Muammolilar',
     color: '#7094B8',
-    bg: 'bg-pink-500',
     icon: AlertTriangle,
     isSystem: true,
   },
@@ -518,7 +506,7 @@ function FlagImage({
       alt={iso.toUpperCase()}
       width={size}
       height={Math.round(size * 0.75)}
-      className="rounded-[2px] object-cover flex-shrink-0 border border-black/15 dark:border-white/20"
+      className="rounded-[2px] object-cover flex-shrink-0 border border-[var(--border-card)]"
       style={{ width: size, height: Math.round(size * 0.75) }}
       onError={() => setHasError(true)}
       loading="lazy"
@@ -552,7 +540,7 @@ function AvatarProgress({
     <button
       type="button"
       onClick={onClick}
-      className="relative flex-shrink-0 group/avatar focus:outline-none"
+      className="relative flex-shrink-0 group/avatar focus:outline-none rounded-full"
       style={{ width: size, height: size }}
       title={`To'lov: ${percent}% — bosing`}
     >
@@ -573,12 +561,10 @@ function AvatarProgress({
           fill="none"
           stroke={
             hasActiveReminder
-              ? '#E25B55'
-              : percent >= 100
-                ? '#2FAE6E'
-                : percent > 0
-                  ? '#2FAE6E'
-                  : 'transparent'
+              ? 'var(--error)'
+              : percent > 0
+                ? 'var(--success)'
+                : 'transparent'
           }
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
@@ -592,19 +578,19 @@ function AvatarProgress({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#E25B55"
+            stroke="var(--error)"
             strokeWidth={strokeWidth}
             strokeDasharray={circumference}
             strokeDashoffset={0}
-            opacity={0.3}
+            opacity={0.25}
           />
         )}
       </svg>
       <div
-        className={`absolute rounded-full overflow-hidden bg-[var(--bg-surface)] flex items-center justify-center group-hover/avatar:ring-2 transition ${
+        className={`absolute rounded-full overflow-hidden bg-[var(--bg-surface)] flex items-center justify-center transition ${
           hasActiveReminder
-            ? 'ring-2 ring-red-500/50 group-hover/avatar:ring-red-400/60'
-            : 'group-hover/avatar:ring-blue-400/40'
+            ? 'ring-2 ring-[var(--error)]/50 group-hover/avatar:ring-[var(--error)]'
+            : 'group-hover/avatar:ring-2 group-hover/avatar:ring-[var(--accent-primary)]/40'
         }`}
         style={{
           width: avatarSize,
@@ -621,8 +607,7 @@ function AvatarProgress({
       </div>
       {percent > 0 && (
         <span
-          className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 text-[7px] font-bold leading-none px-1 py-[1px] rounded-full bg-[var(--bg-primary)] border border-[var(--border-primary)] tabular-nums"
-          style={{ color: percent >= 100 ? '#2FAE6E' : '#2FAE6E' }}
+          className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 text-[7px] font-bold leading-none px-1 py-[1px] rounded-full bg-[var(--bg-primary)] border border-[var(--border-primary)] tabular-nums text-[var(--success)]"
         >
           {percent}%
         </span>
@@ -685,27 +670,29 @@ function getReminderUrgency(activeReminder: Lead['activeReminder']): {
 
 function LeadsSkeleton() {
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-10 w-56" />
-        <Skeleton className="h-9 w-24 rounded-lg" />
-      </div>
-      <Skeleton className="h-9 w-72 rounded-lg" />
-      <div className="grid grid-cols-4 gap-3">
-        {[0, 1, 2, 3, 4].map((c) => (
+    <div className="space-y-4">
+      <Skeleton className="h-[132px] rounded-2xl" />
+      <div className="hidden sm:grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        {[0, 1, 2, 3].map((c) => (
           <div
             key={c}
-            className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)]"
+            className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] overflow-hidden"
           >
-            <div className="p-3 border-b border-[var(--border-primary)]">
-              <Skeleton className="h-4 w-20" />
+            <div className="p-3.5 border-b border-[var(--border-card)] flex items-center gap-2">
+              <Skeleton className="h-7 w-7 rounded-lg" />
+              <Skeleton className="h-4 w-24" />
             </div>
-            <div className="p-2 space-y-1.5">
-              {[0, 1, 2, 3].map((r) => (
-                <Skeleton key={r} className="h-[58px] rounded-lg" />
+            <div className="p-2.5 space-y-2">
+              {[0, 1, 2].map((r) => (
+                <Skeleton key={r} className="h-[62px] rounded-xl" />
               ))}
             </div>
           </div>
+        ))}
+      </div>
+      <div className="sm:hidden space-y-2.5">
+        {[0, 1, 2, 3].map((r) => (
+          <Skeleton key={r} className="h-[76px] rounded-2xl" />
         ))}
       </div>
     </div>
@@ -1635,7 +1622,6 @@ export default function AdminLeadsPage() {
           id: `stage_${stage.slug}`,
           label: stage.name,
           color: stage.color,
-          bg: `bg-[${stage.color}]`,
           icon: ICON_MAP[stage.icon] || CircleDot,
           isSystem: false,
           parentStatus: stage.parentStatus,

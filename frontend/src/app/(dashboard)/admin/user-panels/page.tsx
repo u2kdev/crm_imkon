@@ -1,14 +1,23 @@
 ﻿'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { Button, Modal } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  IconButton,
+  Input,
+  ListSkeleton,
+  Modal,
+  SearchInput,
+  Skeleton,
+} from '@/components/ui';
 import { adminApi } from '@/lib/api';
 import { useToast } from '@/components/ui/Toast';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
-import { TableSkeleton } from '@/components/ui/Skeleton';
+import { cn } from '@/lib/utils';
 import {
   Users,
-  Search,
   RefreshCw,
   Eye,
   Send,
@@ -23,6 +32,7 @@ import {
   Copy,
   Check,
   KeyRound,
+  Loader2,
 } from 'lucide-react';
 
 // TYPES
@@ -51,26 +61,30 @@ interface UserPanel {
 
 const visaStatusConfig: Record<
   string,
-  { label: string; color: string; icon: React.ElementType }
+  {
+    label: string;
+    variant: 'warning' | 'success' | 'error' | 'primary';
+    icon: React.ElementType;
+  }
 > = {
   processing: {
     label: 'Jarayonda',
-    color: 'text-amber-400 bg-amber-500/10',
+    variant: 'warning',
     icon: Clock,
   },
   approved: {
     label: 'Tasdiqlangan',
-    color: 'text-emerald-400 bg-emerald-500/10',
+    variant: 'success',
     icon: CheckCircle2,
   },
   rejected: {
     label: 'Rad etilgan',
-    color: 'text-rose-400 bg-rose-500/10',
+    variant: 'error',
     icon: XCircle,
   },
   completed: {
     label: 'Yakunlangan',
-    color: 'text-blue-400 bg-blue-500/10',
+    variant: 'primary',
     icon: CheckCircle2,
   },
 };
@@ -231,323 +245,472 @@ export default function AdminUserPanelsPage() {
   });
   if (isLoading) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-3 sm:space-y-4">
         <Breadcrumb
           items={[
             { label: 'Admin', href: '/admin' },
             { label: 'User Panellar' },
           ]}
         />
-        <TableSkeleton rows={6} columns={6} />
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-10 w-10 rounded-2xl sm:h-11 sm:w-11" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-3 w-56 max-w-[60vw]" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-[84px] rounded-2xl" />
+          ))}
+        </div>
+        <Skeleton className="h-11 w-full rounded-xl" />
+        <div className="overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)]">
+          <ListSkeleton count={6} />
+        </div>
       </div>
     );
   }
 
+  const statCards = [
+    {
+      label: 'Jami',
+      value: userPanels.length,
+      icon: Users,
+      tone: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
+    },
+    {
+      label: 'Faol',
+      value: userPanels.filter((p) => p.isActive).length,
+      icon: CheckCircle2,
+      tone: 'bg-[var(--success-soft)] text-[var(--success)]',
+    },
+    {
+      label: 'Jarayonda',
+      value: userPanels.filter((p) => p.visaStatus === 'processing').length,
+      icon: Clock,
+      tone: 'bg-[var(--warning-soft)] text-[var(--warning)]',
+    },
+    {
+      label: 'Yakunlangan',
+      value: userPanels.filter(
+        (p) =>
+          p.visaStatus === 'completed' || p.visaStatus === 'approved',
+      ).length,
+      icon: CheckCircle2,
+      tone: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
+    },
+  ];
+
+  const closeViewModal = () => {
+    setShowViewModal(false);
+    setPanelDetails(null);
+    setResetCredentials(null);
+    setConfirmResetPassword(false);
+  };
+
   // RENDER
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 sm:space-y-4">
       <Breadcrumb
         items={[{ label: 'Admin', href: '/admin' }, { label: 'User Panellar' }]}
       />
-      <div
-        className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
-        style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
-      >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-gradient-to-br from-blue-500/[0.04] to-sky-500/[0.02]" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-gradient-to-br from-sky-500/[0.03] to-blue-500/[0.01]" />
 
-        <div className="relative px-5 py-4">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-sky-600 flex items-center justify-center shadow-lg shadow-blue-500/20 ring-2 ring-blue-500/10">
-                <Users className="h-5 w-5 text-white" />
-              </div>
-              <div>
-                <h1 className="text-xl font-extrabold text-[var(--text-primary)] tracking-tight leading-none">
-                  User Panellar
-                </h1>
-                <p className="text-[11px] text-[var(--text-dim)] mt-1 font-medium">
-                  Foydalanuvchi panellarini boshqarish ·{' '}
-                  <span className="text-[var(--accent)] font-semibold">
-                    {userPanels.length}
-                  </span>{' '}
-                  ta panel
-                </p>
-              </div>
-            </div>
-            <Button
-              variant="outline"
-              onClick={() => fetchUserPanels()}
-              className="text-[var(--text-secondary)] h-8 text-xs border-[var(--border-primary)]"
-              aria-label="Yangilash"
-            >
-              <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Yangilash
-            </Button>
+      {/* Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-muted)] text-[var(--accent-primary)] sm:h-11 sm:w-11">
+            <Users className="h-5 w-5" strokeWidth={1.8} />
+          </span>
+          <div className="min-w-0">
+            <h1 className="truncate text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-[26px]">
+              User Panellar
+            </h1>
+            <p className="mt-0.5 text-[12px] text-[var(--text-muted)] sm:text-xs">
+              Foydalanuvchi panellarini boshqarish ·{' '}
+              <span className="font-semibold tabular-nums text-[var(--accent-primary)]">
+                {userPanels.length}
+              </span>{' '}
+              ta panel
+            </p>
           </div>
         </div>
+        <Button
+          variant="secondary"
+          size="md"
+          onClick={() => fetchUserPanels()}
+          aria-label="Yangilash"
+          leftIcon={<RefreshCw className="h-4 w-4" strokeWidth={1.8} />}
+          className="w-full sm:w-auto"
+        >
+          Yangilash
+        </Button>
       </div>
+
+      {/* Stats */}
       <div
-        className="grid grid-cols-2 sm:grid-cols-4 gap-3"
+        className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3"
         role="list"
         aria-label="Statistika"
       >
-        {[
-          {
-            label: 'Jami',
-            value: userPanels.length,
-            color: 'text-indigo-400',
-          },
-          {
-            label: 'Faol',
-            value: userPanels.filter((p) => p.isActive).length,
-            color: 'text-emerald-400',
-          },
-          {
-            label: 'Jarayonda',
-            value: userPanels.filter((p) => p.visaStatus === 'processing')
-              .length,
-            color: 'text-amber-400',
-          },
-          {
-            label: 'Yakunlangan',
-            value: userPanels.filter(
-              (p) =>
-                p.visaStatus === 'completed' || p.visaStatus === 'approved',
-            ).length,
-            color: 'text-blue-400',
-          },
-        ].map((stat) => (
+        {statCards.map((stat) => (
           <div
             key={stat.label}
             role="listitem"
-            className="crm-card rounded-xl p-4"
+            className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-3.5 sm:p-4"
           >
-            <p className="text-[var(--text-muted)] text-sm">{stat.label}</p>
-            <p className={`text-2xl font-semibold ${stat.color} mt-1`}>
+            <div className="flex items-center justify-between gap-2">
+              <p className="min-w-0 truncate text-[11px] font-medium text-[var(--text-muted)] sm:text-xs">
+                {stat.label}
+              </p>
+              <span
+                className={cn(
+                  'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg',
+                  stat.tone,
+                )}
+              >
+                <stat.icon className="h-3.5 w-3.5" strokeWidth={1.9} />
+              </span>
+            </div>
+            <p className="mt-1.5 text-[22px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-[var(--text-primary)] sm:text-[26px]">
               {stat.value}
             </p>
           </div>
         ))}
       </div>
-      <div className="crm-card rounded-xl p-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-dim)]" />
-          <input
-            type="text"
-            placeholder="Ism, login, email yoki telefon bo'yicha qidirish..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="User panellarni qidirish"
-            className="w-full pl-10 pr-4 py-2 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-lg text-[var(--text-primary)] placeholder-[var(--text-dim)] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+
+      {/* Search */}
+      <SearchInput
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        placeholder="Ism, login, email yoki telefon bo'yicha qidirish..."
+        aria-label="User panellarni qidirish"
+        clearable
+      />
+
+      {/* Panels list */}
+      <div className="overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)]">
+        {filteredPanels.length === 0 ? (
+          <EmptyState
+            icon={
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--bg-surface)] text-[var(--text-muted)]">
+                <Users className="h-7 w-7" strokeWidth={1.6} />
+              </div>
+            }
+            title="User panellar topilmadi"
+            message="Qidiruv parametrlarini o'zgartiring"
+            action={
+              searchQuery
+                ? {
+                    label: 'Qidiruvni tozalash',
+                    onClick: () => setSearchQuery(''),
+                    variant: 'secondary',
+                  }
+                : undefined
+            }
+            className="py-12"
           />
-        </div>
-      </div>
-      <div className="crm-card rounded-xl overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full" role="table">
-            <thead>
-              <tr className="border-b border-[var(--border-primary)] bg-[var(--bg-surface)]">
-                <th className="text-left text-xs font-medium text-[var(--text-muted)] px-4 py-3 uppercase">
-                  Foydalanuvchi
-                </th>
-                <th className="text-center text-xs font-medium text-[var(--text-muted)] px-4 py-3 uppercase">
-                  Login
-                </th>
-                <th className="text-center text-xs font-medium text-[var(--text-muted)] px-4 py-3 uppercase">
-                  Telefon
-                </th>
-                <th className="text-center text-xs font-medium text-[var(--text-muted)] px-4 py-3 uppercase">
-                  Viza statusi
-                </th>
-                <th className="text-center text-xs font-medium text-[var(--text-muted)] px-4 py-3 uppercase">
-                  Sana
-                </th>
-                <th className="text-right text-xs font-medium text-[var(--text-muted)] px-4 py-3 uppercase">
-                  Amallar
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-primary)]">
+        ) : (
+          <>
+            {/* Desktop table */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full text-left" role="table">
+                <thead>
+                  <tr className="border-b border-[var(--border-secondary)] bg-[var(--bg-surface)]">
+                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      Foydalanuvchi
+                    </th>
+                    <th className="px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      Login
+                    </th>
+                    <th className="px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      Telefon
+                    </th>
+                    <th className="px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      Viza statusi
+                    </th>
+                    <th className="px-4 py-3 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      Sana
+                    </th>
+                    <th className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      Amallar
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-secondary)]">
+                  {filteredPanels.map((panel) => {
+                    const vs =
+                      visaStatusConfig[panel.visaStatus] ||
+                      visaStatusConfig.processing;
+                    const VsIcon = vs.icon;
+                    return (
+                      <tr
+                        key={panel.id}
+                        className="transition-colors hover:bg-[var(--bg-hover)]"
+                      >
+                        <td className="px-4 py-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <img
+                              src="/default-avatar.svg"
+                              alt="avatar"
+                              className="h-9 w-9 shrink-0 rounded-full bg-[var(--bg-surface)]"
+                            />
+                            <div className="min-w-0">
+                              <p className="truncate text-[13px] font-medium text-[var(--text-primary)]">
+                                {panel.fullName || '-'}
+                              </p>
+                              <p className="truncate text-xs text-[var(--text-muted)]">
+                                {panel.email || '-'}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <span className="whitespace-nowrap font-mono text-xs text-[var(--text-secondary)]">
+                            {panel.login || '-'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <span className="whitespace-nowrap text-[13px] tabular-nums text-[var(--text-secondary)]">
+                            {panel.phone || '-'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <Badge
+                            variant={vs.variant}
+                            size="sm"
+                            className="whitespace-nowrap"
+                          >
+                            <VsIcon className="h-3 w-3" strokeWidth={1.9} />
+                            {vs.label}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <span className="whitespace-nowrap text-xs tabular-nums text-[var(--text-muted)]">
+                            {panel.createdAt
+                              ? new Date(panel.createdAt).toLocaleDateString(
+                                  'uz-UZ',
+                                )
+                              : '-'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center justify-end gap-1">
+                            <IconButton
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openView(panel)}
+                              aria-label={`${panel.fullName} ko'rish`}
+                              title="Ko'rish"
+                            >
+                              <Eye className="h-4 w-4" strokeWidth={1.8} />
+                            </IconButton>
+                            <IconButton
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openMessage(panel)}
+                              aria-label={`${panel.fullName} ga xabar yuborish`}
+                              title="Xabar yuborish"
+                            >
+                              <Send className="h-4 w-4" strokeWidth={1.8} />
+                            </IconButton>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile cards */}
+            <div className="divide-y divide-[var(--border-secondary)] md:hidden">
               {filteredPanels.map((panel) => {
                 const vs =
                   visaStatusConfig[panel.visaStatus] ||
                   visaStatusConfig.processing;
                 const VsIcon = vs.icon;
                 return (
-                  <tr
-                    key={panel.id}
-                    className="hover:bg-[var(--bg-hover)] transition-colors"
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <img
-                          src="/default-avatar.svg"
-                          alt="avatar"
-                          className="w-9 h-9 rounded-lg"
-                        />
-                        <div>
-                          <p className="text-sm font-medium text-[var(--text-primary)]">
-                            {panel.fullName || '-'}
-                          </p>
-                          <p className="text-xs text-[var(--text-muted)]">
-                            {panel.email || '-'}
-                          </p>
+                  <div key={panel.id} className="p-4">
+                    <div className="flex items-start gap-3">
+                      <img
+                        src="/default-avatar.svg"
+                        alt="avatar"
+                        className="h-10 w-10 shrink-0 rounded-full bg-[var(--bg-surface)]"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                              {panel.fullName || '-'}
+                            </p>
+                            <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
+                              {panel.email || '-'}
+                            </p>
+                          </div>
+                          <Badge
+                            variant={vs.variant}
+                            size="sm"
+                            className="shrink-0 whitespace-nowrap"
+                          >
+                            <VsIcon className="h-3 w-3" strokeWidth={1.9} />
+                            {vs.label}
+                          </Badge>
+                        </div>
+                        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--text-muted)]">
+                          <span className="inline-flex min-w-0 items-center gap-1">
+                            <User className="h-3 w-3 shrink-0" strokeWidth={1.9} />
+                            <span className="max-w-[140px] truncate font-mono">
+                              {panel.login || '-'}
+                            </span>
+                          </span>
+                          <span className="inline-flex min-w-0 items-center gap-1">
+                            <Phone className="h-3 w-3 shrink-0" strokeWidth={1.9} />
+                            <span className="truncate tabular-nums">
+                              {panel.phone || '-'}
+                            </span>
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Calendar className="h-3 w-3 shrink-0" strokeWidth={1.9} />
+                            <span className="tabular-nums">
+                              {panel.createdAt
+                                ? new Date(panel.createdAt).toLocaleDateString(
+                                    'uz-UZ',
+                                  )
+                                : '-'}
+                            </span>
+                          </span>
                         </div>
                       </div>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span className="text-sm font-mono text-[var(--text-secondary)]">
-                        {panel.login || '-'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span className="text-sm text-[var(--text-secondary)]">
-                        {panel.phone || '-'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${vs.color}`}
+                    </div>
+                    <div className="mt-3 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openView(panel)}
+                        aria-label={`${panel.fullName} ko'rish`}
+                        className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                       >
-                        <VsIcon className="h-3 w-3" />
-                        {vs.label}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span className="text-xs text-[var(--text-muted)]">
-                        {panel.createdAt
-                          ? new Date(panel.createdAt).toLocaleDateString(
-                              'uz-UZ',
-                            )
-                          : '-'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          onClick={() => openView(panel)}
-                          className="w-8 h-8 rounded-lg bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-indigo-500/10 hover:text-indigo-400 flex items-center justify-center transition-colors"
-                          aria-label={`${panel.fullName} ko'rish`}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => openMessage(panel)}
-                          className="w-8 h-8 rounded-lg bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-amber-500/10 hover:text-amber-400 flex items-center justify-center transition-colors"
-                          aria-label={`${panel.fullName} ga xabar yuborish`}
-                        >
-                          <Send className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+                        <Eye className="h-4 w-4" strokeWidth={1.8} />
+                        Ko&apos;rish
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openMessage(panel)}
+                        aria-label={`${panel.fullName} ga xabar yuborish`}
+                        className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 text-[13px] font-medium text-[var(--accent-primary)] transition-colors hover:bg-[var(--accent-muted)]"
+                      >
+                        <Send className="h-4 w-4" strokeWidth={1.8} />
+                        Xabar
+                      </button>
+                    </div>
+                  </div>
                 );
               })}
-              {filteredPanels.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center">
-                    <div className="w-14 h-14 rounded-xl bg-[var(--bg-surface)] mx-auto mb-3 flex items-center justify-center">
-                      <Users className="h-7 w-7 text-[var(--text-dim)]" />
-                    </div>
-                    <h3 className="font-medium text-[var(--text-primary)] mb-1">
-                      User panellar topilmadi
-                    </h3>
-                    <p className="text-sm text-[var(--text-muted)]">
-                      Qidiruv parametrlarini o&apos;zgartiring
-                    </p>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          </>
+        )}
       </div>
+
+      {/* View modal */}
       <Modal
         isOpen={showViewModal}
-        onClose={() => {
-          setShowViewModal(false);
-          setPanelDetails(null);
-          setResetCredentials(null);
-          setConfirmResetPassword(false);
-        }}
+        onClose={closeViewModal}
         title="User Panel tafsilotlari"
+        size="md"
       >
         {viewingPanel && (
           <div className="space-y-4">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3.5">
               <img
                 src="/default-avatar.svg"
                 alt="avatar"
-                className="w-14 h-14 rounded-xl"
+                className="h-14 w-14 shrink-0 rounded-full bg-[var(--bg-surface)]"
               />
-              <div>
-                <h3 className="text-lg font-semibold text-[var(--text-primary)]">
+              <div className="min-w-0">
+                <h3 className="truncate text-[17px] font-semibold text-[var(--text-primary)]">
                   {viewingPanel.fullName}
                 </h3>
-                {(() => {
-                  const vs =
-                    visaStatusConfig[viewingPanel.visaStatus] ||
-                    visaStatusConfig.processing;
-                  const VsIcon = vs.icon;
-                  return (
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${vs.color}`}
-                    >
-                      <VsIcon className="h-3 w-3" /> {vs.label}
-                    </span>
-                  );
-                })()}
+                <div className="mt-1.5">
+                  {(() => {
+                    const vs =
+                      visaStatusConfig[viewingPanel.visaStatus] ||
+                      visaStatusConfig.processing;
+                    const VsIcon = vs.icon;
+                    return (
+                      <Badge variant={vs.variant} size="sm">
+                        <VsIcon className="h-3 w-3" strokeWidth={1.9} />
+                        {vs.label}
+                      </Badge>
+                    );
+                  })()}
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3">
-              <div className="flex items-center gap-3 p-3 bg-[var(--bg-surface)] rounded-lg">
-                <User className="h-4 w-4 text-[var(--text-dim)] flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-[var(--text-muted)]">Login</p>
-                  <p className="text-sm font-mono font-medium text-[var(--text-primary)]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] divide-y divide-[var(--border-secondary)]">
+              <div className="flex items-center gap-3 px-4 py-3">
+                <User
+                  className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                  strokeWidth={1.8}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] text-[var(--text-muted)]">Login</p>
+                  <p className="truncate font-mono text-[13px] font-medium text-[var(--text-primary)]">
                     {viewingPanel.login || '-'}
                   </p>
                 </div>
                 {viewingPanel.login && (
                   <button
+                    type="button"
                     onClick={() => copyToClipboard(viewingPanel.login, 'login')}
                     aria-label="Login nusxalash"
-                    className="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] transition-colors"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   >
                     {copiedField === 'login' ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-500" />
+                      <Check
+                        className="h-4 w-4 text-[var(--success)]"
+                        strokeWidth={1.9}
+                      />
                     ) : (
-                      <Copy className="h-3.5 w-3.5 text-[var(--text-dim)]" />
+                      <Copy className="h-4 w-4" strokeWidth={1.8} />
                     )}
                   </button>
                 )}
               </div>
-              <div className="flex items-center gap-3 p-3 bg-[var(--bg-surface)] rounded-lg">
-                <Phone className="h-4 w-4 text-[var(--text-dim)]" />
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">Telefon</p>
-                  <p className="text-sm font-medium text-[var(--text-primary)]">
+              <div className="flex items-center gap-3 px-4 py-3">
+                <Phone
+                  className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                  strokeWidth={1.8}
+                />
+                <div className="min-w-0">
+                  <p className="text-[11px] text-[var(--text-muted)]">Telefon</p>
+                  <p className="truncate text-[13px] font-medium tabular-nums text-[var(--text-primary)]">
                     {viewingPanel.phone || '-'}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-3 bg-[var(--bg-surface)] rounded-lg">
-                <Mail className="h-4 w-4 text-[var(--text-dim)]" />
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">Email</p>
-                  <p className="text-sm font-medium text-[var(--text-primary)]">
+              <div className="flex items-center gap-3 px-4 py-3">
+                <Mail
+                  className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                  strokeWidth={1.8}
+                />
+                <div className="min-w-0">
+                  <p className="text-[11px] text-[var(--text-muted)]">Email</p>
+                  <p className="truncate text-[13px] font-medium text-[var(--text-primary)]">
                     {viewingPanel.email || '-'}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-3 bg-[var(--bg-surface)] rounded-lg">
-                <Calendar className="h-4 w-4 text-[var(--text-dim)]" />
-                <div>
-                  <p className="text-xs text-[var(--text-muted)]">
+              <div className="flex items-center gap-3 px-4 py-3">
+                <Calendar
+                  className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                  strokeWidth={1.8}
+                />
+                <div className="min-w-0">
+                  <p className="text-[11px] text-[var(--text-muted)]">
                     Yaratilgan sana
                   </p>
-                  <p className="text-sm font-medium text-[var(--text-primary)]">
+                  <p className="truncate text-[13px] font-medium tabular-nums text-[var(--text-primary)]">
                     {viewingPanel.createdAt
                       ? new Date(viewingPanel.createdAt).toLocaleDateString(
                           'uz-UZ',
@@ -557,10 +720,12 @@ export default function AdminUserPanelsPage() {
                 </div>
               </div>
             </div>
+
             {resetCredentials && (
-              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 space-y-2">
-                <p className="text-xs font-medium text-emerald-400">
-                  Yangi parol (faqat shu yerda ko&apos;rinadi — hozir saqlab oling)
+              <div className="space-y-2 rounded-2xl border border-[var(--border-card)] bg-[var(--success-soft)] p-3">
+                <p className="text-xs font-semibold text-[var(--success)]">
+                  Yangi parol (faqat shu yerda ko&apos;rinadi — hozir saqlab
+                  oling)
                 </p>
                 {[
                   { label: 'Login', value: resetCredentials.login },
@@ -568,24 +733,31 @@ export default function AdminUserPanelsPage() {
                 ].map((cred) => (
                   <div
                     key={cred.label}
-                    className="flex items-center justify-between gap-2 rounded-md bg-[var(--bg-surface)] px-2.5 py-2"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] px-3 py-2"
                   >
                     <div className="min-w-0">
-                      <p className="text-[10px] text-[var(--text-dim)]">{cred.label}</p>
-                      <p className="font-mono text-sm text-[var(--text-primary)] break-all">
+                      <p className="text-[10px] text-[var(--text-muted)]">
+                        {cred.label}
+                      </p>
+                      <p className="break-all font-mono text-[13px] text-[var(--text-primary)]">
                         {cred.value}
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => copyToClipboard(cred.value || '', cred.label)}
+                      onClick={() =>
+                        copyToClipboard(cred.value || '', cred.label)
+                      }
                       aria-label={`${cred.label} nusxalash`}
-                      className="p-1.5 rounded-md hover:bg-[var(--bg-hover)] transition-colors"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                     >
                       {copiedField === cred.label ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        <Check
+                          className="h-4 w-4 text-[var(--success)]"
+                          strokeWidth={1.9}
+                        />
                       ) : (
-                        <Copy className="h-3.5 w-3.5 text-[var(--text-dim)]" />
+                        <Copy className="h-4 w-4" strokeWidth={1.8} />
                       )}
                     </button>
                   </div>
@@ -601,22 +773,27 @@ export default function AdminUserPanelsPage() {
                 >) || (viewingPanel.lead as Record<string, unknown>);
               if (!leadData) return null;
               return (
-                <div className="border-t border-[var(--border-primary)] pt-4">
-                  <h4 className="text-sm font-medium text-[var(--text-primary)] mb-3 flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-[var(--text-dim)]" /> Lead
-                    ma&apos;lumotlari
+                <div className="border-t border-[var(--border-secondary)] pt-4">
+                  <h4 className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)]">
+                    <FileText
+                      className="h-4 w-4 text-[var(--text-muted)]"
+                      strokeWidth={1.8}
+                    />
+                    Lead ma&apos;lumotlari
                   </h4>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="p-2.5 bg-[var(--bg-surface)] rounded-lg">
-                      <p className="text-xs text-[var(--text-muted)]">Ism</p>
-                      <p className="text-sm font-medium text-[var(--text-primary)]">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="min-w-0 rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] p-3">
+                      <p className="text-[11px] text-[var(--text-muted)]">Ism</p>
+                      <p className="mt-0.5 break-words text-[13px] font-medium text-[var(--text-primary)]">
                         {String(leadData.firstName || '')}{' '}
                         {String(leadData.lastName || '')}
                       </p>
                     </div>
-                    <div className="p-2.5 bg-[var(--bg-surface)] rounded-lg">
-                      <p className="text-xs text-[var(--text-muted)]">Status</p>
-                      <p className="text-sm font-medium text-[var(--text-primary)]">
+                    <div className="min-w-0 rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] p-3">
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        Status
+                      </p>
+                      <p className="mt-0.5 break-words text-[13px] font-medium text-[var(--text-primary)]">
                         {String(leadData.status || '-')}
                       </p>
                     </div>
@@ -629,20 +806,28 @@ export default function AdminUserPanelsPage() {
                 ?.documents as Array<Record<string, unknown>> | undefined;
               if (!docs || docs.length === 0) return null;
               return (
-                <div className="border-t border-[var(--border-primary)] pt-4">
-                  <h4 className="text-sm font-medium text-[var(--text-primary)] mb-3 flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-[var(--text-dim)]" />{' '}
+                <div className="border-t border-[var(--border-secondary)] pt-4">
+                  <h4 className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-[var(--text-primary)]">
+                    <FileText
+                      className="h-4 w-4 text-[var(--text-muted)]"
+                      strokeWidth={1.8}
+                    />
                     Hujjatlar ({docs.length})
                   </h4>
-                  <div className="space-y-2">
+                  <div className="overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] divide-y divide-[var(--border-secondary)]">
                     {docs.map((doc: Record<string, unknown>) => (
                       <div
                         key={String(doc.id)}
-                        className="flex items-center gap-2 p-2 bg-[var(--bg-surface)] rounded-lg text-sm"
+                        className="flex items-center gap-2.5 px-3 py-2.5 text-[13px]"
                       >
-                        <FileText className="h-4 w-4 text-[var(--text-dim)]" />
-                        <span className="text-[var(--text-secondary)]">
-                          {String(doc.originalName || doc.fileName || 'Hujjat')}
+                        <FileText
+                          className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                          strokeWidth={1.8}
+                        />
+                        <span className="min-w-0 truncate text-[var(--text-secondary)]">
+                          {String(
+                            doc.originalName || doc.fileName || 'Hujjat',
+                          )}
                         </span>
                       </div>
                     ))}
@@ -652,22 +837,25 @@ export default function AdminUserPanelsPage() {
             })()}
 
             {isLoadingDetails && (
-              <div className="flex items-center justify-center py-4">
-                <div className="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-                <span className="ml-2 text-sm text-[var(--text-muted)]">
+              <div className="flex items-center justify-center gap-2 py-3">
+                <Loader2
+                  className="h-4 w-4 animate-spin text-[var(--accent-primary)]"
+                  strokeWidth={1.9}
+                />
+                <span className="text-xs text-[var(--text-muted)]">
                   Tafsilotlar yuklanmoqda...
                 </span>
               </div>
             )}
 
-            <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-[var(--border-primary)]">
+            <div className="flex flex-col-reverse gap-2 border-t border-[var(--border-secondary)] pt-4 sm:flex-row sm:flex-wrap sm:justify-end">
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={() => handleResetPassword(viewingPanel)}
                 disabled={isResettingPassword}
-                className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10"
+                leftIcon={<KeyRound className="h-4 w-4" strokeWidth={1.8} />}
+                className="w-full whitespace-normal text-[var(--warning)] sm:w-auto"
               >
-                <KeyRound className="h-4 w-4 mr-2" />
                 {isResettingPassword
                   ? 'Yangilanmoqda...'
                   : confirmResetPassword
@@ -676,22 +864,17 @@ export default function AdminUserPanelsPage() {
               </Button>
               {confirmResetPassword && (
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => setConfirmResetPassword(false)}
-                  className="text-[var(--text-secondary)]"
+                  className="w-full text-[var(--text-secondary)] sm:w-auto"
                 >
                   Bekor qilish
                 </Button>
               )}
               <Button
-                variant="outline"
-                onClick={() => {
-                  setShowViewModal(false);
-                  setPanelDetails(null);
-                  setResetCredentials(null);
-                  setConfirmResetPassword(false);
-                }}
-                className="text-[var(--text-secondary)]"
+                variant="secondary"
+                onClick={closeViewModal}
+                className="w-full text-[var(--text-secondary)] sm:w-auto"
               >
                 Yopish
               </Button>
@@ -702,69 +885,60 @@ export default function AdminUserPanelsPage() {
                   setConfirmResetPassword(false);
                   openMessage(viewingPanel);
                 }}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white"
+                leftIcon={<Send className="h-4 w-4" strokeWidth={1.8} />}
+                className="w-full sm:w-auto"
               >
-                <Send className="h-4 w-4 mr-2" /> Xabar yuborish
+                Xabar yuborish
               </Button>
             </div>
           </div>
         )}
       </Modal>
+
+      {/* Message modal */}
       <Modal
         isOpen={showMessageModal}
         onClose={() => setShowMessageModal(false)}
         title="Xabar yuborish"
+        size="md"
       >
         {messagingPanel && (
           <div className="space-y-4">
-            <div className="flex items-center gap-3 p-3 bg-indigo-500/10 rounded-lg border border-indigo-500/20">
+            <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-surface)] p-3">
               <img
                 src="/default-avatar.svg"
                 alt="avatar"
-                className="w-10 h-10 rounded-lg"
+                className="h-10 w-10 shrink-0 rounded-full bg-[var(--bg-card)]"
               />
-              <div>
-                <p className="font-medium text-[var(--text-primary)]">
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-semibold text-[var(--text-primary)]">
                   {messagingPanel.fullName}
                 </p>
-                <p className="text-xs text-[var(--text-muted)]">
+                <p className="mt-0.5 truncate text-xs tabular-nums text-[var(--text-muted)]">
                   {messagingPanel.phone}
                 </p>
               </div>
             </div>
 
-            <div>
-              <label
-                htmlFor="msg-title"
-                className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5"
-              >
-                Sarlavha *
-              </label>
-              <input
-                id="msg-title"
-                type="text"
-                value={messageForm.title}
-                onChange={(e) => {
-                  setMessageForm({ ...messageForm, title: e.target.value });
-                  if (messageErrors.title)
-                    setMessageErrors({ ...messageErrors, title: '' });
-                }}
-                aria-required="true"
-                aria-invalid={!!messageErrors.title}
-                className={`w-full px-3 py-2 rounded-lg border ${messageErrors.title ? 'border-rose-500' : 'border-[var(--border-primary)]'} bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-indigo-500/40`}
-                placeholder="Xabar sarlavhasi"
-              />
-              {messageErrors.title && (
-                <p className="text-rose-400 text-xs mt-1">
-                  {messageErrors.title}
-                </p>
-              )}
-            </div>
+            <Input
+              id="msg-title"
+              label="Sarlavha *"
+              type="text"
+              value={messageForm.title}
+              onChange={(e) => {
+                setMessageForm({ ...messageForm, title: e.target.value });
+                if (messageErrors.title)
+                  setMessageErrors({ ...messageErrors, title: '' });
+              }}
+              placeholder="Xabar sarlavhasi"
+              aria-required="true"
+              error={messageErrors.title || undefined}
+            />
 
             <div>
               <label
                 htmlFor="msg-body"
-                className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5"
+                className="mb-1.5 block text-[13px] font-medium text-[var(--text-secondary)]"
               >
                 Xabar *
               </label>
@@ -779,34 +953,33 @@ export default function AdminUserPanelsPage() {
                 rows={4}
                 aria-required="true"
                 aria-invalid={!!messageErrors.message}
-                className={`w-full px-3 py-2 rounded-lg border ${messageErrors.message ? 'border-rose-500' : 'border-[var(--border-primary)]'} bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-none`}
+                className={cn(
+                  'input min-h-[112px] resize-none py-3',
+                  messageErrors.message && 'input-error',
+                )}
                 placeholder="Xabar matnini yozing..."
               />
               {messageErrors.message && (
-                <p className="text-rose-400 text-xs mt-1">
+                <p className="mt-1.5 text-xs text-[var(--error)]">
                   {messageErrors.message}
                 </p>
               )}
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-primary)]">
+            <div className="flex flex-col-reverse gap-2 border-t border-[var(--border-secondary)] pt-4 sm:flex-row sm:justify-end">
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={() => setShowMessageModal(false)}
-                className="text-[var(--text-secondary)]"
+                className="w-full text-[var(--text-secondary)] sm:w-auto"
               >
                 Bekor qilish
               </Button>
               <Button
                 onClick={handleSendMessage}
-                disabled={isSending}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white"
+                isLoading={isSending}
+                leftIcon={<Send className="h-4 w-4" strokeWidth={1.8} />}
+                className="w-full sm:w-auto"
               >
-                {isSending ? (
-                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                ) : (
-                  <Send className="h-4 w-4 mr-2" />
-                )}
                 Yuborish
               </Button>
             </div>

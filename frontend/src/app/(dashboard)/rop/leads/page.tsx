@@ -9,7 +9,14 @@ import React, {
   memo,
 } from 'react';
 import Link from 'next/link';
-import { Button, Modal, Select } from '@/components/ui';
+import {
+  Button,
+  Modal,
+  Select,
+  SegmentedControl,
+  SearchInput,
+  EmptyState,
+} from '@/components/ui';
 import { useToast } from '@/components/ui/Toast';
 import { useConfirm } from '@/components/ui/ConfirmProvider';
 import { useT } from '@/contexts/LangContext';
@@ -62,6 +69,10 @@ import {
   LayoutGrid,
   List,
   Filter,
+  Download,
+  SlidersHorizontal,
+  AlertCircle,
+  Check,
 } from 'lucide-react';
 
 /** Country code (e.g. "UZ") → flag emoji (🇺🇿) */
@@ -311,28 +322,28 @@ const COLUMNS: ColumnDef[] = [
   {
     id: 'new',
     label: 'rop_dash_col_new',
-    color: '#22C4EE',
+    color: 'var(--accent-primary)',
     icon: Target,
     statuses: ['new'],
   },
   {
     id: 'operator',
     label: 'rop_dash_col_operator',
-    color: '#8FA1B3',
+    color: 'var(--warning)',
     icon: Clock,
     statuses: ['assigned_to_operator', 'no_answer', 'reprocess'],
   },
   {
     id: 'success_operator',
     label: 'rop_dash_col_success',
-    color: '#2FAE6E',
+    color: 'var(--success)',
     icon: CheckCircle2,
     statuses: ['success_by_operator'],
   },
   {
     id: 'admin_ready',
     label: 'rop_dash_col_admin',
-    color: '#7094B8',
+    color: 'var(--text-primary)',
     icon: TrendingUp,
     statuses: [
       'assigned_to_admin',
@@ -344,11 +355,29 @@ const COLUMNS: ColumnDef[] = [
   {
     id: 'rejected',
     label: 'rop_dash_col_rejected',
-    color: '#E25B55',
+    color: 'var(--error)',
     icon: XCircle,
     statuses: ['blocked', 'reject_by_admin', 'cancelled'],
   },
 ];
+
+/** Column id → semantic soft background class */
+const COLUMN_SOFT_BG: Record<string, string> = {
+  new: 'bg-[var(--accent-muted)]',
+  operator: 'bg-[var(--warning-soft)]',
+  success_operator: 'bg-[var(--success-soft)]',
+  admin_ready: 'bg-[var(--bg-surface)]',
+  rejected: 'bg-[var(--error-soft)]',
+};
+
+/** Column id → soft inline color (works with CSS variables) */
+function softColor(token: string): string {
+  if (token === 'var(--accent-primary)') return 'var(--accent-muted)';
+  if (token === 'var(--warning)') return 'var(--warning-soft)';
+  if (token === 'var(--success)') return 'var(--success-soft)';
+  if (token === 'var(--error)') return 'var(--error-soft)';
+  return 'var(--bg-surface)';
+}
 
 /** "Rad etilgan" ustundagi statuslar — ROP butunlay o'chira oladi */
 const REJECTED_STATUSES = ['blocked', 'reject_by_admin', 'cancelled'];
@@ -390,23 +419,36 @@ function getDisplayName(lead: Lead): string {
 function LeadsSkeleton() {
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-11 w-64" />
-        <Skeleton className="h-10 w-28 rounded-xl" />
+      <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4 sm:p-5">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-11 w-11 rounded-xl" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-3.5 w-64 max-w-full" />
+          </div>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+          {[0, 1, 2, 3, 4].map((c) => (
+            <Skeleton key={c} className="h-[72px] rounded-2xl" />
+          ))}
+        </div>
+        <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+          <Skeleton className="h-11 w-full rounded-xl sm:w-80" />
+          <Skeleton className="h-11 w-full rounded-xl sm:w-40" />
+        </div>
       </div>
-      <Skeleton className="h-10 w-80 rounded-xl" />
-      <div className="grid grid-cols-5 gap-3">
-        {[0, 1, 2, 3, 4].map((c) => (
+      <div className="flex gap-3 overflow-hidden pb-2">
+        {[0, 1, 2, 3].map((c) => (
           <div
             key={c}
-            className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)]"
+            className="w-[272px] flex-shrink-0 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] sm:w-[300px]"
           >
-            <div className="p-3 border-b border-[var(--border-primary)]">
-              <Skeleton className="h-5 w-24" />
+            <div className="border-b border-[var(--border-secondary)] p-3">
+              <Skeleton className="h-6 w-32" />
             </div>
-            <div className="p-2 space-y-2">
+            <div className="space-y-2 p-2.5">
               {[0, 1, 2].map((r) => (
-                <Skeleton key={r} className="h-[100px] rounded-xl" />
+                <Skeleton key={r} className="h-[106px] rounded-xl" />
               ))}
             </div>
           </div>
@@ -418,19 +460,35 @@ function LeadsSkeleton() {
 
 const DEFAULT_AVATAR = '/default-avatar.svg';
 
-/* Status badge color map */
+/* Status badge semantic classes (subtle, token-based) */
+const STATUS_BADGE_CLASSES: Record<string, string> = {
+  new: 'badge-primary',
+  assigned_to_operator: 'badge-warning',
+  no_answer: 'badge-warning',
+  reprocess: 'badge-warning',
+  success_by_operator: 'badge-success',
+  assigned_to_admin: 'badge-primary',
+  in_progress: 'badge-primary',
+  waiting_documents: 'badge-warning',
+  successfully: 'badge-success',
+  blocked: 'badge-error',
+  reject_by_admin: 'badge-error',
+  cancelled: 'badge-error',
+};
+
 const STATUS_BADGE_COLORS: Record<string, { bg: string; text: string }> = {
-  new: { bg: 'bg-blue-500/15', text: 'text-blue-400' },
-  assigned_to_operator: { bg: 'bg-sky-500/15', text: 'text-sky-400' },
-  no_answer: { bg: 'bg-amber-500/15', text: 'text-amber-400' },
-  reprocess: { bg: 'bg-orange-500/15', text: 'text-orange-400' },
-  success_by_operator: { bg: 'bg-emerald-500/15', text: 'text-emerald-400' },
-  assigned_to_admin: { bg: 'bg-violet-500/15', text: 'text-violet-400' },
-  in_progress: { bg: 'bg-purple-500/15', text: 'text-purple-400' },
-  waiting_documents: { bg: 'bg-yellow-500/15', text: 'text-yellow-400' },
-  successfully: { bg: 'bg-green-500/15', text: 'text-green-400' },
-  blocked: { bg: 'bg-red-500/15', text: 'text-red-400' },
-  reject_by_admin: { bg: 'bg-rose-500/15', text: 'text-rose-400' },
+  new: { bg: 'bg-[var(--accent-muted)]', text: 'text-[var(--accent-primary)]' },
+  assigned_to_operator: { bg: 'bg-[var(--warning-soft)]', text: 'text-[var(--warning)]' },
+  no_answer: { bg: 'bg-[var(--warning-soft)]', text: 'text-[var(--warning)]' },
+  reprocess: { bg: 'bg-[var(--warning-soft)]', text: 'text-[var(--warning)]' },
+  success_by_operator: { bg: 'bg-[var(--success-soft)]', text: 'text-[var(--success)]' },
+  assigned_to_admin: { bg: 'bg-[var(--accent-muted)]', text: 'text-[var(--accent-primary)]' },
+  in_progress: { bg: 'bg-[var(--accent-muted)]', text: 'text-[var(--accent-primary)]' },
+  waiting_documents: { bg: 'bg-[var(--warning-soft)]', text: 'text-[var(--warning)]' },
+  successfully: { bg: 'bg-[var(--success-soft)]', text: 'text-[var(--success)]' },
+  blocked: { bg: 'bg-[var(--error-soft)]', text: 'text-[var(--error)]' },
+  reject_by_admin: { bg: 'bg-[var(--error-soft)]', text: 'text-[var(--error)]' },
+  cancelled: { bg: 'bg-[var(--error-soft)]', text: 'text-[var(--error)]' },
 };
 
 interface LeadCardProps {
@@ -497,8 +555,8 @@ const LeadCard = memo(function LeadCard({
         : null;
   const statusLabel = STATUS_LABELS[lead.status] || lead.status;
   const statusColors = STATUS_BADGE_COLORS[lead.status] || {
-    bg: 'bg-gray-500/15',
-    text: 'text-gray-400',
+    bg: 'bg-[var(--bg-surface)]',
+    text: 'text-[var(--text-secondary)]',
   };
 
   const canAssignAdmin =

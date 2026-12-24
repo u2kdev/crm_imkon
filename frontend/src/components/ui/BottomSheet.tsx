@@ -60,10 +60,10 @@ export function BottomSheet({
   const sheetId = `sheet-${title?.replace(/\s+/g, '-').toLowerCase() || 'unnamed'}`;
 
   const sizeStyles = {
-    sm: 'max-h-[40vh]',
-    md: 'max-h-[60vh]',
-    lg: 'max-h-[85vh]',
-    full: 'max-h-[95vh]',
+    sm: 'max-h-[45dvh]',
+    md: 'max-h-[65dvh]',
+    lg: 'max-h-[88dvh]',
+    full: 'max-h-[95dvh]',
   };
 
   return createPortal(
@@ -141,7 +141,7 @@ export function BottomSheet({
           )}
 
           {/* Content */}
-          <div className="flex-1 overflow-y-auto px-6 py-4 pb-8">
+          <div className="flex-1 overflow-y-auto px-5 py-4 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6">
             {children}
           </div>
         </div>

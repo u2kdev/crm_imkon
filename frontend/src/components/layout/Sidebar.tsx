@@ -19,6 +19,7 @@ import toast from 'react-hot-toast';
 import { useT } from '@/contexts/LangContext';
 import { cn } from '@/lib/utils';
 import { getMenuGroupsForRole } from '@/lib/navigation';
+import { ConfirmModal } from '@/components/ui/Modal';
 
 const ROLE_LABELS: Record<string, string> = {
   ceo: 'CEO',
@@ -166,7 +167,7 @@ const Sidebar = () => {
             onClick={close}
             className="flex min-w-0 items-center gap-2.5"
           >
-            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary)] font-mono text-[15px] font-bold leading-none text-[#04161f] shadow-[0_6px_16px_-8px_var(--accent-primary)]">
+            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary)] font-mono text-[15px] font-bold leading-none text-white shadow-[0_6px_16px_-8px_var(--accent-primary)]">
               I
             </span>
             <span className="flex items-baseline gap-1.5 truncate">
@@ -236,7 +237,7 @@ const Sidebar = () => {
                         />
                         <span className="min-w-0 flex-1 truncate">{t(item.labelKey)}</span>
                         {item.href === '/admin/messages' && chatUnreadCount > 0 && (
-                          <span className="flex h-[17px] min-w-[17px] items-center justify-center rounded-md bg-[var(--accent-primary)] px-1 text-[9.5px] font-semibold text-[#04181f]">
+                          <span className="flex h-[17px] min-w-[17px] items-center justify-center rounded-md bg-[var(--accent-primary)] px-1 text-[9.5px] font-semibold text-white">
                             {chatUnreadCount > 99 ? '99+' : chatUnreadCount}
                           </span>
                         )}
@@ -328,56 +329,19 @@ const Sidebar = () => {
         </div>
       </aside>
 
-      {showLogoutConfirm && (
-        <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center"
-          style={{ pointerEvents: 'auto' }}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="logout-dialog-title"
-        >
-          <div
-            className="absolute inset-0 bg-black/65 backdrop-blur-[2px]"
-            onClick={() => setShowLogoutConfirm(false)}
-          />
-          <div
-            className="relative w-[340px] max-w-[90vw] rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow-xl)]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)]">
-              <LogOut className="h-[18px] w-[18px] text-[var(--text-secondary)]" />
-            </div>
-
-            <div className="mb-6">
-              <h3
-                id="logout-dialog-title"
-                className="mb-1.5 text-[16px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]"
-              >
-                {t('logout_title')}
-              </h3>
-              <p className="text-[13px] text-[var(--text-muted)]">{t('logout_confirm_q')}</p>
-            </div>
-
-            <div className="flex gap-2">
-              <button
-                onClick={() => setShowLogoutConfirm(false)}
-                className="btn btn-outline flex-1"
-              >
-                {t('logout_cancel')}
-              </button>
-              <button
-                onClick={() => {
-                  setShowLogoutConfirm(false);
-                  logout();
-                }}
-                className="btn btn-primary flex-1"
-              >
-                {t('logout_yes')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmModal
+        isOpen={showLogoutConfirm}
+        onClose={() => setShowLogoutConfirm(false)}
+        onConfirm={() => {
+          setShowLogoutConfirm(false);
+          logout();
+        }}
+        title={t('logout_title')}
+        message={t('logout_confirm_q')}
+        confirmText={t('logout_yes')}
+        cancelText={t('logout_cancel')}
+        variant="danger"
+      />
     </>
   );
 };

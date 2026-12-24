@@ -1,13 +1,17 @@
 'use client';
 
-import { ReactNode } from 'react';
+import { ComponentType, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from './Button';
 
 export interface EmptyStateProps {
-  icon?: ReactNode;
+  /** Accepts a Lucide icon component or a ready element. */
+  icon?: ReactNode | ComponentType<{ className?: string }>;
   title: string;
+  /** Alias of `message` for convenience. */
+  description?: string;
   message?: string;
+  compact?: boolean;
   action?: {
     label: string;
     onClick: () => void;
@@ -49,24 +53,29 @@ export function EmptyState({
   icon,
   title,
   message,
+  description,
+  compact = false,
   action,
   className,
   illustration = 'default',
 }: EmptyStateProps) {
+  const body = message || description;
   return (
     <div
       className={cn(
         'flex flex-col items-center justify-center',
-        'px-6 py-12 lg:py-16',
+        compact ? 'px-4 py-8' : 'px-6 py-12 lg:py-16',
         'text-center',
         className,
       )}
     >
-      <div className="mb-6">{icon || illustrations[illustration]}</div>
-      <h3 className="text-heading-md text-[var(--text-primary)] mb-2">{title}</h3>
-      {message && (
+      <div className={cn(compact ? 'mb-3' : 'mb-6')}>{(icon as ReactNode) || illustrations[illustration]}</div>
+      <h3 className={cn('text-[var(--text-primary)] mb-2', compact ? 'text-[14px] font-semibold' : 'text-heading-md font-semibold')}>
+        {title}
+      </h3>
+      {body && (
         <p className="text-body text-[var(--text-secondary)] max-w-sm mx-auto mb-6 leading-relaxed">
-          {message}
+          {body}
         </p>
       )}
       {action && (

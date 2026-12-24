@@ -23,13 +23,12 @@ import {
 import { ropApi } from '@/lib/api';
 import { FlagIcon } from '@/components/ui/FlagIcon';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { PageHeader } from '@/components/dashboard/PageHeader';
-import { KpiTile } from '@/components/dashboard/KpiTile';
-import { ChartCard, EmptyState } from '@/components/dashboard/ChartCard';
-import { DonutChart } from '@/components/dashboard/DonutChart';
-import { StatusBadge } from '@/components/dashboard/StatusBadge';
-import { PeriodSelector } from '@/components/dashboard/PeriodSelector';
-import { formatDateShort, initials, timeAgo } from '@/components/dashboard/format';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/Card';
+import { Badge, StatusBadge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { formatNumber, initials, timeAgo } from '@/components/dashboard/format';
 import { CHART_RAMP, ACCENT, ECON_POSITIVE, ECON_NEGATIVE } from '@/components/dashboard/palette';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store';
@@ -41,6 +40,7 @@ import {
   MobileRecentList,
   MobileWelcomeStrip,
 } from '@/components/mobile';
+import { DonutChart } from '@/components/dashboard/DonutChart';
 
 interface OperatorRow {
   id: string;
@@ -82,14 +82,16 @@ interface RopLeadsData {
 
 function RopSkeleton() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 animate-fade-in">
       <Skeleton className="h-[96px] rounded-2xl" />
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[128px] rounded-2xl" />)}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-[112px] rounded-2xl" />
+        ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-5">
-        <Skeleton className="h-[320px] rounded-2xl xl:col-span-3" />
-        <Skeleton className="h-[320px] rounded-2xl xl:col-span-2" />
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <Skeleton className="h-[280px] rounded-2xl xl:col-span-3" />
+        <Skeleton className="h-[280px] rounded-2xl xl:col-span-2" />
       </div>
     </div>
   );
@@ -125,7 +127,6 @@ export default function RopDashboardPage() {
         reprocessLeads: 0,
         totalOperators: 0,
         totalActiveLinks: 0,
-        topOperators: [],
         ...dashboardStats,
         topOperators: Array.isArray(rawDashboard.topOperators)
           ? rawDashboard.topOperators
@@ -178,15 +179,15 @@ export default function RopDashboardPage() {
       <div className="flex flex-col items-center justify-center gap-3 py-20">
         <Activity className="h-10 w-10 text-[var(--text-secondary)]" />
         <p className="text-sm text-[var(--text-muted)]">Ma'lumotlar yuklanmadi</p>
-        <button type="button" onClick={() => fetchDashboard()} className="btn btn-primary text-sm">
+        <Button variant="primary" size="sm" onClick={() => fetchDashboard()}>
           Qayta urinish
-        </button>
+        </Button>
       </div>
     );
   }
 
   // ============================================================
-  // MOBILE RENDER
+  // MOBILE RENDER (max-width: 767px)
   // ============================================================
   if (isMobile === true) {
     const quickActions = [
@@ -280,137 +281,273 @@ export default function RopDashboardPage() {
   }
 
   // ============================================================
-  // DESKTOP RENDER (existing)
+  // DESKTOP RENDER (>= 768px)
   // ============================================================
   return (
     <div className="space-y-4 animate-fade-in sm:space-y-5">
-      <PageHeader
-        eyebrow="ROP boshqaruv paneli"
-        title={`${greeting}${userName ? `, ${userName}` : ''}`}
-        subtitle="Operatorlar va lidlar nazorati"
-        icon={Headphones}
-        actions={
-          <>
-            {lastUpdated && (
-              <span className="hidden items-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--text-muted)] sm:inline-flex">
-                <Activity className="h-3 w-3 text-[var(--econ-positive)]" />
-                {lastUpdated.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => fetchDashboard(true)}
-              disabled={refreshing}
-              className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] p-2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
-              aria-label="Yangilash"
-            >
-              <Activity className={cn('h-4 w-4', refreshing && 'animate-spin')} />
-            </button>
-          </>
-        }
-      />
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-        <KpiTile label="Yangi lidlar (bugun)" value={stats.newLeadsToday} icon={Target} tone="neutral" hint="Bugun qo'shilgan" />
-        <KpiTile label="Tayinlanmagan" value={stats.unassignedLeads} icon={Users} tone="neutral" hint="Kutayotgan" />
-        <KpiTile label="Muvaffaqiyatli" value={stats.successByOperator} icon={CheckCircle2} tone="positive" hint="Operatorlar tomonidan" />
-        <KpiTile label="Adminlarga o'tkazilgan" value={stats.assignedToAdmin} icon={ArrowLeftRight} tone="neutral" hint="O'tkazilgan" />
-        <KpiTile label="Operatorlarga tayinlangan" value={stats.assignedToOperator} icon={ArrowLeftRight} tone="neutral" hint="Tayinlangan" />
-        <KpiTile label="Qayta ko'rib chiqish" value={stats.reprocessLeads} icon={Activity} tone="negative" hint="Qayta ishlash kerak" />
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+        <div>
+          <h1 className="text-page-title text-[var(--text-primary)]">
+            {greeting}{userName ? `, ${userName}` : ''}
+          </h1>
+          <p className="mt-1 text-body text-[var(--text-secondary)]">Operatorlar va lidlar nazorati</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {lastUpdated && (
+            <span className="hidden items-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-muted)] sm:inline-flex">
+              <Activity className="h-3 w-3 text-[var(--econ-positive)]" />
+              <span className="tabular-nums">{lastUpdated.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}</span>
+            </span>
+          )}
+          <IconButton
+            onClick={() => fetchDashboard(true)}
+            disabled={refreshing}
+            aria-label="Yangilash"
+            variant="ghost"
+            size="md"
+          >
+            <Activity className={cn('h-5 w-5', refreshing && 'animate-spin')} />
+          </IconButton>
+        </div>
       </div>
 
-      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
-        <ChartCard title="Operatorlar KPI" subtitle={`${stats.topOperators.length} operator`} icon={BarChart3} className="xl:col-span-3">
-          <DonutChart
-            data={stats.topOperators
-              .filter((o) => o.assigned > 0)
-              .map((o, idx) => ({ name: o.fullName.split(' ')[0], value: o.assigned, color: CHART_RAMP[idx % CHART_RAMP.length] }))}
-            centerLabel="Lidlar"
-            centerValue={stats.assignedToOperator}
-            height={240}
-            emptyText="Ma'lumot yo'q"
-          />
-        </ChartCard>
-
-        <ChartCard title="Foydalanuvchilar" subtitle={`${stats.totalActiveLinks} ta faol havola`} icon={LinkIcon} className="xl:col-span-2">
-          <div className="grid gap-2 sm:grid-cols-2">
-            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Operatorlar</p>
-              <p className="mt-0.5 text-lg font-bold text-[var(--accent-primary)] tabular-nums">{stats.totalOperators}</p>
+      {/* KPI Grid - 6 tiles */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 xl:grid-cols-4">
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Yangi lidlar (bugun)</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">{stats.newLeadsToday}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">Bugun qo'shilgan</p>
             </div>
-            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Faol havolalar</p>
-              <p className="mt-0.5 text-lg font-bold text-[var(--accent-primary)] tabular-nums">{stats.totalActiveLinks}</p>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+              <Target className="h-5 w-5" />
             </div>
           </div>
-        </ChartCard>
+        </Card>
+
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Tayinlanmagan</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">{stats.unassignedLeads}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">Kutayotgan</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+              <Users className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Muvaffaqiyatli</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">{stats.successByOperator}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--econ-positive)]">Operatorlar tomonidan</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--success-soft)] text-[var(--success)]">
+              <CheckCircle2 className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Adminlarga o'tkazilgan</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">{stats.assignedToAdmin}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">O'tkazilgan</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+              <ArrowLeftRight className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Operatorlarga tayinlangan</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">{stats.assignedToOperator}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">Tayinlangan</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+              <ArrowLeftRight className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Qayta ko'rib chiqish</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">{stats.reprocessLeads}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">Qayta ishlash kerak</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--error-soft)] text-[var(--error)]">
+              <Activity className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
       </div>
 
+      {/* Main Content Grid */}
       <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
-        <ChartCard title="Top operatorlar" subtitle="Yuklangan lidlar bo'yicha" icon={TrendingUp} className="xl:col-span-3">
-          {stats.topOperators.length > 0 ? (
-            <div className="space-y-1 divide-y divide-[var(--border-primary)]">
-              {stats.topOperators.map((op) => (
-                <Link key={op.id} href={`/rop/operators/${op.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
-                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white" style={{ background: 'var(--gradient-primary)' }}>
-                    {initials(op.fullName)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{op.fullName}</p>
-                    <p className="truncate text-[11px] text-[var(--text-muted)]">{op.email}</p>
-                  </div>
-                  <div className="flex flex-col items-end gap-1 text-right">
-                    <span className="text-xs font-semibold text-[var(--accent-primary)]">{op.assigned} lid</span>
-                    <span className="text-[10px] text-[var(--econ-positive)]">{op.completed} bajarilgan</span>
-                    <span className="text-[10px] text-[var(--econ-negative)]">{op.rejected} rad etilgan</span>
-                    <span className="text-[10px] text-[var(--text-muted)]">KPI: {op.kpi}%</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <EmptyState icon={TrendingUp} title="Operatorlar ma'lumoti yo'q" compact />
-          )}
-        </ChartCard>
+        {/* Operator KPI Donut + Users */}
+        <Card className="xl:col-span-3 p-0">
+          <CardHeader className="p-4 pb-2">
+            <CardTitle
+              icon={<BarChart3 className="h-5 w-5" />}
+              subtitle={`${stats.topOperators.length} operator`}
+            >
+              Operatorlar KPI
+            </CardTitle>
+            <Link href="/rop/operators" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">
+              Batafsil <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </CardHeader>
+          <CardContent className="px-4 pb-4">
+            <DonutChart
+              data={stats.topOperators
+                .filter((o) => o.assigned > 0)
+                .map((o, idx) => ({ name: o.fullName.split(' ')[0], value: o.assigned, color: CHART_RAMP[idx % CHART_RAMP.length] }))}
+              centerLabel="Lidlar"
+              centerValue={stats.assignedToOperator}
+              height={260}
+              emptyText="Ma'lumot yo'q"
+            />
+          </CardContent>
+        </Card>
 
-        <div className="space-y-3 sm:space-y-4 xl:col-span-2">
-          <ChartCard title="So'nggi lidlar" subtitle={`${leads?.recent.length || 0} ta yozuv`} icon={Target} actions={<Link href="/rop/leads" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>} bodyClassName="p-0">
-            {leads?.recent.length > 0 ? (
+        <Card className="xl:col-span-2 p-0">
+          <CardHeader className="p-4 pb-2">
+            <CardTitle
+              icon={<LinkIcon className="h-5 w-5" />}
+              subtitle={`${stats.totalActiveLinks} ta faol havola`}
+            >
+              Foydalanuvchilar
+            </CardTitle>
+            <Link href="/rop/user-panels" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">
+              Batafsil <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </CardHeader>
+          <CardContent className="px-4 pb-4">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div className="rounded-xl bg-[var(--bg-surface)] p-3">
+                <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Operatorlar</p>
+                <p className="mt-1 text-lg font-bold text-[var(--accent-primary)] tabular-nums">{stats.totalOperators}</p>
+              </div>
+              <div className="rounded-xl bg-[var(--bg-surface)] p-3">
+                <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Faol havolalar</p>
+                <p className="mt-1 text-lg font-bold text-[var(--accent-primary)] tabular-nums">{stats.totalActiveLinks}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Top Operators + Recent Leads + Tasks */}
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <Card className="xl:col-span-3 p-0">
+          <CardHeader className="p-4 pb-2">
+            <CardTitle
+              icon={<TrendingUp className="h-5 w-5" />}
+              subtitle="Yuklangan lidlar bo'yicha"
+            >
+              Top operatorlar
+            </CardTitle>
+            <Link href="/rop/operators" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">
+              Barchasi <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </CardHeader>
+          <CardContent className="p-0">
+            {stats.topOperators.length > 0 ? (
               <div className="divide-y divide-[var(--border-primary)]">
-                {leads.recent.map((lead) => (
-                  <Link key={lead.id} href={`/rop/leads/${lead.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
-                    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white" style={{ background: 'var(--gradient-primary)' }}>{initials(lead.fullName)}</span>
+                {stats.topOperators.map((op) => (
+                  <Link key={op.id} href={`/rop/operators/${op.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
+                    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white" style={{ background: 'var(--gradient-primary)' }}>
+                      {initials(op.fullName)}
+                    </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{lead.fullName}</p>
-                      <p className="truncate text-[11px] text-[var(--text-muted)]">{lead.phone}</p>
+                      <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{op.fullName}</p>
+                      <p className="truncate text-[11px] text-[var(--text-muted)]">{op.email}</p>
                     </div>
-                    <span className="flex-shrink-0 text-[11px] text-[var(--text-secondary)]">{lead.status}</span>
+                    <div className="flex flex-col items-end gap-1 text-right">
+                      <span className="text-xs font-semibold text-[var(--accent-primary)]">{op.assigned} lid</span>
+                      <span className="text-[10px] text-[var(--econ-positive)]">{op.completed} bajarilgan</span>
+                      <span className="text-[10px] text-[var(--econ-negative)]">{op.rejected} rad etilgan</span>
+                      <span className="text-[10px] text-[var(--text-muted)]">KPI: {op.kpi}%</span>
+                    </div>
                   </Link>
                 ))}
               </div>
             ) : (
-              <EmptyState icon={Target} title="Lidlar yo'q" compact />
+              <EmptyState icon={TrendingUp} title="Operatorlar ma'lumoti yo'q" compact />
             )}
-          </ChartCard>
+          </CardContent>
+        </Card>
 
-          <ChartCard title="Vazifalar" subtitle="Oxirgi tayinlangan" icon={ClipboardList} actions={<Link href="/rop/tasks" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>}>
-            {tasks.length > 0 ? (
-              <div className="space-y-1">
-                {tasks.map((task: any) => (
-                  <div key={task.id} className="flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-[var(--bg-surface)]">
-                    <Clock className="h-4 w-4 flex-shrink-0 text-[var(--text-muted)]" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-[var(--text-primary)]">{task.title || task.message || 'Vazifa'}</p>
-                      {task.assignedTo && <p className="truncate text-[10px] text-[var(--text-muted)]">{task.assignedTo.fullName}</p>}
+        <div className="space-y-3 sm:space-y-4 xl:col-span-2">
+          <Card className="p-0">
+            <CardHeader className="p-4 pb-2">
+              <CardTitle
+                icon={<Target className="h-5 w-5" />}
+                subtitle={`${leads?.recent.length || 0} ta yozuv`}
+              >
+                So'nggi lidlar
+              </CardTitle>
+              <Link href="/rop/leads" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">
+                Barchasi <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </CardHeader>
+            <CardContent className="p-0">
+              {(leads?.recent.length ?? 0) > 0 ? (
+                <div className="divide-y divide-[var(--border-primary)]">
+                  {leads?.recent.map((lead) => (
+                    <Link key={lead.id} href={`/rop/leads/${lead.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
+                      <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white" style={{ background: 'var(--gradient-primary)' }}>
+                        {initials(lead.fullName)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{lead.fullName}</p>
+                        <p className="truncate text-[11px] text-[var(--text-muted)]">{lead.phone}</p>
+                      </div>
+                      <StatusBadge status={lead.status} size="sm" />
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <EmptyState icon={Target} title="Lidlar yo'q" compact />
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="p-4">
+            <CardHeader>
+              <CardTitle icon={<ClipboardList className="h-5 w-5" />} subtitle="Oxirgi tayinlangan">Vazifalar</CardTitle>
+              <Link href="/rop/tasks" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3.5 w-3.5" /></Link>
+            </CardHeader>
+            <CardContent>
+              {tasks.length > 0 ? (
+                <div className="space-y-1">
+                  {tasks.map((task: any) => (
+                    <div key={task.id} className="flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-[var(--bg-surface)]">
+                      <Clock className="h-4 w-4 flex-shrink-0 text-[var(--text-muted)]" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-semibold text-[var(--text-primary)]">{task.title || task.message || 'Vazifa'}</p>
+                        {task.assignedTo && <p className="truncate text-[10px] text-[var(--text-muted)]">{task.assignedTo.fullName}</p>}
+                      </div>
+                      <StatusBadge status={task.metadata?.taskStatus || task.status || 'pending'} size="sm" />
                     </div>
-                    <StatusBadge status={task.metadata?.taskStatus || task.status || 'pending'} />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <EmptyState icon={ClipboardList} title="Vazifalar yo'q" compact />
-            )}
-          </ChartCard>
+                  ))}
+                </div>
+              ) : (
+                <EmptyState icon={ClipboardList} title="Vazifalar yo'q" compact />
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

@@ -150,12 +150,22 @@ export const STATUS_GROUPS: StatusGroup[] = [
 
 /** Group raw `byStatus` rows into clear business buckets. */
 export function groupStatusCounts(
-  rows: Array<{ status: string; count: number | string }> | undefined | null,
+  rows:
+    | Array<{ status: string; count: number | string }>
+    | Record<string, number | string>
+    | undefined
+    | null,
 ): Array<{ key: string; name: string; value: number; color: string }> {
   const counts = new Map<string, number>();
-  (rows || []).forEach((r) => {
-    counts.set(r.status, (counts.get(r.status) || 0) + Number(r.count || 0));
-  });
+  if (Array.isArray(rows)) {
+    rows.forEach((r) => {
+      counts.set(r.status, (counts.get(r.status) || 0) + Number(r.count || 0));
+    });
+  } else if (rows && typeof rows === 'object') {
+    Object.entries(rows).forEach(([status, count]) => {
+      counts.set(status, (counts.get(status) || 0) + Number(count || 0));
+    });
+  }
   return STATUS_GROUPS.map((g) => ({
     key: g.key,
     name: g.label,

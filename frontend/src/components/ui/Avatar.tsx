@@ -4,7 +4,7 @@ import { ReactNode, forwardRef, ImgHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 import { User } from 'lucide-react';
 
-export interface AvatarProps extends ImgHTMLAttributes<HTMLImageElement> {
+export interface AvatarProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
   src?: string | null;
   alt?: string;
   name?: string;
@@ -49,15 +49,12 @@ function getInitials(name: string): string {
 }
 
 function getColorFromName(name: string): string {
+  // Apple-style accent tints only — no rainbow.
   const colors = [
     'bg-[var(--accent-primary)]',
-    'bg-[var(--success)]',
-    'bg-[var(--warning)]',
-    'bg-[var(--error)]',
-    'bg-[#8B5CF6]',
-    'bg-[#EC4899]',
-    'bg-[#06B6D4]',
-    'bg-[#F97316]',
+    'bg-[var(--accent-solid)]',
+    'bg-[var(--text-secondary)]',
+    'bg-[var(--text-tertiary)]',
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {

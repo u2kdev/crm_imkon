@@ -26,27 +26,21 @@ import {
   Wifi,
   XOctagon,
 } from 'lucide-react';
-import { CHART_RAMP, ACCENT, ECON_POSITIVE, ECON_NEGATIVE, STEEL } from '@/components/dashboard/palette';
 import { ceoApi } from '@/lib/api';
 import { useAuthStore } from '@/store';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { PageHeader } from '@/components/dashboard/PageHeader';
-import { KpiTile } from '@/components/dashboard/KpiTile';
-import { ChartCard, EmptyState, SegmentTabs } from '@/components/dashboard/ChartCard';
-import { DonutChart } from '@/components/dashboard/DonutChart';
-import { TrendChart } from '@/components/dashboard/TrendChart';
-import { FunnelBars } from '@/components/dashboard/FunnelBars';
-import { BarList } from '@/components/dashboard/BarList';
-import { StatusBadge } from '@/components/dashboard/StatusBadge';
-import { groupStatusCounts } from '@/components/dashboard/status';
-import {
-  formatDateShort,
-  formatMoney,
-  formatNumber,
-  initials,
-  percentOf,
-  timeAgo,
-} from '@/components/dashboard/format';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/Card';
+import { ListRow, ListSection } from '@/components/ui/ListRow';
+import { Badge, StatusBadge } from '@/components/ui/Badge';
+import { Avatar, AvatarGroup } from '@/components/ui/Avatar';
+import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
+import { Tabs, TabPanels, TabPanel } from '@/components/ui/Tabs';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { Divider } from '@/components/ui/Divider';
+import { formatMoney, formatNumber, initials, percentOf, timeAgo } from '@/components/dashboard/format';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import {
@@ -56,6 +50,11 @@ import {
   MobileRecentList,
   MobileWelcomeStrip,
 } from '@/components/mobile';
+import { DonutChart } from '@/components/dashboard/DonutChart';
+import { TrendChart } from '@/components/dashboard/TrendChart';
+import { FunnelBars } from '@/components/dashboard/FunnelBars';
+import { BarList } from '@/components/dashboard/BarList';
+import { groupStatusCounts } from '@/components/dashboard/status';
 
 interface LeadRow {
   id: string;
@@ -156,7 +155,9 @@ const ROLE_LABELS: Record<string, string> = {
   user: 'Mijoz',
 };
 
-const ROLE_COLORS = CHART_RAMP;
+const CHART_RAMP = [
+  '#4DB6FF', '#007AFF', '#93A3B5', '#6DC6FF', '#5E8FBF', '#B8C7D9', '#2E7DC4', '#6D7D8E',
+];
 
 const MONTHS_SHORT = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'];
 const MONTHS_FULL = [
@@ -167,31 +168,31 @@ const QUARTERS = ['I chorak', 'II chorak', 'III chorak', 'IV chorak'];
 
 const TASK_STATUS: Record<string, { label: string; color: string }> = {
   pending: { label: 'Kutilmoqda', color: '#8FA1B3' },
-  in_progress: { label: 'Jarayonda', color: '#22C4EE' },
-  completed: { label: 'Bajarildi', color: '#2FAE6E' },
-  done: { label: 'Bajarildi', color: '#2FAE6E' },
+  in_progress: { label: 'Jarayonda', color: '#4DB6FF' },
+  completed: { label: 'Bajarildi', color: '#3DD66E' },
+  done: { label: 'Bajarildi', color: '#3DD66E' },
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
-  high: '#E25B55',
-  medium: '#8FA1B3',
-  low: '#22C4EE',
+  high: '#FF5A4F',
+  medium: '#FFB340',
+  low: '#4DB6FF',
 };
 
-const PERF_OPTIONS: Array<{ value: string; label: string }> = [
+const PERF_OPTIONS = [
   { value: 'weekly', label: 'Hafta' },
   { value: 'monthly', label: 'Oy' },
   { value: 'quarterly', label: 'Chorak' },
   { value: 'yearly', label: 'Yil' },
 ];
 
-const LEAD_TABS: Array<{ value: 'recent' | 'rop' | 'admin'; label: string }> = [
-  { value: 'recent', label: "So'nggi lidlar" },
-  { value: 'rop', label: 'ROP lidlari' },
-  { value: 'admin', label: 'Admin lidlari' },
+const LEAD_TABS = [
+  { value: 'recent' as const, label: "So'nggi lidlar" },
+  { value: 'rop' as const, label: 'ROP lidlari' },
+  { value: 'admin' as const, label: 'Admin lidlari' },
 ];
 
-const QUICK_LINKS: Array<{ label: string; href: string; icon: React.ElementType }> = [
+const QUICK_LINKS = [
   { label: 'Lidlar', href: '/ceo/leads', icon: Target },
   { label: 'Xodimlar', href: '/ceo/employees', icon: Users },
   { label: 'Operatorlar', href: '/ceo/operators', icon: Headphones },
@@ -201,6 +202,10 @@ const QUICK_LINKS: Array<{ label: string; href: string; icon: React.ElementType 
   { label: 'Vazifalar', href: '/ceo/tasks', icon: ClipboardList },
   { label: 'Eslatmalar', href: '/ceo/reminders', icon: Bell },
 ];
+
+const ACCENT = 'var(--accent-primary)';
+const ECON_POSITIVE = 'var(--econ-positive)';
+const ECON_NEGATIVE = 'var(--econ-negative)';
 
 function toCurrencyRows(income: CurrencyEntry[] = [], expense: CurrencyEntry[] = []): CurrencyRow[] {
   const map = new Map<string, { income: number; expense: number }>();
@@ -242,20 +247,20 @@ function sumCurrency(entries: CurrencyEntry[] | undefined, currency: string): nu
 
 function CeoSkeleton() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 animate-fade-in">
       <Skeleton className="h-[96px] rounded-2xl" />
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 xl:grid-cols-6">
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <Skeleton key={i} className="h-[128px] rounded-2xl" />
+          <Skeleton key={i} className="h-[112px] rounded-2xl" />
         ))}
       </div>
-      <div className="grid gap-4 xl:grid-cols-5">
-        <Skeleton className="h-[320px] rounded-2xl xl:col-span-3" />
-        <Skeleton className="h-[320px] rounded-2xl xl:col-span-2" />
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <Skeleton className="h-[280px] rounded-2xl xl:col-span-3" />
+        <Skeleton className="h-[280px] rounded-2xl xl:col-span-2" />
       </div>
-      <div className="grid gap-4 xl:grid-cols-5">
-        <Skeleton className="h-[420px] rounded-2xl xl:col-span-3" />
-        <Skeleton className="h-[420px] rounded-2xl xl:col-span-2" />
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <Skeleton className="h-[380px] rounded-2xl xl:col-span-3" />
+        <Skeleton className="h-[380px] rounded-2xl xl:col-span-2" />
       </div>
     </div>
   );
@@ -493,9 +498,9 @@ export default function CeoDashboardPage() {
       <div className="flex flex-col items-center justify-center gap-3 py-20">
         <AlertTriangle className="h-10 w-10 text-[var(--text-secondary)]" />
         <p className="text-sm text-[var(--text-muted)]">Ma'lumotlar yuklanmadi</p>
-        <button type="button" onClick={() => fetchDashboard()} className="btn btn-primary text-sm">
+        <Button variant="primary" size="sm" onClick={() => fetchDashboard()}>
           Qayta urinish
-        </button>
+        </Button>
       </div>
     );
   }
@@ -506,7 +511,6 @@ export default function CeoDashboardPage() {
   // MOBILE RENDER (max-width: 767px)
   // ============================================================
   if (isMobile === true) {
-    // Mobile quick actions
     const quickActions = [
       { label: 'Lidlar', href: '/ceo/leads', icon: Target, tone: 'accent' as const },
       { label: 'Xodimlar', href: '/ceo/employees', icon: Users, tone: 'neutral' as const },
@@ -514,17 +518,15 @@ export default function CeoDashboardPage() {
       { label: 'Moliya', href: '/ceo/finance', icon: DollarSign, tone: 'neutral' as const },
     ];
 
-    // Mobile KPI tiles (6 tiles, 3 per row)
     const kpiTiles = [
       { label: 'Jami lidlar', value: formatNumber(leads.total), icon: Users, tone: 'neutral' as const, hint: `+${stats.newLeads} bu oy`, href: '/ceo/leads' },
       { label: 'Muvaffaqiyatli', value: formatNumber(stats.completed), icon: CheckCircle2, tone: 'positive' as const, progress: successRate, hint: `Konversiya: ${successRate.toFixed(1)}%` },
       { label: 'Jarayonda', value: formatNumber(stats.inProgress), icon: Clock, tone: 'neutral' as const, hint: 'Faol ishlanayotgan' },
       { label: 'Rad etilgan', value: formatNumber(stats.rejected), icon: XOctagon, tone: 'negative' as const, hint: 'Bloklangan' },
       { label: 'Xodimlar', value: formatNumber(stats.totalEmployees), icon: Users, tone: 'neutral' as const, hint: `${employees.byRole?.length ?? 0} lavozim`, href: '/ceo/employees' },
-      { label: 'Oylik foyda', value: formatMoney(finance.monthlyProfit), icon: Wallet, tone: (finance.monthlyProfit >= 0 ? 'positive' : 'negative') as const, hint: `Daromad: ${formatMoney(finance.monthlyIncome)}`, href: '/ceo/finance' },
+      { label: 'Oylik foyda', value: formatMoney(finance.monthlyProfit), icon: Wallet, tone: (finance.monthlyProfit >= 0 ? 'positive' : 'negative'), hint: `Daromad: ${formatMoney(finance.monthlyIncome)}`, href: '/ceo/finance' },
     ];
 
-    // Recent leads for mobile list
     const recentLeadItems = data.recentLeads.slice(0, 5).map((lead) => ({
       title: lead.fullName,
       subtitle: lead.phone,
@@ -536,7 +538,6 @@ export default function CeoDashboardPage() {
 
     return (
       <div className="space-y-4 animate-fade-in">
-        {/* Welcome strip */}
         <MobileWelcomeStrip
           greeting={greeting}
           userName={userName}
@@ -547,17 +548,14 @@ export default function CeoDashboardPage() {
           icon={Crown}
         />
 
-        {/* Quick actions */}
         <MobileQuickActions items={quickActions} />
 
-        {/* KPI Grid */}
         <div className="grid grid-cols-2 gap-2.5">
           {kpiTiles.map((tile, idx) => (
             <MobileKpiTile key={tile.label + idx} {...tile} />
           ))}
         </div>
 
-        {/* Main chart: Status donut */}
         <MobileChartPreview
           title="Lidlar holati"
           subtitle={`${formatNumber(leads.total)} ta lid · bosqichlar`}
@@ -573,7 +571,6 @@ export default function CeoDashboardPage() {
           />
         </MobileChartPreview>
 
-        {/* Funnel preview */}
         <MobileChartPreview
           title="Konversiya funneli"
           subtitle="Bosqichlar bo'yicha o'tish"
@@ -603,7 +600,6 @@ export default function CeoDashboardPage() {
           )}
         </MobileChartPreview>
 
-        {/* Recent leads list */}
         <MobileRecentList
           title="So'nggi lidlar"
           items={recentLeadItems}
@@ -616,604 +612,588 @@ export default function CeoDashboardPage() {
   }
 
   // ============================================================
-  // DESKTOP RENDER (>= 768px) — existing layout unchanged
+  // DESKTOP RENDER (>= 768px)
   // ============================================================
   return (
     <div className="space-y-4 animate-fade-in sm:space-y-5">
-      <PageHeader
-        eyebrow="CEO boshqaruv paneli"
-        title={`${greeting}${userName ? `, ${userName}` : ''}`}
-        subtitle="Kompaniya faoliyatining real-vaqt monitoringi"
-        icon={Crown}
-        actions={
-          <>
-            {lastUpdated && (
-              <span className="hidden items-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--text-muted)] sm:inline-flex">
-                <Wifi className="h-3 w-3 text-[var(--econ-positive)]" />
-                {lastUpdated.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => fetchDashboard(true)}
-              disabled={refreshing}
-              className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] p-2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
-              aria-label="Yangilash"
-              title="Yangilash"
-            >
-              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
-            </button>
-          </>
-        }
-      />
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
-        <KpiTile
-          label="Jami lidlar"
-          value={formatNumber(leads.total)}
-          icon={Users}
-          tone="neutral"
-          hint={`+${stats.newLeads} bu oy qo'shilgan`}
-          href="/ceo/leads"
-        />
-        <KpiTile
-          label="Muvaffaqiyatli"
-          value={formatNumber(stats.completed)}
-          icon={CheckCircle2}
-          tone="positive"
-          progress={successRate}
-          hint={`Konversiya: ${successRate.toFixed(1)}%`}
-        />
-        <KpiTile
-          label="Jarayonda"
-          value={formatNumber(stats.inProgress)}
-          icon={Clock}
-          tone="neutral"
-          hint="Faol ishlanayotgan lidlar"
-        />
-        <KpiTile
-          label="Rad etilgan"
-          value={formatNumber(stats.rejected)}
-          icon={XOctagon}
-          tone="negative"
-          hint="Rad etilgan yoki bloklangan"
-        />
-        <KpiTile
-          label="Xodimlar"
-          value={formatNumber(stats.totalEmployees)}
-          icon={Users}
-          tone="neutral"
-          hint={`${employees.byRole?.length ?? 0} xil lavozim`}
-          href="/ceo/employees"
-        />
-        <KpiTile
-          label="Oylik foyda"
-          value={formatMoney(finance.monthlyProfit)}
-          icon={Wallet}
-          tone={finance.monthlyProfit >= 0 ? 'positive' : 'negative'}
-          hint={`Daromad: ${formatMoney(finance.monthlyIncome)}`}
-          href="/ceo/finance"
-        />
-      </div>
-
-      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
-        <ChartCard
-          title="Lidlar statusi"
-          subtitle={`${formatNumber(leads.total)} ta lid · bosqichlar bo'yicha`}
-          icon={PieChartIcon}
-          className="xl:col-span-3"
-        >
-          <DonutChart
-            data={statusData}
-            centerLabel="Jami lid"
-            centerValue={formatNumber(leads.total)}
-            height={240}
-            emptyText="Lidlar ma'lumoti yo'q"
-          />
-        </ChartCard>
-
-        <ChartCard
-          title="Konversiya funneli"
-          subtitle="Lidlarning bosqichlar bo'yicha o'tishi"
-          icon={Filter}
-          className="xl:col-span-2"
-        >
-          {funnelSteps.length > 0 ? (
-            <div className="space-y-5">
-              <FunnelBars steps={funnelSteps} />
-              <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
-                  <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
-                    Konversiya
-                  </p>
-                  <p className="mt-0.5 text-lg font-bold text-[var(--econ-positive)] tabular-nums">
-                    {Number(analytics?.funnel?.conversionRate || 0).toFixed(1)}%
-                  </p>
-                </div>
-                <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
-                  <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
-                    Operator qamrovi
-                  </p>
-                  <p className="mt-0.5 text-lg font-bold text-[var(--accent-primary)] tabular-nums">
-                    {percentOf(analytics?.funnel?.operatorProcessed ?? 0, analytics?.funnel?.total ?? 0).toFixed(0)}%
-                  </p>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <EmptyState icon={Filter} title="Funnel ma'lumotlari yo'q" compact />
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+        <div>
+          <h1 className="text-page-title text-[var(--text-primary)]">
+            {greeting}{userName ? `, ${userName}` : ''}
+          </h1>
+          <p className="mt-1 text-body text-[var(--text-secondary)]">Kompaniya faoliyatining real-vaqt monitoringi</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {lastUpdated && (
+            <span className="hidden items-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-muted)] sm:inline-flex">
+              <Wifi className="h-3 w-3 text-[var(--econ-positive)]" />
+              <span className="tabular-nums">{lastUpdated.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}</span>
+            </span>
           )}
-        </ChartCard>
-      </div>
-
-      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
-        <ChartCard
-          title="Moliya"
-          subtitle={`${financeBreakdown?.year ?? new Date().getFullYear()} yil · ${primaryCurrency}`}
-          icon={Wallet}
-          className="xl:col-span-3"
-          actions={
-            <Link
-              href="/ceo/finance"
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
-            >
-              Batafsil <ArrowRight className="h-3 w-3" />
-            </Link>
-          }
-        >
-          <div className="grid gap-2 sm:grid-cols-3">
-            {[
-              { label: 'Oylik daromad', rows: monthlySummary, pick: 'income' as const, color: ACCENT },
-              { label: 'Oylik xarajat', rows: monthlySummary, pick: 'expense' as const, color: ECON_NEGATIVE },
-              { label: 'Oylik foyda', rows: monthlySummary, pick: 'profit' as const, color: ECON_POSITIVE },
-            ].map((card) => {
-              const primaryRow =
-                card.rows.find((r) => r.currency === 'UZS') || card.rows[0];
-              return (
-                <div key={card.label} className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
-                  <p className="text-[10px] font-medium uppercase tracking-wide text-[var(--text-muted)]">
-                    {card.label}
-                  </p>
-                  <p
-                    className="mt-1 truncate text-base font-bold tabular-nums"
-                    style={{ color: card.color }}
-                  >
-                    {primaryRow ? formatMoney(primaryRow[card.pick]) : '0'}
-                  </p>
-                  {primaryRow && (
-                    <p className="text-[10px] text-[var(--text-dim)]">{primaryRow.currency}</p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--text-muted)]">
-            <span className="font-semibold text-[var(--text-secondary)]">Yillik:</span>
-            {yearlySummary.length > 0 ? (
-              yearlySummary.map((r) => (
-                <span key={r.currency} className="inline-flex items-center gap-1 tabular-nums">
-                  <span className="text-[var(--econ-positive)]">{formatMoney(r.income)}</span>
-                  <span className="text-[var(--text-dim)]">daromad</span>
-                  <span className="text-[var(--text-dim)]">·</span>
-                  <span className="text-[var(--econ-negative)]">{formatMoney(r.expense)}</span>
-                  <span className="text-[var(--text-dim)]">xarajat</span>
-                  <span className="rounded bg-[var(--bg-surface)] px-1 text-[10px]">{r.currency}</span>
-                </span>
-              ))
-            ) : (
-              <span>0</span>
-            )}
-          </div>
-
-          <div className="mt-4 border-t border-[var(--border-primary)] pt-4">
-            <div className="mb-2 flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-[var(--text-primary)]">
-                Oylar kesimida ({primaryCurrency})
-              </h3>
-              <span className="text-[10px] text-[var(--text-muted)]">daromad / xarajat / foyda</span>
-            </div>
-            <TrendChart
-              data={monthlyChart}
-              xKey="name"
-              height={190}
-              yFormatter={(v) => formatMoney(v)}
-              emptyText="Moliyaviy yozuvlar yo'q"
-              series={[
-                { key: 'income', label: 'Daromad', color: ACCENT, type: 'area' },
-                { key: 'expense', label: 'Xarajat', color: ECON_NEGATIVE, type: 'bar' },
-                { key: 'profit', label: 'Foyda', color: ECON_POSITIVE, type: 'line' },
-              ]}
-            />
-          </div>
-
-          <div className="mt-4 border-t border-[var(--border-primary)] pt-4">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold text-[var(--text-primary)]">
-                Davr tafsiloti
-              </h3>
-              {selectedFinance && (
-                <span className="text-[11px] font-semibold text-[var(--accent-primary)]">
-                  {selectedFinance.title}
-                </span>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-1">
-              {MONTHS_SHORT.map((label, idx) => {
-                const active = finSel?.kind === 'month' && finSel.value === idx + 1;
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => setFinSel({ kind: 'month', value: idx + 1 })}
-                    className={cn(
-                      'rounded-lg px-2 py-1 text-[10px] font-semibold transition-colors',
-                      active
-                        ? 'text-white'
-                        : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
-                    )}
-                    style={active ? { background: 'var(--gradient-primary)' } : undefined}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-1.5 flex flex-wrap gap-1">
-              {QUARTERS.map((label, idx) => {
-                const active = finSel?.kind === 'quarter' && finSel.value === idx + 1;
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => setFinSel({ kind: 'quarter', value: idx + 1 })}
-                    className={cn(
-                      'rounded-lg px-2 py-1 text-[10px] font-semibold transition-colors',
-                      active
-                        ? 'text-white'
-                        : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
-                    )}
-                    style={active ? { background: 'var(--gradient-primary)' } : undefined}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => setFinSel({ kind: 'year' })}
-                className={cn(
-                  'rounded-lg px-2 py-1 text-[10px] font-semibold transition-colors',
-                  finSel?.kind === 'year'
-                    ? 'text-white'
-                    : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
-                )}
-                style={finSel?.kind === 'year' ? { background: 'var(--gradient-primary)' } : undefined}
-              >
-                Yillik
-              </button>
-            </div>
-
-            {selectedFinance && selectedFinance.rows.length > 0 ? (
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full min-w-[300px] text-xs">
-                  <thead>
-                    <tr className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
-                      <th className="pb-1.5 text-left font-medium">Valyuta</th>
-                      <th className="pb-1.5 text-right font-medium">Daromad</th>
-                      <th className="pb-1.5 text-right font-medium">Xarajat</th>
-                      <th className="pb-1.5 text-right font-medium">Foyda</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedFinance.rows.map((r) => (
-                      <tr key={r.currency} className="border-t border-[var(--border-primary)]">
-                        <td className="py-1.5 font-semibold text-[var(--text-secondary)]">
-                          {r.currency}
-                        </td>
-                        <td className="py-1.5 text-right font-semibold text-[var(--accent-primary)] tabular-nums">
-                          {formatMoney(r.income)}
-                        </td>
-                        <td className="py-1.5 text-right font-semibold text-[var(--econ-negative)] tabular-nums">
-                          {formatMoney(r.expense)}
-                        </td>
-                        <td
-                          className={cn(
-                            'py-1.5 text-right font-semibold tabular-nums',
-                            r.profit >= 0 ? 'text-[var(--econ-positive)]' : 'text-[var(--econ-negative)]',
-                          )}
-                        >
-                          {formatMoney(r.profit)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="mt-2 rounded-lg bg-[var(--bg-surface)] px-3 py-2 text-[11px] text-[var(--text-muted)]">
-                Bu davr uchun moliyaviy yozuvlar mavjud emas.
-              </p>
-            )}
-          </div>
-        </ChartCard>
-
-        <div className="space-y-3 sm:space-y-4 xl:col-span-2">
-          <ChartCard
-            title="Davlatlar bo'yicha"
-            subtitle="Lidlar geografiyasi"
-            icon={Globe}
+          <IconButton
+            onClick={() => fetchDashboard(true)}
+            disabled={refreshing}
+            aria-label="Yangilash"
+            variant="ghost"
+            size="md"
           >
-            {countryItems.length > 0 ? (
-              <BarList items={countryItems} suffix="ta" />
-            ) : (
-              <EmptyState icon={Globe} title="Davlatlar ma'lumoti yo'q" compact />
-            )}
-          </ChartCard>
-
-          <ChartCard
-            title="Jamoa tarkibi"
-            subtitle={`Jami: ${employees.total} ta xodim`}
-            icon={Users}
-            actions={
-              <Link
-                href="/ceo/employees"
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
-              >
-                Barchasi <ArrowRight className="h-3 w-3" />
-              </Link>
-            }
-          >
-            {teamData.length > 0 ? (
-              <DonutChart
-                data={teamData}
-                centerLabel="Xodim"
-                centerValue={formatNumber(employees.total)}
-                height={160}
-              />
-            ) : (
-              <EmptyState icon={Users} title="Xodimlar ma'lumoti yo'q" compact />
-            )}
-            {employeesList.length > 0 && (
-              <div className="mt-3 space-y-1 border-t border-[var(--border-primary)] pt-3">
-                {employeesList.map((emp: any) => (
-                  <Link
-                    key={emp.id}
-                    href={`/ceo/employees/${emp.id}`}
-                    className="group flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[var(--bg-surface)]"
-                  >
-                    <span
-                      className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
-                      style={{ background: 'var(--gradient-primary)' }}
-                    >
-                      {initials(`${emp.firstName || ''} ${emp.lastName || ''}`)}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-xs font-semibold text-[var(--text-primary)]">
-                        {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.email}
-                      </span>
-                      <span className="block text-[10px] text-[var(--text-muted)]">
-                        {ROLE_LABELS[emp.role] || emp.role}
-                      </span>
-                    </span>
-                    <span
-                      className="h-1.5 w-1.5 flex-shrink-0 rounded-full"
-                      style={{ background: emp.isActive !== false ? 'var(--econ-positive)' : 'var(--text-muted)' }}
-                      title={emp.isActive !== false ? 'Faol' : 'Nofaol'}
-                    />
-                  </Link>
-                ))}
-              </div>
-            )}
-          </ChartCard>
+            <RefreshCw className={cn('h-5 w-5', refreshing && 'animate-spin')} />
+          </IconButton>
         </div>
       </div>
 
-      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
-        <ChartCard
-          title="Operatorlar natijasi"
-          subtitle={`${perfOperators.length} operator · ${operatorPerf?.period || perfPeriod} davri`}
-          icon={Headphones}
-          className="xl:col-span-3"
-          actions={<SegmentTabs value={perfPeriod} onChange={fetchPerfByPeriod} options={PERF_OPTIONS} />}
-          bodyClassName="overflow-x-auto"
-        >
-          {perfOperators.length > 0 ? (
-            <table className="w-full min-w-[460px] text-xs">
-              <thead>
-                <tr className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
-                  <th className="pb-2 text-left font-medium">#</th>
-                  <th className="pb-2 text-left font-medium">Operator</th>
-                  <th className="pb-2 text-center font-medium">Javob</th>
-                  <th className="pb-2 text-center font-medium">O'tkazilgan</th>
-                  <th className="pb-2 text-center font-medium">Muvaffaqiyat</th>
-                  <th className="pb-2 text-center font-medium">Jami</th>
-                </tr>
-              </thead>
-              <tbody>
-                {perfOperators.map((op, idx) => (
-                  <tr
-                    key={op.id}
-                    className="border-t border-[var(--border-primary)] transition-colors hover:bg-[var(--bg-surface)]"
-                  >
-                    <td className="py-2.5 text-[11px] font-bold text-[var(--text-muted)]">
-                      {idx + 1}
-                    </td>
-                    <td className="py-2.5 pr-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
-                          style={{ background: 'var(--gradient-primary)' }}
-                        >
-                          {initials(op.name)}
-                        </span>
-                        <span className="truncate font-semibold text-[var(--text-primary)]">
-                          {op.name}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="py-2.5 text-center font-semibold text-[var(--text-primary)] tabular-nums">
-                      {op.answeredCalls}
-                    </td>
-                    <td className="py-2.5 text-center font-semibold text-[var(--accent-primary)] tabular-nums">
-                      {op.transferredToAdmin}
-                    </td>
-                    <td className="py-2.5 text-center font-semibold text-[var(--econ-positive)] tabular-nums">
-                      {op.successfulLeads}
-                    </td>
-                    <td className="py-2.5 text-center font-semibold text-[var(--text-secondary)] tabular-nums">
-                      {op.totalCalls}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <EmptyState icon={Headphones} title="Operator natijalari yo'q" compact />
-          )}
-        </ChartCard>
-
-        <ChartCard
-          title="Vazifalar"
-          subtitle="Oxirgi tayinlangan vazifalar"
-          icon={ClipboardList}
-          className="xl:col-span-2"
-          actions={
-            <Link
-              href="/ceo/tasks"
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
-            >
-              Barchasi <ArrowRight className="h-3 w-3" />
-            </Link>
-          }
-        >
-          {tasks.length > 0 ? (
-            <div className="space-y-1">
-              {tasks.map((task: any) => {
-                const priority =
-                  task.priority || task.category?.replace('task_priority_', '') || 'medium';
-                const taskStatus = task.metadata?.taskStatus || task.status || 'pending';
-                const sl = TASK_STATUS[taskStatus] || TASK_STATUS.pending;
-                return (
-                  <div
-                    key={task.id}
-                    className="flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-[var(--bg-surface)]"
-                  >
-                    <span
-                      className="h-2 w-2 flex-shrink-0 rounded-full"
-                      style={{ background: PRIORITY_COLORS[priority] || '#8FA1B3' }}
-                    />
-                    <CheckSquare className="h-4 w-4 flex-shrink-0 text-[var(--text-muted)]" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                        {task.title || task.message || 'Vazifa'}
-                      </p>
-                      {task.user && (
-                        <p className="truncate text-[10px] text-[var(--text-muted)]">
-                          {`${task.user.firstName || ''} ${task.user.lastName || ''}`.trim()}
-                        </p>
-                      )}
-                    </div>
-                    <span
-                      className="flex-shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold"
-                      style={{ color: sl.color, background: `${sl.color}1A` }}
-                    >
-                      {sl.label}
-                    </span>
-                  </div>
-                );
-              })}
+      {/* KPI Grid - 6 tiles */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 xl:grid-cols-6">
+        <Card className="p-4 hoverable" onClick={() => window.location.href = '/ceo/leads'}>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Jami lidlar</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">{formatNumber(leads.total)}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--econ-positive)]">+{stats.newLeads} bu oy</p>
             </div>
-          ) : (
-            <EmptyState icon={ClipboardList} title="Vazifalar yo'q" compact />
-          )}
-        </ChartCard>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+              <Users className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Muvaffaqiyatli</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">{formatNumber(stats.completed)}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--econ-positive)]">Konversiya: {successRate.toFixed(1)}%</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--success-soft)] text-[var(--success)]">
+              <CheckCircle2 className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Jarayonda</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">{formatNumber(stats.inProgress)}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">Faol ishlanayotgan</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--warning-soft)] text-[var(--warning)]">
+              <Clock className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Rad etilgan</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">{formatNumber(stats.rejected)}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">Bloklangan</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--error-soft)] text-[var(--error)]">
+              <XOctagon className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4 hoverable" onClick={() => window.location.href = '/ceo/employees'}>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Xodimlar</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">{formatNumber(stats.totalEmployees)}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">{employees.byRole?.length ?? 0} xil lavozim</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+              <Users className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4 hoverable" onClick={() => window.location.href = '/ceo/finance'}>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Oylik foyda</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums" style={{ color: finance.monthlyProfit >= 0 ? 'var(--econ-positive)' : 'var(--econ-negative)' }}>
+                {formatMoney(finance.monthlyProfit)}
+              </p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">Daromad: {formatMoney(finance.monthlyIncome)}</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: finance.monthlyProfit >= 0 ? 'var(--success-soft)' : 'var(--error-soft)' }}>
+              <Wallet className="h-5 w-5" style={{ color: finance.monthlyProfit >= 0 ? 'var(--success)' : 'var(--error)' }} />
+            </div>
+          </div>
+        </Card>
       </div>
 
+      {/* Main Content Grid */}
       <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
-        <ChartCard
-          title="Lidlar oqimi"
-          subtitle={`${activeLeads.length} ta yozuv`}
-          icon={Users}
-          className="xl:col-span-3"
-          actions={<SegmentTabs value={leadTab} onChange={setLeadTab} options={leadTabsWithCount} />}
-          bodyClassName="p-0"
-        >
-          {activeLeads.length > 0 ? (
-            <div className="divide-y divide-[var(--border-primary)]">
-              {activeLeads.slice(0, 8).map((lead) => (
-                <Link
-                  key={lead.id}
-                  href={`/ceo/leads/${lead.id}`}
-                  className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5"
-                >
-                  <span
-                    className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white"
-                    style={{ background: 'var(--gradient-primary)' }}
-                  >
-                    {initials(lead.fullName)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                      {lead.fullName}
-                    </p>
-                    <p className="truncate text-[11px] text-[var(--text-muted)]">
-                      {lead.phone}
+        {/* Status Donut + Funnel */}
+        <Card className="xl:col-span-3 p-0">
+          <CardHeader className="p-4 pb-2">
+            <CardTitle
+              icon={<PieChartIcon className="h-5 w-5" />}
+              subtitle={`${formatNumber(leads.total)} ta lid · bosqichlar`}
+            >
+              Lidlar holati
+            </CardTitle>
+            <Link href="/ceo/leads" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">
+              Batafsil <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </CardHeader>
+          <CardContent className="px-4 pb-4">
+            <DonutChart
+              data={statusData}
+              centerLabel="Jami"
+              centerValue={formatNumber(leads.total)}
+              height={260}
+              emptyText="Lidlar ma'lumoti yo'q"
+            />
+          </CardContent>
+        </Card>
+
+        <Card className="xl:col-span-2 p-0">
+          <CardHeader className="p-4 pb-2">
+            <CardTitle
+              icon={<Filter className="h-5 w-5" />}
+              subtitle="Lidlarning bosqichlar bo'yicha o'tishi"
+            >
+              Konversiya funneli
+            </CardTitle>
+            <Link href="/ceo/kpi" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">
+              Batafsil <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </CardHeader>
+          <CardContent className="px-4 pb-4">
+            {funnelSteps.length > 0 ? (
+              <div className="space-y-5">
+                <FunnelBars steps={funnelSteps} />
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-xl bg-[var(--bg-surface)] p-3">
+                    <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Konversiya</p>
+                    <p className="mt-1 text-lg font-bold text-[var(--econ-positive)] tabular-nums">
+                      {Number(analytics?.funnel?.conversionRate || 0).toFixed(1)}%
                     </p>
                   </div>
-                  <span className="flex-shrink-0 text-[11px] text-[var(--text-secondary)]">
-                    {lead.status}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <EmptyState icon={Users} title="Lidlar yo'q" compact />
-          )}
-        </ChartCard>
+                  <div className="rounded-xl bg-[var(--bg-surface)] p-3">
+                    <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Operator qamrovi</p>
+                    <p className="mt-1 text-lg font-bold text-[var(--accent-primary)] tabular-nums">
+                      {percentOf(analytics?.funnel?.operatorProcessed ?? 0, analytics?.funnel?.total ?? 0).toFixed(0)}%
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <EmptyState icon={Filter} title="Funnel ma'lumotlari yo'q" compact />
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
-        <div className="space-y-3 sm:space-y-4 xl:col-span-2">
-          <ChartCard
-            title="Eslatmalar"
-            subtitle="Kelajakdagi voqealar"
-            icon={Bell}
-            actions={
-              <Link
-                href="/ceo/reminders"
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline"
-              >
-                Barchasi <ArrowRight className="h-3 w-3" />
-              </Link>
-            }
-          >
-            <p className="text-sm text-[var(--text-muted)]">Eslatmalar yuklanmoqda...</p>
-          </ChartCard>
-
-          <ChartCard
-            title="Tezkor havolalar"
-            subtitle="Asosiy bo'limlarga kirish"
-            icon={ArrowRight}
-          >
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
-              {QUICK_LINKS.map((link) => {
-                const Icon = link.icon;
+      {/* Finance + Team */}
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <Card className="xl:col-span-3 p-0">
+          <CardHeader className="p-4 pb-2">
+            <CardTitle
+              icon={<Wallet className="h-5 w-5" />}
+              subtitle={`${financeBreakdown?.year ?? new Date().getFullYear()} yil · ${primaryCurrency}`}
+            >
+              Moliya
+            </CardTitle>
+            <Link href="/ceo/finance" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">
+              Batafsil <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </CardHeader>
+          <CardContent className="p-4">
+            {/* Summary Cards */}
+            <div className="grid gap-2 sm:grid-cols-3 mb-4">
+              {[
+                { label: 'Oylik daromad', rows: monthlySummary, pick: 'income' as const, color: 'var(--accent-primary)' },
+                { label: 'Oylik xarajat', rows: monthlySummary, pick: 'expense' as const, color: 'var(--econ-negative)' },
+                { label: 'Oylik foyda', rows: monthlySummary, pick: 'profit' as const, color: 'var(--econ-positive)' },
+              ].map((card) => {
+                const primaryRow = card.rows.find((r) => r.currency === 'UZS') || card.rows[0];
                 return (
-                  <Link
-                    key={link.href + link.label}
-                    href={link.href}
-                    className="group flex flex-col items-center gap-1.5 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-3 transition-colors hover:border-[var(--border-hover)]"
-                  >
-                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors group-hover:border-[var(--border-active)] group-hover:text-[var(--accent-primary)]">
-                      <Icon className="h-[16px] w-[16px]" />
-                    </span>
-                    <span className="text-[11px] font-medium text-center text-[var(--text-primary)]">
-                      {link.label}
-                    </span>
-                  </Link>
+                  <div key={card.label} className="rounded-xl bg-[var(--bg-surface)] p-3">
+                    <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">{card.label}</p>
+                    <p className="mt-1 truncate text-lg font-bold tabular-nums" style={{ color: card.color }}>
+                      {primaryRow ? formatMoney(primaryRow[card.pick]) : '0'}
+                    </p>
+                    {primaryRow && <p className="text-[10px] text-[var(--text-dim)]">{primaryRow.currency}</p>}
+                  </div>
                 );
               })}
             </div>
-          </ChartCard>
+
+            {/* Yearly Summary */}
+            <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)]">
+              <span className="font-semibold text-[var(--text-secondary)]">Yillik:</span>
+              {yearlySummary.length > 0 ? (
+                yearlySummary.map((r) => (
+                  <span key={r.currency} className="inline-flex items-center gap-1 tabular-nums">
+                    <span style={{ color: 'var(--econ-positive)' }}>{formatMoney(r.income)}</span>
+                    <span className="text-[var(--text-dim)]">daromad</span>
+                    <span className="text-[var(--text-dim)]">·</span>
+                    <span style={{ color: 'var(--econ-negative)' }}>{formatMoney(r.expense)}</span>
+                    <span className="text-[var(--text-dim)]">xarajat</span>
+                    <span className="rounded bg-[var(--bg-surface)] px-1 text-[10px]">{r.currency}</span>
+                  </span>
+                ))
+              ) : (
+                <span>0</span>
+              )}
+            </div>
+
+            {/* Monthly Trend Chart */}
+            <div className="border-t border-[var(--border-primary)] pt-4">
+              <div className="mb-2 flex items-center justify-between">
+                <h3 className="text-xs font-semibold text-[var(--text-primary)]">Oylar kesimida ({primaryCurrency})</h3>
+                <span className="text-[10px] text-[var(--text-muted)]">daromad / xarajat / foyda</span>
+              </div>
+              <TrendChart
+                data={monthlyChart}
+                xKey="name"
+                height={200}
+                yFormatter={(v) => formatMoney(v)}
+                emptyText="Moliyaviy yozuvlar yo'q"
+                series={[
+                  { key: 'income', label: 'Daromad', color: 'var(--accent-primary)', type: 'area' },
+                  { key: 'expense', label: 'Xarajat', color: 'var(--econ-negative)', type: 'bar' },
+                  { key: 'profit', label: 'Foyda', color: 'var(--econ-positive)', type: 'line' },
+                ]}
+              />
+            </div>
+
+            {/* Period Selector */}
+            <div className="mt-4 border-t border-[var(--border-primary)] pt-4">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold text-[var(--text-primary)]">Davr tafsiloti</h3>
+                {selectedFinance && (
+                  <span className="text-xs font-semibold text-[var(--accent-primary)]">{selectedFinance.title}</span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {MONTHS_SHORT.map((label, idx) => {
+                  const active = finSel?.kind === 'month' && finSel.value === idx + 1;
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => setFinSel({ kind: 'month', value: idx + 1 })}
+                      className={cn(
+                        'rounded-lg px-2 py-1 text-[10px] font-semibold transition-colors',
+                        active
+                          ? 'text-white bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-solid)]'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                      )}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-1.5 flex flex-wrap gap-1">
+                {QUARTERS.map((label, idx) => {
+                  const active = finSel?.kind === 'quarter' && finSel.value === idx + 1;
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => setFinSel({ kind: 'quarter', value: idx + 1 })}
+                      className={cn(
+                        'rounded-lg px-2 py-1 text-[10px] font-semibold transition-colors',
+                        active
+                          ? 'text-white bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-solid)]'
+                          : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                      )}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => setFinSel({ kind: 'year' })}
+                  className={cn(
+                    'rounded-lg px-2 py-1 text-[10px] font-semibold transition-colors',
+                    finSel?.kind === 'year'
+                      ? 'text-white bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-solid)]'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]',
+                  )}
+                >
+                  Yillik
+                </button>
+              </div>
+
+              {selectedFinance && selectedFinance.rows.length > 0 ? (
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full min-w-[300px] text-xs">
+                    <thead>
+                      <tr className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
+                        <th className="pb-1.5 text-left font-medium">Valyuta</th>
+                        <th className="pb-1.5 text-right font-medium">Daromad</th>
+                        <th className="pb-1.5 text-right font-medium">Xarajat</th>
+                        <th className="pb-1.5 text-right font-medium">Foyda</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedFinance.rows.map((r) => (
+                        <tr key={r.currency} className="border-t border-[var(--border-primary)]">
+                          <td className="py-1.5 font-semibold text-[var(--text-secondary)]">{r.currency}</td>
+                          <td className="py-1.5 text-right font-semibold text-[var(--accent-primary)] tabular-nums">{formatMoney(r.income)}</td>
+                          <td className="py-1.5 text-right font-semibold text-[var(--econ-negative)] tabular-nums">{formatMoney(r.expense)}</td>
+                          <td className={cn('py-1.5 text-right font-semibold tabular-nums', r.profit >= 0 ? 'text-[var(--econ-positive)]' : 'text-[var(--econ-negative)]')}>{formatMoney(r.profit)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="mt-2 rounded-lg bg-[var(--bg-surface)] px-3 py-2 text-[11px] text-[var(--text-muted)]">Bu davr uchun moliyaviy yozuvlar mavjud emas.</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="space-y-3 sm:space-y-4 xl:col-span-2">
+          <Card className="p-0">
+            <CardHeader className="p-4 pb-2">
+              <CardTitle
+                icon={<Globe className="h-5 w-5" />}
+                subtitle="Lidlar geografiyasi"
+              >
+                Davlatlar bo'yicha
+              </CardTitle>
+              <Link href="/ceo/leads" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">
+                Barchasi <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
+              {countryItems.length > 0 ? (
+                <BarList items={countryItems} suffix="ta" />
+              ) : (
+                <EmptyState icon={Globe} title="Davlatlar ma'lumoti yo'q" compact />
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="p-0">
+            <CardHeader className="p-4 pb-2">
+              <CardTitle
+                icon={<Users className="h-5 w-5" />}
+                subtitle={`Jami: ${employees.total} ta xodim`}
+              >
+                Jamoa tarkibi
+              </CardTitle>
+              <Link href="/ceo/employees" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">
+                Barchasi <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </CardHeader>
+            <CardContent className="p-4">
+              {teamData.length > 0 ? (
+                <DonutChart
+                  data={teamData}
+                  centerLabel="Xodim"
+                  centerValue={formatNumber(employees.total)}
+                  height={180}
+                />
+              ) : (
+                <EmptyState icon={Users} title="Xodimlar ma'lumoti yo'q" compact />
+              )}
+              {employeesList.length > 0 && (
+                <div className="mt-3 space-y-1 border-t border-[var(--border-primary)] pt-3">
+                  {employeesList.map((emp: any) => (
+                    <Link
+                      key={emp.id}
+                      href={`/ceo/employees/${emp.id}`}
+                      className="group flex items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[var(--bg-surface)]"
+                    >
+                      <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white" style={{ background: 'var(--gradient-primary)' }}>
+                        {initials(`${emp.firstName || ''} ${emp.lastName || ''}`)}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-semibold text-[var(--text-primary)]">
+                          {`${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.email}
+                        </span>
+                        <span className="block text-[10px] text-[var(--text-muted)]">{ROLE_LABELS[emp.role] || emp.role}</span>
+                      </span>
+                      <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: emp.isActive !== false ? 'var(--econ-positive)' : 'var(--text-muted)' }} title={emp.isActive !== false ? 'Faol' : 'Nofaol'} />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Operator Performance + Tasks */}
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <Card className="xl:col-span-3 p-0">
+          <CardHeader className="p-4 pb-2">
+            <CardTitle
+              icon={<Headphones className="h-5 w-5" />}
+              subtitle={`${perfOperators.length} operator · ${operatorPerf?.period || perfPeriod} davri`}
+            >
+              Operatorlar natijasi
+            </CardTitle>
+            <SegmentedControl
+              options={PERF_OPTIONS}
+              value={perfPeriod}
+              onChange={fetchPerfByPeriod}
+              size="sm"
+            />
+          </CardHeader>
+          <CardContent className="p-4 overflow-x-auto">
+            {perfOperators.length > 0 ? (
+              <table className="w-full min-w-[480px] text-xs">
+                <thead>
+                  <tr className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
+                    <th className="pb-2 text-left font-medium">#</th>
+                    <th className="pb-2 text-left font-medium">Operator</th>
+                    <th className="pb-2 text-center font-medium">Javob</th>
+                    <th className="pb-2 text-center font-medium">O'tkazilgan</th>
+                    <th className="pb-2 text-center font-medium">Muvaffaqiyat</th>
+                    <th className="pb-2 text-center font-medium">Jami</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {perfOperators.map((op, idx) => (
+                    <tr key={op.id} className="border-t border-[var(--border-primary)] transition-colors hover:bg-[var(--bg-surface)]">
+                      <td className="py-2.5 text-[11px] font-bold text-[var(--text-muted)]">{idx + 1}</td>
+                      <td className="py-2.5 pr-2">
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white" style={{ background: 'var(--gradient-primary)' }}>
+                            {initials(op.name)}
+                          </span>
+                          <span className="truncate font-semibold text-[var(--text-primary)]">{op.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-2.5 text-center font-semibold text-[var(--text-primary)] tabular-nums">{op.answeredCalls}</td>
+                      <td className="py-2.5 text-center font-semibold text-[var(--accent-primary)] tabular-nums">{op.transferredToAdmin}</td>
+                      <td className="py-2.5 text-center font-semibold text-[var(--econ-positive)] tabular-nums">{op.successfulLeads}</td>
+                      <td className="py-2.5 text-center font-semibold text-[var(--text-secondary)] tabular-nums">{op.totalCalls}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <EmptyState icon={Headphones} title="Operator natijalari yo'q" compact />
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="xl:col-span-2 p-0">
+          <CardHeader className="p-4 pb-2">
+            <CardTitle
+              icon={<ClipboardList className="h-5 w-5" />}
+              subtitle="Oxirgi tayinlangan vazifalar"
+            >
+              Vazifalar
+            </CardTitle>
+            <Link href="/ceo/tasks" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">
+              Barchasi <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </CardHeader>
+          <CardContent className="p-4">
+            {tasks.length > 0 ? (
+              <div className="space-y-1">
+                {tasks.map((task: any) => {
+                  const priority = task.priority || task.category?.replace('task_priority_', '') || 'medium';
+                  const taskStatus = task.metadata?.taskStatus || task.status || 'pending';
+                  const sl = TASK_STATUS[taskStatus] || TASK_STATUS.pending;
+                  return (
+                    <div key={task.id} className="flex items-center gap-2.5 rounded-xl px-2 py-2 transition-colors hover:bg-[var(--bg-surface)]">
+                      <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: PRIORITY_COLORS[priority] || '#8FA1B3' }} />
+                      <CheckSquare className="h-4 w-4 flex-shrink-0 text-[var(--text-muted)]" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-semibold text-[var(--text-primary)]">{task.title || task.message || 'Vazifa'}</p>
+                        {task.user && <p className="truncate text-[10px] text-[var(--text-muted)]">{`${task.user.firstName || ''} ${task.user.lastName || ''}`.trim()}</p>}
+                      </div>
+                      <Badge variant="default" size="sm" className="capitalize" style={{ color: sl.color, backgroundColor: `${sl.color}26` }}>
+                        {sl.label}
+                      </Badge>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <EmptyState icon={ClipboardList} title="Vazifalar yo'q" compact />
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Leads Flow + Reminders + Quick Links */}
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-5">
+        <Card className="xl:col-span-3 p-0">
+          <CardHeader className="p-4 pb-2">
+            <CardTitle
+              icon={<Users className="h-5 w-5" />}
+              subtitle={`${activeLeads.length} ta yozuv`}
+            >
+              Lidlar oqimi
+            </CardTitle>
+            <Tabs
+              value={leadTab}
+              onChange={(v) => setLeadTab(v as typeof leadTab)}
+              items={leadTabsWithCount}
+              variant="default"
+            />
+          </CardHeader>
+          <CardContent className="p-0">
+            {activeLeads.length > 0 ? (
+              <div className="divide-y divide-[var(--border-primary)]">
+                {activeLeads.slice(0, 8).map((lead) => (
+                  <Link key={lead.id} href={`/ceo/leads/${lead.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
+                    <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white" style={{ background: 'var(--gradient-primary)' }}>
+                      {initials(lead.fullName)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{lead.fullName}</p>
+                      <p className="truncate text-[11px] text-[var(--text-muted)]">{lead.phone}</p>
+                    </div>
+                    <StatusBadge status={lead.status} size="sm" />
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <EmptyState icon={Users} title="Lidlar yo'q" compact />
+            )}
+          </CardContent>
+        </Card>
+
+        <div className="space-y-3 sm:space-y-4 xl:col-span-2">
+          <Card className="p-4">
+            <CardHeader>
+              <CardTitle icon={<Bell className="h-5 w-5" />} subtitle="Kelajakdagi voqealar">Eslatmalar</CardTitle>
+              <Link href="/ceo/reminders" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3.5 w-3.5" /></Link>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-[var(--text-muted)]">Eslatmalar yuklanmoqda...</p>
+            </CardContent>
+          </Card>
+
+          <Card className="p-4">
+            <CardHeader>
+              <CardTitle icon={<ArrowRight className="h-5 w-5" />} subtitle="Asosiy bo'limlarga kirish">Tezkor havolalar</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
+                {QUICK_LINKS.map((link) => {
+                  const Icon = link.icon;
+                  return (
+                    <Link key={link.href + link.label} href={link.href} className="group flex flex-col items-center gap-1.5 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-3 transition-colors hover:border-[var(--border-hover)]">
+                      <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors group-hover:border-[var(--border-active)] group-hover:text-[var(--accent-primary)]">
+                        <Icon className="h-[16px] w-[16px]" />
+                      </span>
+                      <span className="text-[11px] font-medium text-center text-[var(--text-primary)]">{link.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

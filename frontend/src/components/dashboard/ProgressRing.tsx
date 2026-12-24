@@ -4,20 +4,32 @@ import { ReactNode } from 'react';
 
 export function ProgressRing({
   value,
+  progress,
   size = 96,
-  stroke = 8,
+  stroke,
+  strokeWidth,
   color = 'var(--accent-primary)',
+  showLabel,
+  label,
   children,
 }: {
   /** 0..100 */
-  value: number;
+  value?: number;
+  /** Alias of `value` for convenience. */
+  progress?: number;
   size?: number;
   stroke?: number;
+  /** Alias of `stroke`. */
+  strokeWidth?: number;
   color?: string;
+  showLabel?: boolean;
+  label?: string;
   children?: ReactNode;
 }) {
-  const clamped = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0));
-  const r = (size - stroke) / 2;
+  const raw = value ?? progress ?? 0;
+  const ringStroke = stroke ?? strokeWidth ?? 8;
+  const clamped = Math.max(0, Math.min(100, Number.isFinite(raw) ? raw : 0));
+  const r = (size - ringStroke) / 2;
   const c = 2 * Math.PI * r;
 
   return (
@@ -29,7 +41,7 @@ export function ProgressRing({
           r={r}
           fill="none"
           stroke="var(--bg-surface)"
-          strokeWidth={stroke}
+          strokeWidth={ringStroke}
         />
         <circle
           cx={size / 2}
@@ -37,7 +49,7 @@ export function ProgressRing({
           r={r}
           fill="none"
           stroke={color}
-          strokeWidth={stroke}
+          strokeWidth={ringStroke}
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - clamped / 100)}
@@ -46,9 +58,16 @@ export function ProgressRing({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         {children ?? (
-          <span className="text-lg font-bold text-[var(--text-primary)] tabular-nums">
-            {Math.round(clamped)}%
-          </span>
+          <>
+            <span className="text-lg font-bold text-[var(--text-primary)] tabular-nums">
+              {Math.round(clamped)}%
+            </span>
+            {(showLabel || label) && label && (
+              <span className="mt-0.5 max-w-[85%] truncate text-[9.5px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                {label}
+              </span>
+            )}
+          </>
         )}
       </div>
     </div>

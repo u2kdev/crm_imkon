@@ -5,6 +5,38 @@ import type { Config } from 'tailwindcss';
  * Tailwind configuration mapping semantic tokens
  */
 
+// Shared legacy palettes. Chromatic legacy classes remap to the single Apple Blue
+// palette (dark-mode friendly tones), neutrals remap to slate. This keeps every
+// still-unmigrated screen visually coherent with the design system instead of
+// silently dropping utilities that Tailwind cannot resolve.
+const bluePalette = {
+  50: '#eff6ff',
+  100: '#dbeafe',
+  200: '#bfdbfe',
+  300: '#93c5fd',
+  400: '#60a5fa',
+  500: '#3b82f6',
+  600: '#2563eb',
+  700: '#1d4ed8',
+  800: '#1e40af',
+  900: '#1e3a8a',
+  950: '#172554',
+};
+
+const slatePalette = {
+  50: '#f8fafc',
+  100: '#f1f5f9',
+  200: '#e2e8f0',
+  300: '#cbd5e1',
+  400: '#94a3b8',
+  500: '#64748b',
+  600: '#475569',
+  700: '#334155',
+  800: '#1e293b',
+  900: '#0f172a',
+  950: '#020617',
+};
+
 const config: Config = {
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -86,62 +118,29 @@ const config: Config = {
         },
 
         // Legacy palette remaps (prevent rainbow colors)
-        blue: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
-          950: '#172554',
-        },
-        slate: {
-          50: '#f8fafc',
-          100: '#f1f5f9',
-          200: '#e2e8f0',
-          300: '#cbd5e1',
-          400: '#94a3b8',
-          500: '#64748b',
-          600: '#475569',
-          700: '#334155',
-          800: '#1e293b',
-          900: '#0f172a',
-          950: '#020617',
-        },
-        zinc: {
-          50: '#fafafa',
-          100: '#f4f4f5',
-          200: '#e4e4e7',
-          300: '#d4d4d8',
-          400: '#a1a1aa',
-          500: '#71717a',
-          600: '#52525b',
-          700: '#3f3f46',
-          800: '#27272a',
-          900: '#18181b',
-          950: '#09090b',
-        },
-        // Redirect all chromatic palettes to accent/slate
-        sky: 'blue',
-        indigo: 'blue',
-        violet: 'blue',
-        purple: 'blue',
-        fuchsia: 'blue',
-        pink: 'blue',
-        rose: 'blue',
-        red: 'blue',
-        orange: 'blue',
-        amber: 'blue',
-        yellow: 'blue',
-        lime: 'blue',
-        green: 'blue',
-        emerald: 'blue',
-        teal: 'blue',
-        cyan: 'blue',
+        blue: bluePalette,
+        slate: slatePalette,
+        gray: slatePalette,
+        zinc: slatePalette,
+        neutral: slatePalette,
+        stone: slatePalette,
+        // All chromatic legacy palettes resolve to the single Apple Blue palette
+        sky: bluePalette,
+        indigo: bluePalette,
+        violet: bluePalette,
+        purple: bluePalette,
+        fuchsia: bluePalette,
+        pink: bluePalette,
+        rose: bluePalette,
+        red: bluePalette,
+        orange: bluePalette,
+        amber: bluePalette,
+        yellow: bluePalette,
+        lime: bluePalette,
+        green: bluePalette,
+        emerald: bluePalette,
+        teal: bluePalette,
+        cyan: bluePalette,
       },
 
       fontFamily: {
@@ -181,8 +180,8 @@ const config: Config = {
         'heading-md': ['1.125rem', { lineHeight: '1.35', fontWeight: '600' }],
         'heading-sm': ['1rem', { lineHeight: '1.4', fontWeight: '600' }],
 
-        // Section titles
-        'section-title': ['0.875rem', { lineHeight: '1.4', fontWeight: '600', letterSpacing: '0.08em', textTransform: 'uppercase' }],
+        // Section titles (uppercase applied via globals.css override)
+        'section-title': ['0.875rem', { lineHeight: '1.4', fontWeight: '600', letterSpacing: '0.08em' }],
 
         // Card titles
         'card-title': ['1rem', { lineHeight: '1.4', fontWeight: '600' }],

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ReactNode, ForwardedRef, forwardRef } from 'react';
+import { ReactNode, forwardRef } from 'react';
 import { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -9,7 +9,7 @@ export interface MobileKpiTileProps {
   label: string;
   value: ReactNode;
   icon: LucideIcon;
-  tone?: 'accent' | 'neutral' | 'positive' | 'negative';
+  tone?: 'accent' | 'neutral' | 'positive' | 'negative' | (string & {});
   hint?: ReactNode;
   href?: string;
   progress?: number; // 0..100
@@ -25,11 +25,11 @@ const TONE_STYLES: Record<string, { bg: string; color: string }> = {
     color: 'var(--ios-text-secondary)',
   },
   positive: {
-    bg: 'rgba(61,214,110,0.15)',
+    bg: 'var(--success-soft)',
     color: 'var(--ios-success)',
   },
   negative: {
-    bg: 'rgba(255,90,79,0.15)',
+    bg: 'var(--error-soft)',
     color: 'var(--ios-error)',
   },
 };
@@ -37,19 +37,9 @@ const TONE_STYLES: Record<string, { bg: string; color: string }> = {
 export const MobileKpiTile = forwardRef<HTMLAnchorElement, MobileKpiTileProps>(
   ({ label, value, icon: Icon, tone = 'neutral', hint, href, progress }, ref) => {
     const style = TONE_STYLES[tone] || TONE_STYLES.neutral;
-    const Wrapper = href ? Link : 'a';
-    const wrapperProps = href ? { href, ref } : { ref };
 
-    return (
-      <Wrapper
-        {...wrapperProps}
-        className={cn(
-          'group flex flex-col items-start gap-2 overflow-hidden rounded-2xl border p-3.5 transition-colors',
-          'border-[var(--ios-border-card)] hover:border-[var(--ios-border-hover)]',
-          href && 'cursor-pointer active:bg-[var(--ios-bg-card-hover)]',
-          'bg-[var(--ios-bg-card)]'
-        )}
-      >
+    const inner = (
+      <>
         <div className="flex w-full items-start justify-between gap-1.5">
           <p className="min-w-0 flex-1 break-words text-[13px] font-medium leading-[1.25] text-[var(--ios-text-secondary)]">
             {label}
@@ -88,7 +78,31 @@ export const MobileKpiTile = forwardRef<HTMLAnchorElement, MobileKpiTileProps>(
         {hint && (
           <p className="mt-0.5 w-full truncate text-[11px] text-[var(--ios-text-muted)]">{hint}</p>
         )}
-      </Wrapper>
+      </>
+    );
+
+    const sharedClass = cn(
+      'group flex flex-col items-start gap-2 overflow-hidden rounded-2xl border p-3.5 transition-colors',
+      'border-[var(--ios-border-card)] hover:border-[var(--ios-border-hover)]',
+      'bg-[var(--ios-bg-card)]'
+    );
+
+    if (href) {
+      return (
+        <Link
+          ref={ref}
+          href={href}
+          className={cn(sharedClass, 'cursor-pointer active:bg-[var(--ios-bg-card-hover)]')}
+        >
+          {inner}
+        </Link>
+      );
+    }
+
+    return (
+      <div ref={ref as React.Ref<HTMLDivElement>} className={sharedClass}>
+        {inner}
+      </div>
     );
   }
 );

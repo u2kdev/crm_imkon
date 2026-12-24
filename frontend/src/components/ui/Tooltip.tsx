@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, ReactNode } from 'react';
+import { useState, useRef, useEffect, ReactNode, cloneElement, isValidElement } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 
@@ -77,7 +77,7 @@ export function Tooltip({
     setIsVisible(false);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: globalThis.KeyboardEvent) => {
     if (e.key === 'Escape') hideTooltip();
   };
 
@@ -95,14 +95,22 @@ export function Tooltip({
   }, [isVisible]);
 
   const childWithRef = typeof children === 'function'
-    ? children({ ref: triggerRef, onMouseEnter: showTooltip, onMouseLeave: hideTooltip, onFocus: showTooltip, onBlur: hideTooltip })
-    : React.cloneElement(children as React.ReactElement, {
+    ? (children as (props: Record<string, unknown>) => ReactNode)({
         ref: triggerRef,
         onMouseEnter: showTooltip,
         onMouseLeave: hideTooltip,
         onFocus: showTooltip,
         onBlur: hideTooltip,
-      });
+      })
+    : isValidElement(children)
+      ? cloneElement(children as React.ReactElement, {
+          ref: triggerRef,
+          onMouseEnter: showTooltip,
+          onMouseLeave: hideTooltip,
+          onFocus: showTooltip,
+          onBlur: hideTooltip,
+        })
+      : children;
 
   const tooltip = isVisible && createPortal(
     <div

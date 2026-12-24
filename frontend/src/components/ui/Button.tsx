@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'destructive' | 'success';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'destructive' | 'success' | 'outline' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
   leftIcon?: React.ReactNode;
@@ -35,6 +35,9 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ghost: 'btn-ghost',
       destructive: 'btn-destructive',
       success: 'btn-success',
+      // Aliases kept for backwards compatibility with legacy screens
+      outline: 'btn-outline',
+      danger: 'btn-destructive',
     };
 
     const sizeClasses = {

@@ -117,7 +117,7 @@ export function Tabs({
         >
           {item.icon && <span className="flex-shrink-0 h-4 w-4">{item.icon}</span>}
           {item.label}
-          {item.badge && (
+          {Number(item.badge) > 0 && (
             <span className={cn(
               'flex items-center justify-center min-w-[18px] h-5 rounded-full',
               'text-[10px] font-semibold',
@@ -125,7 +125,7 @@ export function Tabs({
                 ? 'bg-white/20 text-white'
                 : 'bg-[var(--accent-muted)] text-[var(--accent-primary)]'
             )}>
-              {item.badge > 99 ? '99+' : item.badge}
+              {Number(item.badge) > 99 ? '99+' : item.badge}
             </span>
           )}
         </button>

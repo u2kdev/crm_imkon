@@ -30,11 +30,12 @@ import {
 } from 'lucide-react';
 import { userApi } from '@/lib/api';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { PageHeader } from '@/components/dashboard/PageHeader';
-import { KpiTile } from '@/components/dashboard/KpiTile';
-import { ChartCard, EmptyState } from '@/components/dashboard/ChartCard';
-import { ProgressRing } from '@/components/dashboard/ProgressRing';
-import { formatMoney, percentOf, timeAgo } from '@/components/dashboard/format';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/Card';
+import { Badge, StatusBadge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { IconButton } from '@/components/ui/IconButton';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { formatMoney, timeAgo } from '@/components/dashboard/format';
 import { cn } from '@/lib/utils';
 import { CHART_RAMP, ACCENT, ECON_POSITIVE, ECON_NEGATIVE } from '@/components/dashboard/palette';
 import { useAuthStore } from '@/store';
@@ -47,6 +48,7 @@ import {
   MobileWelcomeStrip,
 } from '@/components/mobile';
 import { Target } from 'lucide-react';
+import { ProgressRing } from '@/components/dashboard/ProgressRing';
 
 interface DashboardData {
   profile: {
@@ -102,14 +104,14 @@ const VISA_STATUS_MAP: Record<string, StatusData> = {
 
 function UserSkeleton() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 animate-fade-in">
       <Skeleton className="h-[120px] rounded-2xl" />
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[128px] rounded-2xl" />)}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[112px] rounded-2xl" />)}
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Skeleton className="h-[320px] rounded-2xl" />
-        <Skeleton className="h-[320px] rounded-2xl" />
+      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
+        <Skeleton className="h-[280px] rounded-2xl" />
+        <Skeleton className="h-[280px] rounded-2xl" />
       </div>
     </div>
   );
@@ -186,9 +188,9 @@ export default function UserDashboardPage() {
       <div className="flex flex-col items-center justify-center gap-3 py-20">
         <AlertCircle className="h-10 w-10 text-[var(--text-secondary)]" />
         <p className="text-sm text-[var(--text-muted)]">Ma'lumotlar yuklanmadi</p>
-        <button type="button" onClick={() => fetchDashboard()} className="btn btn-primary text-sm">
+        <Button variant="primary" size="sm" onClick={() => fetchDashboard()}>
           Qayta urinish
-        </button>
+        </Button>
       </div>
     );
   }
@@ -288,73 +290,102 @@ export default function UserDashboardPage() {
   }
 
   // ============================================================
-  // DESKTOP RENDER (existing)
+  // DESKTOP RENDER (>= 768px)
   // ============================================================
   return (
     <div className="space-y-4 animate-fade-in sm:space-y-5">
-      <PageHeader
-        eyebrow="Mijoz kabineti"
-        title={`${greeting}${userName ? `, ${userName}` : ''}`}
-        subtitle={visa.targetCountry ? `Viza: ${visa.targetCountry} · ${visa.targetJob}` : 'Visa jarayoni kuzatilmoqda'}
-        icon={User}
-        actions={
-          <>
-            {lastUpdated && (
-              <span className="hidden items-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] text-[var(--text-muted)] sm:inline-flex">
-                <RefreshCw className="h-3 w-3 text-[var(--econ-positive)]" />
-                {lastUpdated.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => fetchDashboard(true)}
-              disabled={refreshing}
-              className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] p-2 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
-              aria-label="Yangilash"
-            >
-              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
-            </button>
-          </>
-        }
-      />
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-        <KpiTile
-          label="Visa holati"
-          value={visaStatus.label}
-          icon={ShieldCheck}
-          tone={visaStatus.color === '#34C759' ? 'positive' : visaStatus.color === '#FF3B30' ? 'negative' : 'neutral'}
-          hint={visa.targetCountry}
-        />
-        <KpiTile
-          label="Hujjatlar"
-          value={`${documents.approved}/${documents.total}`}
-          icon={FileText}
-          tone="neutral"
-          hint={`Tasdiqlangan: ${documents.approved}`}
-          href="/user/documents"
-        />
-        <KpiTile
-          label="To'lovlar"
-          value={formatMoney(payments.totalPaid)}
-          icon={CreditCard}
-          tone="positive"
-          hint={`Qoldiq: ${formatMoney(payments.totalDue)}`}
-          href="/user/payments"
-        />
-        <KpiTile
-          label="Xabarlar"
-          value={unreadMessages}
-          icon={MessageSquare}
-          tone={unreadMessages > 0 ? 'accent' : 'neutral'}
-          hint="Yangi"
-          href="/user/messages"
-        />
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+        <div>
+          <h1 className="text-page-title text-[var(--text-primary)]">
+            {greeting}{userName ? `, ${userName}` : ''}
+          </h1>
+          <p className="mt-1 text-body text-[var(--text-secondary)]">
+            {visa.targetCountry ? `Viza: ${visa.targetCountry} · ${visa.targetJob}` : 'Visa jarayoni kuzatilmoqda'}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          {lastUpdated && (
+            <span className="hidden items-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-muted)] sm:inline-flex">
+              <RefreshCw className="h-3 w-3 text-[var(--econ-positive)]" />
+              <span className="tabular-nums">{lastUpdated.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })}</span>
+            </span>
+          )}
+          <IconButton
+            onClick={() => fetchDashboard(true)}
+            disabled={refreshing}
+            aria-label="Yangilash"
+            variant="ghost"
+            size="md"
+          >
+            <RefreshCw className={cn('h-5 w-5', refreshing && 'animate-spin')} />
+          </IconButton>
+        </div>
       </div>
 
+      {/* KPI Grid - 4 tiles */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-4">
+        <Card className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Visa holati</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)]">{visaStatus.label}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">{visa.targetCountry}</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: visaStatus.color === '#34C759' ? 'var(--success-soft)' : visaStatus.color === '#FF3B30' ? 'var(--error-soft)' : 'var(--accent-muted)', color: visaStatus.color }}>
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4 hoverable" onClick={() => window.location.href = '/user/documents'}>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Hujjatlar</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums">{documents.approved}/{documents.total}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">Tasdiqlangan: {documents.approved}</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+              <FileText className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4 hoverable" onClick={() => window.location.href = '/user/payments'}>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">To'lovlar</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums" style={{ color: 'var(--econ-positive)' }}>{formatMoney(payments.totalPaid)}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">Qoldiq: {formatMoney(payments.totalDue)}</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--success-soft)] text-[var(--success)]">
+              <CreditCard className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="p-4 hoverable" onClick={() => window.location.href = '/user/messages'}>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-body-sm font-medium text-[var(--text-secondary)]">Xabarlar</p>
+              <p className="mt-1 text-2xl font-bold text-[var(--text-primary)] tabular-nums" style={{ color: unreadMessages > 0 ? 'var(--accent-primary)' : 'var(--text-primary)' }}>{unreadMessages}</p>
+              <p className="mt-1.5 text-xs font-medium text-[var(--text-muted)]">Yangi</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: unreadMessages > 0 ? 'var(--accent-muted)' : 'var(--accent-muted)', color: unreadMessages > 0 ? 'var(--accent-primary)' : 'var(--text-secondary)' }}>
+              <MessageSquare className="h-5 w-5" />
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      {/* Visa Progress + Documents */}
       <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-        <ChartCard title="Visa jarayoni" subtitle={visa.targetCountry} icon={ShieldCheck} className="md:col-span-1">
-          <div className="flex flex-col items-center justify-center h-[200px]">
+        <Card className="p-4">
+          <CardHeader className="pb-2">
+            <CardTitle icon={<ShieldCheck className="h-5 w-5" />} subtitle={visa.targetCountry}>Visa jarayoni</CardTitle>
+            <Link href="/user/progress" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">Batafsil <ArrowRight className="h-3.5 w-3.5" /></Link>
+          </CardHeader>
+          <CardContent className="flex flex-col items-center justify-center h-[200px]">
             <ProgressRing
               progress={visaStatus.status === 'approved' || visaStatus.status === 'visa_issued' || visaStatus.status === 'departed' ? 100 :
                 visaStatus.status === 'rejected' ? 0 : 50}
@@ -367,110 +398,141 @@ export default function UserDashboardPage() {
             <p className="mt-4 text-center text-sm text-[var(--text-muted)]">
               {visa.targetJob && `Lavozim: ${visa.targetJob}`}
             </p>
-          </div>
-        </ChartCard>
+          </CardContent>
+        </Card>
 
-        <ChartCard title="Hujjatlar holati" subtitle={`${documents.total} ta hujjat`} icon={FileText} className="md:col-span-1" actions={<Link href="/user/documents" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Batafsil <ArrowRight className="h-3 w-3" /></Link>}>
-          <div className="grid gap-2 sm:grid-cols-3">
-            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Tasdiqlangan</p>
-              <p className="mt-0.5 text-lg font-bold text-[var(--econ-positive)] tabular-nums">{documents.approved}</p>
-            </div>
-            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Ko'rib chiqilmoqda</p>
-              <p className="mt-0.5 text-lg font-bold text-[var(--accent-primary)] tabular-nums">{documents.pending}</p>
-            </div>
-            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Rad etilgan</p>
-              <p className="mt-0.5 text-lg font-bold text-[var(--econ-negative)] tabular-nums">{documents.rejected}</p>
-            </div>
-          </div>
-          <div className="mt-3 space-y-1">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-[var(--text-secondary)]">Shablonlar</span>
-              <span className="font-semibold text-[var(--accent-primary)]">{documents.templates}</span>
-            </div>
-          </div>
-        </ChartCard>
-      </div>
-
-      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-        <ChartCard title="To'lovlar" subtitle="Moliya hisob-kitobi" icon={CreditCard} actions={<Link href="/user/payments" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Batafsil <ArrowRight className="h-3 w-3" /></Link>}>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">To'langan</p>
-              <p className="mt-0.5 text-lg font-bold text-[var(--econ-positive)] tabular-nums">{formatMoney(payments.totalPaid)}</p>
-            </div>
-            <div className="rounded-xl bg-[var(--bg-surface)] px-3 py-2.5">
-              <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Qoldiq</p>
-              <p className="mt-0.5 text-lg font-bold text-[var(--econ-negative)] tabular-nums">{formatMoney(payments.totalDue)}</p>
-            </div>
-          </div>
-          {payments.nextPayment && (
-            <div className="mt-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-3">
-              <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Keyingi to'lov</p>
-              <div className="flex items-center justify-between mt-1">
-                <p className="font-semibold text-[var(--text-primary)]">{formatMoney(payments.nextPayment.amount)}</p>
-                <p className="text-sm text-[var(--text-muted)]">{payments.nextPayment.date}</p>
+        <Card className="p-4">
+          <CardHeader className="pb-2">
+            <CardTitle icon={<FileText className="h-5 w-5" />} subtitle={`${documents.total} ta hujjat`}>Hujjatlar holati</CardTitle>
+            <Link href="/user/documents" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">Batafsil <ArrowRight className="h-3.5 w-3.5" /></Link>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <div className="rounded-xl bg-[var(--bg-surface)] p-3">
+                <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Tasdiqlangan</p>
+                <p className="mt-1 text-lg font-bold text-[var(--econ-positive)] tabular-nums">{documents.approved}</p>
+              </div>
+              <div className="rounded-xl bg-[var(--bg-surface)] p-3">
+                <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Ko'rib chiqilmoqda</p>
+                <p className="mt-1 text-lg font-bold text-[var(--accent-primary)] tabular-nums">{documents.pending}</p>
+              </div>
+              <div className="rounded-xl bg-[var(--bg-surface)] p-3">
+                <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Rad etilgan</p>
+                <p className="mt-1 text-lg font-bold text-[var(--econ-negative)] tabular-nums">{documents.rejected}</p>
               </div>
             </div>
-          )}
-        </ChartCard>
-
-        <ChartCard title="Vazifalar" subtitle={`${tasks.length} ta faol`} icon={ClipboardList} actions={<Link href="/user/progress" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>} bodyClassName="p-0">
-          {tasks.length > 0 ? (
-            <div className="divide-y divide-[var(--border-primary)]">
-              {tasks.map((task) => (
-                <Link key={task.id} href={`/user/progress#task-${task.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
-                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--accent-muted)] text-[var(--accent-primary)]">
-                    <ClipboardList className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{task.title}</p>
-                    <p className="truncate text-[11px] text-[var(--text-muted)]">{task.dueDate} · {task.status}</p>
-                  </div>
-                </Link>
-              ))}
+            <div className="mt-3 space-y-1">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-[var(--text-secondary)]">Shablonlar</span>
+                <span className="font-semibold text-[var(--accent-primary)]">{documents.templates}</span>
+              </div>
             </div>
-          ) : (
-            <EmptyState icon={ClipboardList} title="Vazifalar yo'q" compact />
-          )}
-        </ChartCard>
+          </CardContent>
+        </Card>
       </div>
 
+      {/* Payments + Tasks */}
       <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-        <ChartCard title="Xabarlar" subtitle={`${unreadMessages} ta yangilik`} icon={MessageSquare} actions={<Link href="/user/messages" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3 w-3" /></Link>}>
-          <div className="space-y-2">
-            <Link href="/user/messages" className="flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-[var(--bg-surface)]">
-              <MessageSquare className="h-8 w-8 flex-shrink-0 text-[var(--accent-primary)]" />
-              <div>
-                <p className="font-semibold text-[var(--text-primary)]">Yangi xabarlar</p>
-                <p className="text-[11px] text-[var(--text-muted)]">{unreadMessages} ta o'qilmagan</p>
+        <Card className="p-4">
+          <CardHeader className="pb-2">
+            <CardTitle icon={<CreditCard className="h-5 w-5" />} subtitle="Moliya hisob-kitobi">To'lovlar</CardTitle>
+            <Link href="/user/payments" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">Batafsil <ArrowRight className="h-3.5 w-3.5" /></Link>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <div className="rounded-xl bg-[var(--bg-surface)] p-3">
+                <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">To'langan</p>
+                <p className="mt-1 text-lg font-bold text-[var(--econ-positive)] tabular-nums">{formatMoney(payments.totalPaid)}</p>
               </div>
-            </Link>
-          </div>
-        </ChartCard>
+              <div className="rounded-xl bg-[var(--bg-surface)] p-3">
+                <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Qoldiq</p>
+                <p className="mt-1 text-lg font-bold text-[var(--econ-negative)] tabular-nums">{formatMoney(payments.totalDue)}</p>
+              </div>
+            </div>
+            {payments.nextPayment && (
+              <div className="mt-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-3">
+                <p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Keyingi to'lov</p>
+                <div className="flex items-center justify-between mt-1">
+                  <p className="font-semibold text-[var(--text-primary)]">{formatMoney(payments.nextPayment.amount)}</p>
+                  <p className="text-sm text-[var(--text-muted)]">{payments.nextPayment.date}</p>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-        <ChartCard title="Tezkor harakatlar" subtitle="Asosiy bo'limlar" icon={ArrowRight}>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[
-              { label: 'Progress', href: '/user/progress', icon: BarChart3 },
-              { label: 'Hujjatlar', href: '/user/documents', icon: FileText },
-              { label: 'To\'lovlar', href: '/user/payments', icon: CreditCard },
-              { label: 'Xabarlar', href: '/user/messages', icon: MessageSquare },
-            ].map((link) => {
-              const Icon = link.icon;
-              return (
-                <Link key={link.href} href={link.href} className="group flex flex-col items-center gap-1.5 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-3 transition-colors hover:border-[var(--border-hover)]">
-                  <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors group-hover:border-[var(--border-active)] group-hover:text-[var(--accent-primary)]">
-                    <Icon className="h-[16px] w-[16px]" />
-                  </span>
-                  <span className="text-[11px] font-medium text-center text-[var(--text-primary)]">{link.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </ChartCard>
+        <Card className="p-0">
+          <CardHeader className="p-4 pb-2">
+            <CardTitle icon={<ClipboardList className="h-5 w-5" />} subtitle={`${tasks.length} ta faol`}>Vazifalar</CardTitle>
+            <Link href="/user/progress" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3.5 w-3.5" /></Link>
+          </CardHeader>
+          <CardContent className="p-0">
+            {tasks.length > 0 ? (
+              <div className="divide-y divide-[var(--border-primary)]">
+                {tasks.map((task) => (
+                  <Link key={task.id} href={`/user/progress#task-${task.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
+                    <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+                      <ClipboardList className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-[var(--text-primary)]">{task.title}</p>
+                      <p className="truncate text-[11px] text-[var(--text-muted)]">{task.dueDate} · {task.status}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <EmptyState icon={ClipboardList} title="Vazifalar yo'q" compact />
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Messages + Quick Actions */}
+      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
+        <Card className="p-4">
+          <CardHeader className="pb-2">
+            <CardTitle icon={<MessageSquare className="h-5 w-5" />} subtitle={`${unreadMessages} ta yangilik`}>Xabarlar</CardTitle>
+            <Link href="/user/messages" className="text-body-sm font-semibold text-[var(--accent-primary)] hover:underline">Barchasi <ArrowRight className="h-3.5 w-3.5" /></Link>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              <Link href="/user/messages" className="flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-[var(--bg-surface)]">
+                <MessageSquare className="h-8 w-8 flex-shrink-0 text-[var(--accent-primary)]" />
+                <div>
+                  <p className="font-semibold text-[var(--text-primary)]">Yangi xabarlar</p>
+                  <p className="text-[11px] text-[var(--text-muted)]">{unreadMessages} ta o'qilmagan</p>
+                </div>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="p-4">
+          <CardHeader>
+            <CardTitle icon={<ArrowRight className="h-5 w-5" />} subtitle="Asosiy bo'limlar">Tezkor harakatlar</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {[
+                { label: 'Progress', href: '/user/progress', icon: BarChart3 },
+                { label: 'Hujjatlar', href: '/user/documents', icon: FileText },
+                { label: 'To\'lovlar', href: '/user/payments', icon: CreditCard },
+                { label: 'Xabarlar', href: '/user/messages', icon: MessageSquare },
+              ].map((link) => {
+                const Icon = link.icon;
+                return (
+                  <Link key={link.href} href={link.href} className="group flex flex-col items-center gap-1.5 rounded-xl border border-[var(--border-card)] bg-[var(--bg-card)] p-3 transition-colors hover:border-[var(--border-hover)]">
+                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors group-hover:border-[var(--border-active)] group-hover:text-[var(--accent-primary)]">
+                      <Icon className="h-[16px] w-[16px]" />
+                    </span>
+                    <span className="text-[11px] font-medium text-center text-[var(--text-primary)]">{link.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

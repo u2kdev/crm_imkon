@@ -1,9 +1,8 @@
 ﻿'use client';
 import toast from 'react-hot-toast';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import {
-  Card,
   Button,
   LoadingSpinner,
   Input,
@@ -21,6 +20,7 @@ import {
   Bell,
   Calendar,
   Clock,
+  Check,
   CheckCircle,
 } from 'lucide-react';
 
@@ -144,22 +144,39 @@ export default function RopRemindersPage() {
     setShowDeleteModal(true);
   };
 
-  const pendingReminders = reminders.filter((r) => !r.isCompleted);
-  const completedReminders = reminders.filter((r) => r.isCompleted);
+  const pendingReminders = useMemo(
+    () =>
+      reminders
+        .filter((r) => !r.isCompleted)
+        .sort((a, b) => new Date(a.remindAt).getTime() - new Date(b.remindAt).getTime()),
+    [reminders],
+  );
+  const completedReminders = useMemo(
+    () => reminders.filter((r) => r.isCompleted),
+    [reminders],
+  );
+
+  const isOverdue = (r: Reminder) =>
+    !r.isCompleted && new Date(r.remindAt).getTime() < Date.now();
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-text-primary">{t('rop_remind_title')}</h1>
-          <p className="text-text-muted mt-1">{t('rop_remind_subtitle')}</p>
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
+            {t('rop_remind_title')}
+          </h1>
+          <p className="text-[12px] sm:text-[13px] text-[var(--text-muted)] mt-0.5">
+            {t('rop_remind_subtitle')}
+          </p>
         </div>
-        <div className="flex gap-3">
-          <Button variant="outline" onClick={fetchReminders}>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={fetchReminders} className="min-h-[40px]">
             <RefreshCw className="h-4 w-4 mr-2" />
             {t('rop_remind_refresh')}
           </Button>
-          <Button onClick={() => setShowCreateModal(true)}>
+          <Button onClick={() => setShowCreateModal(true)} className="min-h-[40px]">
             <Plus className="h-4 w-4 mr-2" />
             {t('rop_remind_add')}
           </Button>
@@ -172,104 +189,137 @@ export default function RopRemindersPage() {
         </div>
       ) : (
         <div className="space-y-6">
+          {/* Pending */}
           <div>
-            <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2">
-              <Clock className="h-5 w-5 text-warning" />
-              {t('rop_remind_pending')} ({pendingReminders.length})
+            <h2 className="text-[15px] font-semibold text-[var(--text-primary)] mb-3 flex items-center gap-2">
+              <Clock className="h-4.5 w-4.5 text-[var(--warning)]" />
+              {t('rop_remind_pending')}
+              <span className="text-xs font-normal text-[var(--text-muted)] tabular-nums">
+                ({pendingReminders.length})
+              </span>
             </h2>
             {pendingReminders.length === 0 ? (
-              <Card className="p-6 text-center text-text-muted">
-                {t('rop_remind_empty')}
-              </Card>
+              <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] flex flex-col items-center justify-center px-6 py-12 text-center">
+                <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] text-[var(--text-muted)]">
+                  <Bell className="h-5 w-5" />
+                </span>
+                <p className="text-[13.5px] font-medium text-[var(--text-secondary)]">
+                  {t('rop_remind_empty')}
+                </p>
+              </div>
             ) : (
-              <div className="space-y-3">
+              <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] divide-y divide-[var(--border-card)] overflow-hidden">
                 {pendingReminders.map((reminder) => (
-                  <Card key={reminder.id} className="p-4">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-3">
-                        <button
-                          onClick={() => toggleComplete(reminder)}
-                          className="mt-1 w-5 h-5 rounded-full border-2 border-brand hover:bg-brand/10 transition-colors"
-                        />
-                        <div>
-                          <h3 className="font-medium text-text-primary">
-                            {reminder.title}
-                          </h3>
-                          {reminder.description && (
-                            <p className="text-sm text-text-muted mt-1">
-                              {reminder.description}
-                            </p>
-                          )}
-                          <div className="flex items-center gap-2 mt-2 text-xs text-text-muted">
-                            <Calendar className="h-3 w-3" />
-                            <span>{formatDate(reminder.remindAt)}</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openEditModal(reminder)}
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openDeleteModal(reminder)}
-                        >
-                          <Trash2 className="h-4 w-4 text-error" />
-                        </Button>
+                  <div
+                    key={reminder.id}
+                    className="flex items-start gap-3 px-4 py-3.5 hover:bg-[var(--bg-hover)] transition-colors"
+                  >
+                    <button
+                      onClick={() => toggleComplete(reminder)}
+                      aria-label="Bajarildi deb belgilash"
+                      className="mt-0.5 h-[22px] w-[22px] flex-shrink-0 rounded-full border-2 border-[var(--text-dim)] transition-colors hover:border-[var(--accent-primary)] active:bg-[var(--accent-muted)]"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-[14px] font-medium text-[var(--text-primary)] break-words">
+                        {reminder.title}
+                      </h3>
+                      {reminder.description && (
+                        <p className="text-[12.5px] text-[var(--text-muted)] mt-0.5 break-words">
+                          {reminder.description}
+                        </p>
+                      )}
+                      <div
+                        className={`flex items-center gap-1.5 mt-1.5 text-[11.5px] ${
+                          isOverdue(reminder)
+                            ? 'text-[var(--error)]'
+                            : 'text-[var(--text-muted)]'
+                        }`}
+                      >
+                        <Calendar className="h-3 w-3" />
+                        <span className="tabular-nums">{formatDate(reminder.remindAt)}</span>
+                        {isOverdue(reminder) && (
+                          <span className="ml-1 px-1.5 py-px rounded bg-[var(--error-soft)] text-[10px] font-semibold">
+                            kechikkan
+                          </span>
+                        )}
                       </div>
                     </div>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </div>
-          {completedReminders.length > 0 && (
-            <div>
-              <h2 className="text-lg font-semibold text-text-primary mb-4 flex items-center gap-2">
-                <CheckCircle className="h-5 w-5 text-success" />
-                {t('rop_remind_completed')} ({completedReminders.length})
-              </h2>
-              <div className="space-y-3">
-                {completedReminders.map((reminder) => (
-                  <Card key={reminder.id} className="p-4 opacity-60">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-3">
-                        <button
-                          onClick={() => toggleComplete(reminder)}
-                          className="mt-1 w-5 h-5 rounded-full bg-success flex items-center justify-center"
-                        >
-                          <CheckCircle className="h-3 w-3 text-white" />
-                        </button>
-                        <div>
-                          <h3 className="font-medium text-text-primary line-through">
-                            {reminder.title}
-                          </h3>
-                          <div className="flex items-center gap-2 mt-2 text-xs text-text-muted">
-                            <Calendar className="h-3 w-3" />
-                            <span>{formatDate(reminder.remindAt)}</span>
-                          </div>
-                        </div>
-                      </div>
+                    <div className="flex gap-0.5 flex-shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openEditModal(reminder)}
+                        aria-label="Tahrirlash"
+                        className="px-2"
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => openDeleteModal(reminder)}
+                        aria-label="O'chirish"
+                        className="px-2"
                       >
-                        <Trash2 className="h-4 w-4 text-error" />
+                        <Trash2 className="h-4 w-4 text-[var(--error)]" />
                       </Button>
                     </div>
-                  </Card>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Completed */}
+          {completedReminders.length > 0 && (
+            <div>
+              <h2 className="text-[15px] font-semibold text-[var(--text-primary)] mb-3 flex items-center gap-2">
+                <CheckCircle className="h-4.5 w-4.5 text-[var(--success)]" />
+                {t('rop_remind_completed')}
+                <span className="text-xs font-normal text-[var(--text-muted)] tabular-nums">
+                  ({completedReminders.length})
+                </span>
+              </h2>
+              <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] divide-y divide-[var(--border-card)] overflow-hidden">
+                {completedReminders.map((reminder) => (
+                  <div
+                    key={reminder.id}
+                    className="flex items-start gap-3 px-4 py-3.5 opacity-70"
+                  >
+                    <button
+                      onClick={() => toggleComplete(reminder)}
+                      aria-label="Bajarilmagan deb belgilash"
+                      className="mt-0.5 h-[22px] w-[22px] flex-shrink-0 rounded-full bg-[var(--success)] flex items-center justify-center transition-transform active:scale-90"
+                    >
+                      <Check className="h-3 w-3 text-white" strokeWidth={3} />
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-[14px] font-medium text-[var(--text-muted)] line-through break-words">
+                        {reminder.title}
+                      </h3>
+                      <div className="flex items-center gap-1.5 mt-1.5 text-[11.5px] text-[var(--text-dim)]">
+                        <Calendar className="h-3 w-3" />
+                        <span className="tabular-nums">{formatDate(reminder.remindAt)}</span>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => openDeleteModal(reminder)}
+                      aria-label="O'chirish"
+                      className="px-2 flex-shrink-0"
+                    >
+                      <Trash2 className="h-4 w-4 text-[var(--error)]" />
+                    </Button>
+                  </div>
                 ))}
               </div>
             </div>
           )}
         </div>
       )}
+
+      {/* Create modal */}
       <Modal
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
@@ -285,7 +335,7 @@ export default function RopRemindersPage() {
             placeholder={t('rop_remind_field_title_ph')}
           />
           <div>
-            <label className="block text-sm font-medium text-text-primary mb-2">
+            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
               {t('rop_remind_field_desc')}
             </label>
             <textarea
@@ -294,7 +344,7 @@ export default function RopRemindersPage() {
                 setFormData({ ...formData, description: e.target.value })
               }
               placeholder={t('rop_remind_field_desc_ph')}
-              className="w-full px-4 py-3 bg-background border border-border rounded-xl focus:ring-2 focus:ring-brand/20 focus:border-brand outline-none transition resize-none"
+              className="input w-full resize-none"
               rows={3}
             />
           </div>
@@ -306,9 +356,9 @@ export default function RopRemindersPage() {
               setFormData({ ...formData, remindAt: e.target.value })
             }
           />
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-2">
             <Button
-              variant="outline"
+              variant="secondary"
               className="flex-1"
               onClick={() => setShowCreateModal(false)}
             >
@@ -317,13 +367,16 @@ export default function RopRemindersPage() {
             <Button
               className="flex-1"
               onClick={handleCreate}
-              disabled={isSubmitting || !formData.title || !formData.remindAt}
+              isLoading={isSubmitting}
+              disabled={!formData.title || !formData.remindAt}
             >
               {isSubmitting ? t('rop_remind_saving') : t('rop_remind_create')}
             </Button>
           </div>
         </div>
       </Modal>
+
+      {/* Edit modal */}
       <Modal
         isOpen={showEditModal}
         onClose={() => setShowEditModal(false)}
@@ -338,7 +391,7 @@ export default function RopRemindersPage() {
             }
           />
           <div>
-            <label className="block text-sm font-medium text-text-primary mb-2">
+            <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">
               {t('rop_remind_field_desc')}
             </label>
             <textarea
@@ -346,7 +399,7 @@ export default function RopRemindersPage() {
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-              className="w-full px-4 py-3 bg-background border border-border rounded-xl focus:ring-2 focus:ring-brand/20 focus:border-brand outline-none transition resize-none"
+              className="input w-full resize-none"
               rows={3}
             />
           </div>
@@ -358,9 +411,9 @@ export default function RopRemindersPage() {
               setFormData({ ...formData, remindAt: e.target.value })
             }
           />
-          <div className="flex gap-3 pt-4">
+          <div className="flex gap-3 pt-2">
             <Button
-              variant="outline"
+              variant="secondary"
               className="flex-1"
               onClick={() => setShowEditModal(false)}
             >
@@ -369,13 +422,14 @@ export default function RopRemindersPage() {
             <Button
               className="flex-1"
               onClick={handleEdit}
-              disabled={isSubmitting}
+              isLoading={isSubmitting}
             >
               {isSubmitting ? t('rop_remind_saving') : t('rop_remind_save')}
             </Button>
           </div>
         </div>
       </Modal>
+
       <ConfirmModal
         isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}

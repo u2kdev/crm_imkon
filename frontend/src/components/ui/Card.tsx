@@ -69,15 +69,24 @@ export interface CardTitleProps {
   children: ReactNode;
   className?: string;
   subtitle?: string;
+  icon?: ReactNode | React.ComponentType<{ className?: string }>;
 }
 
-export function CardTitle({ children, className, subtitle }: CardTitleProps) {
+export function CardTitle({ children, className, subtitle, icon }: CardTitleProps) {
+  const Icon = typeof icon === 'function' ? icon : null;
   return (
-    <div className={cn(className)}>
-      <h3 className="text-card-title font-semibold text-[var(--text-primary)]">{children}</h3>
-      {subtitle && (
-        <p className="text-body-sm text-[var(--text-secondary)] mt-0.5">{subtitle}</p>
+    <div className={cn('flex min-w-0 items-center gap-2.5', className)}>
+      {icon != null && (
+        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+          {Icon ? <Icon className="h-4 w-4" /> : (icon as ReactNode)}
+        </span>
       )}
+      <div className="min-w-0">
+        <h3 className="text-card-title font-semibold text-[var(--text-primary)]">{children}</h3>
+        {subtitle && (
+          <p className="text-body-sm text-[var(--text-secondary)] mt-0.5">{subtitle}</p>
+        )}
+      </div>
     </div>
   );
 }

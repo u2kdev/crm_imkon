@@ -1,13 +1,15 @@
 'use client';
 
+import { CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 
 export interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'default' | 'primary' | 'success' | 'warning' | 'error' | 'econ-positive' | 'econ-negative';
+  variant?: 'default' | 'primary' | 'success' | 'warning' | 'error' | 'econ-positive' | 'econ-negative' | 'info';
   size?: 'sm' | 'md' | 'lg';
   className?: string;
   dot?: boolean;
+  style?: CSSProperties;
 }
 
 const variantClasses = {
@@ -18,6 +20,8 @@ const variantClasses = {
   error: 'badge-error',
   'econ-positive': 'badge-econ-positive',
   'econ-negative': 'badge-econ-negative',
+  // Alias — neutral blue information badge
+  info: 'badge-primary',
 };
 
 const sizeClasses = {
@@ -32,9 +36,11 @@ const Badge = ({
   size = 'md',
   className,
   dot = false,
+  style,
 }: BadgeProps) => {
   return (
     <span
+      style={style}
       className={cn(
         'inline-flex items-center font-semibold rounded-full',
         'badge',

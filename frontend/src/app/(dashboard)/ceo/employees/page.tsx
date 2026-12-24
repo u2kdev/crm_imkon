@@ -2,11 +2,20 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Card, Button, Badge, Modal } from '@/components/ui';
+import {
+  Button,
+  Badge,
+  Modal,
+  SearchInput,
+  Select,
+  Skeleton,
+  TableSkeleton,
+  EmptyState,
+} from '@/components/ui';
+import { KpiTile } from '@/components/dashboard/KpiTile';
 import { ceoApi, getFileUrl } from '@/lib/api';
 import { useToast } from '@/components/ui/Toast';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
-import { Skeleton, TableSkeleton } from '@/components/ui/Skeleton';
 import TelegramInviteButton from '@/components/telegram/TelegramInviteButton';
 import {
   Users,
@@ -14,26 +23,21 @@ import {
   Plus,
   Edit2,
   Eye,
-  Search,
   Phone,
   Mail,
   DollarSign,
   Shield,
   RefreshCw,
   UserCheck,
-  UserX,
   Crown,
-  MoreVertical,
   Briefcase,
-  Calendar,
   TrendingUp,
-  Award,
   BellRing,
   Clock,
   Loader2,
   Headphones,
+  AlertTriangle,
 } from 'lucide-react';
-import { CHART_RAMP, ACCENT, ECON_POSITIVE, ECON_NEGATIVE } from '@/components/dashboard/palette';
 
 interface Employee {
   id: string;
@@ -58,8 +62,6 @@ interface Employee {
   kpi?: number;
 }
 
-const DEFAULT_AVATAR = '/default-avatar.svg';
-
 const roleLabels: Record<string, string> = {
   ceo: 'CEO',
   rop: 'ROP',
@@ -67,25 +69,14 @@ const roleLabels: Record<string, string> = {
   operator: 'Operator',
 };
 
-const roleColors: Record<string, string> = {
-  ceo: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
-  rop: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
-  admin: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
-  operator: 'bg-[var(--accent-muted)] text-[var(--accent-primary)]',
-};
+const roleBadgeClass =
+  'bg-[var(--accent-muted)] text-[var(--accent-primary)]';
 
-const roleIconColors: Record<string, string> = {
-  ceo: 'text-[var(--accent-primary)]',
-  rop: 'text-[var(--accent-primary)]',
-  admin: 'text-[var(--accent-primary)]',
-  operator: 'text-[var(--accent-primary)]',
-};
-
-const roleBgColors: Record<string, string> = {
-  ceo: 'bg-[var(--accent-muted)]',
-  rop: 'bg-[var(--accent-muted)]',
-  admin: 'bg-[var(--accent-muted)]',
-  operator: 'bg-[var(--accent-muted)]',
+const roleIconMap: Record<string, any> = {
+  operator: Headphones,
+  admin: Shield,
+  rop: Crown,
+  ceo: Crown,
 };
 
 const roleFilters = [
@@ -118,7 +109,7 @@ function UserAvatar({
         alt={name}
         width={size}
         height={size}
-        className={`rounded-full object-cover flex-shrink-0 border-2 border-[var(--border-primary)] shadow-sm ${className}`}
+        className={`rounded-full object-cover flex-shrink-0 border border-[var(--border-card)] ${className}`}
         style={{ width: size, height: size }}
         onError={() => setHasError(true)}
         loading="lazy"
@@ -126,31 +117,32 @@ function UserAvatar({
     );
   }
 
-  const roleIconMap: Record<string, { icon: any; className: string }> = {
-    operator: { icon: Headphones, className: 'bg-[var(--accent-primary)]' },
-    admin: { icon: Shield, className: 'bg-[var(--accent-primary)]' },
-    rop: { icon: Crown, className: 'bg-[var(--accent-primary)]' },
-    ceo: { icon: Crown, className: 'bg-[var(--accent-primary)]' },
-  };
-  const ri = role ? roleIconMap[role] : null;
-
-  if (ri) {
-    const RoleIcon = ri.icon;
+  const RoleIcon = role ? roleIconMap[role] : null;
+  if (RoleIcon) {
     return (
       <div
-        className={`rounded-full flex-shrink-0 flex items-center justify-center ${ri.className} text-white shadow-sm ${className}`}
+        className={`rounded-full flex-shrink-0 flex items-center justify-center bg-[var(--accent-muted)] text-[var(--accent-primary)] border border-[var(--border-card)] ${className}`}
         style={{ width: size, height: size }}
       >
-        <RoleIcon style={{ width: size * 0.45, height: size * 0.45 }} />
+        <RoleIcon
+          strokeWidth={1.8}
+          style={{ width: size * 0.44, height: size * 0.44 }}
+        />
       </div>
     );
   }
 
-  const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+  const initials =
+    name
+      .split(' ')
+      .map((w) => w[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || '?';
   return (
     <div
-      className={`rounded-full flex-shrink-0 flex items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-muted)] font-bold border-2 border-[var(--border-primary)] shadow-sm ${className}`}
-      style={{ width: size, height: size, fontSize: size * 0.35 }}
+      className={`rounded-full flex-shrink-0 flex items-center justify-center bg-[var(--bg-surface)] text-[var(--text-secondary)] font-semibold border border-[var(--border-card)] ${className}`}
+      style={{ width: size, height: size, fontSize: size * 0.34 }}
     >
       {initials}
     </div>
@@ -159,33 +151,31 @@ function UserAvatar({
 
 function EmployeesPageSkeleton() {
   return (
-    <div className="space-y-3 animate-fade-in">
-      <Skeleton className="h-4 w-48" />
-      <div
-        className="rounded-2xl border border-[var(--border-primary)] p-5"
-        style={{ background: 'var(--bg-card)' }}
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3.5">
-            <Skeleton className="w-11 h-11 rounded-xl" />
-            <div>
-              <Skeleton className="h-5 w-32 mb-2" />
-              <Skeleton className="h-3 w-48" />
-            </div>
-          </div>
-          <Skeleton className="h-8 w-28 rounded-lg" />
-        </div>
-      </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-        {[1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} className="h-20 rounded-xl" />
+    <div className="space-y-4 animate-fade-in">
+      <Skeleton className="h-4 w-44" />
+      <Skeleton className="h-[92px] w-full rounded-2xl" />
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-[104px] rounded-2xl" />
         ))}
       </div>
-      <div className="flex gap-3">
-        <Skeleton className="h-10 flex-1 rounded-xl" />
-        <Skeleton className="h-10 w-40 rounded-xl" />
+      <div className="flex gap-2">
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} className="h-10 w-24 rounded-full" />
+        ))}
       </div>
-      <TableSkeleton rows={6} columns={6} />
+      <div className="flex flex-col gap-2.5 sm:flex-row">
+        <Skeleton className="h-11 flex-1 rounded-xl" />
+        <Skeleton className="h-11 w-full rounded-xl sm:w-44" />
+      </div>
+      <div className="space-y-2.5 md:hidden">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-[168px] rounded-2xl" />
+        ))}
+      </div>
+      <div className="hidden md:block">
+        <TableSkeleton rows={6} columns={6} />
+      </div>
     </div>
   );
 }
@@ -291,13 +281,6 @@ export default function CeoEmployeesPage() {
 
   const getEmployeeName = (e: Employee) =>
     e.fullName || `${e.firstName || ''} ${e.lastName || ''}`.trim() || e.email;
-  const getInitials = (e: Employee) => {
-    const name = getEmployeeName(e);
-    const parts = name.split(' ');
-    return parts.length >= 2
-      ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
-      : name.substring(0, 2).toUpperCase();
-  };
 
   const handleSubmit = async () => {
     if (
@@ -424,448 +407,608 @@ export default function CeoEmployeesPage() {
     0,
   );
 
+  const salaryDisplay =
+    totalSalary >= 1_000_000
+      ? `${(totalSalary / 1_000_000).toFixed(1)}M`
+      : totalSalary >= 1_000
+        ? `${(totalSalary / 1_000).toFixed(0)}K`
+        : totalSalary.toLocaleString();
+
+  const formatLastSeen = (lastLoginAt?: string) => {
+    if (!lastLoginAt) return null;
+    const m = Math.floor((Date.now() - new Date(lastLoginAt).getTime()) / 60000);
+    return m < 60 ? `${m}m oldin` : m < 1440 ? `${Math.floor(m / 60)}s oldin` : `${Math.floor(m / 1440)}k oldin`;
+  };
+
   if (isLoading) return <EmployeesPageSkeleton />;
 
+  const roleChip = (role: string) => (
+    <span
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${roleBadgeClass}`}
+    >
+      {role === 'ceo' && <Crown className="h-3 w-3" strokeWidth={1.9} />}
+      {roleLabels[role] || role}
+    </span>
+  );
+
   return (
-    <div className="space-y-3 animate-fade-in">
+    <div className="space-y-3 sm:space-y-4 animate-fade-in">
       <Breadcrumb
         items={[{ label: 'Bosh sahifa', href: '/ceo' }, { label: 'Xodimlar' }]}
       />
-      <div
-        className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)]"
-        style={{ background: 'var(--bg-card)', boxShadow: 'var(--shadow-sm)' }}
-      >
-        <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-[var(--accent-muted)] opacity-40" />
-        <div className="absolute -right-5 top-10 w-24 h-24 rounded-full bg-[var(--accent-muted)] opacity-30" />
-        <div className="relative px-5 py-4">
-          <div className="flex items-center justify-between gap-4 flex-wrap">
-            <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center shadow-lg">
-                <Users className="h-5 w-5 text-white" />
-              </div>
-              <div>
-                <h1 className="text-xl font-extrabold text-[var(--text-primary)] tracking-tight leading-none">
-                  Xodimlar boshqaruvi
-                </h1>
-                <p className="text-[11px] text-[var(--text-dim)] mt-1 font-medium">
-                  Jami:{' '}
-                  <span className="text-[var(--accent)] font-semibold">
-                    {employees.length}
-                  </span>{' '}
-                  ta xodim &middot; {activeCount} faol
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={fetchEmployees}
-                className="w-8 h-8 rounded-lg border border-[var(--border-primary)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] transition"
-                aria-label="Yangilash"
-              >
-                <RefreshCw className="h-3.5 w-3.5" />
-              </button>
-              <Button
-                onClick={() => {
-                  setEditingEmployee(null);
-                  resetForm();
-                  setShowModal(true);
-                }}
-                className="bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white h-8 text-xs"
-              >
-                <Plus className="h-3.5 w-3.5 mr-1.5" />
-                Yangi xodim
-              </Button>
+
+      {/* Header */}
+      <section className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4 sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+              <Users className="h-[19px] w-[19px]" strokeWidth={1.8} />
+            </span>
+            <div className="min-w-0">
+              <h1 className="truncate text-[22px] font-semibold leading-tight tracking-[-0.025em] text-[var(--text-primary)] sm:text-[26px]">
+                Xodimlar boshqaruvi
+              </h1>
+              <p className="mt-1 text-[12px] text-[var(--text-muted)]">
+                Jami{' '}
+                <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                  {employees.length}
+                </span>{' '}
+                ta xodim · {activeCount} faol · {onlineCount} onlayn
+              </p>
             </div>
           </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={fetchEmployees}
+              className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+              aria-label="Yangilash"
+            >
+              <RefreshCw className="h-4 w-4" strokeWidth={1.8} />
+            </button>
+            <Button
+              onClick={() => {
+                setEditingEmployee(null);
+                resetForm();
+                setShowModal(true);
+              }}
+              className="min-h-[44px] flex-1 sm:flex-initial"
+              leftIcon={<Plus className="h-4 w-4" />}
+            >
+              Yangi xodim
+            </Button>
+          </div>
         </div>
+      </section>
+
+      {/* Stats */}
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
+        <KpiTile
+          label="Jami xodimlar"
+          value={employees.length}
+          icon={Users}
+          tone="accent"
+          hint={`${Object.keys(roleStats).length} xil rol`}
+        />
+        <KpiTile
+          label="Faol xodimlar"
+          value={activeCount}
+          icon={UserCheck}
+          tone="accent"
+          hint={`${inactiveCount} ta nofaol`}
+        />
+        <KpiTile
+          label="Umumiy maosh"
+          value={salaryDisplay}
+          icon={DollarSign}
+          tone="neutral"
+          hint="so'm / oy"
+        />
+        <KpiTile
+          label="Operatorlar"
+          value={roleStats.operator || 0}
+          icon={Briefcase}
+          tone="neutral"
+          hint={`${roleStats.rop || 0} ta ROP · ${roleStats.admin || 0} admin`}
+        />
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-        <div
-          className="relative overflow-hidden rounded-xl border border-[var(--border-primary)] p-4"
-          style={{
-            background: 'var(--bg-card)',
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
-          <div className="absolute -right-2 -top-2 w-12 h-12 rounded-full bg-[var(--accent-muted)] opacity-[0.06]" />
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wide">
-              Jami xodimlar
-            </span>
-            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center shadow-sm">
-              <Users className="h-3.5 w-3.5 text-white" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-[var(--text-primary)] leading-none">
-            {employees.length}
-          </p>
-          <p className="text-[10px] text-[var(--text-dim)] mt-1">
-            {Object.keys(roleStats).length} xil rol
-          </p>
-        </div>
-        <div
-          className="relative overflow-hidden rounded-xl border border-[var(--border-primary)] p-4"
-          style={{
-            background: 'var(--bg-card)',
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
-          <div className="absolute -right-2 -top-2 w-12 h-12 rounded-full bg-[var(--econ-positive-soft)] opacity-[0.06]" />
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wide">
-              Faol
-            </span>
-            <div className="w-8 h-8 rounded-lg bg-[var(--econ-positive)] flex items-center justify-center shadow-sm">
-              <UserCheck className="h-3.5 w-3.5 text-white" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-[var(--econ-positive)] leading-none">
-            {activeCount}
-          </p>
-          <p className="text-[10px] text-[var(--text-dim)] mt-1">
-            {inactiveCount} ta nofaol
-          </p>
-        </div>
-        <div
-          className="relative overflow-hidden rounded-xl border border-[var(--border-primary)] p-4"
-          style={{
-            background: 'var(--bg-card)',
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
-          <div className="absolute -right-2 -top-2 w-12 h-12 rounded-full bg-[var(--accent-muted)] opacity-[0.06]" />
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wide">
-              Umumiy maosh
-            </span>
-            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center shadow-sm">
-              <DollarSign className="h-3.5 w-3.5 text-white" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-[var(--text-primary)] leading-none">
-            {totalSalary >= 1_000_000
-              ? `${(totalSalary / 1_000_000).toFixed(1)}M`
-              : totalSalary >= 1_000
-                ? `${(totalSalary / 1_000).toFixed(0)}K`
-                : totalSalary.toLocaleString()}
-          </p>
-          <p className="text-[10px] text-[var(--text-dim)] mt-1">
-            so&apos;m/oy
-          </p>
-        </div>
-        <div
-          className="relative overflow-hidden rounded-xl border border-[var(--border-primary)] p-4"
-          style={{
-            background: 'var(--bg-card)',
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
-          <div className="absolute -right-2 -top-2 w-12 h-12 rounded-full bg-[var(--accent-muted)] opacity-[0.06]" />
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] font-medium text-[var(--text-muted)] uppercase tracking-wide">
-              Operatorlar
-            </span>
-            <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center shadow-sm">
-              <Briefcase className="h-3.5 w-3.5 text-white" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-[var(--text-primary)] leading-none">
-            {roleStats.operator || 0}
-          </p>
-          <p className="text-[10px] text-[var(--text-dim)] mt-1">
-            {roleStats.rop || 0} ta ROP
-          </p>
-        </div>
-      </div>
+
       {missingPhoneCount > 0 && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5"
+          className="flex items-start gap-2.5 rounded-2xl border border-[var(--warning)]/25 bg-[var(--warning-soft)] px-3.5 py-3"
         >
-          <Phone className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500" />
+          <AlertTriangle
+            className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--warning)]"
+            strokeWidth={1.9}
+          />
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
             <span className="font-semibold text-[var(--text-primary)]">
               {missingPhoneCount} ta xodimda telefon raqami yo&apos;q.
             </span>{' '}
-            Telefon kiritilmagan xodimlar faqat email orqali kira oladi. Tahrirlash
-            orqali raqamni kiriting.
+            Telefon kiritilmagan xodimlar faqat email orqali kira oladi.
+            Tahrirlash orqali raqamni kiriting.
           </p>
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
-        {Object.entries(roleStats).map(([role, count]) => (
-          <button
-            key={role}
-            onClick={() => setRoleFilter(roleFilter === role ? '' : role)}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border transition text-xs font-medium ${
-              roleFilter === role
-                ? 'border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)]'
-                : 'border-[var(--border-primary)] hover:bg-[var(--bg-surface)] text-[var(--text-muted)]'
-            }`}
-            style={
-              roleFilter !== role ? { background: 'var(--bg-card)' } : undefined
-            }
-          >
-            <div
-              className={`w-5 h-5 rounded-md ${roleBgColors[role] || 'bg-gray-500/10'} flex items-center justify-center`}
-            >
-              <Shield
-                className={`h-2.5 w-2.5 ${roleIconColors[role] || 'text-gray-400'}`}
-              />
-            </div>
-            {roleLabels[role] || role}
-            <span className="font-bold text-[var(--text-primary)] bg-[var(--bg-surface)] px-1.5 py-0.5 rounded-md text-[10px]">
-              {count}
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className="flex flex-col sm:flex-row gap-2.5">
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--text-dim)]" />
-          <input
-            type="text"
+
+      {/* Role chips */}
+      {Object.keys(roleStats).length > 0 && (
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {Object.entries(roleStats).map(([role, count]) => {
+            const active = roleFilter === role;
+            return (
+              <button
+                key={role}
+                onClick={() => setRoleFilter(roleFilter === role ? '' : role)}
+                className={`inline-flex min-h-[40px] flex-shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors ${
+                  active
+                    ? 'border-[var(--border-active)] bg-[var(--accent-muted)] text-[var(--accent-primary)]'
+                    : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+                  <Shield className="h-2.5 w-2.5" strokeWidth={1.9} />
+                </span>
+                {roleLabels[role] || role}
+                <span className="rounded-md bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[var(--text-primary)]">
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Search & filter */}
+      <div className="flex flex-col gap-2.5 sm:flex-row">
+        <div className="min-w-0 flex-1">
+          <SearchInput
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Ism yoki email bo'yicha qidirish..."
-            className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] transition"
+            aria-label="Xodimlarni qidirish"
           />
         </div>
-        <select
-          value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value)}
-          className="px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-primary)] rounded-xl text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]/20 focus:border-[var(--accent)] transition"
-        >
-          {roleFilters.map((f) => (
-            <option key={f.value} value={f.value}>
-              {f.label}
-            </option>
-          ))}
-        </select>
+        <div className="sm:w-44">
+          <Select
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            options={roleFilters}
+            aria-label="Rol bo'yicha filtr"
+          />
+        </div>
       </div>
+
       {filteredEmployees.length === 0 ? (
-        <div
-          className="rounded-xl border border-[var(--border-primary)] p-12 text-center"
-          style={{ background: 'var(--bg-card)' }}
-        >
-          <Users className="h-12 w-12 text-[var(--text-dim)] mx-auto mb-4 opacity-40" />
-          <h3 className="text-base font-medium text-[var(--text-primary)] mb-1">
-            Xodimlar topilmadi
-          </h3>
-          <p className="text-sm text-[var(--text-dim)]">
-            {searchQuery || roleFilter
-              ? "Qidiruv bo'yicha natija yo'q"
-              : "Hozircha xodimlar yo'q"}
-          </p>
+        <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)]">
+          <EmptyState
+            icon={
+              <Users
+                className="h-12 w-12 text-[var(--text-dim)]"
+                strokeWidth={1.5}
+              />
+            }
+            title="Xodimlar topilmadi"
+            message={
+              searchQuery || roleFilter
+                ? "Qidiruv bo'yicha natija yo'q"
+                : "Hozircha xodimlar yo'q"
+            }
+          />
         </div>
       ) : (
-        <div
-          className="rounded-xl border border-[var(--border-primary)] overflow-hidden"
-          style={{
-            background: 'var(--bg-card)',
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[920px]">
-              <thead>
-                <tr className="border-b border-[var(--border-primary)] bg-[var(--bg-surface)]">
-                  <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                    Xodim
-                  </th>
-                  <th className="px-4 py-3 text-left text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                    Kontakt
-                  </th>
-                  <th className="px-4 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                    Rol
-                  </th>
-                  <th className="px-4 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                    Maosh
-                  </th>
-                  <th className="px-4 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                    Online
-                  </th>
-                  <th className="px-4 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                    Lidlar
-                  </th>
-                  <th className="px-4 py-3 text-center text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                    Tizimda
-                  </th>
-                  <th className="px-4 py-3 text-right text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">
-                    Amallar
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-primary)]">
-                {filteredEmployees.map((emp) => (
-                  <tr
-                    key={emp.id}
-                    className="hover:bg-[var(--bg-surface)]/50 transition-colors group"
-                  >
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <UserAvatar
-                          src={emp.avatar}
-                          name={getEmployeeName(emp)}
-                          role={emp.role}
-                          size={40}
-                        />
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <p className="text-sm font-semibold text-[var(--text-primary)] leading-tight">
-                              {getEmployeeName(emp)}
-                            </p>
-                            {emp.role === 'ceo' && (
-                              <Crown className="h-3 w-3 text-[var(--text-secondary)]" />
-                            )}
-                          </div>
-                          {emp.supervisor && (
-                            <p className="text-[10px] text-[var(--text-dim)] mt-0.5 flex items-center gap-1">
-                              <TrendingUp className="h-2.5 w-2.5" />
-                              {emp.supervisor.firstName}{' '}
-                              {emp.supervisor.lastName}
-                            </p>
-                          )}
-                          {emp.telegramLinked && (
-                            <span className="mt-1 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-medium bg-[var(--econ-positive-soft)] text-[var(--econ-positive)]">
-                              <span className="h-1 w-1 rounded-full bg-current" />
-                              Telegram ulangan
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <div className="space-y-1">
-                        <p className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
-                          <Mail className="h-3 w-3 text-[var(--text-dim)]" />
-                          {emp.email}
+        <>
+          {/* Mobile cards */}
+          <div className="space-y-2.5 md:hidden">
+            {filteredEmployees.map((emp) => {
+              const lastSeen = formatLastSeen(emp.lastLoginAt);
+              return (
+                <div
+                  key={emp.id}
+                  className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-4"
+                >
+                  <div className="flex items-start gap-3">
+                    <UserAvatar
+                      src={emp.avatar}
+                      name={getEmployeeName(emp)}
+                      role={emp.role}
+                      size={44}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <p className="truncate text-[14px] font-semibold text-[var(--text-primary)]">
+                          {getEmployeeName(emp)}
                         </p>
-                        <p className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
-                          <Phone className="h-3 w-3 text-[var(--text-dim)]" />
-                          {emp.phone || '-'}
-                        </p>
+                        {emp.role === 'ceo' && (
+                          <Crown
+                            className="h-3.5 w-3.5 flex-shrink-0 text-[var(--text-muted)]"
+                            strokeWidth={1.8}
+                          />
+                        )}
                       </div>
-                    </td>
-                    <td className="px-4 py-3.5 text-center">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap ${roleColors[emp.role] || 'bg-[var(--bg-surface)] text-[var(--text-secondary)]'}`}
-                      >
-                        {emp.role === 'ceo' && <Crown className="h-3 w-3" />}
-                        {roleLabels[emp.role] || emp.role}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 text-center">
-                      <span className="text-sm font-semibold text-[var(--text-primary)]">
-                        {formatSalary(emp.salary)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 text-center">
-                      <div className="flex flex-col items-center gap-0.5">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        {roleChip(emp.role)}
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${emp.isOnline ? 'bg-[var(--econ-positive-soft)] text-[var(--econ-positive)]' : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'}`}
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                            emp.isOnline
+                              ? 'bg-[var(--success-soft)] text-[var(--success)]'
+                              : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'
+                          }`}
                         >
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${emp.isOnline ? 'bg-[var(--econ-positive)] animate-pulse' : 'bg-[var(--text-muted)]'}`}
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              emp.isOnline
+                                ? 'bg-[var(--success)]'
+                                : 'bg-[var(--text-muted)]'
+                            }`}
                           />
                           {emp.isOnline ? 'Onlayn' : 'Oflayn'}
+                          {lastSeen ? ` · ${lastSeen}` : ''}
                         </span>
-                        {emp.lastLoginAt && (
-                          <span className="text-[9px] text-[var(--text-dim)]">
-                            {(() => {
-                              const m = Math.floor(
-                                (Date.now() -
-                                  new Date(emp.lastLoginAt).getTime()) /
-                                  60000,
-                              );
-                              return m < 60
-                                ? `${m}m oldin`
-                                : m < 1440
-                                  ? `${Math.floor(m / 60)}s oldin`
-                                  : `${Math.floor(m / 1440)}k oldin`;
-                            })()}
+                        {!emp.isActive && (
+                          <Badge variant="default" size="sm">
+                            Nofaol
+                          </Badge>
+                        )}
+                        {emp.telegramLinked && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--success-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--success)]">
+                            Telegram
                           </span>
                         )}
                       </div>
-                    </td>
-                    <td className="px-4 py-3.5 text-center">
-                      <div className="flex flex-col items-center gap-0.5">
-                        <span className="text-sm font-bold text-[var(--text-primary)]">
+                    </div>
+                  </div>
+
+                  <div className="mt-3 space-y-1.5 rounded-xl border border-[var(--border-secondary)] bg-[var(--bg-surface)] p-3">
+                    <div className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)]">
+                      <Mail
+                        className="h-3.5 w-3.5 flex-shrink-0 text-[var(--text-dim)]"
+                        strokeWidth={1.8}
+                      />
+                      <span className="min-w-0 truncate">{emp.email}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[12px] text-[var(--text-secondary)]">
+                      <Phone
+                        className="h-3.5 w-3.5 flex-shrink-0 text-[var(--text-dim)]"
+                        strokeWidth={1.8}
+                      />
+                      <span className="min-w-0 truncate">
+                        {emp.phone || '-'}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[11px] text-[var(--text-muted)]">
+                      <span className="tabular-nums">
+                        Maosh:{' '}
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          {formatSalary(emp.salary)}
+                        </span>
+                      </span>
+                      <span className="tabular-nums">
+                        Lidlar:{' '}
+                        <span className="font-semibold text-[var(--text-primary)]">
                           {emp.totalLeads || 0}
                         </span>
                         {(emp.totalLeads || 0) > 0 && (
                           <span
-                            className={`text-[10px] font-medium ${(emp.kpi || 0) >= 35 ? 'text-[var(--econ-positive)]' : (emp.kpi || 0) >= 25 ? 'text-[var(--text-muted)]' : 'text-[var(--econ-negative)]'}`}
+                            className={`ml-1 font-medium ${
+                              (emp.kpi || 0) >= 35
+                                ? 'text-[var(--success)]'
+                                : (emp.kpi || 0) >= 25
+                                  ? 'text-[var(--warning)]'
+                                  : 'text-[var(--error)]'
+                            }`}
                           >
-                            {emp.kpi || 0}% KPI
+                            {emp.kpi || 0}%
                           </span>
                         )}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5 text-center whitespace-nowrap">
-                      <div>
-                        <span className="text-xs font-medium text-[var(--text-primary)]">
-                          {emp.daysInSystem ||
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3 w-3" strokeWidth={1.8} />
+                        {emp.daysInSystem ||
+                          Math.max(
+                            0,
                             Math.floor(
-                              (Date.now() - new Date(emp.createdAt).getTime()) /
+                              (Date.now() -
+                                new Date(emp.createdAt).getTime()) /
                                 (1000 * 60 * 60 * 24),
-                            )}{' '}
-                          kun
-                        </span>
-                        <p className="text-[10px] text-[var(--text-dim)]">
-                          {new Date(emp.createdAt).toLocaleDateString('uz-UZ')}
-                        </p>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <div className="flex items-center justify-end gap-0.5">
-                        <TelegramInviteButton
-                          userId={emp.id}
-                          employeeName={getEmployeeName(emp)}
-                          telegramLinked={emp.telegramLinked}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-muted)] hover:text-[var(--accent-primary)]"
-                        />
-                        <button
-                          onClick={() =>
-                            router.push(`/ceo/employees/${emp.id}`)
-                          }
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-muted)] hover:text-[var(--accent-primary)]"
-                          title="Ko'rish"
-                          aria-label={`${getEmployeeName(emp)} profilini ko'rish`}
-                        >
-                          <Eye className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => openReminderModal(emp)}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                          title="Eslatma qo'shish"
-                          aria-label={`${getEmployeeName(emp)} uchun eslatma qo'shish`}
-                        >
-                          <BellRing className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => handleEdit(emp)}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                          title="Tahrirlash"
-                          aria-label={`${getEmployeeName(emp)} ma'lumotlarini tahrirlash`}
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </button>
-                        <button
-                          onClick={() => handleToggleActive(emp)}
-                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-colors ${emp.isActive ? 'text-[var(--econ-negative)] hover:bg-[var(--econ-negative-soft)]' : 'text-[var(--econ-positive)] hover:bg-[var(--econ-positive-soft)]'}`}
-                        >
-                          {emp.isActive ? "O'chirish" : 'Faollashtirish'}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                            ),
+                          )}{' '}
+                        kun
+                      </span>
+                    </div>
+                    {emp.supervisor && (
+                      <p className="flex items-center gap-1.5 pt-0.5 text-[11px] text-[var(--text-muted)]">
+                        <TrendingUp className="h-3 w-3" strokeWidth={1.8} />
+                        Rahbar: {emp.supervisor.firstName}{' '}
+                        {emp.supervisor.lastName}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mt-2.5 flex items-center justify-end gap-0.5">
+                    <TelegramInviteButton
+                      userId={emp.id}
+                      employeeName={getEmployeeName(emp)}
+                      telegramLinked={emp.telegramLinked}
+                      className="flex h-11 w-11 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-muted)] hover:text-[var(--accent-primary)]"
+                    />
+                    <button
+                      onClick={() => router.push(`/ceo/employees/${emp.id}`)}
+                      className="flex h-11 w-11 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                      title="Ko'rish"
+                      aria-label={`${getEmployeeName(emp)} profilini ko'rish`}
+                    >
+                      <Eye className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                    </button>
+                    <button
+                      onClick={() => openReminderModal(emp)}
+                      className="flex h-11 w-11 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                      title="Eslatma qo'shish"
+                      aria-label={`${getEmployeeName(emp)} uchun eslatma qo'shish`}
+                    >
+                      <BellRing
+                        className="h-[18px] w-[18px]"
+                        strokeWidth={1.8}
+                      />
+                    </button>
+                    <button
+                      onClick={() => handleEdit(emp)}
+                      className="flex h-11 w-11 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                      title="Tahrirlash"
+                      aria-label={`${getEmployeeName(emp)} ma'lumotlarini tahrirlash`}
+                    >
+                      <Edit2
+                        className="h-[18px] w-[18px]"
+                        strokeWidth={1.8}
+                      />
+                    </button>
+                    <button
+                      onClick={() => handleToggleActive(emp)}
+                      className={`min-h-[44px] rounded-xl px-3 text-[11px] font-semibold transition-colors ${
+                        emp.isActive
+                          ? 'text-[var(--error)] hover:bg-[var(--error-soft)]'
+                          : 'text-[var(--success)] hover:bg-[var(--success-soft)]'
+                      }`}
+                    >
+                      {emp.isActive ? "O'chirish" : 'Faollashtirish'}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        </div>
+
+          {/* Desktop table */}
+          <div className="hidden overflow-hidden rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[980px]">
+                <thead>
+                  <tr className="border-b border-[var(--border-card)]">
+                    {[
+                      'Xodim',
+                      'Kontakt',
+                      'Rol',
+                      'Maosh',
+                      'Holat',
+                      'Lidlar',
+                      'Tizimda',
+                      'Amallar',
+                    ].map((h, i) => (
+                      <th
+                        key={h}
+                        className={`px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)] ${
+                          i >= 2 && i <= 6 ? 'text-center' : i === 7 ? 'text-right' : 'text-left'
+                        }`}
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-secondary)]">
+                  {filteredEmployees.map((emp) => {
+                    const lastSeen = formatLastSeen(emp.lastLoginAt);
+                    return (
+                      <tr
+                        key={emp.id}
+                        className="group transition-colors hover:bg-[var(--bg-hover)]"
+                      >
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <UserAvatar
+                              src={emp.avatar}
+                              name={getEmployeeName(emp)}
+                              role={emp.role}
+                              size={40}
+                            />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                                  {getEmployeeName(emp)}
+                                </p>
+                                {emp.role === 'ceo' && (
+                                  <Crown
+                                    className="h-3 w-3 text-[var(--text-muted)]"
+                                    strokeWidth={1.8}
+                                  />
+                                )}
+                                {!emp.isActive && (
+                                  <Badge variant="default" size="sm">
+                                    Nofaol
+                                  </Badge>
+                                )}
+                              </div>
+                              {emp.supervisor && (
+                                <p className="mt-0.5 flex items-center gap-1 text-[11px] text-[var(--text-dim)]">
+                                  <TrendingUp
+                                    className="h-2.5 w-2.5"
+                                    strokeWidth={1.8}
+                                  />
+                                  {emp.supervisor.firstName}{' '}
+                                  {emp.supervisor.lastName}
+                                </p>
+                              )}
+                              {emp.telegramLinked && (
+                                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--success-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--success)]">
+                                  <span className="h-1 w-1 rounded-full bg-current" />
+                                  Telegram ulangan
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="space-y-1">
+                            <p className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                              <Mail
+                                className="h-3 w-3 flex-shrink-0 text-[var(--text-dim)]"
+                                strokeWidth={1.8}
+                              />
+                              <span className="truncate">{emp.email}</span>
+                            </p>
+                            <p className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                              <Phone
+                                className="h-3 w-3 flex-shrink-0 text-[var(--text-dim)]"
+                                strokeWidth={1.8}
+                              />
+                              {emp.phone || '-'}
+                            </p>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5 text-center">
+                          {roleChip(emp.role)}
+                        </td>
+                        <td className="px-4 py-3.5 text-center">
+                          <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                            {formatSalary(emp.salary)}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 text-center">
+                          <div className="flex flex-col items-center gap-0.5">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                                emp.isOnline
+                                  ? 'bg-[var(--success-soft)] text-[var(--success)]'
+                                  : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'
+                              }`}
+                            >
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full ${
+                                  emp.isOnline
+                                    ? 'bg-[var(--success)]'
+                                    : 'bg-[var(--text-muted)]'
+                                }`}
+                              />
+                              {emp.isOnline ? 'Onlayn' : 'Oflayn'}
+                            </span>
+                            {lastSeen && (
+                              <span className="text-[10px] text-[var(--text-dim)]">
+                                {lastSeen}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5 text-center">
+                          <div className="flex flex-col items-center gap-0.5">
+                            <span className="text-sm font-bold tabular-nums text-[var(--text-primary)]">
+                              {emp.totalLeads || 0}
+                            </span>
+                            {(emp.totalLeads || 0) > 0 && (
+                              <span
+                                className={`text-[10px] font-medium tabular-nums ${
+                                  (emp.kpi || 0) >= 35
+                                    ? 'text-[var(--success)]'
+                                    : (emp.kpi || 0) >= 25
+                                      ? 'text-[var(--warning)]'
+                                      : 'text-[var(--error)]'
+                                }`}
+                              >
+                                {emp.kpi || 0}% KPI
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 text-center">
+                          <div>
+                            <span className="text-xs font-medium tabular-nums text-[var(--text-primary)]">
+                              {emp.daysInSystem ||
+                                Math.max(
+                                  0,
+                                  Math.floor(
+                                    (Date.now() -
+                                      new Date(emp.createdAt).getTime()) /
+                                      (1000 * 60 * 60 * 24),
+                                  ),
+                                )}{' '}
+                              kun
+                            </span>
+                            <p className="text-[10px] text-[var(--text-dim)]">
+                              {new Date(emp.createdAt).toLocaleDateString(
+                                'uz-UZ',
+                              )}
+                            </p>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center justify-end gap-0.5">
+                            <TelegramInviteButton
+                              userId={emp.id}
+                              employeeName={getEmployeeName(emp)}
+                              telegramLinked={emp.telegramLinked}
+                              className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--accent-muted)] hover:text-[var(--accent-primary)]"
+                            />
+                            <button
+                              onClick={() =>
+                                router.push(`/ceo/employees/${emp.id}`)
+                              }
+                              className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                              title="Ko'rish"
+                              aria-label={`${getEmployeeName(emp)} profilini ko'rish`}
+                            >
+                              <Eye className="h-4 w-4" strokeWidth={1.8} />
+                            </button>
+                            <button
+                              onClick={() => openReminderModal(emp)}
+                              className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                              title="Eslatma qo'shish"
+                              aria-label={`${getEmployeeName(emp)} uchun eslatma qo'shish`}
+                            >
+                              <BellRing
+                                className="h-4 w-4"
+                                strokeWidth={1.8}
+                              />
+                            </button>
+                            <button
+                              onClick={() => handleEdit(emp)}
+                              className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                              title="Tahrirlash"
+                              aria-label={`${getEmployeeName(emp)} ma'lumotlarini tahrirlash`}
+                            >
+                              <Edit2 className="h-4 w-4" strokeWidth={1.8} />
+                            </button>
+                            <button
+                              onClick={() => handleToggleActive(emp)}
+                              className={`min-h-[36px] rounded-xl px-2.5 text-[11px] font-semibold transition-colors ${
+                                emp.isActive
+                                  ? 'text-[var(--error)] hover:bg-[var(--error-soft)]'
+                                  : 'text-[var(--success)] hover:bg-[var(--success-soft)]'
+                              }`}
+                            >
+                              {emp.isActive ? "O'chirish" : 'Faollashtirish'}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
       )}
+
+      {/* Create / Edit Modal */}
       <Modal
         isOpen={showModal}
         onClose={() => {
@@ -873,26 +1016,62 @@ export default function CeoEmployeesPage() {
           setEditingEmployee(null);
         }}
         title={editingEmployee ? 'Xodimni tahrirlash' : "Yangi xodim qo'shish"}
+        description={
+          editingEmployee
+            ? "Xodim ma'lumotlarini yangilang"
+            : "Yangi xodim hisobini yarating"
+        }
         size="lg"
+        footer={
+          <>
+            <Button
+              variant="secondary"
+              className="w-full sm:w-auto"
+              onClick={() => {
+                setShowModal(false);
+                setEditingEmployee(null);
+              }}
+            >
+              Bekor qilish
+            </Button>
+            <Button
+              className="w-full sm:w-auto"
+              onClick={handleSubmit}
+              isLoading={isSubmitting}
+              disabled={
+                isSubmitting ||
+                !formData.firstName ||
+                !formData.lastName ||
+                !formData.email ||
+                (!editingEmployee && !formData.password)
+              }
+            >
+              {editingEmployee ? 'Yangilash' : 'Yaratish'}
+            </Button>
+          </>
+        }
       >
         <div className="space-y-5">
-          {/* Personal Info Section */}
+          {/* Personal */}
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-7 h-7 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center">
-                <User className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-              </div>
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+            <div className="mb-3 flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+                <User className="h-3.5 w-3.5" strokeWidth={1.9} />
+              </span>
+              <h3 className="text-[13px] font-semibold text-[var(--text-primary)]">
                 Shaxsiy ma&apos;lumotlar
               </h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                  Ism <span className="text-[var(--econ-negative)]">*</span>
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                  Ism <span className="text-[var(--error)]">*</span>
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
+                  <User
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                    strokeWidth={1.8}
+                  />
                   <input
                     type="text"
                     value={formData.firstName}
@@ -900,16 +1079,19 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, firstName: e.target.value })
                     }
                     placeholder="Alisher"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
+                    className="input pl-10"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                  Familiya <span className="text-[var(--econ-negative)]">*</span>
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                  Familiya <span className="text-[var(--error)]">*</span>
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
+                  <User
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                    strokeWidth={1.8}
+                  />
                   <input
                     type="text"
                     value={formData.lastName}
@@ -917,30 +1099,34 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, lastName: e.target.value })
                     }
                     placeholder="Karimov"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
+                    className="input pl-10"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Account Section */}
+          {/* Account */}
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center">
-                <Mail className="w-3.5 h-3.5 text-blue-500" />
-              </div>
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+            <div className="mb-3 flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+                <Mail className="h-3.5 w-3.5" strokeWidth={1.9} />
+              </span>
+              <h3 className="text-[13px] font-semibold text-[var(--text-primary)]">
                 Hisob ma&apos;lumotlari
               </h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                  Elektron pochta <span className="text-[var(--econ-negative)]">*</span>
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                  Elektron pochta{' '}
+                  <span className="text-[var(--error)]">*</span>
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
+                  <Mail
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                    strokeWidth={1.8}
+                  />
                   <input
                     type="email"
                     value={formData.email}
@@ -948,23 +1134,26 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, email: e.target.value })
                     }
                     placeholder="email@example.com"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
+                    className="input pl-10"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Parol{' '}
                   {editingEmployee ? (
-                    <span className="text-[var(--text-dim)]">
+                    <span className="text-[var(--text-muted)]">
                       (bo&apos;sh = o&apos;zgarmaydi)
                     </span>
                   ) : (
-                    <span className="text-[var(--econ-negative)]">*</span>
+                    <span className="text-[var(--error)]">*</span>
                   )}
                 </label>
                 <div className="relative">
-                  <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
+                  <Shield
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                    strokeWidth={1.8}
+                  />
                   <input
                     type="password"
                     value={formData.password}
@@ -972,16 +1161,19 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, password: e.target.value })
                     }
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
+                    className="input pl-10"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Telefon
                 </label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
+                  <Phone
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                    strokeWidth={1.8}
+                  />
                   <input
                     type="tel"
                     value={formData.phone}
@@ -989,19 +1181,22 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, phone: e.target.value })
                     }
                     placeholder="+998 90 123 45 67"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
+                    className="input pl-10"
                   />
                 </div>
-                <p className="mt-1 text-[10px] text-[var(--text-dim)]">
+                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
                   Telefon orqali tizimga kirish uchun ishlatiladi
                 </p>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   SIP kengaytmasi
                 </label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
+                  <Phone
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                    strokeWidth={1.8}
+                  />
                   <input
                     type="text"
                     value={formData.sipExtension}
@@ -1009,36 +1204,39 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, sipExtension: e.target.value })
                     }
                     placeholder="masalan: operator1"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
+                    className="input pl-10"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Role & Salary Section */}
+          {/* Role & salary */}
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-7 h-7 rounded-lg bg-[var(--accent-muted)] flex items-center justify-center">
-                <Briefcase className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-              </div>
-              <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+            <div className="mb-3 flex items-center gap-2">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-muted)] text-[var(--accent-primary)]">
+                <Briefcase className="h-3.5 w-3.5" strokeWidth={1.9} />
+              </span>
+              <h3 className="text-[13px] font-semibold text-[var(--text-primary)]">
                 Rol va maosh
               </h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                  Rol <span className="text-[var(--econ-negative)]">*</span>
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                  Rol <span className="text-[var(--error)]">*</span>
                 </label>
                 <div className="relative">
-                  <Crown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
+                  <Crown
+                    className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                    strokeWidth={1.8}
+                  />
                   <select
                     value={formData.role}
                     onChange={(e) =>
                       setFormData({ ...formData, role: e.target.value })
                     }
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition appearance-none"
+                    className="input appearance-none pl-10 pr-9"
                   >
                     <option value="operator">Operator</option>
                     <option value="admin">Admin</option>
@@ -1048,11 +1246,14 @@ export default function CeoEmployeesPage() {
               </div>
               {formData.role === 'operator' && rops.length > 0 && (
                 <div>
-                  <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                  <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                     Rahbar (ROP)
                   </label>
                   <div className="relative">
-                    <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
+                    <Users
+                      className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                      strokeWidth={1.8}
+                    />
                     <select
                       value={formData.supervisorId}
                       onChange={(e) =>
@@ -1061,7 +1262,7 @@ export default function CeoEmployeesPage() {
                           supervisorId: e.target.value,
                         })
                       }
-                      className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition appearance-none"
+                      className="input appearance-none pl-10 pr-9"
                     >
                       <option value="">Tanlanmagan</option>
                       {rops.map((r) => (
@@ -1074,11 +1275,14 @@ export default function CeoEmployeesPage() {
                 </div>
               )}
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   Maosh (so&apos;m)
                 </label>
                 <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
+                  <DollarSign
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                    strokeWidth={1.8}
+                  />
                   <input
                     type="number"
                     value={formData.salary}
@@ -1086,16 +1290,19 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, salary: e.target.value })
                     }
                     placeholder="5 000 000"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
+                    className="input pl-10"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
                   KPI bonus (har bir lid uchun, so&apos;m)
                 </label>
                 <div className="relative">
-                  <TrendingUp className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-dim)]" />
+                  <TrendingUp
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]"
+                    strokeWidth={1.8}
+                  />
                   <input
                     type="number"
                     value={formData.bonusPerLead}
@@ -1103,7 +1310,7 @@ export default function CeoEmployeesPage() {
                       setFormData({ ...formData, bonusPerLead: e.target.value })
                     }
                     placeholder="50 000"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-xl text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent)]/30 focus:border-[var(--accent)] transition placeholder:text-[var(--text-dim)]"
+                    className="input pl-10"
                   />
                 </div>
               </div>
@@ -1111,82 +1318,89 @@ export default function CeoEmployeesPage() {
           </div>
 
           {editingEmployee && (
-            <div className="flex items-center justify-between p-4 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-primary)]">
-              <div className="flex items-center gap-3">
-                <div
-                  className={`w-2.5 h-2.5 rounded-full ${formData.isActive ? 'bg-[var(--econ-positive)]' : 'bg-[var(--econ-negative)]'}`}
+            <div className="flex items-center justify-between rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] px-4 py-3">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    formData.isActive
+                      ? 'bg-[var(--success)]'
+                      : 'bg-[var(--text-muted)]'
+                  }`}
                 />
-                <span className="text-sm font-semibold text-[var(--text-primary)]">
+                <span className="text-sm font-medium text-[var(--text-primary)]">
                   {formData.isActive ? 'Faol' : 'Nofaol'}
                 </span>
               </div>
               <button
                 type="button"
+                role="switch"
+                aria-checked={formData.isActive}
+                aria-label="Xodim faolligi"
                 onClick={() =>
                   setFormData({ ...formData, isActive: !formData.isActive })
                 }
-                className={`relative w-12 h-6 rounded-full transition-colors duration-300 ${
+                className={`relative h-7 w-12 rounded-full transition-colors duration-200 ${
                   formData.isActive
-                    ? 'bg-[var(--econ-positive)] shadow-lg'
-                    : 'bg-slate-400'
+                    ? 'bg-[var(--success)]'
+                    : 'bg-[var(--border-hover)]'
                 }`}
               >
-                <div
-                  className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-md transition-[left] duration-300 ${
-                    formData.isActive ? 'left-[26px]' : 'left-0.5'
+                <span
+                  className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow-sm transition-[left] duration-200 ${
+                    formData.isActive ? 'left-[22px]' : 'left-0.5'
                   }`}
                 />
               </button>
             </div>
           )}
+        </div>
+      </Modal>
 
-          <div className="flex gap-3 pt-4 border-t border-[var(--border-primary)]">
+      {/* Reminder Modal */}
+      <Modal
+        isOpen={showReminderModal}
+        onClose={() => setShowReminderModal(false)}
+        title="Eslatma qo'shish"
+        size="md"
+        footer={
+          <>
             <Button
-              variant="outline"
-              className="flex-1 border-[var(--border-primary)] hover:bg-[var(--bg-primary)]"
-              onClick={() => {
-                setShowModal(false);
-                setEditingEmployee(null);
-              }}
+              variant="secondary"
+              className="w-full sm:w-auto"
+              onClick={() => setShowReminderModal(false)}
             >
               Bekor qilish
             </Button>
             <Button
-              className="flex-1 bg-[var(--accent-solid)] hover:brightness-110 text-white shadow-lg"
-              onClick={handleSubmit}
+              className="w-full sm:w-auto"
+              onClick={handleCreateReminder}
+              isLoading={reminderSubmitting}
               disabled={
-                isSubmitting ||
-                !formData.firstName ||
-                !formData.lastName ||
-                !formData.email ||
-                (!editingEmployee && !formData.password)
+                reminderSubmitting ||
+                !reminderForm.title.trim() ||
+                !reminderForm.reminderDate
               }
+              leftIcon={<BellRing className="h-4 w-4" />}
             >
-              {isSubmitting
-                ? 'Saqlanmoqda...'
-                : editingEmployee
-                  ? 'Yangilash'
-                  : 'Yaratish'}
+              Eslatma yaratish
             </Button>
-          </div>
-        </div>
-      </Modal>
-      <Modal
-        isOpen={showReminderModal}
-        onClose={() => setShowReminderModal(false)}
-        title={`Eslatma qo'shish`}
+          </>
+        }
       >
         <div className="space-y-4">
           {reminderTarget && (
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-primary)]">
-              <div className="w-8 h-8 rounded-full bg-[var(--bg-surface)] flex items-center justify-center">
-                <BellRing className="h-4 w-4 text-[var(--text-secondary)]" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-[var(--text-primary)]">
+            <div className="flex items-center gap-3 rounded-xl border border-[var(--border-card)] bg-[var(--bg-surface)] p-3">
+              <UserAvatar
+                src={reminderTarget.avatar}
+                name={getEmployeeName(reminderTarget)}
+                role={reminderTarget.role}
+                size={36}
+              />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                   {reminderTarget.firstName} {reminderTarget.lastName}
                 </p>
-                <p className="text-[11px] text-[var(--text-dim)]">
+                <p className="text-[11px] text-[var(--text-muted)]">
                   {roleLabels[reminderTarget.role] || reminderTarget.role}
                 </p>
               </div>
@@ -1194,8 +1408,8 @@ export default function CeoEmployeesPage() {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5">
-              Sarlavha *
+            <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+              Sarlavha <span className="text-[var(--error)]">*</span>
             </label>
             <input
               type="text"
@@ -1203,13 +1417,13 @@ export default function CeoEmployeesPage() {
               onChange={(e) =>
                 setReminderForm({ ...reminderForm, title: e.target.value })
               }
-              className="w-full px-3 py-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 text-sm"
+              className="input"
               placeholder="Eslatma sarlavhasi"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5">
+            <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
               Tavsif
             </label>
             <textarea
@@ -1220,15 +1434,15 @@ export default function CeoEmployeesPage() {
                   description: e.target.value,
                 })
               }
-              className="w-full px-3 py-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 resize-none text-sm"
+              className="input min-h-[88px] resize-none py-2.5"
               rows={2}
               placeholder="Qo'shimcha ma'lumot..."
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5">
-              Sana va vaqt *
+            <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+              Sana va vaqt <span className="text-[var(--error)]">*</span>
             </label>
             <input
               type="datetime-local"
@@ -1239,34 +1453,8 @@ export default function CeoEmployeesPage() {
                   reminderDate: e.target.value,
                 })
               }
-              className="w-full px-3 py-2 rounded-lg border border-[var(--border-primary)] bg-[var(--bg-surface)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/40 text-sm"
+              className="input"
             />
-          </div>
-
-          <div className="flex gap-3 pt-3 border-t border-[var(--border-primary)]">
-            <Button
-              variant="outline"
-              className="flex-1 border-[var(--border-primary)]"
-              onClick={() => setShowReminderModal(false)}
-            >
-              Bekor qilish
-            </Button>
-            <Button
-              className="flex-1 bg-[var(--accent-solid)] hover:brightness-110 text-white"
-              onClick={handleCreateReminder}
-              disabled={
-                reminderSubmitting ||
-                !reminderForm.title.trim() ||
-                !reminderForm.reminderDate
-              }
-            >
-              {reminderSubmitting ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              ) : (
-                <BellRing className="h-4 w-4 mr-2" />
-              )}
-              Eslatma yaratish
-            </Button>
           </div>
         </div>
       </Modal>

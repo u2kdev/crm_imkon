@@ -11,7 +11,7 @@ export interface RecentListItem {
   meta?: string;
   href: string;
   icon?: LucideIcon;
-  tone?: 'accent' | 'neutral' | 'positive' | 'negative';
+  tone?: 'accent' | 'neutral' | 'positive' | 'negative' | (string & {});
 }
 
 interface MobileRecentListProps {
@@ -33,8 +33,8 @@ const TONE_COLORS: Record<string, string> = {
 const TONE_BG: Record<string, string> = {
   accent: 'var(--ios-accent-muted)',
   neutral: 'var(--ios-bg-surface)',
-  positive: 'rgba(61,214,110,0.14)',
-  negative: 'rgba(255,90,79,0.14)',
+  positive: 'var(--success-soft)',
+  negative: 'var(--error-soft)',
 };
 
 export function MobileRecentList({
@@ -65,7 +65,7 @@ export function MobileRecentList({
       </div>
       {displayItems.length === 0 ? (
         <div className="rounded-xl border border-[var(--ios-border-card)] bg-[var(--ios-bg-surface)] p-4 text-center">
-          <p className="text-[13px] text-[var(--ios-text-muted)]">Маълумот йўқ</p>
+          <p className="text-[13px] text-[var(--ios-text-muted)]">Ma&apos;lumot yo&apos;q</p>
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-[var(--ios-border-card)] bg-[var(--ios-bg-card)] divide-y divide-[var(--ios-border-card)]">

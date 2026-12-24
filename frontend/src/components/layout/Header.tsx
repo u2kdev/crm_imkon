@@ -309,7 +309,7 @@ const Header = () => {
           >
             <Bell className="h-[17px] w-[17px]" />
             {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-md bg-[var(--accent-primary)] px-1 text-[9px] font-semibold text-[#04181f]">
+              <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-md bg-[var(--accent-primary)] px-1 text-[9px] font-semibold text-white">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
