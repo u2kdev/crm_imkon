@@ -41,17 +41,31 @@ export const lightColors = {
   'text-dim': '#AEAEB2',
   'text-inverse': '#FFFFFF',
 
-  // Accent — Apple Blue
-  'accent-primary': '#007AFF',
-  'accent-primary-hover': '#0062CC',
-  'accent-secondary': '#007AFF',
-  'accent-secondary-hover': '#0062CC',
-  'accent-solid': '#0062CC',
-  'accent-solid-hover': '#0051A8',
-  'accent-muted': 'rgba(0, 122, 255, 0.12)',
-  'accent-subtle': 'rgba(0, 122, 255, 0.06)',
+  // Accent - Platinum-softened Apple Blue (primary accent only; nav/brand use restrained platinum)
+  'accent-primary': '#4DB6FF',
+  'accent-primary-hover': '#6DC6FF',
+  'accent-secondary': '#64D2FF',
+  'accent-secondary-hover': '#8ADBFF',
+  'accent-solid': '#3A9EE0',
+  'accent-solid-hover': '#2A8ACC',
+  'accent-muted': 'rgba(77, 182, 255, 0.14)',
+  'accent-subtle': 'rgba(77, 182, 255, 0.06)',
   'accent': 'var(--accent-primary)',
   'accent-hover': 'var(--accent-primary-hover)',
+
+  /* Platinum / metal tone palette - used for icons, outlines, subtle fills */
+  'platinum-100': '#FAFAFC',
+  'platinum-200': '#E4E5E9',
+  'platinum-300': '#C9CBD1',
+  'platinum-400': '#A6A8B0',
+  'platinum-500': '#83858D',
+  'platinum-600': '#5F6168',
+  'platinum-800': '#2A2C31',
+  'metal-ink': '#0B0B0D',
+  'metal-gradient': 'linear-gradient(135deg, #ffffff 0%, #d9dbe0 20%, #a4a7af 42%, #f1f2f4 56%, #b9bcc3 74%, #8a8d95 100%)',
+  'metal-gradient-hover': 'linear-gradient(135deg, #ffffff 0%, #e7e8ec 20%, #b2b5bd 42%, #fafbfc 56%, #c8cad0 74%, #979aa2 100%)',
+  'metal-gradient-soft': 'linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.12) 100%)',
+  'metal-text': 'linear-gradient(120deg, #ffffff 0%, #cfd1d6 30%, #8f9299 50%, #f2f3f5 68%, #b6b8bf 100%)',
 
   // Semantic colors (refined Apple palette)
   'success': '#30B56B',
@@ -123,17 +137,31 @@ export const darkColors = {
   'text-dim': '#536273',
   'text-inverse': '#10161E',
 
-  // Accent — Apple Blue (brighter for dark)
+  // Accent - Platinum-softened Apple Blue (primary accent only; nav/brand use restrained platinum)
   'accent-primary': '#4DB6FF',
   'accent-primary-hover': '#6DC6FF',
-  'accent-secondary': '#4DB6FF',
-  'accent-secondary-hover': '#6DC6FF',
+  'accent-secondary': '#64D2FF',
+  'accent-secondary-hover': '#8ADBFF',
   'accent-solid': '#3A9EE0',
   'accent-solid-hover': '#2A8ACC',
   'accent-muted': 'rgba(77, 182, 255, 0.14)',
   'accent-subtle': 'rgba(77, 182, 255, 0.06)',
   'accent': 'var(--accent-primary)',
   'accent-hover': 'var(--accent-primary-hover)',
+
+  /* Platinum / metal tone palette - used for icons, outlines, subtle fills */
+  'platinum-100': '#FAFAFC',
+  'platinum-200': '#E4E5E9',
+  'platinum-300': '#C9CBD1',
+  'platinum-400': '#A6A8B0',
+  'platinum-500': '#83858D',
+  'platinum-600': '#5F6168',
+  'platinum-800': '#2A2C31',
+  'metal-ink': '#0B0B0D',
+  'metal-gradient': 'linear-gradient(135deg, #ffffff 0%, #d9dbe0 20%, #a4a7af 42%, #f1f2f4 56%, #b9bcc3 74%, #8a8d95 100%)',
+  'metal-gradient-hover': 'linear-gradient(135deg, #ffffff 0%, #e7e8ec 20%, #b2b5bd 42%, #fafbfc 56%, #c8cad0 74%, #979aa2 100%)',
+  'metal-gradient-soft': 'linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.12) 100%)',
+  'metal-text': 'linear-gradient(120deg, #ffffff 0%, #cfd1d6 30%, #8f9299 50%, #f2f3f5 68%, #b6b8bf 100%)',
 
   // Semantic colors
   'success': '#3DD66E',

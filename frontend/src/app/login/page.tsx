@@ -10,41 +10,22 @@ import { useAuthStore, useThemeStore } from '@/store';
 import { getRoleHomePath } from '@/lib/role-routes';
 import { applyThemeToDocument } from '@/lib/theme';
 import { Button } from '@/components/ui';
-import {
-  Sun,
-  Moon,
-  Eye,
-  EyeOff,
-  Shield,
-  ArrowRight,
-  Phone,
-  Lock,
-  BarChart3,
-  Users,
-  Wifi,
-  User,
-} from 'lucide-react';
+import { Sun, Moon, Eye, EyeOff, Shield, ArrowRight, Phone, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
-import s from '../auth.module.css';
 
-// Login: email yoki telefon raqam (istalgan format, masalan +998 90 123 45 67)
 const identifierSchema = z
   .string()
   .trim()
-  .min(3, "Kamida 3 ta belgi kiriting")
+  .min(3, 'Kamida 3 ta belgi kiriting')
   .max(255)
   .refine(
-    (value) =>
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ||
-      value.replace(/\D/g, '').length >= 9,
-    "Email yoki to'liq telefon raqam kiriting",
+    (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || value.replace(/\D/g, '').length >= 9,
+    'Email yoki toliq telefon raqam kiriting',
   );
 
 const loginSchema = z.object({
   login: identifierSchema,
-  password: z
-    .string()
-    .min(6, "Parol kamida 6 ta belgidan iborat bo'lishi kerak"),
+  password: z.string().min(6, 'Password min 6 chars'),
 });
 
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -66,21 +47,12 @@ export default function LoginPage() {
     applyThemeToDocument(theme);
   }, [theme]);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginFormData>({
+  const { register, handleSubmit, formState: { errors} } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
 
-  // Inside Telegram Mini App: hand off to the initData auto-login flow.
   useEffect(() => {
-    const tg = (
-      window as unknown as {
-        Telegram?: { WebApp?: { initData?: string } };
-      }
-    ).Telegram?.WebApp;
+    const tg = (window as unknown as { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp;
     if (tg?.initData) {
       router.replace('/tg');
     }
@@ -90,7 +62,6 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await login(data.login, data.password);
-      // Remember me: if unchecked, move tokens to sessionStorage
       if (!rememberMe) {
         const at = localStorage.getItem('access_token');
         const rt = localStorage.getItem('refresh_token');
@@ -103,8 +74,7 @@ export default function LoginPage() {
       const { user } = useAuthStore.getState();
       router.replace(getRoleHomePath(user?.role, '/login'));
     } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Login yoki parol noto'g'ri";
+      const errorMessage = error instanceof Error ? error.message : "Login yoki parol noto'g'ri";
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
@@ -112,152 +82,63 @@ export default function LoginPage() {
   };
 
   return (
-    <div className={s.root}>
-      {/* ---------- Platinum showcase (desktop) ---------- */}
-      <aside className={s.scene} aria-hidden="true">
-        <div className={s.sceneHalo} />
-        <div className={s.sceneGrid} />
-        <div className={s.sceneContent}>
-          <div className={s.brand}>
-            <span className={s.brandMark}>I</span>
-            <span className={s.brandName}>IMKON</span>
-            <span className={s.brandTier}>CRM · Platinum</span>
-          </div>
-
-          <div className={s.sceneMain}>
-            <span className={s.statusChip}>
-              <span className={s.statusDot} />
-              Tizim faol ishlayapti
-            </span>
-            <h1 className={s.headline}>
-              Ishonchli va samarali
-              <span className={s.headlineMetal}>boshqaruv platformasi</span>
-            </h1>
-            <p className={s.lead}>
-              IMKON tizimi orqali barcha jarayonlarni bir joydan boshqaring.
-              Lidlarni kuzating, xodimlarni nazorat qiling.
-            </p>
-
-            <div className={s.showcase}>
-              <div className={s.card}>
-                <span className={s.sheen} />
-                <div className={s.cardTop}>
-                  <span className={s.cardBrand}>IMKON</span>
-                  <span className={s.cardTier}>Platinum</span>
-                </div>
-                <div className={s.cardMid}>
-                  <span className={s.chip} />
-                  <Wifi className={s.contactless} strokeWidth={1.8} />
-                </div>
-                <div className={s.cardBottom}>
-                  <span className={s.cardNumber}>•••• •••• •••• 2026</span>
-                  <span className={s.cardHolder}>CRM · 2026</span>
-                </div>
-              </div>
-
-              <ul className={s.features}>
-                <li>
-                  <Shield />
-                  <div>
-                    <strong>Xavfsiz tizim</strong>
-                    <span>Ishonchli himoya</span>
-                  </div>
-                </li>
-                <li>
-                  <BarChart3 />
-                  <div>
-                    <strong>Real-time</strong>
-                    <span>Jonli analitika</span>
-                  </div>
-                </li>
-                <li>
-                  <Users />
-                  <div>
-                    <strong>Jamoa</strong>
-                    <span>Markaziy nazorat</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <p className={s.footnote}>
-            &copy; {new Date().getFullYear()} IMKON. Barcha huquqlar
-            himoyalangan.
-          </p>
-        </div>
-      </aside>
-
-      {/* ---------- Sign-in pane ---------- */}
-      <main className={s.pane}>
-        <div className={s.paneTop}>
-          <Link href="/user-login" className={s.switchLink}>
-            <User />
-            Mijozlar paneli
+    <div>
+      <main>
+        <div>
+          <Link href="/user-login" className="switchLink">
+            <User /> Mijozlar paneli
           </Link>
-          <button
-            onClick={toggleTheme}
-            aria-label={theme === 'light' ? "Qorong'i rejim" : "Yorug' rejim"}
-            className={s.themeToggle}
-          >
+          <button onClick={toggleTheme} aria-label={theme === 'light' ? "Qorong'i rejim" : "Yorug' rejim"} className="themeToggle">
             {theme === 'light' ? <Moon /> : <Sun />}
           </button>
         </div>
 
-        <div className={s.paneCenter}>
-          <div className={s.panel}>
-            <div className={s.mobileBrand}>
-              <span className={s.brandMark}>I</span>
-              <span className={s.brandName}>IMKON</span>
-              <span className={s.brandTier}>CRM · Platinum</span>
+        <div>
+          <div className="panel">
+            <div className="mobileBrand">
+              <span className="brandMark">I</span>
+              <span className="brandName">IMKON</span>
+              <span className="brandTier">CRM</span>
             </div>
 
-            <div className={s.formHead}>
-              <span className={s.eyebrow}>Xodimlar kirishi</span>
-              <h2 className={s.title}>Xush kelibsiz</h2>
-              <p className={s.subtitle}>
-                Davom etish uchun hisobingizga kiring
-              </p>
+            <div className="formHead">
+              <span className="eyebrow">Xodimlar kirishi</span>
+              <h2 className="title">Xush kelibsiz</h2>
+              <p className="subtitle">Davom etish uchun hisobingizga kiring</p>
             </div>
 
-            <form method="post" onSubmit={handleSubmit(onSubmit)} className={s.form}>
-              <div className={s.field}>
-                <label htmlFor="login-identifier" className={s.label}>
+            <form method="post" onSubmit={handleSubmit(onSubmit)} className="form">
+              <div className="field">
+                <label htmlFor="login-identifier" className="label">
                   Email yoki telefon
                 </label>
-                <div className={s.control}>
-                  <Phone className={s.controlIcon} strokeWidth={1.8} />
+                <div className="control">
+                  <Phone className="controlIcon" strokeWidth={1.8} />
                   <input
                     type="text"
                     id="login-identifier"
                     autoComplete="username"
                     placeholder="email@imkon.uz yoki telefon"
-                    className={`${s.input} ${errors.login ? s.inputError : ''}`}
+                    className={errors.login ? 'input inputError' : 'input'}
                     aria-invalid={errors.login ? 'true' : 'false'}
                     {...register('login')}
                   />
                 </div>
-                {errors.login && (
-                  <p className={s.error} role="alert">
-                    {errors.login.message}
-                  </p>
-                )}
+                {errors.login && <p className="error" role="alert">{errors.login.message}</p>}
               </div>
 
-              <div className={s.field}>
-                <div className={s.labelRow}>
-                  <label htmlFor="login-password" className={s.label}>
-                    Parol
-                  </label>
+              <div className="field">
+                <div className="labelRow">
+                  <label htmlFor="login-password" className="label">Parol</label>
                 </div>
-                <div className={s.control}>
-                  <Lock className={s.controlIcon} strokeWidth={1.8} />
+                <div className="control">
+                  <Lock className="controlIcon" strokeWidth={1.8} />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     id="login-password"
                     autoComplete="current-password"
                     placeholder="••••••••"
-                    className={`${s.input} ${s.inputPass} ${errors.password ? s.inputError : ''}`}
+                    className={errors.password ? 'input inputPass inputError' : 'input inputPass'}
                     aria-invalid={errors.password ? 'true' : 'false'}
                     {...register('password')}
                   />
@@ -265,40 +146,25 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
-                    className={s.reveal}
                   >
-                    {showPassword ? (
-                      <EyeOff strokeWidth={1.8} />
-                    ) : (
-                      <Eye strokeWidth={1.8} />
-                    )}
+                    {showPassword ? <EyeOff strokeWidth={1.8} /> : <Eye strokeWidth={1.8} />}
                   </button>
                 </div>
-                {errors.password && (
-                  <p className={s.error} role="alert">
-                    {errors.password.message}
-                  </p>
-                )}
+                {errors.password && <p className="error" role="alert">{errors.password.message}</p>}
               </div>
 
-              <div className={s.rememberRow}>
-                <label className={s.remember}>
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                  />
+              <div className="rememberRow">
+                <label className="remember">
+                  <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
                   <span>Eslab qolish</span>
                 </label>
-                <a href="#" className={s.forgot}>
-                  Parolni unutdingizmi?
-                </a>
+                <a href="#" className="forgot">Parolni unutdingizmi?</a>
               </div>
 
               <Button
                 type={hydrated ? 'submit' : 'button'}
                 disabled={!hydrated}
-                className={s.submit}
+                className="submit"
                 isLoading={isLoading}
                 rightIcon={!isLoading ? <ArrowRight className="h-4 w-4" /> : undefined}
               >
@@ -306,13 +172,11 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <p className={s.hint}>
-              Hisobingiz yo&apos;qmi? Admin bilan bog&apos;laning
-            </p>
+            <p className="hint">Hisobingiz yo''qmi? Admin bilan bog''laning</p>
           </div>
         </div>
 
-        <p className={s.paneFootnote}>
+        <p className="paneFootnote">
           &copy; {new Date().getFullYear()} IMKON. Barcha huquqlar himoyalangan.
         </p>
       </main>

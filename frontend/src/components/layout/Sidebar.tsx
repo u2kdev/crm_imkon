@@ -4,18 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSidebarStore, useAuthStore } from '@/store';
-import {
-  Settings,
-  X,
-  LogOut,
-  Camera,
-  User,
-  PanelLeftClose,
-  ChevronRight,
-} from 'lucide-react';
-import { authApi, adminApi, getFileUrl } from '@/lib/api';
-import { compressImage } from '@/lib/image-utils';
-import toast from 'react-hot-toast';
+import { Settings, X, LogOut, User, ChevronRight } from 'lucide-react';
 import { useT } from '@/contexts/LangContext';
 import { cn } from '@/lib/utils';
 import { getMenuGroupsForRole } from '@/lib/navigation';
@@ -38,46 +27,7 @@ const Sidebar = () => {
   const groups = getMenuGroupsForRole(userRole);
   const [showAvatarMenu, setShowAvatarMenu] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-  const [chatUnreadCount, setChatUnreadCount] = useState(0);
-  const [avatarError, setAvatarError] = useState(false);
   const footerRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const fetchUnreadCount = useCallback(async () => {
-    if (userRole !== 'admin') return;
-    try {
-      const res = await adminApi.getTotalUnreadCount();
-      setChatUnreadCount(res.data?.unreadCount || 0);
-    } catch {
-      // silently ignore
-    }
-  }, [userRole]);
-
-  useEffect(() => {
-    fetchUnreadCount();
-    const interval = setInterval(fetchUnreadCount, 30000);
-    return () => clearInterval(interval);
-  }, [fetchUnreadCount]);
-
-  useEffect(() => {
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key === 'chat_unread_count' && e.newValue !== null) {
-        setChatUnreadCount(parseInt(e.newValue, 10) || 0);
-      }
-    };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (footerRef.current && !footerRef.current.contains(e.target as Node)) {
-        setShowAvatarMenu(false);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
 
   const isActive = (href: string) => {
     if (
@@ -93,50 +43,28 @@ const Sidebar = () => {
     return pathname === href || pathname.startsWith(href + '/');
   };
 
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      toast.error('Faqat rasm fayllari qabul qilinadi');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Rasm hajmi 5MB dan oshmasligi kerak');
-      return;
-    }
-
-    try {
-      const compressed = await compressImage(file);
-      const formData = new FormData();
-      formData.append('avatar', compressed);
-      await authApi.uploadAvatar(formData);
-      toast.success(t('common_success'));
-      const profileRes = await authApi.getProfile();
-      if (profileRes.data) {
-        const { setUser } = useAuthStore.getState();
-        setUser(profileRes.data);
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (footerRef.current && !footerRef.current.contains(e.target as Node)) {
+        setShowAvatarMenu(false);
       }
-    } catch {
-      toast.error(t('common_error'));
-    }
-    setShowAvatarMenu(false);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  };
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
 
   const getAvatarContent = () => {
-    if (user?.avatar && !avatarError) {
+    if (user?.avatar) {
       return (
         <img
-          src={getFileUrl(user.avatar)}
+          src={user.avatar}
           alt={user.fullName || 'Avatar'}
           className="h-full w-full object-cover"
-          onError={() => setAvatarError(true)}
         />
       );
     }
     return (
-      <span className="flex h-full w-full items-center justify-center bg-[var(--bg-surface)] text-[var(--text-muted)]">
+      <span className="flex h-full w-full items-center justify-center bg-surface text-muted">
         <User className="h-4 w-4" />
       </span>
     );
@@ -154,56 +82,52 @@ const Sidebar = () => {
       <aside
         aria-label="Asosiy navigatsiya"
         className={cn(
-          'platinum-sidebar fixed inset-y-0 left-0 z-50 flex w-[252px] select-none flex-col',
-          'transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] will-change-transform',
+          'platinum-sidebar fixed inset-y-0 left-0 z-50 flex w-[230px] select-none flex-col',
+          'transition-transform duration-200 ease-[cubic-bezier(0.4,0,0.2,1)] will-change-transform',
           isOpen ? 'translate-x-0' : '-translate-x-full',
           isCollapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0',
         )}
       >
         {/* Brand */}
-        <div className="flex h-14 flex-shrink-0 items-center justify-between border-b border-[var(--border-secondary)] px-3.5">
+        <div className="flex h-12 flex-shrink-0 items-center justify-between border-b border-border-secondary px-3">
           <Link
             href={`/${userRole}`}
             onClick={close}
-            className="flex min-w-0 items-center gap-2.5"
+            className="flex min-w-0 items-center gap-2"
           >
-            <span className="platinum-brand-mark flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px] text-[15px] font-bold leading-none tracking-[-0.02em]">
+            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md text-primary font-bold">
               I
             </span>
             <span className="flex items-baseline gap-1.5 truncate">
-              <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
-                IMKON
-              </span>
-              <span className="platinum-metal-text text-[9.5px] font-semibold uppercase tracking-[0.2em]">
-                CRM
-              </span>
+              <span className="text-[14px] font-semibold tracking-[-0.01em] text-primary">IMKON</span>
+              <span className="text-[8px] font-semibold uppercase tracking-[0.15em] text-muted">CRM</span>
             </span>
           </Link>
           <button
             onClick={toggleCollapse}
             aria-label="Menyuni yig'ish"
             title="Menyuni yig'ish"
-            className="hidden h-7 w-7 items-center justify-center rounded-md text-[var(--text-dim)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] lg:flex"
+            className="hidden h-6 w-6 items-center justify-center rounded-md text-dim transition-colors hover:bg-dim-hover hover:text-primary lg:flex"
           >
-            <PanelLeftClose className="h-[16px] w-[16px]" />
+            <ChevronRight className="h-[14px] w-[14px]" />
           </button>
           <button
             onClick={close}
             aria-label="Menyuni yopish"
-            className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-dim)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] lg:hidden"
+            className="flex h-6 w-6 items-center justify-center rounded-md text-dim transition-colors hover:bg-dim-hover hover:text-primary lg:hidden"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3 w-3" />
           </button>
         </div>
 
         {/* Navigation */}
         <nav
           aria-label="Asosiy menyu"
-          className="flex-1 overflow-y-auto overflow-x-hidden px-2.5 py-3"
+          className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-2"
         >
           {groups.map((group) => (
-            <div key={group.titleKey} className="mb-4 last:mb-1">
-              <p className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-dim)]">
+            <div key={group.titleKey} className="mb-2 last:mb-1">
+              <p className="mb-0.5 px-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-dim">
                 {t(group.titleKey)}
               </p>
               <ul className="space-y-0.5">
@@ -214,38 +138,27 @@ const Sidebar = () => {
                     <li key={item.href}>
                       <Link
                         href={item.href}
-                        prefetch={false}
                         onClick={close}
                         aria-current={active ? 'page' : undefined}
                         className={cn(
-                          'platinum-nav-item group relative flex h-9 items-center gap-2.5 rounded-xl px-2.5 text-[13px] font-medium transition-colors duration-150',
-                          active
-                            ? 'text-[var(--text-primary)]'
-                            : 'text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
+                          'flex h-8 items-center gap-2 px-2 rounded-md text-[12px] font-medium transition-colors duration-150',
+                          active ? 'text-primary' : 'text-muted hover:bg-dim-hover hover:text-primary',
                         )}
                       >
                         <Icon
                           className={cn(
-                            'h-[17px] w-[17px] flex-shrink-0 transition-colors',
-                            active
-                              ? 'text-[var(--text-primary)]'
-                              : 'text-[var(--text-dim)] group-hover:text-[var(--text-secondary)]',
+                            'h-[15px] w-[15px] flex-shrink-0 transition-colors',
+                            active ? 'text-primary' : 'text-dim group-hover:text-secondary',
                           )}
                         />
                         <span className="min-w-0 flex-1 truncate">{t(item.labelKey)}</span>
-                        {item.href === '/admin/messages' && chatUnreadCount > 0 && (
-                          <span className="flex h-[17px] min-w-[17px] items-center justify-center rounded-md bg-[var(--accent-primary)] px-1 text-[9.5px] font-semibold text-white">
-                            {chatUnreadCount > 99 ? '99+' : chatUnreadCount}
-                          </span>
-                        )}
                         {active && (
-                          <ChevronRight className="h-3 w-3 flex-shrink-0 text-[var(--platinum-400)]" />
+                          <ChevronRight className="h-2.5 w-2.5 text-dim" />
                         )}
                       </Link>
                     </li>
                   );
-                })}
-              </ul>
+                })}</ul>
             </div>
           ))}
         </nav>
@@ -253,44 +166,44 @@ const Sidebar = () => {
         {/* User footer */}
         <div
           ref={footerRef}
-          className="relative flex-shrink-0 border-t border-[var(--border-secondary)] p-2.5"
+          className="relative flex-shrink-0 border-t border-border-secondary p-2"
         >
           {showAvatarMenu && (
-            <div className="platinum-glass absolute bottom-[calc(100%+6px)] left-2.5 right-2.5 z-50 overflow-hidden rounded-2xl">
-              <div className="border-b border-[var(--border-secondary)] px-3 py-2.5">
-                <p className="truncate text-[12px] font-semibold text-[var(--text-primary)]">
+            <div className="absolute bottom-[calc(100%+4px)] left-2 right-2 z-50 overflow-hidden rounded-xl">
+              <div className="border-b border-border-secondary px-3 py-2">
+                <p className="truncate text-[11px] font-semibold text-primary">
                   {user?.fullName}
                 </p>
-                <p className="mt-0.5 truncate text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                <p className="mt-0.5 truncate text-[9px] uppercase tracking-wider text-muted">
                   {ROLE_LABELS[userRole] || user?.role}
                 </p>
               </div>
               <div className="p-1">
                 <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                  onClick={() => fileInputRef?.current?.click()}
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[11px] font-medium text-secondary transition-colors hover:bg-dim-hover hover:text-primary"
                 >
-                  <Camera className="h-3.5 w-3.5 text-[var(--text-dim)]" />
-                  {t('avatar_change_photo')}
+                  <Camera className="h-3 w-3 text-dim" />
+                  o'zgartirish
                 </button>
                 <Link
                   href={`/${userRole}/settings`}
                   onClick={() => setShowAvatarMenu(false)}
-                  className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[11px] font-medium text-secondary transition-colors hover:bg-dim-hover hover:text-primary"
                 >
-                  <Settings className="h-3.5 w-3.5 text-[var(--text-dim)]" />
-                  {t('avatar_settings')}
+                  <Settings className="h-3 w-3 text-dim" />
+                  sozlamalar
                 </Link>
               </div>
             </div>
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               onClick={() => setShowAvatarMenu(!showAvatarMenu)}
               aria-label="Profil menyusi"
               aria-expanded={showAvatarMenu}
-              className="relative h-8 w-8 flex-shrink-0 overflow-hidden rounded-[10px] border border-[var(--border-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors hover:border-[var(--border-hover)]"
+              className="relative h-7 w-7 rounded-md border border-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] transition-colors hover:border-dim-hover"
             >
               {getAvatarContent()}
             </button>
@@ -298,10 +211,10 @@ const Sidebar = () => {
               onClick={() => setShowAvatarMenu(!showAvatarMenu)}
               className="min-w-0 flex-1 text-left"
             >
-              <p className="truncate text-[12px] font-medium leading-tight text-[var(--text-primary)]">
-                {user?.fullName || '—'}
+              <p className="truncate text-[11px] font-medium text-primary">
+                {user?.fullName || '-'}
               </p>
-              <p className="mt-0.5 truncate text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+              <p className="mt-0.5 truncate text-[8.5px] font-semibold uppercase tracking-[0.08em] text-muted">
                 {ROLE_LABELS[userRole] || userRole}
               </p>
             </button>
@@ -309,18 +222,17 @@ const Sidebar = () => {
               onClick={() => setShowLogoutConfirm(true)}
               title={t('nav_logout')}
               aria-label={t('nav_logout')}
-              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-[var(--text-dim)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+              className="flex h-7 w-7 rounded-lg text-dim transition-colors hover:bg-dim-hover hover:text-primary"
             >
-              <LogOut className="h-[15px] w-[15px]" />
+              <LogOut className="h-[14px] w-[14px]" />
             </button>
           </div>
 
           <input
-            ref={fileInputRef}
             type="file"
             accept="image/*"
             className="hidden"
-            onChange={handleAvatarUpload}
+            onChange={() => setShowAvatarMenu(false)}
             title="Avatar rasm yuklash"
           />
         </div>

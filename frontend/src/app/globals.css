@@ -231,8 +231,8 @@
   /* Accent — Apple Blue */
   --accent-primary: #007AFF;
   --accent-primary-hover: #0062CC;
-  --accent-secondary: #007AFF;
-  --accent-secondary-hover: #0062CC;
+  --accent-secondary: #64D2FF;
+  --accent-secondary-hover: #8ADBFF;
   --accent-solid: #0062CC;
   --accent-solid-hover: #0051A8;
   --accent-muted: rgba(0, 122, 255, 0.12);
@@ -978,15 +978,16 @@ html, body {
   --text-dim: #55565E;
   --text-inverse: #0A0A0C;
 
-  /* Accent — Apple Blue */
-  --accent-primary: #0A84FF;
-  --accent-primary-hover: #3F9BFF;
+  /* Accent - Platinum-softened Apple Blue (primary accent only;
+     nav/brand/use outlines use restrained platinum/silver) */
+  --accent-primary: #4DB6FF;
+  --accent-primary-hover: #6DC6FF;
   --accent-secondary: #64D2FF;
   --accent-secondary-hover: #8ADBFF;
-  --accent-solid: #0071E3;
-  --accent-solid-hover: #0062C4;
-  --accent-muted: rgba(10, 132, 255, 0.16);
-  --accent-subtle: rgba(10, 132, 255, 0.07);
+  --accent-solid: #3A9EE0;
+  --accent-solid-hover: #2A8ACC;
+  --accent-muted: rgba(77, 182, 255, 0.14);
+  --accent-subtle: rgba(77, 182, 255, 0.06);
   --accent: var(--accent-primary);
   --accent-hover: var(--accent-primary-hover);
 
@@ -1461,59 +1462,50 @@ select option {
 /* ---- sidebar ---- */
 .platinum-sidebar {
   background-color: var(--bg-sidebar);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 170px);
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.035);
+  border-right: 1px solid var(--border-secondary);
 }
 .light .platinum-sidebar {
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 170px);
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.5);
+  background-color: var(--bg-sidebar);
 }
 .platinum-brand-mark {
-  background-color: #d9dbe0;
-  background-image: var(--metal-gradient);
-  color: var(--metal-ink);
-  border: 1px solid rgba(255, 255, 255, 0.36);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 -1px 0 rgba(0, 0, 0, 0.25) inset,
-    0 10px 20px -12px rgba(0, 0, 0, 0.9);
+  background: var(--bg-card);
+  border: 1px solid var(--border-primary);
+  color: var(--text-primary);
+  border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
-.light .platinum-brand-mark { border-color: rgba(0, 0, 0, 0.16); }
+.light .platinum-brand-mark { border-color: var(--border-primary); }
 
 .platinum-nav-item {
   position: relative;
   border: 1px solid transparent;
+  margin: 2px 0;
 }
 .platinum-nav-item[aria-current="page"] {
-  background-color: rgba(255, 255, 255, 0.07);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.125) 0%, rgba(255, 255, 255, 0.035) 100%);
-  border-color: rgba(255, 255, 255, 0.11);
+  background-color: var(--bg-card);
+  border-color: var(--border-primary);
   color: var(--text-primary);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.13),
-    0 10px 22px -16px rgba(0, 0, 0, 0.95);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .light .platinum-nav-item[aria-current="page"] {
   background-color: #ffffff;
-  background-image: none;
-  border-color: rgba(0, 0, 0, 0.08);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border-color: var(--border-primary);
 }
 .platinum-nav-item[aria-current="page"]::before {
   content: '';
   position: absolute;
   left: -1px;
   top: 50%;
-  width: 3px;
-  height: 18px;
-  margin-top: -9px;
+  width: 2px;
+  height: 12px;
+  margin-top: -6px;
   border-radius: 999px;
-  background-image: var(--metal-gradient);
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+  background: var(--border-primary);
+  box-shadow: none;
 }
 .light .platinum-nav-item[aria-current="page"]::before {
-  background-color: #1d1d1f;
-  background-image: none;
+  background: rgba(0, 0, 0, 0.08);
   box-shadow: none;
 }
 
@@ -1554,13 +1546,49 @@ select option {
   -webkit-backdrop-filter: saturate(180%) blur(24px);
   backdrop-filter: saturate(180%) blur(24px);
   border-top: 1px solid var(--border-secondary);
-  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.045) inset, 0 -22px 44px -26px rgba(0, 0, 0, 0.95);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.045) inset;
+  height: calc(44px + env(safe-area-inset-bottom, 0px));
+  padding: 0 4px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
 }
 .light .platinum-tabbar {
   box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.7) inset, 0 -14px 28px -20px rgba(0, 0, 0, 0.2);
 }
-.platinum-tab-active { color: var(--accent-primary) !important; }
-.platinum-tab-active svg { filter: drop-shadow(0 0 9px rgba(10, 132, 255, 0.45)); }
+
+/* Telegram-style active tab: subtle platinum accent, no glow/blur pill */
+.platinum-tab-active,
+.platinum-tabbar [aria-current="page"] {
+  color: var(--accent-primary) !important;
+}
+.platinum-tab-active svg,
+.platinum-tabbar [aria-current="page"] svg {
+  filter: none;
+}
+
+/* Inactive tabs: muted, no glow */
+.platinum-tabbar [role="tab"],
+.platinum-tabbar [role="tab"] span {
+  color: var(--text-muted) !important;
+  filter: none;
+}
+
+/* Safe-area padding for toaster above the Telegram bar */
+@media (max-width: 767px) {
+  .platinum-toaster {
+    top: auto !important;
+    bottom: calc(44px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
+    right: 12px !important;
+  }
+  .platinum-toaster > div { justify-content: center; }
+  .platinum-toast {
+    width: 100%;
+    max-width: 100% !important;
+    justify-content: center;
+  }
+}
 
 .platinum-ios-btn-glass {
   background-color: rgba(255, 255, 255, 0.06);
