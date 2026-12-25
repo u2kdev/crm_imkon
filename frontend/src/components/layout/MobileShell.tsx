@@ -100,9 +100,9 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
       telegramApp.disableVerticalSwipes?.();
       const setColors = () => {
         const isDark = document.documentElement.classList.contains('dark');
-        // Use new mobile token values (soft graphite)
-        telegramApp.setHeaderColor?.(isDark ? '#10161e' : '#f0f4f9');
-        telegramApp.setBackgroundColor?.(isDark ? '#10161e' : '#f0f4f9');
+        // Mobile Telegram chrome matches the Platinum obsidian / paper themes
+        telegramApp.setHeaderColor?.(isDark ? '#07080A' : '#F5F5F7');
+        telegramApp.setBackgroundColor?.(isDark ? '#07080A' : '#F5F5F7');
       };
       setColors();
       const observer = new MutationObserver(setColors);
@@ -155,7 +155,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
       <header
         ref={headerRef}
         className={cn(
-          'fixed top-0 left-0 right-0 z-[1000] ios-navbar-blur ios-safe-top',
+          'platinum-tma-header fixed top-0 left-0 right-0 z-[1000] ios-safe-top',
           'h-[calc(44px+env(safe-area-inset-top,0))] flex items-end px-4',
           'transition duration-200'
         )}
@@ -165,30 +165,30 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
           {showBackButton && !showMoreSheet && !showAvatarSheet && (
             <button
               onClick={() => router.back()}
-              className="flex items-center justify-center w-11 h-11 -ml-2 rounded-full text-[var(--ios-text-secondary)] hover:bg-[var(--ios-bg-hover)] transition-colors"
+              className="platinum-ios-btn-glass flex items-center justify-center w-10 h-10 -ml-1.5 rounded-full transition-colors"
               aria-label={t('common_back') || 'Orqaga'}
             >
-              <ChevronLeft className="h-[22px] w-[22px]" strokeWidth={2} />
+              <ChevronLeft className="h-[21px] w-[21px]" strokeWidth={2.1} />
             </button>
           )}
 
-          <div className="flex-1 flex items-center justify-center px-4">
+          <div className="flex-1 flex items-center justify-center px-3">
             {showLargeTitle && largeTitle && (
-              <h1 className="ios-nav-title transition-opacity duration-200 opacity-100">{largeTitle}</h1>
+              <h1 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)] transition-opacity duration-200 opacity-100">{largeTitle}</h1>
             )}
             {!showLargeTitle && largeTitle && (
-              <h1 className="ios-nav-title transition-opacity duration-200 opacity-0 pointer-events-none">{largeTitle}</h1>
+              <h1 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)] transition-opacity duration-200 opacity-0 pointer-events-none">{largeTitle}</h1>
             )}
           </div>
 
-          <div className="flex items-center justify-end w-11 h-11">
+          <div className="flex items-center justify-end w-10 h-10">
             {!showBackButton && (
               <button
                 onClick={() => setShowAvatarSheet(true)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--ios-bg-surface)] text-[var(--ios-text-secondary)] transition-colors hover:text-[var(--ios-text-primary)] active:bg-[var(--ios-bg-hover)]"
+                className="platinum-ios-btn-glass flex h-9 w-9 items-center justify-center rounded-full transition-colors"
                 aria-label={t('common_profile') || 'Profil'}
               >
-                <User className="h-5 w-5" strokeWidth={1.8} />
+                <User className="h-[18px] w-[18px]" strokeWidth={1.8} />
               </button>
             )}
           </div>
@@ -208,27 +208,27 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
 
       {/* Tab Bar */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-[1001] ios-tabbar-blur ios-safe-bottom flex items-center justify-around h-[calc(49px+env(safe-area-inset-bottom,0))] px-2"
-        style={{ height: 'calc(49px + env(safe-area-inset-bottom, 0))' }}
+        className="platinum-tabbar fixed bottom-0 left-0 right-0 z-[1001] ios-safe-bottom flex items-center justify-around h-[calc(52px+env(safe-area-inset-bottom,0))] px-2"
+        style={{ height: 'calc(52px + env(safe-area-inset-bottom, 0px))' }}
         aria-label={t('common_navigation') || 'Navigatsiya'}
       >
-        {visibleTabs.map((tab, index) => (
+        {visibleTabs.map((tab) => (
           <Link
             key={tab.href}
             href={tab.href}
             className={cn(
-              'flex flex-col items-center justify-center gap-[3px] px-2 py-1.5 min-w-[60px] transition-colors',
+              'relative flex flex-col items-center justify-center gap-[3px] px-2 pt-1.5 pb-1 h-full min-w-[60px] transition-colors',
               isActiveTab(tab.href)
-                ? 'text-[var(--ios-accent-primary)]'
-                : 'text-[var(--ios-text-muted)]'
+                ? 'platinum-tab-active'
+                : 'text-[var(--text-muted)]'
             )}
             aria-current={isActiveTab(tab.href) ? 'page' : undefined}
             onClick={() => setShowLargeTitle(true)}
           >
-            <tab.icon className="h-[23px] w-[23px]" strokeWidth={isActiveTab(tab.href) ? 2.05 : 1.75} aria-hidden="true" />
-            <span className="text-[10px] font-medium leading-none">{t(tab.labelKey)}</span>
+            <tab.icon className="h-[22px] w-[22px]" strokeWidth={isActiveTab(tab.href) ? 2.05 : 1.75} aria-hidden="true" />
+            <span className="text-[10px] font-medium leading-none tracking-[0.005em]">{t(tab.labelKey)}</span>
             {tab.badge && tab.badge > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 rounded-full bg-[var(--ios-error)] text-white text-[10px] font-semibold flex items-center justify-center px-1.5">
+              <span className="absolute top-1 right-2 min-w-[16px] h-4 rounded-full bg-[var(--error)] text-white text-[10px] font-semibold flex items-center justify-center px-1.5">
                 {tab.badge > 99 ? '99+' : tab.badge}
               </span>
             )}
@@ -239,13 +239,13 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
         <button
           onClick={() => setShowMoreSheet(true)}
           className={cn(
-            'flex flex-col items-center justify-center gap-[3px] px-2 py-1.5 min-w-[60px] transition-colors',
-            'text-[var(--ios-text-muted)]'
+            'flex flex-col items-center justify-center gap-[3px] px-2 pt-1.5 pb-1 h-full min-w-[60px] transition-colors',
+            'text-[var(--text-muted)]'
           )}
           aria-label={t('common_more') || 'Yana'}
         >
-          <MoreHorizontal className="h-[23px] w-[23px]" strokeWidth={1.75} aria-hidden="true" />
-          <span className="text-[10px] font-medium leading-none">{t('common_more') || 'Yana'}</span>
+          <MoreHorizontal className="h-[22px] w-[22px]" strokeWidth={1.75} aria-hidden="true" />
+          <span className="text-[10px] font-medium leading-none tracking-[0.005em]">{t('common_more') || 'Yana'}</span>
         </button>
       </nav>
 
@@ -271,9 +271,9 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="ios-sheet-content">
               {/* Profile section */}
-              <div className="flex items-center gap-4 p-4 border-b border-[var(--ios-border-card)]">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--ios-bg-surface)] flex items-center justify-center">
-                  <User className="h-[22px] w-[22px] text-[var(--ios-text-muted)]" strokeWidth={1.7} />
+              <div className="flex items-center gap-4 p-4 border-b border-[var(--border-secondary)]">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-surface)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                  <User className="h-[22px] w-[22px] text-[var(--text-secondary)]" strokeWidth={1.7} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-[var(--ios-text-primary)] truncate">{user?.fullName || t('common_user') || 'Foydalanuvchi'}</p>
@@ -361,9 +361,9 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <div className="ios-sheet-content">
-              <div className="flex flex-col items-center gap-4 p-4 border-b border-[var(--ios-border-card)]">
-                <div className="w-24 h-24 rounded-2xl bg-[var(--ios-bg-surface)] flex items-center justify-center">
-                  <User className="h-11 w-11 text-[var(--ios-text-muted)]" strokeWidth={1.5} />
+              <div className="flex flex-col items-center gap-4 p-4 border-b border-[var(--border-secondary)]">
+                <div className="flex h-24 w-24 items-center justify-center rounded-[26px] border border-[var(--border-primary)] bg-[var(--bg-surface)] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_18px_36px_-22px_rgba(0,0,0,0.9)]">
+                  <User className="h-11 w-11 text-[var(--text-secondary)]" strokeWidth={1.5} />
                 </div>
                 <div>
                   <p className="font-semibold text-[var(--ios-text-primary)] text-lg">{user?.fullName || t('common_user') || 'Foydalanuvchi'}</p>

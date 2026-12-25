@@ -30,19 +30,17 @@ export function Tabs({
 }: TabsProps) {
   const variantStyles = {
     default: `
-      flex gap-1 bg-[var(--bg-surface)] p-1 rounded-xl
-      border border-[var(--border-card)]
+      platinum-segmented flex gap-1 p-1 rounded-xl
     `,
     pills: `
-      flex gap-2
+      platinum-pills flex gap-2
     `,
     underline: `
       flex gap-6 border-b border-[var(--border-secondary)]
       pb-1
     `,
     segmented: `
-      flex gap-1 bg-[var(--bg-surface)] p-1 rounded-xl
-      border border-[var(--border-primary)]
+      platinum-segmented flex gap-1 p-1 rounded-xl
     `,
   };
 
@@ -51,10 +49,8 @@ export function Tabs({
       px-4 py-2.5 rounded-lg
       text-body-sm font-medium
       text-[var(--text-secondary)]
-      hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]
+      hover:text-[var(--text-primary)]
       transition-colors duration-[var(--transition-fast)]
-      data-[selected]:bg-[var(--bg-card)] data-[selected]:text-[var(--accent-primary)]
-      data-[selected]:shadow-sm
     `,
     pills: `
       px-4 py-2.5 rounded-xl
@@ -62,8 +58,6 @@ export function Tabs({
       text-[var(--text-secondary)]
       hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]
       transition-colors duration-[var(--transition-fast)]
-      data-[selected]:bg-[var(--accent-primary)] data-[selected]:text-white
-      data-[selected]:shadow-[var(--shadow-sm)]
     `,
     underline: `
       pb-2
@@ -79,10 +73,8 @@ export function Tabs({
       px-4 py-2.5 rounded-lg
       text-body-sm font-medium
       text-[var(--text-secondary)]
-      hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]
+      hover:text-[var(--text-primary)]
       transition-colors duration-[var(--transition-fast)]
-      data-[selected]:bg-[var(--bg-card)] data-[selected]:text-[var(--accent-primary)]
-      data-[selected]:shadow-sm
     `,
   };
 

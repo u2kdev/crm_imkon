@@ -250,3 +250,59 @@ Repaired all cp1251-mojibake artifacts (`в•ђ`→`═`, `в”‚`→`─`, `
 ## Remaining / notes
 - Deeper structural redesign of the biggest legacy screens and broader interaction tests remain future work.
 - `next build` still has `typescript.ignoreBuildErrors` / `eslint.ignoreDuringBuilds` enabled in `next.config.js`; type safety is verified separately via `tsc --noEmit`.
+
+---
+
+# Phase 4 — Platinum Redesign (Obsidian Metal + Apple Accents + Telegram Web App Mobile)
+
+**Date:** 2026-12-26
+**Scope:** Full CRM visual redesign — tokens, shared components, shell, mobile TMA feel, and both login screens. No backend changes; all routes, API calls, Recharts rendering, role guards and auth flows preserved.
+
+## Design direction
+- **Platinum dark-first theme:** obsidian/graphite canvas (`#07080A`), elevated card surfaces (`#111216`), hairline borders, bevel highlights, soft hairline sheen (`--card-sheen` / `--card-sheen-strong`) and restrained deep shadows (`--shadow-card`).
+- **Apple accents:** Apple Blue (`#0A84FF` / `#007AFF`) reserved for links, focus rings, active states and segmented selections; iOS semantic green `#30D158`, amber `#FF9F0A`, red `#FF453A`; red/green remain economics-only tokens.
+- **Metallic platinum surfaces:** brushed-silver gradient CTA (`--metal-gradient`), metallic brand tile, brushed-silver chart ramp in `dashboard/palette.ts`, metallic gradient text for hero emphasis.
+- **Typography:** SF Pro system stack with tighter tracking for large headings and tabular numerals for KPIs.
+- **Light theme:** "Platinum Paper" — `#F5F5F7` canvas, white cards, silver metal buttons, same Apple Blue accent. Theme-color meta (`#07080A` / `#F5F5F7`) updated in `lib/theme.ts`, pre-paint script and `layout.tsx`.
+
+## What changed
+### Foundation (`globals.css`, `layout.tsx`, `auth.module.css`)
+- Appended a Platinum layer overriding legacy theme tokens for dark and light, plus global upgrades for inline token cards (`[class~="bg-[var(--bg-card)]"]`, `bg-[var(--bg-elevated)]`, `bg-[var(--bg-secondary)]`) so every screen gets metallic surfaces without page rewrites.
+- Added reusable Platinum primitives: `.platinum-card`, `.platinum-card-elevated`, `.platinum-glass`, `.platinum-segmented`, `.platinum-pills`, `.platinum-modal`, `.platinum-backdrop`, `.platinum-sidebar`, `.platinum-brand-mark`, `.platinum-nav-item`, `.platinum-header`, `.platinum-chip`, `.platinum-tma-header`, `.platinum-tabbar`, `.platinum-tab-active`, `.platinum-ios-btn-glass`, `.platinum-toast`, `.platinum-card-header`.
+- Metal buttons (`.btn-primary` / `.ios-btn-primary`) with bevel inset highlights and dark ink text; secondary/outline glass buttons; iOS segmented control/pills with metallic selected states.
+- `react-hot-toast` container gets `platinum-toaster` + `platinum-toast` glass style; on mobile (`≤767px`) it is anchored above the tab bar area (bottom), so toasts never cover the mobile header/login top bar.
+- Lightweight `platinum-card-header` flex rule keeps legacy `CardTitle + Link` rows ("Batafsil →", "Barchasi →") right-aligned on one line instead of wrapping the arrow under the label.
+
+### Shared components
+- `Card.tsx`: uses `platinum-card` / `platinum-card-elevated`; `CardHeader` now applies `platinum-card-header`.
+- `Tabs.tsx` / `SegmentedControl.tsx`: iOS-style segmented surfaces + metallic selected pill / platinum active segment.
+- `Modal.tsx`: `platinum-backdrop` + `platinum-modal`; footer transparent over modal glass.
+- `Badge`, `Input`, `Select`, `ListRow`, `DataTable` inherit the upgraded tokens and `.badge-*` / `.input` primitives.
+
+### Desktop shell
+- `Sidebar.tsx`: dark metallic sidebar surface, brushed-chrome brand tile, active nav item as frosted glass pill with silver left indicator and chevron, glass profile menu.
+- `Header.tsx`: frosted sticky header (`platinum-header`), glass role chip with live Apple Blue dot, rounded icon buttons, glass notifications panel and glass notification toast card.
+
+### Mobile — Telegram Web App × Platinum
+- `MobileShell.tsx`: Telegram chrome sync updated to `#07080A` / `#F5F5F7`; glass header (`platinum-tma-header`), rounded glass back/profile buttons, glass tab bar (`platinum-tabbar`, 52px + safe area) with Apple Blue active tab glow, restyled avatar/more sheet surfaces.
+- `MobileWelcomeStrip.tsx`: tighter greeting block with role/date eyebrow and glass refresh button.
+- `MobileQuickActions.tsx`: 4-column grid of compact rounded tiles with wrapping/centered labels — fixes the operator label overlap; accent icon glow on the primary action.
+- `MobileKpiTile.tsx`: compact Telegram-like density (padding 12px, smaller icon chip, 25px values, 10.5px hints, metallic border/sheen).
+- `MobileChartPreview.tsx`, `MobileRecentList.tsx`: metallic cards with glass icon tiles and titled lists.
+- `MobileChartPreview`/`MobileRecentList` action links stay top-right inside card headers; toast appears over content above the tab bar during login (verified).
+
+### Login screens (`/login`, `/user-login`)
+- New `src/app/auth.module.css`: obsidian split-screen with brushed-metal showcase panel (radial halo, fine grid, brushed-platinum 3D-tilted card with chip, contactless icon, sheen sweep, feature list) and a glass login panel.
+- Shared auth form styling: 48px rounded inputs with icon + focus ring, password reveal, validation errors in semantic red, metallic silver submit button with arrow, theme toggle, cross-link between staff and client login.
+- Both pages preserve: RHF + Zod validation, hydration submit guard (`method="post"`), remember-me `sessionStorage` transfer, Telegram `initData` → `/tg` redirect, ROP impersonation query handling, role redirect (`getRoleHomePath`), toast success/error handling.
+
+## Verification (local, 2026-12-26)
+- `npx tsc --noEmit --incremental false` — exit 0.
+- `npx next lint` — exit 0 (pre-existing warnings only, no errors).
+- `npx next build` — exit 0.
+- Role hardening (`role_hardening_test.py`): throttled pre-hydration Enter → `/ceo` without 405; all five roles reach home, survive reload, and are redirected back on cross-role paths; zero page errors, zero API errors, zero console errors; mobile overflow 0 for all roles.
+- Full route smoke (`local_smoke2.py`): all dashboard sub-pages across the five roles — 0 horizontal overflow, no error boundary, no 401/403/500 API errors, no page/console errors.
+- Auth regression: invalid credentials show error toast and stay on `/login`; remember-me unchecked stores tokens only in `sessionStorage`; theme toggle switches to `light` and renders the light Platinum dashboard; `/login ↔ /user-login` cross-links work.
+- Mobile login error toast: bottom-anchored, does not overlap header; dashboard login toast shown above tab bar.
+- `/platinum` showcase: toggle open/closed, keyboard Space toggle, reduced-motion static fan, mobile overflow 0, no errors.
+- Screenshots captured (1440×900 desktop and 390×844 mobile) for `/login` dark/light/errors, `/user-login`, all five role dashboards, selected sub-pages and `/platinum`; stored in `C:\Users\HP\AppData\Local\Temp\opencode\after-*.png` (before set: `mobile-*.png`, `prod-login.png`, `prod-platinum.png`).

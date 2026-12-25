@@ -154,27 +154,27 @@ const Sidebar = () => {
       <aside
         aria-label="Asosiy navigatsiya"
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[252px] select-none flex-col border-r border-[var(--border-primary)] bg-[var(--bg-sidebar)]',
+          'platinum-sidebar fixed inset-y-0 left-0 z-50 flex w-[252px] select-none flex-col',
           'transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] will-change-transform',
           isOpen ? 'translate-x-0' : '-translate-x-full',
           isCollapsed ? 'lg:-translate-x-full' : 'lg:translate-x-0',
         )}
       >
         {/* Brand */}
-        <div className="flex h-14 flex-shrink-0 items-center justify-between border-b border-[var(--border-primary)] px-3.5">
+        <div className="flex h-14 flex-shrink-0 items-center justify-between border-b border-[var(--border-secondary)] px-3.5">
           <Link
             href={`/${userRole}`}
             onClick={close}
             className="flex min-w-0 items-center gap-2.5"
           >
-            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary)] font-mono text-[15px] font-bold leading-none text-white shadow-[0_6px_16px_-8px_var(--accent-primary)]">
+            <span className="platinum-brand-mark flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px] text-[15px] font-bold leading-none tracking-[-0.02em]">
               I
             </span>
             <span className="flex items-baseline gap-1.5 truncate">
-              <span className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+              <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
                 IMKON
               </span>
-              <span className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-primary)]">
+              <span className="platinum-metal-text text-[9.5px] font-semibold uppercase tracking-[0.2em]">
                 CRM
               </span>
             </span>
@@ -203,7 +203,7 @@ const Sidebar = () => {
         >
           {groups.map((group) => (
             <div key={group.titleKey} className="mb-4 last:mb-1">
-              <p className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-dim)]">
+              <p className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-dim)]">
                 {t(group.titleKey)}
               </p>
               <ul className="space-y-0.5">
@@ -218,20 +218,17 @@ const Sidebar = () => {
                         onClick={close}
                         aria-current={active ? 'page' : undefined}
                         className={cn(
-                          'group relative flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium transition-colors duration-150',
+                          'platinum-nav-item group relative flex h-9 items-center gap-2.5 rounded-xl px-2.5 text-[13px] font-medium transition-colors duration-150',
                           active
-                            ? 'bg-[var(--accent-muted)] text-[var(--text-primary)]'
+                            ? 'text-[var(--text-primary)]'
                             : 'text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]',
                         )}
                       >
-                        {active && (
-                          <span className="absolute left-0 top-1/2 h-5 w-[2.5px] -translate-y-1/2 rounded-full bg-[var(--accent-primary)]" />
-                        )}
                         <Icon
                           className={cn(
                             'h-[17px] w-[17px] flex-shrink-0 transition-colors',
                             active
-                              ? 'text-[var(--accent-primary)]'
+                              ? 'text-[var(--text-primary)]'
                               : 'text-[var(--text-dim)] group-hover:text-[var(--text-secondary)]',
                           )}
                         />
@@ -242,7 +239,7 @@ const Sidebar = () => {
                           </span>
                         )}
                         {active && (
-                          <ChevronRight className="h-3 w-3 flex-shrink-0 text-[var(--accent-primary)]" />
+                          <ChevronRight className="h-3 w-3 flex-shrink-0 text-[var(--platinum-400)]" />
                         )}
                       </Link>
                     </li>
@@ -256,11 +253,11 @@ const Sidebar = () => {
         {/* User footer */}
         <div
           ref={footerRef}
-          className="relative flex-shrink-0 border-t border-[var(--border-primary)] p-2.5"
+          className="relative flex-shrink-0 border-t border-[var(--border-secondary)] p-2.5"
         >
           {showAvatarMenu && (
-            <div className="absolute bottom-[calc(100%+6px)] left-2.5 right-2.5 z-50 overflow-hidden rounded-lg border border-[var(--border-primary)] bg-[var(--bg-elevated)] shadow-[var(--shadow-lg)]">
-              <div className="border-b border-[var(--border-primary)] px-3 py-2.5">
+            <div className="platinum-glass absolute bottom-[calc(100%+6px)] left-2.5 right-2.5 z-50 overflow-hidden rounded-2xl">
+              <div className="border-b border-[var(--border-secondary)] px-3 py-2.5">
                 <p className="truncate text-[12px] font-semibold text-[var(--text-primary)]">
                   {user?.fullName}
                 </p>
@@ -293,7 +290,7 @@ const Sidebar = () => {
               onClick={() => setShowAvatarMenu(!showAvatarMenu)}
               aria-label="Profil menyusi"
               aria-expanded={showAvatarMenu}
-              className="relative h-8 w-8 flex-shrink-0 overflow-hidden rounded-lg border border-[var(--border-primary)] transition-colors hover:border-[var(--border-hover)]"
+              className="relative h-8 w-8 flex-shrink-0 overflow-hidden rounded-[10px] border border-[var(--border-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors hover:border-[var(--border-hover)]"
             >
               {getAvatarContent()}
             </button>

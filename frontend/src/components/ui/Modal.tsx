@@ -81,7 +81,7 @@ export function Modal({
       >
         {/* Backdrop */}
         <div
-          className="fixed inset-0 bg-black/45 backdrop-blur-sm animate-fade-in"
+          className="platinum-backdrop fixed inset-0 animate-fade-in"
           aria-hidden="true"
           onClick={closeOnOverlayClick ? onClose : undefined}
         />
@@ -89,10 +89,8 @@ export function Modal({
         {/* Panel */}
         <div
           className={cn(
-            'relative w-full max-w-none flex flex-col overflow-hidden',
-            'bg-[var(--bg-elevated)] border border-[var(--border-card)]',
+            'platinum-modal relative w-full max-w-none flex flex-col overflow-hidden',
             'rounded-t-3xl sm:rounded-3xl',
-            'shadow-[var(--shadow-xl)]',
             'max-h-[92dvh] sm:max-h-[85vh]',
             'animate-slide-up sm:animate-scale-in',
             sizeClasses[size],
@@ -147,7 +145,7 @@ export function Modal({
           </div>
 
           {footer && (
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3 px-5 py-3.5 sm:px-6 sm:py-4 border-t border-[var(--border-secondary)] bg-[var(--bg-card)] flex-shrink-0 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:pb-4">
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3 px-5 py-3.5 sm:px-6 sm:py-4 border-t border-[var(--border-secondary)] bg-transparent flex-shrink-0 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:pb-4">
               {footer}
             </div>
           )}

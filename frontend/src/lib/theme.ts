@@ -1,8 +1,8 @@
 export type AppTheme = 'light' | 'dark';
 
 export const THEME_COLORS: Record<AppTheme, string> = {
-  light: '#eef3f8',
-  dark: '#060a0f',
+  light: '#F5F5F7',
+  dark: '#07080A',
 };
 
 /**

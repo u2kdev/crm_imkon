@@ -41,8 +41,7 @@ export function SegmentedControl({
     <div
       className={cn(
         'inline-flex',
-        'bg-[var(--bg-surface)]',
-        'border border-[var(--border-primary)]',
+        'platinum-segmented',
         containerClasses[size],
         className,
       )}
@@ -64,7 +63,7 @@ export function SegmentedControl({
             'disabled:opacity-40 disabled:cursor-not-allowed',
             sizeClasses[size],
             value === option.value
-              ? 'bg-[var(--bg-card)] text-[var(--accent-primary)] shadow-sm'
+              ? 'platinum-seg-active'
               : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]',
           )}
         >

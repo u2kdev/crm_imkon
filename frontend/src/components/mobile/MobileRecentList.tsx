@@ -50,25 +50,25 @@ export function MobileRecentList({
   return (
     <div className={cn('space-y-2', className)}>
       <div className="flex items-center justify-between">
-        <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--ios-text-primary)] flex items-center gap-2">
+        <h3 className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.015em] text-[var(--ios-text-primary)]">
           {Icon && <Icon className="h-[17px] w-[17px] text-[var(--ios-accent-primary)]" strokeWidth={1.9} />}
           {title}
         </h3>
         {action && (
           <Link
             href={action.href}
-            className="text-[13px] font-medium text-[var(--ios-accent-primary)] hover:underline"
+            className="text-[12.5px] font-semibold text-[var(--ios-accent-primary)] hover:underline"
           >
             {action.label}
           </Link>
         )}
       </div>
       {displayItems.length === 0 ? (
-        <div className="rounded-xl border border-[var(--ios-border-card)] bg-[var(--ios-bg-surface)] p-4 text-center">
+        <div className="rounded-2xl border border-dashed border-[var(--ios-border-card)] bg-[var(--ios-bg-surface)] p-4 text-center">
           <p className="text-[13px] text-[var(--ios-text-muted)]">Ma&apos;lumot yo&apos;q</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[var(--ios-border-card)] bg-[var(--ios-bg-card)] divide-y divide-[var(--ios-border-card)]">
+        <div className="platinum-tile overflow-hidden rounded-2xl border border-[var(--ios-border-card)] bg-[var(--ios-bg-card)] divide-y divide-[var(--ios-border-card)]">
           {displayItems.map((item, idx) => {
             const tone = item.tone || 'neutral';
             return (

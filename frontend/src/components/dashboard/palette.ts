@@ -1,42 +1,42 @@
 /**
  * Single unified palette for the whole dashboard surface.
- * Apple-style azure accent + cool steel neutrals.
+ * Platinum: Apple Blue accent + brushed-silver neutrals.
  * Red/green exist ONLY in economics.
  */
-export const ACCENT = '#4DB6FF';
+export const ACCENT = '#0A84FF';
 export const ACCENT_STRONG = '#007AFF';
-export const STEEL = '#93A3B5';
-export const MUTED = '#6D7D8E';
+export const STEEL = '#C7C9CF';
+export const MUTED = '#8E9098';
 
 /** Economics-only semantic colors. */
-export const ECON_POSITIVE = '#3DD66E';
-export const ECON_NEGATIVE = '#FF5A4F';
-export const ECON_NEUTRAL = '#93A3B5';
+export const ECON_POSITIVE = '#30D158';
+export const ECON_NEGATIVE = '#FF453A';
+export const ECON_NEUTRAL = '#B4B6BD';
 
-/** Single-hue azure -> steel ramp used for any categorical chart / status list. */
+/** Platinum ramp: Apple Blue -> brushed silver, used for any categorical chart / status list. */
 export const CHART_RAMP: string[] = [
-  '#4DB6FF',
-  '#007AFF',
-  '#93A3B5',
-  '#6DC6FF',
+  '#0A84FF',
+  '#D5D7DC',
+  '#3F9BFF',
+  '#A6A8B0',
+  '#64D2FF',
+  '#E4E5E9',
+  '#0071E3',
+  '#83858D',
+  '#8ADBFF',
+  '#C9CBD1',
   '#5E8FBF',
-  '#B8C7D9',
-  '#2E7DC4',
-  '#6D7D8E',
-  '#A7D8FF',
-  '#3A5670',
-  '#7CA9D6',
-  '#C2D5E6',
+  '#5F6168',
 ];
 
 /** Neutral-only ramp for non-categorical distribution bars. */
 export const MONO_RAMP: string[] = [
-  '#4DB6FF',
-  '#93A3B5',
-  '#007AFF',
-  '#B8C7D9',
-  '#5E8FBF',
-  '#6D7D8E',
+  '#0A84FF',
+  '#C7C9CF',
+  '#3F9BFF',
+  '#A6A8B0',
+  '#64D2FF',
+  '#83858D',
 ];
 
 export function rampColor(index: number): string {

@@ -28,11 +28,9 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
         ref={ref}
         className={cn(
           'rounded-2xl transition-all duration-[var(--transition-fast)]',
-          elevated
-            ? 'bg-[var(--bg-elevated)] border border-[var(--border-primary)] shadow-[var(--shadow-lg)]'
-            : 'bg-[var(--bg-card)]',
+          elevated ? 'platinum-card-elevated' : 'platinum-card',
           bordered && !elevated && 'border border-[var(--border-card)]',
-          hoverable && 'hover:bg-[var(--bg-card-hover)] hover:border-[var(--border-hover)] hover:shadow-[var(--shadow-md)] cursor-pointer',
+          hoverable && 'hover:border-[var(--border-hover)] hover:shadow-[var(--shadow-md)] cursor-pointer',
           onClick && 'cursor-pointer',
           paddingStyles[padding],
           className,
@@ -58,8 +56,8 @@ export interface CardHeaderProps {
 
 export function CardHeader({ children, className, action }: CardHeaderProps) {
   return (
-    <div className={cn('flex items-center justify-between mb-4', className)}>
-      <div>{children}</div>
+    <div className={cn('platinum-card-header flex items-center justify-between mb-4', className)}>
+      <div className="min-w-0 flex-1">{children}</div>
       {action && <div className="flex-shrink-0 ml-4">{action}</div>}
     </div>
   );

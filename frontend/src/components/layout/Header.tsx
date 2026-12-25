@@ -244,22 +244,19 @@ const Header = () => {
 
   return (
     <header
-      className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border-primary)] bg-[var(--bg-header)] px-3 backdrop-blur-xl sm:px-4 lg:px-5"
-      style={{
-        WebkitBackdropFilter: 'blur(18px)',
-      }}
+      className="platinum-header sticky top-0 z-30 flex h-14 items-center justify-between px-3 sm:px-4 lg:px-5"
     >
       <div className="flex items-center gap-2">
         <button
           onClick={openSidebar}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] lg:hidden"
+          className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] lg:hidden"
           aria-label="Menyu ochish"
         >
           <Menu className="h-[18px] w-[18px]" />
         </button>
         <button
           onClick={toggleCollapse}
-          className="hidden h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] lg:flex"
+          className="hidden h-9 w-9 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] lg:flex"
           aria-label={isCollapsed ? 'Menyuni ochish' : "Menyuni yig'ish"}
           title={isCollapsed ? 'Menyuni ochish' : "Menyuni yig'ish"}
         >
@@ -270,8 +267,8 @@ const Header = () => {
           )}
         </button>
         <div className="ml-1 hidden items-center sm:flex">
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-muted)] px-2 py-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--accent-primary)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" />
+          <span className="platinum-chip inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.1em]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)] shadow-[0_0_8px_rgba(10,132,255,0.7)]" />
             {user?.role === 'ceo'
               ? 'CEO'
               : user?.role === 'user'
@@ -284,7 +281,7 @@ const Header = () => {
       <div className="flex items-center gap-1">
         <button
           onClick={handleToggleTheme}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+          className="flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
           title={theme === 'dark' ? 'Yorug rejim' : "Qorong'i rejim"}
           aria-label={
             theme === 'dark'
@@ -304,7 +301,7 @@ const Header = () => {
               setShowNotifications(!showNotifications);
               if (!showNotifications) fetchNotifications();
             }}
-            className="relative flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+            className="relative flex h-9 w-9 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             aria-label={`Bildirishnomalar${unreadCount > 0 ? ` (${unreadCount} yangi)` : ''}`}
           >
             <Bell className="h-[17px] w-[17px]" />
@@ -316,7 +313,7 @@ const Header = () => {
           </button>
           {showNotifications && (
             <div
-              className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[3.75rem] sm:top-auto sm:mt-2 sm:w-80 rounded-xl overflow-hidden z-50 animate-scale-in glass"
+              className="platinum-glass fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-[3.75rem] sm:top-auto sm:mt-2 sm:w-80 rounded-2xl overflow-hidden z-50 animate-scale-in"
             >
               <div
                 className="p-3.5 flex items-center justify-between"
@@ -468,15 +465,7 @@ const Header = () => {
           className="fixed top-16 right-3 sm:right-6 z-[100] animate-slide-in-right max-w-[calc(100vw-1.5rem)] sm:max-w-sm"
           onClick={() => setToast(null)}
         >
-          <div
-            className="flex items-start gap-3 p-3.5 rounded-xl cursor-pointer"
-            style={{
-              background: 'var(--bg-card)',
-              borderColor: 'var(--border-primary)',
-              boxShadow: 'var(--shadow-xl)',
-              border: '1px solid var(--border-primary)',
-            }}
-          >
+          <div className="platinum-glass flex items-start gap-3 p-3.5 rounded-2xl cursor-pointer">
             <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)]/10 flex items-center justify-center flex-shrink-0">
               <Bell className="h-4 w-4 text-[var(--accent-primary)]" />
             </div>

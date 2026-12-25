@@ -2,7 +2,6 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,8 +20,10 @@ import {
   FileCheck,
   FolderOpen,
   MessageSquare,
+  Wifi,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import s from '../auth.module.css';
 
 const loginSchema = z.object({
   login: z.string().min(1, 'Login kiritilishi shart'),
@@ -96,276 +97,207 @@ function UserPanelLoginContent() {
   };
 
   return (
-    <div
-      className="h-screen flex overflow-hidden"
-      style={{ background: 'var(--bg-primary)' }}
-    >
-      <div className="hidden lg:flex lg:w-1/2 xl:w-[55%] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-[var(--success)] via-[var(--success)] to-[var(--accent-primary)]">
-          <div className="absolute inset-0">
-            <div className="absolute top-16 left-16 w-64 h-64 bg-[var(--success-soft)] rounded-full blur-3xl animate-pulse" />
-            <div className="absolute bottom-20 right-12 w-72 h-72 bg-[var(--success-soft)] rounded-full blur-3xl" />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 bg-[var(--accent-muted)] rounded-full blur-3xl" />
-          </div>
-          <div
-            className="absolute inset-0 opacity-[0.04]"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M0 0h1v40H0V0zm39 0h1v40h-1V0zM0 0h40v1H0V0zm0 39h40v1H0v-1z'/%3E%3C/g%3E%3C/svg%3E")`,
-            }}
-          />
-        </div>
-
-        <div className="relative z-10 flex flex-col justify-between p-8 xl:p-10 text-white w-full">
-          <div className="flex items-center">
-            <div className="bg-white/10 backdrop-blur-md rounded-xl px-4 py-2.5 border border-white/10">
-              <Image
-                src="/logo.svg"
-                alt="IMKON Logo"
-                width={120}
-                height={38}
-                style={{ width: 'auto', height: 'auto' }}
-                className="h-8 brightness-0 invert"
-                priority
-              />
-            </div>
+    <div className={s.root}>
+      {/* ---------- Platinum showcase (desktop) ---------- */}
+      <aside className={s.scene} aria-hidden="true">
+        <div className={s.sceneHalo} />
+        <div className={s.sceneGrid} />
+        <div className={s.sceneContent}>
+          <div className={s.brand}>
+            <span className={s.brandMark}>I</span>
+            <span className={s.brandName}>IMKON</span>
+            <span className={s.brandTier}>Client Panel</span>
           </div>
 
-          <div className="max-w-lg">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-white/10 backdrop-blur-sm rounded-full border border-white/10 mb-4">
-              <div className="w-1.5 h-1.5 bg-[var(--success-soft)] rounded-full animate-pulse" />
-              <span className="text-[11px] font-medium text-white/80 tracking-wide">
-                Foydalanuvchi paneli
-              </span>
-            </div>
-
-            <h1 className="text-3xl xl:text-4xl font-bold leading-[1.15] mb-4 tracking-tight">
+          <div className={s.sceneMain}>
+            <span className={s.statusChip}>
+              <span className={s.statusDot} />
+              Foydalanuvchi paneli
+            </span>
+            <h1 className={s.headline}>
               Shaxsiy kabinetingiz
-              <span className="block bg-[var(--success)] bg-clip-text text-transparent">
-                bir necha qadam narida
-              </span>
+              <span className={s.headlineMetal}>bir necha qadam narida</span>
             </h1>
-            <p className="text-sm text-white/60 leading-relaxed mb-6 max-w-md">
+            <p className={s.lead}>
               Hujjatlaringizni yuklang, jarayonni kuzating va barcha
               ma&apos;lumotlaringizni bir joydan boshqaring.
             </p>
 
-            <div className="grid grid-cols-3 gap-2.5">
-              {[
-                {
-                  icon: FolderOpen,
-                  label: 'Hujjatlar',
-                  desc: 'Yuklab boshqaring',
-                },
-                {
-                  icon: FileCheck,
-                  label: 'Jarayon',
-                  desc: 'Holatni kuzating',
-                },
-                {
-                  icon: MessageSquare,
-                  label: 'Xabarlar',
-                  desc: "Bog'lanish oson",
-                },
-              ].map(({ icon: Icon, label, desc }) => (
-                <div
-                  key={label}
-                  className="bg-white/[0.07] backdrop-blur-sm rounded-xl p-3 border border-white/[0.08] hover:bg-white/[0.1] transition-colors"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center mb-2">
-                    <Icon className="h-4 w-4 text-[var(--econ-positive)]" />
-                  </div>
-                  <p className="font-semibold text-xs leading-tight">{label}</p>
-                  <p className="text-[10px] text-white/50 mt-0.5">{desc}</p>
+            <div className={s.showcase}>
+              <div className={s.card}>
+                <span className={s.sheen} />
+                <div className={s.cardTop}>
+                  <span className={s.cardBrand}>IMKON</span>
+                  <span className={s.cardTier}>Client</span>
                 </div>
-              ))}
+                <div className={s.cardMid}>
+                  <span className={s.chip} />
+                  <Wifi className={s.contactless} strokeWidth={1.8} />
+                </div>
+                <div className={s.cardBottom}>
+                  <span className={s.cardNumber}>•••• •••• •••• 2026</span>
+                  <span className={s.cardHolder}>Shaxsiy kabinet</span>
+                </div>
+              </div>
+
+              <ul className={s.features}>
+                <li>
+                  <FolderOpen />
+                  <div>
+                    <strong>Hujjatlar</strong>
+                    <span>Yuklab boshqaring</span>
+                  </div>
+                </li>
+                <li>
+                  <FileCheck />
+                  <div>
+                    <strong>Jarayon</strong>
+                    <span>Holatni kuzating</span>
+                  </div>
+                </li>
+                <li>
+                  <MessageSquare />
+                  <div>
+                    <strong>Xabarlar</strong>
+                    <span>Bog&apos;lanish oson</span>
+                  </div>
+                </li>
+              </ul>
             </div>
           </div>
 
-          <p className="text-white/30 text-xs">
+          <p className={s.footnote}>
             &copy; {new Date().getFullYear()} IMKON. Barcha huquqlar
             himoyalangan.
           </p>
         </div>
-      </div>
-      <div className="w-full lg:w-1/2 xl:w-[45%] flex flex-col">
-        <div className="flex justify-between items-center p-4">
-          <Link
-            href="/login"
-            className="text-xs text-[var(--accent-primary)] hover:text-[var(--accent-primary)] font-medium transition-colors"
-          >
-            Xodim sifatida kirish &rarr;
+      </aside>
+
+      {/* ---------- Sign-in pane ---------- */}
+      <main className={s.pane}>
+        <div className={s.paneTop}>
+          <Link href="/login" className={s.switchLink}>
+            <ArrowRight className="rotate-180" />
+            Xodim sifatida kirish
           </Link>
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-lg transition"
-            style={{ color: 'var(--text-dim)' }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = 'var(--text-secondary)';
-              e.currentTarget.style.background = 'var(--bg-hover)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = 'var(--text-dim)';
-              e.currentTarget.style.background = 'transparent';
-            }}
+            aria-label={theme === 'light' ? "Qorong'i rejim" : "Yorug' rejim"}
+            className={s.themeToggle}
           >
-            {theme === 'light' ? (
-              <Moon className="h-[18px] w-[18px]" />
-            ) : (
-              <Sun className="h-[18px] w-[18px]" />
-            )}
+            {theme === 'light' ? <Moon /> : <Sun />}
           </button>
         </div>
 
-        <div className="flex-1 flex items-center justify-center px-6 sm:px-10 lg:px-14 xl:px-16">
-          <div className="w-full max-w-[380px]">
-            <div className="lg:hidden text-center mb-8">
-              <div className="inline-flex items-center justify-center bg-[var(--success)] rounded-xl px-4 py-2.5 mb-2 shadow-lg ">
-                <Image
-                  src="/logo.svg"
-                  alt="IMKON Logo"
-                  width={90}
-                  height={28}
-                  style={{ width: 'auto', height: 'auto' }}
-                  className="h-7 brightness-0 invert"
-                  priority
-                />
-              </div>
+        <div className={s.paneCenter}>
+          <div className={s.panel}>
+            <div className={s.mobileBrand}>
+              <span className={s.brandMark}>I</span>
+              <span className={s.brandName}>IMKON</span>
+              <span className={s.brandTier}>Client Panel</span>
             </div>
-            <div className="mb-6">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-[var(--success-soft)] rounded-full mb-3">
-                <User className="h-3.5 w-3.5 text-[var(--econ-positive)]" />
-                <span className="text-[11px] font-medium text-[var(--econ-positive)]">
-                  Foydalanuvchi paneli
-                </span>
-              </div>
-              <h2
-                className="text-xl sm:text-2xl font-bold tracking-tight"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                Xush kelibsiz
-              </h2>
-              <p
-                className="mt-1 text-sm"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                Login va parolni kiriting
-              </p>
+
+            <div className={s.formHead}>
+              <span className={`${s.eyebrow} ${s.eyebrowClient}`}>
+                Foydalanuvchi paneli
+              </span>
+              <h2 className={s.title}>Xush kelibsiz</h2>
+              <p className={s.subtitle}>Login va parolni kiriting</p>
             </div>
-            <form
-              method="post"
-              onSubmit={handleSubmit(onSubmit)}
-              className="space-y-4"
-            >
-              <div>
-                <label
-                  className="block text-xs font-medium mb-1.5"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
+
+            <form method="post" onSubmit={handleSubmit(onSubmit)} className={s.form}>
+              <div className={s.field}>
+                <label htmlFor="user-login-identifier" className={s.label}>
                   Login
                 </label>
-                <div className="relative">
-                  <div
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2"
-                    style={{ color: 'var(--text-dim)' }}
-                  >
-                    <User className="h-4 w-4" />
-                  </div>
+                <div className={s.control}>
+                  <User className={s.controlIcon} strokeWidth={1.8} />
                   <input
                     type="text"
+                    id="user-login-identifier"
+                    autoComplete="username"
                     placeholder="Loginni kiriting"
-                    className={`w-full pl-10 pr-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--success)]/40 focus:border-[var(--border-active)] transition bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
-                      errors.login
-                        ? 'border-[var(--error)]/40 focus:ring-[var(--error)]/40'
-                        : 'border-[var(--border-primary)]'
-                    }`}
+                    className={`${s.input} ${errors.login ? s.inputError : ''}`}
+                    aria-invalid={errors.login ? 'true' : 'false'}
                     {...register('login')}
                   />
                 </div>
                 {errors.login && (
-                  <p className="mt-1 text-[11px] text-[var(--econ-negative)]">
+                  <p className={s.error} role="alert">
                     {errors.login.message}
                   </p>
                 )}
               </div>
-              <div>
-                <label
-                  className="block text-xs font-medium mb-1.5"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
+
+              <div className={s.field}>
+                <label htmlFor="user-login-password" className={s.label}>
                   Parol
                 </label>
-                <div className="relative">
-                  <div
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2"
-                    style={{ color: 'var(--text-dim)' }}
-                  >
-                    <Lock className="h-4 w-4" />
-                  </div>
+                <div className={s.control}>
+                  <Lock className={s.controlIcon} strokeWidth={1.8} />
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    id="user-login-password"
+                    autoComplete="current-password"
                     placeholder="••••••••"
-                    className={`w-full pl-10 pr-11 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--success)]/40 focus:border-[var(--border-active)] transition bg-[var(--bg-input)] text-[var(--text-primary)] placeholder-[var(--text-dim)] border ${
-                      errors.password
-                        ? 'border-[var(--error)]/40 focus:ring-[var(--error)]/40'
-                        : 'border-[var(--border-primary)]'
-                    }`}
+                    className={`${s.input} ${s.inputPass} ${errors.password ? s.inputError : ''}`}
+                    aria-invalid={errors.password ? 'true' : 'false'}
                     {...register('password')}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded transition-colors"
-                    style={{ color: 'var(--text-dim)' }}
+                    aria-label={showPassword ? 'Parolni yashirish' : "Parolni ko'rsatish"}
+                    className={s.reveal}
                   >
                     {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
+                      <EyeOff strokeWidth={1.8} />
                     ) : (
-                      <Eye className="h-4 w-4" />
+                      <Eye strokeWidth={1.8} />
                     )}
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="mt-1 text-[11px] text-[var(--econ-negative)]">
+                  <p className={s.error} role="alert">
                     {errors.password.message}
                   </p>
                 )}
               </div>
-              <div className="pt-1">
-                <Button
-                  type={hydrated ? 'submit' : 'button'}
-                  disabled={!hydrated}
-                  className="w-full py-2.5 bg-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] text-white font-semibold rounded-lg shadow-lg  hover: transition duration-200 text-sm"
-                  isLoading={isLoading}
-                >
-                  {isLoading ? 'Kuting...' : 'Kirish'}
-                  {!isLoading && <ArrowRight className="w-4 h-4 ml-2" />}
-                </Button>
-              </div>
+
+              <Button
+                type={hydrated ? 'submit' : 'button'}
+                disabled={!hydrated}
+                className={s.submit}
+                isLoading={isLoading}
+                rightIcon={!isLoading ? <ArrowRight className="h-4 w-4" /> : undefined}
+              >
+                {isLoading ? 'Kuting...' : 'Kirish'}
+              </Button>
             </form>
 
-            <p
-              className="text-center text-[11px] mt-6"
-              style={{ color: 'var(--text-dim)' }}
-            >
+            <p className={s.hint}>
               Login va parol sizga admin tomonidan berilgan
-            </p>
-            <p
-              className="lg:hidden text-center text-[11px] mt-8"
-              style={{ color: 'var(--text-dim)' }}
-            >
-              &copy; {new Date().getFullYear()} IMKON. Barcha huquqlar
-              himoyalangan.
             </p>
           </div>
         </div>
-      </div>
+
+        <p className={s.paneFootnote}>
+          &copy; {new Date().getFullYear()} IMKON. Barcha huquqlar himoyalangan.
+        </p>
+      </main>
     </div>
   );
 }
 
 export default function UserPanelLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--accent-primary)]/40" /></div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-[var(--accent-primary)]/40" />
+        </div>
+      }
+    >
       <UserPanelLoginContent />
     </Suspense>
   );

@@ -30,13 +30,13 @@ export function MobileWelcomeStrip({
   }, [onRefresh]);
 
   return (
-    <section className={cn('flex items-center justify-between gap-2', className)}>
+    <section className={cn('flex items-center justify-between gap-3 pt-1', className)}>
       <div className="min-w-0">
-        <p className="text-[12px] font-medium text-[var(--ios-text-muted)] flex items-center gap-1.5">
-          {Icon && <Icon className="h-3.5 w-3.5" strokeWidth={1.9} />}
-          <span>{roleLabel} · {todayFormatted}</span>
+        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--ios-text-muted)]">
+          {Icon && <Icon className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={1.9} />}
+          <span className="truncate">{roleLabel} · {todayFormatted}</span>
         </p>
-        <h1 className="mt-1 text-[22px] font-bold leading-tight tracking-[-0.025em] text-[var(--ios-text-primary)] truncate">
+        <h1 className="mt-1.5 truncate text-[24px] font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--ios-text-primary)]">
           {greeting}{userName ? `, ${userName}` : ''}
         </h1>
       </div>
@@ -45,7 +45,7 @@ export function MobileWelcomeStrip({
           type="button"
           onClick={handleRefresh}
           disabled={refreshing}
-          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[var(--ios-bg-surface)] text-[var(--ios-text-secondary)] transition-colors hover:text-[var(--ios-text-primary)] active:bg-[var(--ios-bg-hover)] disabled:opacity-50"
+          className="platinum-ios-btn-glass flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50"
           aria-label="Yangilash"
         >
           <RefreshCw className={cn('h-[17px] w-[17px]', refreshing && 'animate-spin')} strokeWidth={1.9} />

@@ -22,7 +22,7 @@ const TONE_STYLES: Record<string, { bg: string; color: string }> = {
   },
   neutral: {
     bg: 'var(--ios-bg-surface)',
-    color: 'var(--ios-text-secondary)',
+    color: 'var(--text-secondary)',
   },
   positive: {
     bg: 'var(--success-soft)',
@@ -41,26 +41,26 @@ export const MobileKpiTile = forwardRef<HTMLAnchorElement, MobileKpiTileProps>(
     const inner = (
       <>
         <div className="flex w-full items-start justify-between gap-1.5">
-          <p className="min-w-0 flex-1 break-words text-[13px] font-medium leading-[1.25] text-[var(--ios-text-secondary)]">
+          <p className="min-w-0 flex-1 break-words text-[11.5px] font-medium leading-[1.25] text-[var(--ios-text-secondary)]">
             {label}
           </p>
           <span
-            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-[9px]"
+            className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-[8px] border border-[var(--ios-border-card)]"
             style={{ background: style.bg, color: style.color }}
           >
-            <Icon className="h-4 w-4" strokeWidth={1.8} />
+            <Icon className="h-3.5 w-3.5" strokeWidth={1.9} />
           </span>
         </div>
 
-        <div className="mt-0.5 flex items-end gap-2 w-full min-w-0">
+        <div className="flex items-end gap-2 w-full min-w-0">
           <p
             className={cn(
-              'max-w-full font-semibold leading-none tracking-[-0.025em] tabular-nums text-[var(--ios-text-primary)]',
+              'max-w-full font-semibold leading-none tracking-[-0.03em] tabular-nums text-[var(--ios-text-primary)]',
               typeof value === 'string' && value.length > 8
                 ? 'text-[15px] leading-tight break-words'
                 : typeof value === 'string' && value.length > 5
-                  ? 'text-[18px] leading-tight'
-                  : 'text-[26px]'
+                  ? 'text-[19px] leading-tight'
+                  : 'text-[25px]'
             )}
           >
             {value}
@@ -68,7 +68,7 @@ export const MobileKpiTile = forwardRef<HTMLAnchorElement, MobileKpiTileProps>(
         </div>
 
         {typeof progress === 'number' && (
-          <div className="mt-2 h-1 w-full overflow-hidden rounded-full" style={{ background: 'var(--ios-bg-surface)' }}>
+          <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full" style={{ background: 'var(--ios-bg-surface)' }}>
             <div
               className="h-full rounded-full transition-[width] duration-500"
               style={{ width: `${Math.max(0, Math.min(100, progress))}%`, background: style.color }}
@@ -76,13 +76,13 @@ export const MobileKpiTile = forwardRef<HTMLAnchorElement, MobileKpiTileProps>(
           </div>
         )}
         {hint && (
-          <p className="mt-0.5 w-full truncate text-[11px] text-[var(--ios-text-muted)]">{hint}</p>
+          <p className="w-full truncate text-[10.5px] leading-[1.25] text-[var(--ios-text-muted)]">{hint}</p>
         )}
       </>
     );
 
     const sharedClass = cn(
-      'group flex flex-col items-start gap-2 overflow-hidden rounded-2xl border p-3.5 transition-colors',
+      'platinum-tile group flex flex-col items-start gap-1.5 overflow-hidden rounded-2xl border p-3 transition-all active:scale-[0.985]',
       'border-[var(--ios-border-card)] hover:border-[var(--ios-border-hover)]',
       'bg-[var(--ios-bg-card)]'
     );
