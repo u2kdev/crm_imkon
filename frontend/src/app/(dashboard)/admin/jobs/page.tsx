@@ -851,7 +851,7 @@ export default function AdminJobsPage() {
               Bekor
             </Button>
             <Button
-              className="flex-1 bg-[var(--warning-soft)] hover:bg-[var(--warning-soft)] text-white"
+              className="flex-1 bg-[var(--warning)] hover:bg-[var(--warning-dark)] text-white"
               onClick={handleSubmit}
               disabled={isSubmitting}
             >

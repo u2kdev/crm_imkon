@@ -99,7 +99,7 @@ export default function OperatorCallbacksPage() {
           onClick={() => setFilter('today')}
           className={`px-4 py-2 rounded-xl font-medium transition ${
             filter === 'today'
-              ? 'bg-brand text-white'
+              ? 'bg-[var(--accent-primary)] text-white'
               : 'bg-[var(--bg-surface)] text-text-muted hover:bg-[var(--bg-surface)]'
           }`}
         >
@@ -109,7 +109,7 @@ export default function OperatorCallbacksPage() {
           onClick={() => setFilter('upcoming')}
           className={`px-4 py-2 rounded-xl font-medium transition ${
             filter === 'upcoming'
-              ? 'bg-brand text-white'
+              ? 'bg-[var(--accent-primary)] text-white'
               : 'bg-[var(--bg-surface)] text-text-muted hover:bg-[var(--bg-surface)]'
           }`}
         >

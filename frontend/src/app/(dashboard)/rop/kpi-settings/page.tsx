@@ -472,7 +472,7 @@ export default function KPISettingsPage() {
                         >
                           {idx + 1}
                         </div>
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center ring-2 ring-[var(--accent-primary)]/40">
+                        <div className="w-8 h-8 rounded-full bg-[var(--accent-primary)] flex items-center justify-center ring-2 ring-[var(--accent-primary)]/40">
                           <Headphones className="h-3.5 w-3.5 text-white" />
                         </div>
                       </div>

@@ -423,7 +423,7 @@ export default function OperatorLeadDetailPage() {
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
             <div className="flex items-start gap-5">
               <div className="relative">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)] via-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center text-white text-2xl font-bold shadow-xl ">
+                <div className="w-20 h-20 rounded-2xl bg-[var(--accent-primary)] flex items-center justify-center text-white text-2xl font-bold shadow-xl ">
                   {fullName.charAt(0).toUpperCase()}
                 </div>
               </div>
@@ -953,7 +953,7 @@ export default function OperatorLeadDetailPage() {
             </div>
 
             {/* Quick Actions */}
-            <div className="border-t border-[var(--border-primary)] bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] p-6 mt-auto">
+            <div className="border-t border-[var(--border-primary)] bg-[var(--accent-primary)] p-6 mt-auto">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center">
                   <Sparkles className="h-5 w-5 text-white" />
@@ -1067,7 +1067,7 @@ export default function OperatorLeadDetailPage() {
                   <button
                     type="button"
                     onClick={clearCheckImage}
-                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-[var(--error-soft)] text-white hover:bg-[var(--error-soft)] transition-colors shadow-lg"
+                    className="absolute top-2 right-2 p-1.5 rounded-lg bg-[var(--error)] text-white hover:bg-[var(--error-dark)] transition-colors shadow-lg"
                   >
                     <X className="w-4 h-4" />
                   </button>

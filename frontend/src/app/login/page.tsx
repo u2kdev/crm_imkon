@@ -47,12 +47,17 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
+  const [hydrated, setHydrated] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const { login } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
   const router = useRouter();
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   useEffect(() => {
     applyThemeToDocument(theme);
@@ -93,7 +98,7 @@ export default function LoginPage() {
       }
       toast.success('Muvaffaqiyatli kirdingiz!');
       const { user } = useAuthStore.getState();
-      router.push(getRoleHomePath(user?.role, '/admin'));
+      router.replace(getRoleHomePath(user?.role, '/login'));
     } catch (error: unknown) {
       const errorMessage =
         error instanceof Error ? error.message : "Login yoki parol noto'g'ri";
@@ -109,7 +114,7 @@ export default function LoginPage() {
       style={{ background: 'var(--bg-primary)' }}
     >
       <div className="hidden lg:flex lg:w-1/2 xl:w-[55%] relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent-primary)] via-[var(--accent-primary)] to-[var(--accent-primary)]">
+        <div className="absolute inset-0 bg-[var(--accent-primary)]">
           <div className="absolute inset-0">
             <div className="absolute top-16 left-16 w-64 h-64 bg-[var(--accent-muted)] rounded-full blur-3xl animate-pulse" />
             <div className="absolute bottom-20 right-12 w-72 h-72 bg-[var(--accent-muted)] rounded-full blur-3xl" />
@@ -146,7 +151,7 @@ export default function LoginPage() {
 
             <h1 className="text-3xl xl:text-4xl font-bold leading-[1.15] mb-4 tracking-tight">
               Ishonchli va samarali
-              <span className="block bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] bg-clip-text text-transparent">
+              <span className="block bg-[var(--accent-primary)] bg-clip-text text-transparent">
                 boshqaruv platformasi
               </span>
             </h1>
@@ -213,7 +218,7 @@ export default function LoginPage() {
         <div className="flex-1 flex items-center justify-center px-6 sm:px-10 lg:px-14 xl:px-16">
           <div className="w-full max-w-[380px]">
             <div className="lg:hidden text-center mb-8">
-              <div className="inline-flex items-center justify-center bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] rounded-xl px-4 py-2.5 mb-2 shadow-lg ">
+              <div className="inline-flex items-center justify-center bg-[var(--accent-primary)] rounded-xl px-4 py-2.5 mb-2 shadow-lg ">
                 <Image
                   src="/logo.svg"
                   alt="IMKON Logo"
@@ -239,7 +244,11 @@ export default function LoginPage() {
                 Davom etish uchun hisobingizga kiring
               </p>
             </div>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <form
+              method="post"
+              onSubmit={handleSubmit(onSubmit)}
+              className="space-y-4"
+            >
               <div>
                 <label
                   htmlFor="login-identifier"
@@ -344,8 +353,9 @@ export default function LoginPage() {
               </div>
               <div className="pt-1">
                 <Button
-                  type="submit"
-                  className="w-full py-2.5 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white font-semibold rounded-lg shadow-lg  hover: transition duration-200 text-sm"
+                  type={hydrated ? 'submit' : 'button'}
+                  disabled={!hydrated}
+                  className="w-full py-2.5 bg-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white font-semibold rounded-lg shadow-lg  hover: transition duration-200 text-sm"
                   isLoading={isLoading}
                 >
                   {isLoading ? 'Kuting...' : 'Kirish'}

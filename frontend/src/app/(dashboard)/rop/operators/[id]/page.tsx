@@ -261,7 +261,7 @@ function CalendarPopup({
                 onClick={() => pick(d)}
                 className={`w-8 h-8 rounded-lg text-sm font-medium transition ${
                   isSelected(d)
-                    ? 'bg-brand text-white shadow-sm'
+                    ? 'bg-[var(--accent-primary)] text-white shadow-sm'
                     : isToday(d)
                       ? 'bg-brand/15 text-brand font-bold'
                       : 'text-text-primary hover:bg-border/50'
@@ -496,7 +496,7 @@ export default function OperatorDetailPage() {
               }}
               className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
                 period === key
-                  ? 'bg-brand text-white shadow-sm'
+                  ? 'bg-[var(--accent-primary)] text-white shadow-sm'
                   : 'bg-[var(--bg-surface)] text-text-muted hover:text-text-primary hover:bg-border/50'
               }`}
             >
@@ -511,7 +511,7 @@ export default function OperatorDetailPage() {
             }}
             className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors flex items-center gap-1.5 ${
               period === 'custom'
-                ? 'bg-brand text-white shadow-sm'
+                ? 'bg-[var(--accent-primary)] text-white shadow-sm'
                 : 'bg-[var(--bg-surface)] text-text-muted hover:text-text-primary hover:bg-border/50'
             }`}
           >
@@ -712,7 +712,7 @@ export default function OperatorDetailPage() {
               </div>
 
               {/* Jami oylik */}
-              <div className="p-5 rounded-xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] border border-[var(--success)]/40">
+              <div className="p-5 rounded-xl bg-[var(--success)] border border-[var(--success)]/40">
                 <div className="flex items-center gap-2 mb-3">
                   <div className="p-2 rounded-lg bg-[var(--success-soft)]">
                     <Award className="w-5 h-5 text-[var(--econ-positive)]" />

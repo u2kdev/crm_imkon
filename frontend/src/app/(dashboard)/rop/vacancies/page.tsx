@@ -951,7 +951,7 @@ export default function VacanciesPage() {
             </Button>
             <button
               onClick={handleDelete}
-              className="px-4 py-2 rounded-lg bg-[var(--error-soft)] hover:bg-[var(--error-soft)] text-white text-sm font-medium transition"
+              className="px-4 py-2 rounded-lg bg-[var(--error)] hover:bg-[var(--error-dark)] text-white text-sm font-medium transition"
             >
               O'chirish
             </button>

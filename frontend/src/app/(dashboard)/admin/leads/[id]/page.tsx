@@ -2117,7 +2117,7 @@ export default function AdminLeadDetailPage() {
                     )
                   }
                   disabled={docStatusLoading !== null}
-                  className="px-4 py-2 text-sm font-medium rounded-lg bg-[var(--error-soft)] text-white hover:bg-[var(--error-soft)] transition-colors disabled:opacity-50"
+                  className="px-4 py-2 text-sm font-medium rounded-lg bg-[var(--error)] text-white hover:bg-[var(--error-dark)] transition-colors disabled:opacity-50"
                 >
                   Rad etish
                 </button>
@@ -2234,7 +2234,7 @@ export default function AdminLeadDetailPage() {
                     onClick={() => handleSelectTransition(targetSt)}
                     className={`w-full flex items-center gap-3 p-3 rounded-xl transition text-left border ${
                       isReject
-                        ? 'bg-[var(--error-soft)] hover:bg-[var(--error-soft)] border-[var(--error)]/40'
+                        ? 'bg-[var(--error)] hover:bg-[var(--error-dark)] border-[var(--error)]/40'
                         : `${tc.bg} hover:shadow-sm border-[var(--border-primary)]/30 hover:border-[var(--border-primary)]/60`
                     }`}
                   >
@@ -2347,7 +2347,7 @@ export default function AdminLeadDetailPage() {
                   Rad etish skrinshoti
                 </p>
                 <label className="flex items-center gap-3 cursor-pointer">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white text-xs font-semibold transition-colors">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-solid)] text-white text-xs font-semibold transition-colors">
                     <Upload className="h-3.5 w-3.5" />
                     Rasm tanlash
                   </span>
@@ -2370,7 +2370,7 @@ export default function AdminLeadDetailPage() {
                   To&apos;lov qaytarish kvitansiyasi
                 </p>
                 <label className="flex items-center gap-3 cursor-pointer">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white text-xs font-semibold transition-colors">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-solid)] text-white text-xs font-semibold transition-colors">
                     <Upload className="h-3.5 w-3.5" />
                     Rasm tanlash
                   </span>
@@ -2400,9 +2400,9 @@ export default function AdminLeadDetailPage() {
             <Button
               className={`flex-1 h-8 text-xs ${
                 selectedTargetStatus === 'reject_by_admin'
-                  ? 'bg-[var(--error-soft)] hover:bg-[var(--error-soft)]'
+                  ? 'bg-[var(--error)] hover:bg-[var(--error-dark)]'
                   : selectedTargetStatus === 'successfully' || selectedTargetStatus === 'departed'
-                    ? 'bg-[var(--success-soft)] hover:bg-[var(--success-soft)]'
+                    ? 'bg-[var(--success)] hover:bg-[var(--success-dark)]'
                     : 'bg-[var(--accent)] hover:bg-[var(--accent-hover)]'
               } text-white`}
               onClick={submitAction}
@@ -2493,7 +2493,7 @@ export default function AdminLeadDetailPage() {
               Bekor
             </Button>
             <Button
-              className="flex-1 h-8 text-xs bg-[var(--success-soft)] hover:bg-[var(--success-soft)] text-white"
+              className="flex-1 h-8 text-xs bg-[var(--success)] hover:bg-[var(--success-dark)] text-white"
               onClick={handlePaymentSave}
               disabled={
                 isSubmitting ||
@@ -2598,7 +2598,7 @@ export default function AdminLeadDetailPage() {
               Bekor
             </Button>
             <Button
-              className="flex-1 h-8 text-xs bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
+              className="flex-1 h-8 text-xs bg-[var(--accent-primary)] hover:bg-[var(--accent-solid)] text-white"
               onClick={handleDocUpload}
               disabled={isUploadingDoc || !docName.trim() || !docFile}
             >

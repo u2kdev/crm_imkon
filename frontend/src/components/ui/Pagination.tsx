@@ -70,7 +70,7 @@ const Pagination = ({
             className={cn(
               'w-10 h-10 rounded-xl text-sm font-medium transition',
               currentPage === page
-                ? 'bg-[var(--accent-muted)] text-white shadow-md '
+                ? 'bg-[var(--accent-primary)] text-white shadow-md '
                 : 'text-text-muted hover:text-text-primary hover:bg-[var(--accent-muted)]/[0.06]',
             )}
           >

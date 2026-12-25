@@ -689,7 +689,7 @@ export default function CEOLeadsPage() {
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center shadow-lg ">
+              <div className="w-11 h-11 rounded-xl bg-[var(--success)] flex items-center justify-center shadow-lg ">
                 <FileText className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -788,7 +788,7 @@ export default function CEOLeadsPage() {
               <Filter className="h-4 w-4" />
               <span className="hidden sm:inline">Filtrlar</span>
               {activeFiltersCount > 0 && (
-                <span className="min-w-[20px] h-5 rounded-full bg-[var(--success-soft)] text-white text-[10px] font-bold flex items-center justify-center px-1.5">
+                <span className="min-w-[20px] h-5 rounded-full bg-[var(--success)] text-white text-[10px] font-bold flex items-center justify-center px-1.5">
                   {activeFiltersCount}
                 </span>
               )}
@@ -886,7 +886,7 @@ export default function CEOLeadsPage() {
                         }
                         setPage(1);
                       }}
-                      className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition ${isActive ? 'bg-[var(--success-soft)] text-white shadow-sm ' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
+                      className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition ${isActive ? 'bg-[var(--success)] text-white shadow-sm ' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
                     >
                       {preset.label}
                     </button>
@@ -1377,7 +1377,7 @@ export default function CEOLeadsPage() {
                   <button
                     key={pn}
                     onClick={() => setPage(pn)}
-                    className={`w-8 h-8 rounded-lg text-xs font-medium transition ${page === pn ? 'bg-[var(--success-soft)] text-white shadow-md ' : 'border border-[var(--border-primary)] text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]'}`}
+                    className={`w-8 h-8 rounded-lg text-xs font-medium transition ${page === pn ? 'bg-[var(--success)] text-white shadow-md ' : 'border border-[var(--border-primary)] text-[var(--text-dim)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)]'}`}
                   >
                     {pn}
                   </button>

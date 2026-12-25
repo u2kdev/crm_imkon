@@ -590,9 +590,11 @@ export default function CeoRemindersPage() {
                   key={i}
                   onClick={() => {
                     if (!day.isCurrentMonth) return;
-                    isSelected
-                      ? setSelectedCalendarDate(null)
-                      : setSelectedCalendarDate(new Date(day.date));
+                    if (isSelected) {
+                      setSelectedCalendarDate(null);
+                    } else {
+                      setSelectedCalendarDate(new Date(day.date));
+                    }
                   }}
                   className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-full text-[12.5px] transition-colors ${
                     !day.isCurrentMonth

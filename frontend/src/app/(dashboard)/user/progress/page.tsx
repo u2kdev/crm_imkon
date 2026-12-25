@@ -143,7 +143,7 @@ export default function UserProgressPage() {
         <div className="relative px-4 py-3 sm:px-5 sm:py-4">
           <div className="flex items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40 flex-shrink-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40 flex-shrink-0">
                 <Trophy className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-white" />
               </div>
               <div className="min-w-0">

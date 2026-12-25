@@ -1,6 +1,6 @@
 'use client';
 
-import { ComponentType, ReactNode } from 'react';
+import { ComponentType, ReactNode, isValidElement } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from './Button';
 
@@ -60,6 +60,27 @@ export function EmptyState({
   illustration = 'default',
 }: EmptyStateProps) {
   const body = message || description;
+  let iconContent: ReactNode;
+  if (!icon) {
+    iconContent = illustrations[illustration];
+  } else if (isValidElement(icon)) {
+    iconContent = icon;
+  } else if (
+    typeof icon === 'function' ||
+    (typeof icon === 'object' && '$$typeof' in icon)
+  ) {
+    const Icon = icon as ComponentType<{ className?: string }>;
+    iconContent = (
+      <Icon
+        className={cn(
+          compact ? 'h-6 w-6' : 'h-10 w-10',
+          'text-[var(--text-tertiary)]',
+        )}
+      />
+    );
+  } else {
+    iconContent = icon as ReactNode;
+  }
   return (
     <div
       className={cn(
@@ -69,7 +90,7 @@ export function EmptyState({
         className,
       )}
     >
-      <div className={cn(compact ? 'mb-3' : 'mb-6')}>{(icon as ReactNode) || illustrations[illustration]}</div>
+      <div className={cn(compact ? 'mb-3' : 'mb-6')}>{iconContent}</div>
       <h3 className={cn('text-[var(--text-primary)] mb-2', compact ? 'text-[14px] font-semibold' : 'text-heading-md font-semibold')}>
         {title}
       </h3>

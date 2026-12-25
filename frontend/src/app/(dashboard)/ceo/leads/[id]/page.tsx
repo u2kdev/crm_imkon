@@ -371,7 +371,7 @@ export default function CEOLeadDetailPage() {
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--success)]/40">
+            <div className="w-14 h-14 rounded-2xl bg-[var(--success)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--success)]/40">
               <span className="text-xl font-bold text-white">
                 {(lead.firstName || '?')[0]?.toUpperCase()}
               </span>

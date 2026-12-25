@@ -352,10 +352,6 @@ const WeatherWidget = () => {
     null,
   );
 
-  /* ── Real time: fetch UTC once from timeapi.io, compute offset ── */
-  // utcOffsetMs = realUTC - Date.now(). Add this to Date.now() to get real UTC.
-  const [utcOffsetMs, setUtcOffsetMs] = useState<number>(0);
-
   /* ── World clocks ── */
   // Default clocks: requested countries
   const defaultClocks: ClockItem[] = useMemo(
@@ -413,7 +409,8 @@ const WeatherWidget = () => {
           rop: '/rop/countries',
           operator: '/operator/countries',
         };
-        const endpoint = roleEndpoint[userRole] || '/admin/countries';
+        const endpoint = roleEndpoint[userRole];
+        if (!endpoint) return;
         const res = await axios.get(`${API_URL}${endpoint}`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
@@ -445,40 +442,6 @@ const WeatherWidget = () => {
     () => [...defaultClocks, ...adminClocks],
     [defaultClocks, adminClocks],
   );
-
-  /* ── Fetch real UTC once from timeapi.io, compute offset ── */
-  useEffect(() => {
-    const fetchUtcOffset = async () => {
-      try {
-        const before = Date.now();
-        const res = await fetch(
-          'https://timeapi.io/api/time/current/zone?timeZone=UTC',
-        );
-        const after = Date.now();
-        const data = await res.json();
-        // Build a real UTC timestamp from the API response
-        const realUtcMs = Date.UTC(
-          data.year,
-          data.month - 1,
-          data.day,
-          data.hour,
-          data.minute,
-          data.seconds || 0,
-        );
-        // Average network latency compensation
-        const localMidpoint = (before + after) / 2;
-        // UTC of the local clock at the moment of fetch
-        const localUtcMs = localMidpoint;
-        setUtcOffsetMs(realUtcMs - localUtcMs);
-      } catch {
-        // If API fails, offset stays 0 (use local clock as-is)
-      }
-    };
-    fetchUtcOffset();
-    // Re-sync every 10 minutes
-    const interval = setInterval(fetchUtcOffset, 600000);
-    return () => clearInterval(interval);
-  }, []);
 
   const fetchWeather = useCallback(async () => {
     try {

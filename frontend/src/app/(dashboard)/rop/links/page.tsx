@@ -1421,7 +1421,7 @@ export default function LinksPage() {
               onClick={() => setModalMode('new')}
               className={`flex-1 py-2 px-2 rounded-lg text-sm font-medium transition ${
                 modalMode === 'new'
-                  ? 'bg-[var(--accent-muted)] text-white shadow'
+                  ? 'bg-[var(--accent-primary)] text-white shadow'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -1432,7 +1432,7 @@ export default function LinksPage() {
               onClick={() => setModalMode('existing')}
               className={`flex-1 py-2 px-2 rounded-lg text-sm font-medium transition ${
                 modalMode === 'existing'
-                  ? 'bg-[var(--accent-muted)] text-white shadow'
+                  ? 'bg-[var(--accent-primary)] text-white shadow'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -1458,7 +1458,7 @@ export default function LinksPage() {
               }}
               className={`flex-1 py-2 px-2 rounded-lg text-sm font-medium transition ${
                 modalMode === 'global'
-                  ? 'bg-[var(--success-soft)] text-white shadow'
+                  ? 'bg-[var(--success)] text-white shadow'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
@@ -2100,7 +2100,7 @@ export default function LinksPage() {
                         }));
                       }
                     }}
-                    className="px-3 py-2 rounded-xl bg-[var(--success-soft)] hover:bg-[var(--success-soft)] text-white text-sm font-medium transition flex-shrink-0"
+                    className="px-3 py-2 rounded-xl bg-[var(--success)] hover:bg-[var(--success-dark)] text-white text-sm font-medium transition flex-shrink-0"
                     aria-label="Qo'shish"
                   >
                     <Plus className="h-4 w-4" />
@@ -2185,7 +2185,7 @@ export default function LinksPage() {
             </Button>
             <Button
               onClick={handleDelete}
-              className="bg-[var(--error-soft)] hover:bg-[var(--error-soft)] text-white"
+              className="bg-[var(--error)] hover:bg-[var(--error-dark)] text-white"
             >
               <Trash2 className="h-4 w-4 mr-2" />
               O&apos;chirish

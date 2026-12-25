@@ -176,10 +176,10 @@ export function NewLeadModal({
 
             {/* Header */}
             <div className="relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-[var(--accent-primary)] via-[var(--accent-primary)] to-[var(--accent-primary)]" />
+              <div className="absolute inset-0 bg-[var(--accent-primary)]" />
               <div className="relative px-6 pt-5 pb-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg ">
+                  <div className="w-11 h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center shadow-lg ">
                     <UserPlus className="w-5 h-5 text-white" />
                   </div>
                   <div>
@@ -388,7 +388,7 @@ export function NewLeadModal({
                 <button
                   type="submit"
                   disabled={isSubmitting || success}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] disabled:opacity-50 disabled:cursor-not-allowed shadow-lg  transition"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] disabled:opacity-50 disabled:cursor-not-allowed shadow-lg  transition"
                 >
                   {isSubmitting ? (
                     <>

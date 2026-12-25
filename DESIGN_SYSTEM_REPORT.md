@@ -207,3 +207,46 @@ Repaired all cp1251-mojibake artifacts (`в•ђ`→`═`, `в”‚`→`─`, `
 ## Remaining for final phase
 - Deeper structural redesign (mobile card layouts / bottom-sheet filters) for the biggest legacy screens: `operator/calls`, `rop/calls`, `ceo/calls`, `admin/messages`, `user/messages`, `rop/links`, `operator/settings`, `ceo/settings`, leads list/detail pages (partially done), `admin/voip`, `admin/questionnaires`, `admin/jobs`.
 - Playwright interaction tests per role (filters, forms, sheets) after structural redesigns.
+
+---
+
+# Phase 3 — Motion Polish, Role Routing Fix, Open UI Platinum Card Stack
+
+**Date:** 2026-12-25
+
+## What was done
+
+### Motion, tokens and visual polish
+- `globals.css`: aligned transition easings to a calmer iOS-style curve, reduced spring overshoot for sheets/alerts (`ios-sheet-enter`, `ios-alert-pop`), kept reduced-motion rules intact.
+- Replaced remaining gradient/soft-tone button classes with solid semantic tokens (`--accent-primary`, `--success`, `--error`, `--warning`) across settings, leads, calls, messages, notifications, auth and apply screens.
+- `TrendChart` / `DonutChart`: refined tick/legend typography and colors, removed invalid Recharts tick prop, fixed legend style syntax.
+- Removed external `timeapi.io` request from `WeatherWidget`; world clocks now use the local clock.
+
+### Role login / redirect bug (root causes + fixes)
+1. **`EmptyState` crashed when given a Lucide component** (e.g. `icon={BarChart3}`): it rendered the component object as a React child, throwing `Objects are not valid as a React child` and hitting the route error boundary on role dashboards. `EmptyState` now detects valid elements, component functions/forwardRefs and plain nodes.
+2. **`WeatherWidget` called `/admin/countries` for non-admin roles** (403 console noise, including client role). It now only calls the role-specific endpoint and skips unknown roles.
+3. **Login forms could natively submit before hydration**, producing `/login?login=...&password=...` (or a native POST) and bouncing the user back instead of entering their dashboard. Both `/login` and `/user-login` forms now use `method="post"`, gate the submit button until React has mounted (`type="button"` + disabled before hydration, then `submit`), and redirect with `router.replace(getRoleHomePath(...))`.
+4. **Operator dashboard callback links** pointed to the non-existent `/operator/callbacks/:id` route (404 prefetch/console errors). They now open the existing lead detail page `/operator/leads/:id`.
+5. Fixed a pre-existing ESLint error in `ceo/reminders` (unused conditional expression) so `next lint` has no errors.
+
+## Open UI reference — Plasma Platinum Card Stack Reveal (ID 1442569173)
+
+- Consulted locally: `open-ui/AI.md`, `guides/index.json`, `guides/references/1442569173/DESIGN.md`, `guides/apps/plasma-4c79f34b/DESIGN.md`, poster `image-0.png` and `video.mp4` (frames sampled at 0–8 s).
+- Observed: deep dark stage, stack of five metallic cards fanning open over ~3.5 s while a light sheen sweeps the front card, short hold, then closing by ~8 s; caption and round arrow button below.
+- Implemented from scratch (no new dependencies):
+  - `frontend/src/components/ui/PlatinumCardStack.tsx` + `PlatinumCardStack.module.css` — CSS 3D fan with metallic gradients, brushed grain, bevels, sheen keyframes, staggered reveal, auto loop that pauses on hover/manual control, keyboard-accessible toggle button, `aria-pressed`, and a static fanned state for `prefers-reduced-motion: reduce`.
+  - `frontend/src/app/platinum/page.tsx` — public showcase route at `/platinum`.
+- This is an original interpretation using CRM tokens, not a pixel-exact clone of Plasma's assets or typography.
+
+## Verification (run locally on 2026-12-25)
+- Local stack: PostgreSQL test cluster on `127.0.0.1:55432` (`imkon_crm_test_stage1`), NestJS API on `:3000`, production Next build served on `:3001`.
+- `npx tsc --noEmit --incremental false` — exit 0.
+- `npx next build` — exit 0 (all routes prerendered).
+- `npx next lint` — no errors (warnings remain from legacy code); re-run result recorded in session.
+- Playwright role flows (`ceo`, `rop`, `admin`, `operator`, `user`): every role reaches its home route (`/ceo`, `/rop`, `/admin`, `/operator`, `/user`), survives reload, and is redirected back to its own home when opening another role's path. No page errors; 0 horizontal overflow at 1440×900 and 390×844 mobile.
+- Playwright page smoke: all dashboard sub-pages across the 5 roles — no error boundary, no 401/403/500 API errors, 0 horizontal overflow. Operator dashboard no longer issues `/operator/callbacks/:id` 404 prefetches.
+- `/platinum`: open/closed toggle works by click and keyboard, auto reveal runs, reduced-motion keeps static fan with 0 s transitions and no sheen animation, mobile 390×844 overflow 0.
+
+## Remaining / notes
+- Deeper structural redesign of the biggest legacy screens and broader interaction tests remain future work.
+- `next build` still has `typescript.ignoreBuildErrors` / `eslint.ignoreDuringBuilds` enabled in `next.config.js`; type safety is verified separately via `tsc --noEmit`.

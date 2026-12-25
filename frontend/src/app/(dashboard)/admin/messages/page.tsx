@@ -524,7 +524,7 @@ export default function AdminMessagesPage() {
         <div className="px-4 py-3 border-b border-[var(--border-primary)]">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg ">
+              <div className="w-9 h-9 rounded-full bg-[var(--accent-primary)] flex items-center justify-center shadow-lg ">
                 <MessageSquare className="h-4 w-4 text-white" />
               </div>
               <div>
@@ -574,7 +574,7 @@ export default function AdminMessagesPage() {
                     {conv.fullName?.charAt(0)?.toUpperCase() || 'U'}
                   </div>
                   {conv.unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-[var(--accent-muted)] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-[var(--accent-primary)] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                       {conv.unreadCount > 9 ? '9+' : conv.unreadCount}
                     </span>
                   )}
@@ -1136,7 +1136,7 @@ export default function AdminMessagesPage() {
               <button
                 onClick={handleDeleteConversation}
                 disabled={isDeleting}
-                className="flex-1 h-10 rounded-xl text-sm font-semibold bg-[var(--error-soft)] hover:bg-[var(--error-soft)] text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 h-10 rounded-xl text-sm font-semibold bg-[var(--error)] hover:bg-[var(--error-dark)] text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isDeleting ? (
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -1206,7 +1206,7 @@ export default function AdminMessagesPage() {
               <button
                 onClick={handleClearHistory}
                 disabled={isClearing}
-                className="flex-1 h-10 rounded-xl text-sm font-semibold bg-[var(--warning-soft)] hover:bg-[var(--warning-soft)] text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 h-10 rounded-xl text-sm font-semibold bg-[var(--warning)] hover:bg-[var(--warning-dark)] text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isClearing ? (
                   <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

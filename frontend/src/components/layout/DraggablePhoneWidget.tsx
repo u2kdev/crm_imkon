@@ -347,8 +347,8 @@ export function DraggablePhoneWidget() {
             hasIncoming
               ? 'bg-[var(--accent-muted)] animate-bounce '
               : hasActiveCall
-                ? 'bg-gradient-to-br from-[var(--success)] to-[var(--success)]  animate-pulse'
-                : 'bg-gradient-to-br from-[var(--success)] to-[var(--success)] '
+                ? 'bg-[var(--success)]  animate-pulse'
+                : 'bg-[var(--success)] '
           }`}
         >
           <Phone className="w-5 h-5 text-white" />
@@ -469,7 +469,7 @@ export function DraggablePhoneWidget() {
                         .replace(/[^0-9+*#]/g, '');
                       setDialNumber((prev) => prev + pasted);
                     }}
-                    className="flex-1 text-center text-white text-2xl font-mono font-light tracking-widest bg-transparent border-none outline-none placeholder-gray-500 placeholder:text-lg placeholder:tracking-wider min-w-0"
+                    className="flex-1 text-center text-white text-2xl font-mono font-light tracking-widest bg-transparent border-none outline-none placeholder-[var(--text-dim)] placeholder:text-lg placeholder:tracking-wider min-w-0"
                   />
                   {dialNumber && (
                     <button
@@ -574,7 +574,7 @@ export function DraggablePhoneWidget() {
                       placeholder="Qidirish..."
                       onMouseDown={(e) => e.stopPropagation()}
                       aria-label="Qo'ng'iroq tarixini qidirish"
-                      className="flex-1 bg-transparent text-white text-sm outline-none border-none ring-0 focus:outline-none focus:ring-0 focus:border-none placeholder-gray-600 min-w-0"
+                      className="flex-1 bg-transparent text-white text-sm outline-none border-none ring-0 focus:outline-none focus:ring-0 focus:border-none placeholder-[var(--text-dim)] min-w-0"
                       style={{
                         outline: 'none',
                         border: 'none',
@@ -686,7 +686,7 @@ export function DraggablePhoneWidget() {
                   <div className="flex gap-4 justify-center">
                     <button
                       onClick={() => rejectIncoming(inc.callId)}
-                      className="w-14 h-14 rounded-full bg-[var(--error-soft)] hover:bg-[var(--error-soft)] flex items-center justify-center shadow-lg  transition active:scale-95"
+                      className="w-14 h-14 rounded-full bg-[var(--error)] hover:bg-[var(--error-dark)] flex items-center justify-center shadow-lg  transition active:scale-95"
                       aria-label="Rad etish"
                     >
                       <PhoneOff className="w-6 h-6 text-white" />
@@ -707,7 +707,7 @@ export function DraggablePhoneWidget() {
                 style={{ background: '#0C1014' }}
               >
                 <div className="relative w-16 h-16 mx-auto mb-3">
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center">
+                  <div className="w-16 h-16 rounded-full bg-[var(--success)] flex items-center justify-center">
                     <User className="w-8 h-8 text-white" />
                   </div>
                   {callState === 'active' && !isMuted && !isHeld && (

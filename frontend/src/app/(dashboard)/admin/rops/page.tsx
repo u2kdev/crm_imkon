@@ -291,7 +291,7 @@ export default function AdminROPsPage() {
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
+              <div className="w-11 h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
                 <Crown className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -639,7 +639,7 @@ export default function AdminROPsPage() {
             <Button
               onClick={handleCreate}
               disabled={isSubmitting}
-              className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
+              className="bg-[var(--accent-primary)] hover:bg-[var(--accent-solid)] text-white"
             >
               {isSubmitting ? (
                 <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
@@ -755,7 +755,7 @@ export default function AdminROPsPage() {
             <Button
               onClick={handleUpdate}
               disabled={isSubmitting}
-              className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
+              className="bg-[var(--accent-primary)] hover:bg-[var(--accent-solid)] text-white"
             >
               {isSubmitting ? (
                 <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
@@ -851,7 +851,7 @@ export default function AdminROPsPage() {
                   setShowViewModal(false);
                   openEdit(viewingRop);
                 }}
-                className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
+                className="bg-[var(--accent-primary)] hover:bg-[var(--accent-solid)] text-white"
               >
                 <Edit className="h-4 w-4 mr-2" /> Tahrirlash
               </Button>

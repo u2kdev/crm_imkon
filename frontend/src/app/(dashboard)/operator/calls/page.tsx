@@ -974,7 +974,7 @@ export default function OperatorCallsPage() {
     <div className="p-3 sm:p-4 lg:p-6 space-y-3 sm:space-y-4 lg:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-br from-[var(--success)] to-[var(--success)] rounded-xl text-white shadow-lg ">
+          <div className="p-2 bg-[var(--success)] rounded-xl text-white shadow-lg ">
             <Phone className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div>
@@ -1166,7 +1166,7 @@ export default function OperatorCallsPage() {
                   setLeadSearch(e.target.value);
                   setLeadsPage(1);
                 }}
-                className="w-full pl-10 pr-4 py-2.5 border border-[var(--border-primary)] rounded-xl bg-[var(--bg-card)] text-[var(--text-primary)] placeholder-gray-400 focus:ring-2 focus:ring-[var(--success)]/40 focus:border-[var(--success)]/40 outline-none text-sm"
+                className="w-full pl-10 pr-4 py-2.5 border border-[var(--border-primary)] rounded-xl bg-[var(--bg-card)] text-[var(--text-primary)] placeholder-[var(--text-dim)] focus:ring-2 focus:ring-[var(--success)]/40 focus:border-[var(--success)]/40 outline-none text-sm"
               />
             </div>
             {phone?.isRegistered && (
@@ -1188,7 +1188,7 @@ export default function OperatorCallsPage() {
                 {selectMode && selectedLeads.size > 0 && (
                   <button
                     onClick={handleAddToQueue}
-                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-medium shadow-lg  hover: transition"
+                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 text-xs sm:text-sm rounded-xl bg-[var(--accent-primary)] text-white font-medium shadow-lg  hover: transition"
                   >
                     <Zap className="w-4 h-4" />
                     Navbatga ({selectedLeads.size})
@@ -1198,7 +1198,7 @@ export default function OperatorCallsPage() {
             )}
           </div>
           {phone?.isAutoDialing && (
-            <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-[var(--success)] to-[var(--success)] border border-[var(--success)]/40 rounded-xl">
+            <div className="flex items-center justify-between px-4 py-3 bg-[var(--success)] border border-[var(--success)]/40 rounded-xl">
               <div className="flex items-center gap-3">
                 <div className="relative">
                   <Phone className="w-5 h-5 text-[var(--econ-positive)]" />
@@ -1275,7 +1275,7 @@ export default function OperatorCallsPage() {
                             className="w-4 h-4 rounded border-[var(--border-primary)] text-[var(--accent-primary)] mt-1 flex-shrink-0"
                           />
                         )}
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center flex-shrink-0">
+                        <div className="w-9 h-9 rounded-full bg-[var(--accent-primary)] flex items-center justify-center flex-shrink-0">
                           <User className="w-4 h-4 text-white" />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -1332,7 +1332,7 @@ export default function OperatorCallsPage() {
                               (phone?.callState !== 'idle' &&
                                 phone?.callState !== 'ended')
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gradient-to-r from-[var(--success)] to-[var(--success)] disabled:opacity-40 text-white text-xs font-medium rounded-lg shadow-sm"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[var(--success)] disabled:opacity-40 text-white text-xs font-medium rounded-lg shadow-sm"
                           >
                             <Phone className="w-3 h-3" /> {"Qo'ng'iroq"}
                           </button>
@@ -1399,7 +1399,7 @@ export default function OperatorCallsPage() {
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
-                              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center flex-shrink-0">
+                              <div className="w-8 h-8 rounded-full bg-[var(--accent-primary)] flex items-center justify-center flex-shrink-0">
                                 <User className="w-4 h-4 text-white" />
                               </div>
                               <span className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors">
@@ -1457,7 +1457,7 @@ export default function OperatorCallsPage() {
                                   (phone?.callState !== 'idle' &&
                                     phone?.callState !== 'ended')
                                 }
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-[var(--success)] to-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium rounded-lg transition shadow-sm "
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-medium rounded-lg transition shadow-sm "
                               >
                                 <Phone className="w-3.5 h-3.5" /> {"Qo'ng'iroq"}
                               </button>
@@ -1574,7 +1574,7 @@ export default function OperatorCallsPage() {
                   setHistorySearch(e.target.value);
                   setCallsPage(1);
                 }}
-                className="w-full pl-10 pr-4 py-2 border border-[var(--border-primary)] rounded-xl bg-[var(--bg-card)] text-sm text-[var(--text-primary)] placeholder-gray-400 outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
+                className="w-full pl-10 pr-4 py-2 border border-[var(--border-primary)] rounded-xl bg-[var(--bg-card)] text-sm text-[var(--text-primary)] placeholder-[var(--text-dim)] outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/40"
               />
             </div>
             <div className="flex gap-2 overflow-x-auto">
@@ -1869,7 +1869,7 @@ export default function OperatorCallsPage() {
                   <span
                     className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center ${
                       callbackFilter === 'pending'
-                        ? 'bg-[var(--error-soft)] text-white'
+                        ? 'bg-[var(--error)] text-white'
                         : 'bg-[var(--error-soft)] text-[var(--econ-negative)]'
                     }`}
                   >
@@ -1892,7 +1892,7 @@ export default function OperatorCallsPage() {
                   <span
                     className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center ${
                       callbackFilter === 'called_back'
-                        ? 'bg-[var(--success-soft)] text-white'
+                        ? 'bg-[var(--success)] text-white'
                         : 'bg-[var(--success-soft)] text-[var(--econ-positive)]'
                     }`}
                   >
@@ -2002,7 +2002,7 @@ export default function OperatorCallsPage() {
                           isPending
                             ? 'bg-gradient-to-br from-[var(--error)] to-[var(--error)]'
                             : isDone
-                              ? 'bg-gradient-to-br from-[var(--success)] to-[var(--success)]'
+                              ? 'bg-[var(--success)]'
                               : 'bg-gradient-to-br from-gray-300 to-gray-500'
                         }`}
                       >
@@ -2086,7 +2086,7 @@ export default function OperatorCallsPage() {
                           !isUnknownPhone(c.leadPhone) && (
                             <button
                               onClick={() => callBackMissed(c)}
-                              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-[var(--success)] to-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] text-white transition shadow-md  hover:shadow-lg hover: active:scale-95"
+                              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] text-white transition shadow-md  hover:shadow-lg hover: active:scale-95"
                             >
                               <PhoneForwarded className="w-4 h-4" />{' '}
                               {"Bog'lanish"}
@@ -2285,7 +2285,7 @@ export default function OperatorCallsPage() {
                         className={`w-11 h-11 rounded-full flex items-center justify-center transition ${
                           phone?.isMuted
                             ? 'bg-[var(--error-soft)] text-[var(--econ-negative)] ring-1 ring-[var(--error)]/40'
-                            : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-white'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                         }`}
                         title={
                           phone?.isMuted ? 'Ovozni yoqish' : "Ovozni o'chirish"
@@ -2297,7 +2297,7 @@ export default function OperatorCallsPage() {
                         onClick={() => {
                           phone?.hangup();
                         }}
-                        className="w-14 h-14 rounded-full bg-[var(--error-soft)] hover:bg-[var(--error-soft)] flex items-center justify-center shadow-lg  transition hover:scale-105 active:scale-95"
+                        className="w-14 h-14 rounded-full bg-[var(--error)] hover:bg-[var(--error-dark)] flex items-center justify-center shadow-lg  transition hover:scale-105 active:scale-95"
                         title="Tugatish"
                       >
                         <PhoneOff className="w-6 h-6 text-white" />
@@ -2309,7 +2309,7 @@ export default function OperatorCallsPage() {
                         className={`w-11 h-11 rounded-full flex items-center justify-center transition ${
                           phone?.isHeld
                             ? 'bg-[var(--warning-soft)] text-[var(--warning)] ring-1 ring-[var(--warning)]/40'
-                            : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-white'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                         }`}
                         title={
                           phone?.isHeld ? 'Davom ettirish' : "Kutishga qo'yish"
@@ -2482,7 +2482,7 @@ export default function OperatorCallsPage() {
                             value={reprocessDate}
                             onChange={(e) => setReprocessDate(e.target.value)}
                             min={formatLocalDateTimeInput(new Date())}
-                            className="w-full px-3 py-2.5 border border-[var(--border-primary)] rounded-lg bg-[var(--bg-surface)] text-sm text-white outline-none focus:ring-1 focus:ring-[var(--warning)]/40 focus:border-[var(--warning)]/40 transition [color-scheme:dark]"
+                            className="w-full px-3 py-2.5 border border-[var(--border-primary)] rounded-lg bg-[var(--bg-surface)] text-sm text-[var(--text-primary)] outline-none focus:ring-1 focus:ring-[var(--warning)]/40 focus:border-[var(--warning)]/40 transition [color-scheme:dark]"
                           />
                         </div>
                       )}
@@ -2506,7 +2506,7 @@ export default function OperatorCallsPage() {
                                   if (checkFileRef.current)
                                     checkFileRef.current.value = '';
                                 }}
-                                className="absolute top-1.5 right-1.5 p-1 rounded-md bg-[var(--error-soft)] text-white hover:bg-[var(--error-soft)] transition-colors"
+                                className="absolute top-1.5 right-1.5 p-1 rounded-md bg-[var(--error)] text-white hover:bg-[var(--error-dark)] transition-colors"
                               >
                                 <X className="w-3.5 h-3.5" />
                               </button>
@@ -2550,7 +2550,7 @@ export default function OperatorCallsPage() {
                           value={callComment}
                           onChange={(e) => setCallComment(e.target.value)}
                           placeholder="Qo'ng'iroq natijasi haqida..."
-                          className="w-full px-3 py-2.5 border border-[var(--border-primary)] rounded-lg bg-[var(--bg-surface)] text-sm text-white placeholder-gray-600 outline-none focus:ring-1 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 resize-none transition"
+                          className="w-full px-3 py-2.5 border border-[var(--border-primary)] rounded-lg bg-[var(--bg-surface)] text-sm text-[var(--text-primary)] placeholder-[var(--text-dim)] outline-none focus:ring-1 focus:ring-[var(--accent-primary)]/40 focus:border-[var(--accent-primary)]/40 resize-none transition"
                           rows={2}
                         />
                       </div>
@@ -2578,7 +2578,7 @@ export default function OperatorCallsPage() {
                       )}
                       <button
                         onClick={() => handleWebRTCCall(selectedLead)}
-                        className="flex items-center gap-1.5 px-3 py-2 bg-[var(--success-soft)] hover:bg-[var(--success-soft)] text-white text-sm font-semibold rounded-lg transition"
+                        className="flex items-center gap-1.5 px-3 py-2 bg-[var(--success)] hover:bg-[var(--success-dark)] text-white text-sm font-semibold rounded-lg transition"
                       >
                         <RefreshCw className="w-3.5 h-3.5" /> Qayta
                       </button>

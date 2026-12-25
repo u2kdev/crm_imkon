@@ -422,7 +422,7 @@ export default function RopCallHistoryPage() {
     <div className="space-y-6 max-w-[1600px] mx-auto">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg ">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--accent-primary)] flex items-center justify-center shadow-lg ">
             <Headphones className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -690,7 +690,7 @@ export default function RopCallHistoryPage() {
                               <td className="px-4 py-3.5">
                                 {operName ? (
                                   <div className="flex items-center gap-2.5">
-                                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                                    <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center text-white text-xs font-bold shadow-sm">
                                       {operName
                                         .split(' ')
                                         .map((w: string) => w[0])
@@ -859,7 +859,7 @@ export default function RopCallHistoryPage() {
                             isPending
                               ? 'bg-gradient-to-br from-[var(--error)] to-[var(--error)]'
                               : isDone
-                                ? 'bg-gradient-to-br from-[var(--success)] to-[var(--success)]'
+                                ? 'bg-[var(--success)]'
                                 : 'bg-gradient-to-br from-gray-300 to-gray-500'
                           }`}
                         >
@@ -924,7 +924,7 @@ export default function RopCallHistoryPage() {
                             !isUnknownPhone(c.leadPhone) && (
                               <button
                                 onClick={() => callBack(c)}
-                                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-gradient-to-r from-[var(--success)] to-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] text-white transition shadow-md  hover:shadow-lg hover: active:scale-95"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] text-white transition shadow-md  hover:shadow-lg hover: active:scale-95"
                               >
                                 <PhoneForwarded className="w-4 h-4" />{' '}
                                 {t('rop_calls_connect')}

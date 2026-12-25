@@ -2505,7 +2505,7 @@ export default function AdminLeadsPage() {
         <div className="relative px-5 py-4 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
+              <div className="w-11 h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
                 <Users className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -3086,7 +3086,7 @@ export default function AdminLeadsPage() {
           <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--border-primary)] bg-[var(--bg-surface)]">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-sm">
+                <div className="w-8 h-8 rounded-lg bg-[var(--accent-primary)] flex items-center justify-center shadow-sm">
                   <List className="w-4 h-4 text-white" />
                 </div>
                 <div>
@@ -3339,7 +3339,7 @@ export default function AdminLeadsPage() {
                           onClick={() => setTablePage(p)}
                           className={`min-w-[32px] h-8 rounded-lg text-xs font-semibold transition ${
                             tablePage === p
-                              ? 'bg-gradient-to-b from-[var(--accent-primary)] to-[var(--accent-primary)] text-white shadow-md '
+                              ? 'bg-[var(--accent-primary)] text-white shadow-md '
                               : 'text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
                           }`}
                         >
@@ -3490,7 +3490,7 @@ export default function AdminLeadsPage() {
                       closeModals();
                     }}
                     disabled={isSubmitting}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-medium rounded-xl hover:shadow-lg hover: transition disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[var(--accent-primary)] text-white font-medium rounded-xl hover:shadow-lg hover: transition disabled:opacity-50"
                   >
                     <UserPlus className="h-5 w-5" />
                     User Panel yaratish
@@ -3556,7 +3556,7 @@ export default function AdminLeadsPage() {
                       type="file"
                       accept="image/*"
                       onChange={(e) => setRejectScreenshot(e.target.files?.[0] || null)}
-                      className="w-full text-sm text-[var(--text-primary)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--accent-muted)] file:text-white hover:file:bg-[var(--accent-muted)] cursor-pointer"
+                      className="w-full text-sm text-[var(--text-primary)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--accent-muted)] hover:file:bg-[var(--accent-muted)] cursor-pointer"
                     />
                     {rejectScreenshot && (
                       <p className="text-xs text-[var(--econ-positive)] mt-1">✓ {rejectScreenshot.name}</p>
@@ -3570,7 +3570,7 @@ export default function AdminLeadsPage() {
                       type="file"
                       accept="image/*"
                       onChange={(e) => setPaymentReturnReceipt(e.target.files?.[0] || null)}
-                      className="w-full text-sm text-[var(--text-primary)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--accent-muted)] file:text-white hover:file:bg-[var(--accent-muted)] cursor-pointer"
+                      className="w-full text-sm text-[var(--text-primary)] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[var(--accent-muted)] hover:file:bg-[var(--accent-muted)] cursor-pointer"
                     />
                     {paymentReturnReceipt && (
                       <p className="text-xs text-[var(--econ-positive)] mt-1">✓ {paymentReturnReceipt.name}</p>
@@ -3596,7 +3596,7 @@ export default function AdminLeadsPage() {
                     isSubmitting ||
                     ((targetStatus === 'reject_by_admin' || targetStatus === 'payment_returned') && !description)
                   }
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-[var(--accent-primary)] text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
                 >
                   <Check className="h-4 w-4" />
                   Tasdiqlash
@@ -3755,7 +3755,7 @@ export default function AdminLeadsPage() {
                       onClick={() => setPaymentInput(String(v))}
                       className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition ${
                         parseInt(paymentInput) === v
-                          ? 'bg-[var(--success-soft)] text-white shadow-md'
+                          ? 'bg-[var(--success)] text-white shadow-md'
                           : 'bg-[var(--bg-surface)] text-[var(--text-muted)] hover:bg-[var(--bg-hover)]'
                       }`}
                     >
@@ -3811,7 +3811,7 @@ export default function AdminLeadsPage() {
                 <button
                   onClick={handleSavePayment}
                   disabled={isSavingPayment}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--success)] to-[var(--success)] text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-[var(--success)] text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
                 >
                   {isSavingPayment ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -4049,7 +4049,7 @@ export default function AdminLeadsPage() {
                 !stageForm.name.trim() ||
                 !stageForm.parentStatus
               }
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-[var(--accent-primary)] text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
             >
               {isSavingStage ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -4107,7 +4107,7 @@ export default function AdminLeadsPage() {
                     onClick={() =>
                       handleConfirmReminder(reminderLead.activeReminder!.id)
                     }
-                    className="px-2.5 py-1.5 rounded-lg bg-[var(--error-soft)] text-white text-[11px] font-medium hover:bg-[var(--error-soft)] transition-colors flex-shrink-0"
+                    className="px-2.5 py-1.5 rounded-lg bg-[var(--error)] text-white text-[11px] font-medium hover:bg-[var(--error-dark)] transition-colors flex-shrink-0"
                   >
                     Tasdiqlash
                   </button>
@@ -4534,7 +4534,7 @@ export default function AdminLeadsPage() {
                 !manualLeadForm.lastName.trim() ||
                 !manualLeadForm.phone.trim()
               }
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-semibold rounded-xl hover:shadow-lg hover: hover:scale-[1.01] active:scale-[0.99] transition duration-200 disabled:opacity-40 disabled:hover:shadow-none disabled:hover:scale-100"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-[var(--accent-primary)] text-white font-semibold rounded-xl hover:shadow-lg hover: hover:scale-[1.01] active:scale-[0.99] transition duration-200 disabled:opacity-40 disabled:hover:shadow-none disabled:hover:scale-100"
             >
               {isSavingManualLead ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

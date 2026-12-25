@@ -1989,7 +1989,7 @@ export default function RopLeadsPage() {
         <div className="relative px-5 py-4 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
+              <div className="w-11 h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
                 <Target className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -2059,7 +2059,7 @@ export default function RopLeadsPage() {
               {rejectedLeads.length > 0 && (
                 <button
                   onClick={() => setShowRejectedModal(true)}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[var(--econ-negative)] bg-[var(--error-soft)] hover:bg-[var(--error-soft)] border border-[var(--error)]/40 rounded-lg transition"
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-[var(--econ-negative)] bg-[var(--error)] hover:bg-[var(--error-dark)] border border-[var(--error)]/40 rounded-lg transition"
                   title={t('rop_leads_delete_rejected_title')}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -2880,7 +2880,7 @@ export default function RopLeadsPage() {
                 setShowBulkAssignModal(true);
                 setBulkAssignOperatorId('');
               }}
-              className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
+              className="bg-[var(--accent-primary)] hover:bg-[var(--accent-solid)] text-white"
             >
               <UserPlus className="w-4 h-4 mr-1.5" />
               Operatorga ({selectedNewLeadIds.size})
@@ -2896,7 +2896,7 @@ export default function RopLeadsPage() {
                 setShowBulkAssignModal(true);
                 setBulkAssignAdminId('');
               }}
-              className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
+              className="bg-[var(--accent-primary)] hover:bg-[var(--accent-solid)] text-white"
             >
               <Send className="w-4 h-4 mr-1.5" />
               {t('rop_leads_send_admin')} ({selectedSuccessLeadIds.size})
@@ -3167,7 +3167,7 @@ export default function RopLeadsPage() {
             <button
               onClick={handleSaveCategory}
               disabled={!categoryForm.name.trim()}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-[var(--accent-primary)] text-white font-medium rounded-xl hover:shadow-lg transition disabled:opacity-50"
             >
               <CheckCircle2 className="h-4 w-4" />
               {editingCategory ? t('rop_ops_save') : t('rop_vac_create_btn')}

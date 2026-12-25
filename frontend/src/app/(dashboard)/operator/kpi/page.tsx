@@ -112,7 +112,7 @@ export default function OperatorKPIPage() {
           <option value="quarter">Chorak</option>
         </select>
       </div>
-      <div className="bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] rounded-xl p-6 text-white">
+      <div className="bg-[var(--accent-primary)] rounded-xl p-6 text-white">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-[var(--accent-primary)] text-sm">KPI Ball</p>
@@ -137,7 +137,7 @@ export default function OperatorKPIPage() {
         </div>
         <div className="h-3 bg-[var(--bg-surface)] rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-[var(--success)] to-[var(--success)] rounded-full transition-[width] duration-700"
+            className="h-full bg-[var(--success)] rounded-full transition-[width] duration-700"
             style={{ width: `${progressPercent}%` }}
           />
         </div>

@@ -97,7 +97,7 @@ export function PostCallLeadModal({
               <div className="absolute inset-0 bg-gradient-to-br from-[var(--success)] via-[var(--accent-primary)] to-[var(--accent-primary)]" />
               <div className="relative px-6 pt-5 pb-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center shadow-lg ">
+                  <div className="w-11 h-11 rounded-xl bg-[var(--success)] flex items-center justify-center shadow-lg ">
                     <UserPlus className="w-5 h-5 text-white" />
                   </div>
                   <DialogTitle
@@ -164,7 +164,7 @@ export function PostCallLeadModal({
                 </button>
                 <button
                   onClick={handleYes}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[var(--success)] to-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] shadow-lg  transition"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[var(--success)] hover:from-[var(--success)] hover:to-[var(--success)] shadow-lg  transition"
                 >
                   <UserPlus className="w-4 h-4" />
                   Ha, qo'shish

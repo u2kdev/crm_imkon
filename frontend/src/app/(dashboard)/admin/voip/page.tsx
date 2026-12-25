@@ -429,7 +429,7 @@ export default function VoIPPage() {
             onClick={() => setActiveTab(tab.key)}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition whitespace-nowrap ${
               activeTab === tab.key
-                ? 'bg-[var(--accent-muted)] text-white shadow-lg '
+                ? 'bg-[var(--accent-primary)] text-white shadow-lg '
                 : 'hover:bg-[var(--bg-hover)]'
             }`}
             style={

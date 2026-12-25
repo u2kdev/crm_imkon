@@ -392,7 +392,7 @@ export default function CeoCallsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center shadow-lg ">
+          <div className="w-12 h-12 rounded-2xl bg-[var(--success)] flex items-center justify-center shadow-lg ">
             <Headphones className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -564,7 +564,7 @@ export default function CeoCallsPage() {
                   <button
                     key={opt.key}
                     onClick={() => setDateFilter(opt.key)}
-                    className={`px-3.5 py-1.5 text-[11px] font-semibold rounded-lg transition ${dateFilter === opt.key ? 'bg-[var(--accent-muted)] text-white shadow-sm ' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
+                    className={`px-3.5 py-1.5 text-[11px] font-semibold rounded-lg transition ${dateFilter === opt.key ? 'bg-[var(--accent-primary)] text-white shadow-sm ' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
                   >
                     {opt.label}
                   </button>
@@ -802,7 +802,7 @@ export default function CeoCallsPage() {
                   <button
                     key={opt.key}
                     onClick={() => setDateFilter(opt.key)}
-                    className={`px-3.5 py-1.5 text-[11px] font-semibold rounded-lg transition ${dateFilter === opt.key ? 'bg-[var(--accent-muted)] text-white shadow-sm ' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
+                    className={`px-3.5 py-1.5 text-[11px] font-semibold rounded-lg transition ${dateFilter === opt.key ? 'bg-[var(--accent-primary)] text-white shadow-sm ' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] border border-[var(--border-primary)]'}`}
                   >
                     {opt.label}
                   </button>
@@ -850,7 +850,7 @@ export default function CeoCallsPage() {
                     >
                       <div className="flex items-center gap-4 p-5">
                         <div
-                          className={`flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center shadow-sm ${isPending ? 'bg-gradient-to-br from-[var(--error)] to-[var(--error)]' : isDone ? 'bg-gradient-to-br from-[var(--success)] to-[var(--success)]' : 'bg-gradient-to-br from-gray-300 to-gray-500'}`}
+                          className={`flex-shrink-0 w-12 h-12 rounded-xl flex items-center justify-center shadow-sm ${isPending ? 'bg-gradient-to-br from-[var(--error)] to-[var(--error)]' : isDone ? 'bg-[var(--success)]' : 'bg-gradient-to-br from-gray-300 to-gray-500'}`}
                         >
                           <PhoneMissed className="w-5 h-5 text-white" />
                         </div>

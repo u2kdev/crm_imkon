@@ -418,7 +418,7 @@ export default function OperatorSettingsPage() {
         <div className="relative overflow-hidden rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 mb-6">
           <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-[var(--accent-primary)] to-transparent rounded-full -translate-y-1/2 translate-x-1/2" />
           <div className="relative flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center ring-1 ring-[var(--accent-primary)]/40">
+            <div className="w-14 h-14 rounded-2xl bg-[var(--accent-primary)] flex items-center justify-center ring-1 ring-[var(--accent-primary)]/40">
               <Settings className="w-7 h-7 text-[var(--accent-primary)]" />
             </div>
             <div>
@@ -446,14 +446,14 @@ export default function OperatorSettingsPage() {
                       className="w-20 h-20 rounded-full object-cover border-2 border-[var(--accent-primary)]/40 shadow-lg"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg border-2 border-[var(--accent-primary)]/40">
+                    <div className="w-20 h-20 rounded-full bg-[var(--accent-primary)] flex items-center justify-center shadow-lg border-2 border-[var(--accent-primary)]/40">
                       <User className="w-9 h-9 text-white" />
                     </div>
                   )}
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploadingAvatar}
-                    className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[var(--accent-muted)] text-white flex items-center justify-center shadow-lg hover:bg-[var(--accent-muted)] transition-colors"
+                    className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[var(--accent-primary)] text-white flex items-center justify-center shadow-lg hover:bg-[var(--accent-muted)] transition-colors"
                   >
                     {isUploadingAvatar ? (
                       <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -475,7 +475,7 @@ export default function OperatorSettingsPage() {
                 <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                   {user?.email || ''}
                 </p>
-                <span className="mt-2 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]/40">
+                <span className="mt-2 px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent-primary)] text-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]/40">
                   {roleLabels[user?.role || ''] ||
                     user?.role?.toUpperCase() ||
                     ''}
@@ -494,7 +494,7 @@ export default function OperatorSettingsPage() {
                     onClick={() => setActiveTab(tab.key)}
                     className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl mb-1 last:mb-0 transition text-left ${
                       isActive
-                        ? 'bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]/40'
+                        ? 'bg-[var(--accent-primary)] text-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)]/40'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
@@ -652,7 +652,7 @@ export default function OperatorSettingsPage() {
                     <Button
                       onClick={handleSaveProfile}
                       disabled={isSavingProfile}
-                      className="bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white shadow-lg "
+                      className="bg-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white shadow-lg "
                     >
                       <Save className="w-4 h-4 mr-2" />
                       {isSavingProfile ? 'Saqlanmoqda...' : 'Saqlash'}
@@ -716,7 +716,7 @@ export default function OperatorSettingsPage() {
                             <Check className="w-3.5 h-3.5 text-white" />
                           </div>
                         )}
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center mb-3 shadow-lg  group-hover:scale-105 transition-transform">
+                        <div className="w-12 h-12 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center mb-3 shadow-lg  group-hover:scale-105 transition-transform">
                           <Moon className="w-6 h-6 text-white" />
                         </div>
                         <p className="text-sm font-bold text-[var(--text-primary)]">
@@ -762,7 +762,7 @@ export default function OperatorSettingsPage() {
                           onClick={() => setAutoLogoutMinutes(opt.value)}
                           className={`py-2.5 rounded-xl text-xs font-medium transition ${
                             autoLogoutMinutes === opt.value
-                              ? 'bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white shadow-lg '
+                              ? 'bg-[var(--accent-primary)] text-white shadow-lg '
                               : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] border border-[var(--border-primary)] hover:border-[var(--accent-primary)]/40'
                           }`}
                         >
@@ -915,7 +915,7 @@ export default function OperatorSettingsPage() {
                           !confirmPassword ||
                           newPassword !== confirmPassword
                         }
-                        className="bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white shadow-lg "
+                        className="bg-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white shadow-lg "
                       >
                         <Lock className="w-4 h-4 mr-2" />
                         {isChangingPassword
@@ -954,7 +954,7 @@ export default function OperatorSettingsPage() {
                         className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
                           twoFactorEnabled
                             ? 'bg-[var(--error-soft)] text-[var(--econ-negative)] hover:bg-[var(--error-soft)] ring-1 ring-[var(--error)]/40'
-                            : 'bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-white shadow-lg  hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)]'
+                            : 'bg-[var(--accent-primary)] text-white shadow-lg  hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)]'
                         }`}
                       >
                         {twoFactorEnabled ? "O'chirish" : 'Yoqish'}
@@ -1022,7 +1022,7 @@ export default function OperatorSettingsPage() {
                                     {session.os || session.device}
                                   </p>
                                   {idx === 0 && (
-                                    <span className="px-2 py-0.5 text-[10px] font-bold bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] text-[var(--accent-primary)] rounded-full ring-1 ring-[var(--accent-primary)]/40">
+                                    <span className="px-2 py-0.5 text-[10px] font-bold bg-[var(--accent-primary)] text-[var(--accent-primary)] rounded-full ring-1 ring-[var(--accent-primary)]/40">
                                       Joriy
                                     </span>
                                   )}
@@ -1061,7 +1061,7 @@ export default function OperatorSettingsPage() {
                     <div className="pt-4 border-t border-[var(--border-primary)]">
                       <button
                         onClick={handleLogoutAllSessions}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-[var(--econ-negative)] bg-[var(--error-soft)] hover:bg-[var(--error-soft)] transition-colors ring-1 ring-[var(--error)]/40"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-[var(--econ-negative)] bg-[var(--error)] hover:bg-[var(--error-dark)] transition-colors ring-1 ring-[var(--error)]/40"
                       >
                         <LogOut className="w-4 h-4" />
                         Barcha sessiyalarni tugatish
@@ -1148,7 +1148,7 @@ export default function OperatorSettingsPage() {
                         )}
                       </p>
                     </div>
-                    <div className="p-5 rounded-xl bg-gradient-to-br from-[var(--success)] to-[var(--success)] border border-[var(--success)]/40">
+                    <div className="p-5 rounded-xl bg-[var(--success)] border border-[var(--success)]/40">
                       <div className="flex items-center gap-2 mb-3">
                         <div className="p-2 rounded-lg bg-[var(--success-soft)]">
                           <Award className="w-5 h-5 text-[var(--econ-positive)]" />

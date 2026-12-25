@@ -252,7 +252,7 @@ export default function OperatorDashboardPage() {
       title: cb.fullName,
       subtitle: cb.phone,
       meta: cb.scheduledAt,
-      href: `/operator/callbacks/${cb.id}`,
+      href: `/operator/leads/${cb.id}`,
       icon: PhoneCall,
       tone: 'neutral' as const,
     }));
@@ -545,7 +545,7 @@ export default function OperatorDashboardPage() {
               {callbacks.length > 0 ? (
                 <div className="divide-y divide-[var(--border-primary)]">
                   {callbacks.map((cb) => (
-                    <Link key={cb.id} href={`/operator/callbacks/${cb.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
+                    <Link key={cb.id} href={`/operator/leads/${cb.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--bg-surface)] sm:px-5">
                       <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl text-[11px] font-bold text-white" style={{ background: 'var(--gradient-primary)' }}>
                         {initials(cb.fullName)}
                       </span>

@@ -261,7 +261,7 @@ const stepLabels = [
 ];
 function PageHeader({ step }: { step: number }) {
   return (
-    <div className="bg-white border-b border-[#E7EBEE] sticky top-0 z-10">
+    <div className="bg-[var(--bg-card)] border-b border-[var(--border-card)] sticky top-0 z-10">
       <div className="max-w-md mx-auto px-4 pt-6 pb-4">
         <div className="flex justify-center mb-5">
           <img src="/logo.svg" alt="Logo" className="h-12 w-auto opacity-90" />
@@ -273,7 +273,7 @@ function PageHeader({ step }: { step: number }) {
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition-colors ${
                     step >= s.num
-                      ? 'bg-[var(--accent-solid)] text-white shadow-md shadow-[var(--accent-solid)]/30'
+                      ? 'bg-[var(--accent-solid)] text-white shadow-md'
                       : 'bg-[#F3F5F6] text-[#98A2AB]'
                   }`}
                 >
@@ -608,7 +608,7 @@ export default function GlobalApplyPage() {
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="w-full py-4 bg-[var(--accent-solid)] text-white font-semibold rounded-xl hover:bg-[#09627E] transition-colors"
+            className="w-full py-4 bg-[var(--accent-solid)] text-white font-semibold rounded-xl hover:bg-[var(--accent-solid-hover)] transition-colors"
           >
             Qayta urinish
           </button>
@@ -1166,7 +1166,7 @@ export default function GlobalApplyPage() {
                           <div
                             className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-3.5 transition-colors ${
                               isSelected
-                                ? 'bg-[var(--accent-solid)] text-white shadow-lg shadow-[var(--accent-solid)]/30'
+                                ? 'bg-[var(--accent-solid)] text-white shadow-lg'
                                 : 'bg-gradient-to-br from-[#EFFBFF] to-[#D6F5FD] text-[var(--accent-solid)] group-hover:from-[#D6F5FD] group-hover:to-[#D6F5FD]'
                             }`}
                           >
@@ -1535,7 +1535,7 @@ export default function GlobalApplyPage() {
               <div className="px-6 pb-6 pt-3">
                 <button
                   onClick={handleSelectJob}
-                  className="w-full py-3.5 bg-[var(--accent-solid)] text-white font-semibold rounded-xl hover:bg-[#09627E] transition-colors active:scale-[0.98] flex items-center justify-center gap-2 text-[15px]"
+                  className="w-full py-3.5 bg-[var(--accent-solid)] text-white font-semibold rounded-xl hover:bg-[var(--accent-solid-hover)] transition-colors active:scale-[0.98] flex items-center justify-center gap-2 text-[15px]"
                 >
                   Ushbu ishni tanlash
                 </button>

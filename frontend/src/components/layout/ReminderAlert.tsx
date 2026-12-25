@@ -134,7 +134,7 @@ export function ReminderAlert() {
         return (
           <div
             key={reminder.id}
-            className="bg-[var(--error-soft)] text-white px-4 py-3 shadow-lg animate-in slide-in-from-top duration-300"
+            className="bg-[var(--error)] text-white px-4 py-3 shadow-lg animate-in slide-in-from-top duration-300"
           >
             <div className="max-w-[1600px] mx-auto flex items-center gap-3">
               <div className="flex-shrink-0 relative">

@@ -400,7 +400,7 @@ export default function AdminQuestionnairesPage() {
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
+              <div className="w-11 h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
                 <ClipboardList className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -515,7 +515,7 @@ export default function AdminQuestionnairesPage() {
           {!searchQuery && !filterJobId && (
             <Button
               onClick={() => openCreateModal()}
-              className="bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white rounded-xl"
+              className="bg-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white rounded-xl"
             >
               <Plus className="h-4 w-4 mr-2" />
               Birinchi savol qo&#39;shish
@@ -917,7 +917,7 @@ export default function AdminQuestionnairesPage() {
             <Button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="flex-1 bg-[var(--accent-muted)] text-white hover:bg-[var(--accent-muted)] shadow-lg "
+              className="flex-1 bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-solid)] shadow-lg "
             >
               {isSubmitting ? (
                 <span className="flex items-center justify-center gap-2">

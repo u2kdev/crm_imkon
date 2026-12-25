@@ -182,7 +182,7 @@ export default function AdminDocumentTypesPage() {
         <div className="relative px-5 py-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
+              <div className="w-11 h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center shadow-lg  ring-2 ring-[var(--accent-primary)]/40">
                 <FolderOpen className="h-5 w-5 text-white" />
               </div>
               <div>
@@ -467,7 +467,7 @@ export default function AdminDocumentTypesPage() {
               Bekor qilish
             </Button>
             <Button
-              className="flex-1 bg-[var(--error-soft)] hover:bg-[var(--error-soft)]"
+              className="flex-1 bg-[var(--error)] hover:bg-[var(--error-dark)]"
               onClick={() =>
                 showDeleteConfirm && handleDelete(showDeleteConfirm)
               }

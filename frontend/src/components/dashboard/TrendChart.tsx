@@ -114,13 +114,13 @@ export function TrendChart({
             <CartesianGrid
               vertical={false}
               stroke="var(--border-secondary)"
-              strokeDasharray="4 4"
+              strokeDasharray="2 4"
             />
             <XAxis
               dataKey={xKey}
               tickLine={false}
               axisLine={false}
-              tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
+              tick={{ fill: 'var(--text-secondary)', fontSize: 10 }}
               dy={6}
               interval="preserveStartEnd"
               minTickGap={16}
@@ -128,13 +128,14 @@ export function TrendChart({
             <YAxis
               tickLine={false}
               axisLine={false}
-              tick={{ fill: 'var(--text-muted)', fontSize: 11 }}
-              width={44}
+              tick={{ fill: 'var(--text-secondary)', fontSize: 10 }}
+              width={40}
               allowDecimals={yAllowDecimals}
               tickFormatter={(v) => (yFormatter ? yFormatter(Number(v)) : formatNumber(v))}
             />
             <Tooltip
               cursor={{ stroke: 'var(--border-hover)', strokeWidth: 1 }}
+              contentStyle={{ borderRadius: 'var(--radius-md)', padding: 'var(--space-3)' }}
               content={<ChartTooltip yFormatter={yFormatter} />}
             />
             {series.map((s) => {

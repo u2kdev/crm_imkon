@@ -139,7 +139,8 @@ export function DonutChart({
                 onMouseLeave={() => setActiveIndex(undefined)}
                 className="flex cursor-default items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11.5px] transition-colors"
                 style={{
-                  background: activeIndex === idx ? 'var(--bg-surface)' : 'transparent',
+                  background:
+                    activeIndex === idx ? 'var(--bg-surface)' : 'transparent',
                   opacity: dim ? 0.5 : 1,
                 }}
               >
@@ -151,10 +152,10 @@ export function DonutChart({
                   <span className="truncate text-[var(--text-secondary)]">{d.name}</span>
                 </span>
                 <span className="flex flex-shrink-0 items-baseline gap-1.5 tabular-nums">
-                  <span className="font-semibold text-[var(--text-primary)]">
+                  <span className="font-semibold text-[var(--text-primary)] tabular-nums">
                     {formatNumber(d.value)}
                   </span>
-                  <span className="w-8 text-right text-[10px] text-[var(--text-muted)]">
+                  <span className="w-8 text-right text-[10px] text-[var(--text-muted)] tabular-nums">
                     {percentOf(d.value, total).toFixed(0)}%
                   </span>
                 </span>

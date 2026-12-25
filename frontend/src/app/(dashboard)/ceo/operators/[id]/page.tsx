@@ -393,7 +393,7 @@ export default function CeoOperatorDetailPage() {
                   />
                 ) : null}
                 <div
-                  className={`w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center shadow-xl  ring-2 ring-[var(--accent-primary)]/40 ${operator.avatar ? 'hidden' : ''}`}
+                  className={`w-14 h-14 rounded-2xl bg-[var(--accent-primary)] flex items-center justify-center shadow-xl  ring-2 ring-[var(--accent-primary)]/40 ${operator.avatar ? 'hidden' : ''}`}
                 >
                   <Headphones className="w-6 h-6 text-white" />
                 </div>
@@ -436,7 +436,7 @@ export default function CeoOperatorDetailPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowTaskModal(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white shadow-lg  transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-xl bg-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white shadow-lg  transition"
               >
                 <ClipboardList className="w-3.5 h-3.5" /> Vazifa berish
               </button>
@@ -739,7 +739,7 @@ export default function CeoOperatorDetailPage() {
                 <Filter className="w-3.5 h-3.5" />
                 Filterlar
                 {(leadsStatusFilter || leadsCountryFilter) && (
-                  <span className="w-4 h-4 rounded-full bg-[var(--accent-muted)] text-white text-[9px] font-bold flex items-center justify-center">
+                  <span className="w-4 h-4 rounded-full bg-[var(--accent-primary)] text-white text-[9px] font-bold flex items-center justify-center">
                     {(leadsStatusFilter ? 1 : 0) + (leadsCountryFilter ? 1 : 0)}
                   </span>
                 )}
@@ -1442,7 +1442,7 @@ export default function CeoOperatorDetailPage() {
                 <button
                   onClick={handleSendTask}
                   disabled={taskSubmitting || !taskTitle.trim()}
-                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white shadow-lg  disabled:opacity-50 transition"
+                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-[var(--accent-primary)] hover:from-[var(--accent-primary)] hover:to-[var(--accent-primary)] text-white shadow-lg  disabled:opacity-50 transition"
                 >
                   {taskSubmitting ? 'Yuborilmoqda...' : 'Vazifa yuborish'}
                 </button>

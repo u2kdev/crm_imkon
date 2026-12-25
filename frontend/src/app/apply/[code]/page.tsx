@@ -186,7 +186,7 @@ const stepLabels = [
 
 function PageHeader({ step, vacancy }: { step: number; vacancy?: any }) {
   return (
-    <div className="bg-white border-b border-[#E7EBEE] sticky top-0 z-10">
+    <div className="bg-[var(--bg-card)] border-b border-[var(--border-card)] sticky top-0 z-10">
       <div className="max-w-md mx-auto px-4 pt-5 pb-3">
         {/* Logo — /apply bilan bir xil */}
         <div className="flex justify-center mb-4">
@@ -217,7 +217,7 @@ function PageHeader({ step, vacancy }: { step: number; vacancy?: any }) {
                 <div
                   className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition duration-300 ${
                     step >= s.num
-                      ? 'bg-[var(--accent-solid)] text-white shadow-md shadow-[var(--accent-solid)]/30'
+                      ? 'bg-[var(--accent-solid)] text-white shadow-md'
                       : 'bg-[#F3F5F6] text-[#98A2AB]'
                   }`}
                 >

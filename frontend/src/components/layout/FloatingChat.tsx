@@ -332,7 +332,7 @@ export const FloatingChat = () => {
         aria-label={isOpen ? 'Chatni yopish' : 'Chat ochish'}
         className={`fixed bottom-5 right-5 z-50 w-14 h-14 rounded-2xl shadow-xl flex items-center justify-center transition duration-300 hover:scale-105 active:scale-95 ${
           isOpen
-            ? 'bg-[var(--error-soft)] hover:bg-[var(--error-soft)] rotate-0'
+            ? 'bg-[var(--error)] hover:bg-[var(--error-dark)] rotate-0'
             : 'bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)]'
         }`}
         style={{

@@ -153,7 +153,7 @@ export default function CeoNotificationsPage() {
                 {t('ceo_notif_title')}
               </h1>
               {unreadCount > 0 && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--error-soft)] text-white">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--error)] text-white">
                   {unreadCount}
                 </span>
               )}
@@ -171,7 +171,7 @@ export default function CeoNotificationsPage() {
             <button
               onClick={handleMarkAllRead}
               disabled={markingAllRead}
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-[var(--warning-soft)] hover:bg-[var(--warning-soft)] text-white shadow-md  transition disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl bg-[var(--warning)] hover:bg-[var(--warning-dark)] text-white shadow-md  transition disabled:opacity-50"
             >
               <CheckCheck className="w-4 h-4" /> {t('ceo_notif_mark_all_read')}
             </button>
@@ -288,7 +288,7 @@ export default function CeoNotificationsPage() {
               <button
                 key={f.value}
                 onClick={() => setShowRead(f.value)}
-                className={`px-3 py-2 rounded-xl text-xs font-medium transition ${showRead === f.value ? 'bg-[var(--warning-soft)] text-white shadow-md' : 'border border-[var(--border-primary)] hover:bg-[var(--bg-hover)]'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-medium transition ${showRead === f.value ? 'bg-[var(--warning)] text-white shadow-md' : 'border border-[var(--border-primary)] hover:bg-[var(--bg-hover)]'}`}
                 style={
                   showRead === f.value
                     ? {}

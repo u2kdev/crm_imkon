@@ -441,7 +441,7 @@ export default function RopLeadDetailPage() {
             {/* Lead Info */}
             <div className="flex items-start gap-5">
               <div className="relative">
-                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[var(--accent-primary)] via-[var(--accent-primary)] to-[var(--accent-primary)] flex items-center justify-center text-white text-2xl font-bold shadow-xl ">
+                <div className="w-20 h-20 rounded-2xl bg-[var(--accent-primary)] flex items-center justify-center text-white text-2xl font-bold shadow-xl ">
                   {fullName.charAt(0).toUpperCase()}
                 </div>
               </div>
@@ -529,7 +529,7 @@ export default function RopLeadDetailPage() {
                 {canAssignOperator && (
                   <Button
                     onClick={() => openAssignModal('operator')}
-                    className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
+                    className="bg-[var(--accent-primary)] hover:bg-[var(--accent-solid)] text-white"
                   >
                     <UserPlus className="h-4 w-4 mr-2" />
                     Operatorga tayinlash
@@ -538,7 +538,7 @@ export default function RopLeadDetailPage() {
                 {canAssignAdmin && (
                   <Button
                     onClick={() => openAssignModal('admin')}
-                    className="bg-[var(--accent-muted)] hover:bg-[var(--accent-muted)] text-white"
+                    className="bg-[var(--accent-primary)] hover:bg-[var(--accent-solid)] text-white"
                   >
                     <Send className="h-4 w-4 mr-2" />
                     Adminga yuborish
@@ -1079,7 +1079,7 @@ export default function RopLeadDetailPage() {
             </div>
 
             {/* Tez amallar — bitta card ichida */}
-            <div className="border-t border-[var(--border-primary)] bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-primary)] p-6 mt-auto">
+            <div className="border-t border-[var(--border-primary)] bg-[var(--accent-primary)] p-6 mt-auto">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-10 h-10 rounded-xl bg-[var(--accent-muted)] flex items-center justify-center">
                   <Sparkles className="h-5 w-5 text-white" />

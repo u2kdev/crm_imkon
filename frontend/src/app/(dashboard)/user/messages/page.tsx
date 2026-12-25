@@ -363,7 +363,7 @@ export default function UserMessagesPage() {
       >
         <div className="relative px-3 py-2.5 sm:px-5 sm:py-3">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[var(--success)] to-[var(--success)] flex items-center justify-center shadow-lg  flex-shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[var(--success)] flex items-center justify-center shadow-lg  flex-shrink-0">
               <Shield className="h-5 w-5 text-white" />
             </div>
             <div className="flex-1 min-w-0">
